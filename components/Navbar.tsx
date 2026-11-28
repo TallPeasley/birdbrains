@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { GraduationCap, Users } from 'lucide-react';
-import AeroGlobalHeader from '@/components/aero/AeroGlobalHeader';
+import BosonGlobalHeader from '@/components/boson/BosonGlobalHeader';
 import { useRole, type Role } from '@/lib/roleContext';
 import { useSession } from '@/lib/session';
 import { IS_LIVE } from '@/lib/api';
@@ -25,7 +25,7 @@ const COORDS: Record<string, string> = {
   '/how-it-works': 'QK-07 / DEMO',
 };
 
-/** Quark's own links and controls, inside the shared Aero shell header. */
+/** Quark's own links and controls, inside the shared Boson shell header. */
 export default function Navbar() {
   const { role, setRole } = useRole();
   const pathname = usePathname();
@@ -42,7 +42,7 @@ export default function Navbar() {
   const dashboardHref = showToggle || !profile ? `/${role}` : `/${profile.role}`;
 
   return (
-    <AeroGlobalHeader
+    <BosonGlobalHeader
       brand="birdbrains"
       home="/"
       stack
@@ -110,6 +110,6 @@ export default function Navbar() {
       )}
         </>
       ) : null}
-    </AeroGlobalHeader>
+    </BosonGlobalHeader>
   );
 }

@@ -814,6 +814,15 @@ class VisitRequest(Api):
     touch: TouchPoint
 
 
+class ClickRequest(Api):
+    """One arrival on a tagged link (a partner's or a campaign's), counted with or
+    without cookies. It carries no visitor id, so clicks can be counted but not joined
+    up into a person."""
+
+    touch: TouchPoint
+    consented: bool = False  # whether this visitor had allowed cookies
+
+
 class RegisterRequest(Api):
     role: Literal["student", "parent", "teacher"]
     name: str = Field(..., min_length=1, max_length=80)

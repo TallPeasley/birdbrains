@@ -5,11 +5,16 @@
 // Cookies are only written after the visitor allows them in the cookie banner:
 //   quark_consent  the choice itself ("granted" / "denied"), 1 year
 //   quark_vid      a random visitor id, for counting one visit a day, 1 year
-//   quark_ft       the first touch, 90 days, never overwritten
-//   quark_lt       the latest touch that carried a link tag or outside referrer, 90 days
+//   quark_ft       the first touch, 180 days, never overwritten
+//   quark_lt       the latest touch that carried a link tag or outside referrer, 180 days
 // Without consent the touch from this visit is kept in memory only, so an account made
 // in the same visit can still say which link it came from, and nothing is stored on
 // the device.
+//
+// Arriving on a tagged link (utm_source, utm_campaign or ?ref=, such as a partner's
+// quark.study/go/<name> link) also sends one anonymous click, with or without consent,
+// so a partner's link shows every view. It reads and writes nothing on the device and
+// carries no visitor id.
 import { api, IS_LIVE } from '@/lib/api';
 
 export interface TouchPoint {
@@ -32,7 +37,7 @@ const VISITOR = 'quark_vid';
 const FIRST = 'quark_ft';
 const LAST = 'quark_lt';
 const YEAR = 365 * 24 * 3600;
-const NINETY_DAYS = 90 * 24 * 3600;
+const TOUCH_MAX_AGE = 180 * 24 * 3600;
 const CLICK_IDS = ['gclid', 'fbclid', 'msclkid', 'ttclid', 'li_fat_id'];
 const OWN_HOSTS = ['quark.study', 'boson-quark.web.app', 'boson-quark.firebaseapp.com', 'localhost'];
 export const CONSENT_EVENT = 'quark-consent-change';
@@ -122,8 +127,8 @@ function visitorId(): string {
 /** Save the touch in cookies (consent given) and count one visit for today. */
 function persist() {
   if (!memoryTouch) return;
-  if (!readCookie(FIRST)) writeCookie(FIRST, JSON.stringify(memoryTouch), NINETY_DAYS);
-  if (hasSignal(memoryTouch) || !readCookie(LAST)) writeCookie(LAST, JSON.stringify(memoryTouch), NINETY_DAYS);
+  if (!readCookie(FIRST)) writeCookie(FIRST, JSON.stringify(memoryTouch), TOUCH_MAX_AGE);
+  if (hasSignal(memoryTouch) || !readCookie(LAST)) writeCookie(LAST, JSON.stringify(memoryTouch), TOUCH_MAX_AGE);
   if (IS_LIVE && !visitSent) {
     visitSent = true;
     void api.recordVisit({ visitorId: visitorId(), touch: memoryTouch }).catch(() => undefined);
@@ -136,6 +141,10 @@ function persist() {
 export function captureArrival() {
   if (memoryTouch) return;
   memoryTouch = currentTouch();
+  const t = memoryTouch;
+  if (IS_LIVE && (t.source || t.campaign || t.ref)) {
+    void api.recordClick({ touch: t, consented: getConsent() === 'granted' }).catch(() => undefined);
+  }
   if (getConsent() === 'granted') persist();
 }
 

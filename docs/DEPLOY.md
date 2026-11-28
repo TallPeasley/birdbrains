@@ -66,3 +66,14 @@ One-time console steps (cannot be done from the repo; DNS and custom domains wai
    https://quark.study, so it sets the portal's return link there), or change "Default redirect link"
    by hand. Needs the Stripe key, so Maalik runs it on his PC.
 6. Signed-in people are signed in per address: anyone who opens quark.study signs in once again.
+
+## Search engines (SEO)
+
+- Public, indexable pages: `/`, `/how-it-works`, `/plans` (listed in `public/sitemap.xml`; bump `lastmod` when they change).
+  Every signed-in screen uses `appPage()` from `lib/seo.ts`, which marks it `noindex, follow`.
+- The home page carries schema.org JSON-LD (organization, site, app with plan prices, FAQ) built from `homeJsonLd()`.
+- `app/opengraph-image.tsx` renders the link-preview card into `out/opengraph-image` at build; `firebase.json` serves it as `image/png`.
+- **Google Search Console** (one-time, by hand): add a *Domain* property for `quark.study`, verify it with the TXT
+  record Google gives you at the DNS provider, then submit `https://quark.study/sitemap.xml`. Do the same in
+  Bing Webmaster Tools (it can import from Search Console). If you'd rather verify with a meta tag, build with
+  `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION=<token>`.

@@ -119,6 +119,7 @@ export const api = {
   ) => request<UserProfile>('/me', t, json(body)),
   /** One anonymous visit a day, only after the visitor allowed cookies (lib/attribution.ts). */
   recordVisit: (body: { visitorId: string; touch: TouchPoint }) => send<void>('/attribution/visit', {}, json(body)),
+  recordClick: (body: { touch: TouchPoint; consented: boolean }) => send<void>('/attribution/click', {}, json(body)),
   linkChild: (t: string, linkCode: string) => request<UserProfile>('/me/children', t, json({ linkCode })),
   createSubmission: (t: string, form: FormData) =>
     request<SubmissionIngestionPayload>('/submissions', t, { method: 'POST', body: form }),

@@ -7,7 +7,7 @@ const { chromium } = require('playwright');
 
 const OUT = path.join(__dirname, '..', 'public', 'icons');
 const INDIGO = '#4f46e5'; // Tailwind indigo-600, same as the navbar logo tile
-// Quark mark: three quarks joined in an orbit (same idea as the Aero kit logo), white on indigo.
+// Quark mark: three quarks joined in an orbit (same idea as the Boson kit logo), white on indigo.
 const QUARK = `
   <circle cx="12" cy="12" r="9.5"/>
   <path d="M12 6.5L16.76 14.75H7.24Z" stroke-width="1.4"/>

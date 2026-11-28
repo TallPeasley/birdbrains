@@ -55,9 +55,11 @@ secure the service.
 **How you found us.** [Draft for legal review.] When you arrive, the site notes
 the tags in the link you followed (such as "utm_source" or an invite code), the
 website that linked to us, and the first page you opened. If you choose "Allow"
-in the cookie notice, we keep this in first-party cookies for up to 90 days and
+in the cookie notice, we keep this in first-party cookies for up to 180 days and
 count one anonymous visit a day; if you choose "No thanks", nothing is stored on
-your device. When you make an account, we save where it came from with the
+your device. If the link you followed was tagged (for example a partner's or a news
+article's link to Quark), we count that arrival either way, with only the link's
+tags, the linking website and the page opened: no cookie, visitor id or IP address. When you make an account, we save where it came from with the
 account and, if you used someone's invite link, which account invited you. This
 holds no name, email or IP address, is used only to see which schools, tutors
 and posts bring people to Quark, and is never shared with advertisers. You can

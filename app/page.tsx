@@ -28,9 +28,10 @@ import {
 import { PILLARS, PILLAR_ORDER } from '@/lib/pillars';
 import type { PillarCategory } from '@/types/birdBrains';
 import { IS_LIVE } from '@/lib/api';
+import { homeJsonLd } from '@/lib/seo';
 import AccountCard from '@/components/AccountCard';
 import PillarBadge from '@/components/PillarBadge';
-import SectionIndex from '@/components/aero/SectionIndex';
+import SectionIndex from '@/components/boson/SectionIndex';
 import { useSession } from '@/lib/session';
 import { MathText } from '@/components/MathText';
 
@@ -192,8 +193,8 @@ export default function HomePage() {
       <section className="grid items-center gap-10 pt-4 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-14 lg:pt-10">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <span className="aero-badge aero-badge--accent">Your curriculum</span>
-            <span className="aero-coord">MATH K–12 LIVE · SCIENCES NEXT</span>
+            <span className="boson-badge boson-badge--accent">Your curriculum</span>
+            <span className="boson-coord">MATH K–12 LIVE · SCIENCES NEXT</span>
           </div>
           <h1 className="mt-5 max-w-2xl font-display text-4xl font-extrabold leading-[1.05] tracking-display text-slate-900 sm:text-[3.5rem]">
             See <em className="font-serif font-normal tracking-normal text-brand">why</em> an answer went wrong, not just
@@ -233,7 +234,7 @@ export default function HomePage() {
       </section>
 
       {/* ── Specs ────────────────────────────────────────────────────────── */}
-      <dl className="aero-cells m-0 grid-cols-3">
+      <dl className="boson-cells m-0 grid-cols-3">
         {SPECS.map(([figure, label]) => (
           <div key={label} className="flex flex-col justify-between gap-2 p-4 sm:p-6">
             <dd className="m-0 font-mono text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl">{figure}</dd>
@@ -248,7 +249,7 @@ export default function HomePage() {
         <ol className="mt-8 grid gap-4 md:grid-cols-3">
           {STEPS.map(({ icon: Icon, title, body }, i) => (
             <li key={title} className="card relative p-6">
-              <span className="aero-coord absolute right-5 top-5">STEP {String(i + 1).padStart(2, '0')}</span>
+              <span className="boson-coord absolute right-5 top-5">STEP {String(i + 1).padStart(2, '0')}</span>
               <span className="grid h-12 w-12 place-items-center rounded-xl bg-indigo-600 text-white shadow-[0_6px_16px_-6px_rgba(79,70,229,0.65)]">
                 <Icon className="h-6 w-6" aria-hidden />
               </span>
@@ -270,12 +271,12 @@ export default function HomePage() {
           title="The 6-Pillar Diagnostic Framework"
           sub="Every mistake is sorted into one of six kinds, because each one is fixed a different way. Shown here for math; the sciences, English and history keep the same six, described for each subject."
         />
-        <div className="aero-cells mt-8 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="boson-cells mt-8 sm:grid-cols-2 lg:grid-cols-3">
           {PILLAR_ORDER.map((p, i) => (
             <div key={p} className="p-5">
               <div className="flex items-center justify-between gap-2">
                 <PillarBadge pillar={p} />
-                <span className="aero-coord">PILLAR {String(i + 1).padStart(2, '0')}</span>
+                <span className="boson-coord">PILLAR {String(i + 1).padStart(2, '0')}</span>
               </div>
               <p className="mt-4 font-display font-bold tracking-display text-slate-900">{PILLARS[p].label}</p>
               <p className="mt-1.5 text-sm text-slate-600">
@@ -301,7 +302,7 @@ export default function HomePage() {
                 <span className="grid h-10 w-10 place-items-center rounded-lg bg-indigo-50 text-indigo-700 ring-1 ring-indigo-200">
                   <Icon className="h-5 w-5" aria-hidden />
                 </span>
-                <span className={`aero-badge ${status === 'Live' ? 'aero-badge--ok' : status === 'Grading next' ? 'aero-badge--accent' : ''}`}>{status}</span>
+                <span className={`boson-badge ${status === 'Live' ? 'boson-badge--ok' : status === 'Grading next' ? 'boson-badge--accent' : ''}`}>{status}</span>
               </div>
               <h3 className="mt-4 font-display text-lg font-bold tracking-display text-slate-900">{name}</h3>
               <p className="mt-1.5 text-sm text-slate-600">{body}</p>
@@ -343,7 +344,7 @@ export default function HomePage() {
           title="Works with your school's systems"
           sub="Teachers bring in the work students already hand in, instead of collecting photos twice. Canvas and Brightspace come with Premium; Google Classroom and class reports with Max."
         />
-        <div className="aero-cells mt-8 md:grid-cols-3">
+        <div className="boson-cells mt-8 md:grid-cols-3">
           {INTEGRATIONS.map(({ name, status, body }) => (
             <div key={name} className="p-5 sm:p-6">
               <div className="flex items-center justify-between gap-2">
@@ -351,7 +352,7 @@ export default function HomePage() {
                   <Plug className="h-4 w-4 text-indigo-600" aria-hidden />
                   {name}
                 </span>
-                <span className={`aero-badge ${status === 'Beta' ? 'aero-badge--accent' : ''}`}>{status}</span>
+                <span className={`boson-badge ${status === 'Beta' ? 'boson-badge--accent' : ''}`}>{status}</span>
               </div>
               <p className="mt-3 text-sm leading-relaxed text-slate-600">{body}</p>
             </div>
@@ -422,6 +423,8 @@ export default function HomePage() {
       </section>
 
       {/* ── FAQ ──────────────────────────────────────────────────────────── */}
+      {/* schema.org data (organization, app, plans, these questions) for search engines; built into the static HTML. */}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(homeJsonLd(FAQ)).replace(/</g, '\\u003c') }} />
       <section aria-labelledby="faq-heading">
         <SectionHeading id="faq-heading" n={9} title="Questions" />
         <div className="mt-6 divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white">
@@ -609,7 +612,7 @@ function DiagnosisPreview() {
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
     >
-      <div className="aero-blueprint absolute -inset-3 rounded-2xl border border-line sm:-inset-5" aria-hidden />
+      <div className="boson-blueprint absolute -inset-3 rounded-2xl border border-line sm:-inset-5" aria-hidden />
       <div className="relative rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_24px_48px_-24px_rgba(15,23,42,0.35)] sm:p-6">
         <div role="tablist" aria-label="Subject" className="-mx-1 flex flex-wrap gap-1">
           {PREVIEW_SAMPLES.map((s, i) => (
@@ -659,11 +662,11 @@ function PreviewPanel({ sample, index, active }: { sample: PreviewSample; index:
           {sample.subject} · {sample.topic}
         </span>
         {sample.live ? (
-          <span className="aero-badge aero-badge--warn">
+          <span className="boson-badge boson-badge--warn">
             {gaps} gap · {slips} slip
           </span>
         ) : (
-          <span className="aero-badge">Coming soon</span>
+          <span className="boson-badge">Coming soon</span>
         )}
       </div>
       <p className="mt-2 text-sm font-medium text-slate-800">{sample.question}</p>
