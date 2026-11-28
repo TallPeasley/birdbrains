@@ -1,5 +1,8 @@
 import Link from 'next/link';
 
+// Next already marks the 404 page noindex.
+export const metadata = { title: 'Page not found · Quark', alternates: { canonical: null } };
+
 export default function NotFound() {
   return (
     <div className="py-12">

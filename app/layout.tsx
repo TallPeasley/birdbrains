@@ -10,15 +10,16 @@ import TesterBar from '@/components/TesterBar';
 import CookieConsent from '@/components/CookieConsent';
 import AeroFooter from '@/components/aero/AeroFooter';
 
-const DESCRIPTION =
-  'Step-by-step mistake diagnostics on six pillars and three-stage practice worksheets for students, parents and teachers. Pick your curriculum and grade: math is graded from kindergarten to Grade 12, with sciences, English and history on the way.';
+import { SITE_DESCRIPTION as DESCRIPTION, SITE_URL } from '@/lib/seo';
+
+const TITLE = 'Quark by Aero · See why a math answer went wrong, K–12';
 
 export const metadata: Metadata = {
   // Main address (custom domain on boson-quark). The same build is also served at boson-quark.web.app and
   // birdbrain-514606.web.app, and quark.boson.systems redirects here; canonical links send search engines here.
-  metadataBase: new URL('https://quark.study'),
+  metadataBase: new URL(SITE_URL),
   alternates: { canonical: '/' },
-  title: 'Quark by Aero',
+  title: TITLE,
   description: DESCRIPTION,
   applicationName: 'Quark',
   // Installed-app look on iPhone/iPad ("Add to Home Screen"); app/manifest.ts covers Android and desktop.
@@ -34,11 +35,16 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     siteName: 'Quark by Aero',
-    title: 'Quark by Aero',
+    title: TITLE,
+    locale: 'en_CA',
     description: DESCRIPTION,
     url: '/',
   },
   twitter: { card: 'summary_large_image' },
+  // Search Console: set NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION at build time (not needed if the domain is verified by DNS).
+  ...(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
+    ? { verification: { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION } }
+    : {}),
 };
 
 export const viewport: Viewport = {

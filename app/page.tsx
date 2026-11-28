@@ -28,6 +28,7 @@ import {
 import { PILLARS, PILLAR_ORDER } from '@/lib/pillars';
 import type { PillarCategory } from '@/types/birdBrains';
 import { IS_LIVE } from '@/lib/api';
+import { homeJsonLd } from '@/lib/seo';
 import AccountCard from '@/components/AccountCard';
 import PillarBadge from '@/components/PillarBadge';
 import SectionIndex from '@/components/aero/SectionIndex';
@@ -422,6 +423,8 @@ export default function HomePage() {
       </section>
 
       {/* ── FAQ ──────────────────────────────────────────────────────────── */}
+      {/* schema.org data (organization, app, plans, these questions) for search engines; built into the static HTML. */}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(homeJsonLd(FAQ)).replace(/</g, '\\u003c') }} />
       <section aria-labelledby="faq-heading">
         <SectionHeading id="faq-heading" n={9} title="Questions" />
         <div className="mt-6 divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white">
