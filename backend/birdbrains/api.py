@@ -220,8 +220,10 @@ def deps_from_env() -> Deps:
         from .billing import StripeBilling
 
         # STRIPE_PRICE_ID is Premium (it was the Pro price); STRIPE_MAX_PRICE_ID is Max.
+        # STRIPE_AUTOMATIC_TAX=1 adds tax at checkout (Stripe Tax must be set up first).
         billing = StripeBilling(env("STRIPE_SECRET_KEY"), env("STRIPE_WEBHOOK_SECRET"), env("STRIPE_PRICE_ID"),
-                                env("STRIPE_PORTAL_CONFIGURATION") or None, env("STRIPE_MAX_PRICE_ID") or None)
+                                env("STRIPE_PORTAL_CONFIGURATION") or None, env("STRIPE_MAX_PRICE_ID") or None,
+                                automatic_tax=env("STRIPE_AUTOMATIC_TAX") == "1")
     if env("BIRDBRAINS_CLASSROOM") == "demo":
         if on_cloud_run:
             raise RuntimeError("The demo Classroom is not allowed on Cloud Run")
