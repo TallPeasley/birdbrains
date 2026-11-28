@@ -34,6 +34,7 @@ import {
   UploadsLeftMeter,
 } from '@/components/PlanUsageBanner';
 import { api, ApiError } from '@/lib/api';
+import { preparePhoto } from '@/lib/photoPrep';
 import { demoPersonas, gradingOutput, worksheet as demoWorksheet } from '@/lib/mockData';
 import { useSession } from '@/lib/session';
 import { hasFeature } from '@/lib/plans';
@@ -81,6 +82,7 @@ export default function StudentDashboard() {
   const [adding, setAdding] = useState<{ busy: boolean; error: string }>({ busy: false, error: '' });
   const [quirkRows, setQuirkRows] = useState<PillarTally[] | null>(null);
   const addInput = useRef<HTMLInputElement>(null);
+  const addCamera = useRef<HTMLInputElement>(null);
   const [panel, setPanel] = useState<Panel>('hub');
   // Slides and textbook uploads (POST /submissions/batch), shown in the history panel.
   const [batches, setBatches] = useState<ApiBatch[]>([]);
@@ -234,11 +236,14 @@ export default function StudentDashboard() {
   };
 
   const addPhotos = async (list: FileList | null) => {
-    const files = Array.from(list ?? []);
+    const picked = Array.from(list ?? []);
     if (addInput.current) addInput.current.value = '';
-    if (!files.length) return;
+    if (addCamera.current) addCamera.current.value = '';
+    if (!picked.length) return;
     setAdding({ busy: true, error: '' });
     try {
+      // HEIC becomes JPEG and oversized camera shots are shrunk, so the API can read them.
+      const files = await Promise.all(picked.map((f) => preparePhoto(f)));
       const token = await getToken();
       const out = await api.addPhotos(token, grading.submissionId, files);
       if (out.grading) setSelectedId(out.grading.gradingId);
@@ -332,6 +337,22 @@ export default function StudentDashboard() {
             className="hidden"
             onChange={(e) => addPhotos(e.target.files)}
           />
+          {/* Phones and tablets: open the rear camera straight away. */}
+          <input
+            ref={addCamera}
+            type="file"
+            accept="image/*"
+            capture="environment"
+            className="hidden"
+            onChange={(e) => addPhotos(e.target.files)}
+          />
+          <button
+            onClick={() => addCamera.current?.click()}
+            disabled={adding.busy}
+            className="btn btn-sm btn-primary hidden [@media(pointer:coarse)]:inline-flex"
+          >
+            <Camera className="h-4 w-4" aria-hidden /> Take photo
+          </button>
           <button onClick={() => addInput.current?.click()} disabled={adding.busy} className="btn btn-sm btn-secondary">
             <Camera className={`h-4 w-4 ${adding.busy ? 'animate-pulse' : ''}`} aria-hidden />
             {adding.busy ? 'Reading all photos… (about a minute)' : 'Add photos of this page'}
