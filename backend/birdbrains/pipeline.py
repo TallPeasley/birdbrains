@@ -59,7 +59,7 @@ VERTEX_LOCATION = os.environ.get("BIRDBRAINS_VERTEX_LOCATION", "northamerica-nor
 STAGE1_MODEL = os.environ.get("BIRDBRAINS_STAGE1_MODEL", "gemini-3.5-flash")
 STAGE2_MODEL = os.environ.get("BIRDBRAINS_STAGE2_MODEL", "gemini-3.5-flash")
 # Free plan: transcription and six-pillar error codes with minimal thinking and no mood
-# analysis. Pro thinks more. Levels: MINIMAL, LOW, MEDIUM, HIGH (Gemini 3); on a 2.5
+# analysis. Premium and Max think more. Levels: MINIMAL, LOW, MEDIUM, HIGH (Gemini 3); on a 2.5
 # model they map to a thinking budget.
 STAGE2_FREE_MODEL = os.environ.get("BIRDBRAINS_STAGE2_FREE_MODEL", "gemini-3.5-flash")
 STAGE1_THINKING = os.environ.get("BIRDBRAINS_STAGE1_THINKING", "MINIMAL")
@@ -411,7 +411,7 @@ class PipelineEngine(Protocol):
     def run_stage1(self, ctx: SubmissionContext, images: Sequence[ImageRef],
                    meter: Optional[Meter] = None) -> Stage1TranscriptionOutput: ...
 
-    def run_stage2(self, ctx: SubmissionContext, stage1: Stage1TranscriptionOutput, plan: str = "pro",
+    def run_stage2(self, ctx: SubmissionContext, stage1: Stage1TranscriptionOutput, plan: str = "premium",
                    meter: Optional[Meter] = None) -> Stage2GradingAndAffectOutput: ...
 
 
@@ -445,7 +445,7 @@ def course_line(ctx: SubmissionContext) -> str:
     return f"Course: {info.id} ({info.name})\n{curricula.course_context_text(info.id, ctx.unit_topic)}\n"
 
 
-def stage2_question_prompt(ctx: SubmissionContext, question: Stage1QuestionTranscription, plan: str = "pro") -> str:
+def stage2_question_prompt(ctx: SubmissionContext, question: Stage1QuestionTranscription, plan: str = "premium") -> str:
     """Prompt for grading ONE isolated question from Stage 1."""
     return (FREE_MODE_NOTE + "\n" if plan == "free" else "") + (
         course_line(ctx)
@@ -460,7 +460,7 @@ def stage2_question_prompt(ctx: SubmissionContext, question: Stage1QuestionTrans
     )
 
 
-def stage2_prompt(ctx: SubmissionContext, stage1: Stage1TranscriptionOutput, plan: str = "pro") -> str:
+def stage2_prompt(ctx: SubmissionContext, stage1: Stage1TranscriptionOutput, plan: str = "premium") -> str:
     """Per-question Stage 2 prompt view (used by tests and privacy audits)."""
     questions = stage1.resolved_questions()
     if len(questions) == 1:
@@ -832,7 +832,7 @@ class GeminiPipeline:
         return out
 
     @mlflow.trace(name="stage2_diagnostic_reasoning", span_type="LLM")
-    def run_stage2(self, ctx: SubmissionContext, stage1: Stage1TranscriptionOutput, plan: str = "pro",
+    def run_stage2(self, ctx: SubmissionContext, stage1: Stage1TranscriptionOutput, plan: str = "premium",
                    meter: Optional[Meter] = None) -> Stage2GradingAndAffectOutput:
         free = plan == "free"
         model = STAGE2_FREE_MODEL if free else STAGE2_MODEL

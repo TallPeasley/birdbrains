@@ -3,7 +3,7 @@
 import { attributionForSignup } from '@/lib/attribution';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { api, ApiError, IS_LIVE } from '@/lib/api';
-import type { GradeCourse, UserProfile } from '@/types/birdBrains';
+import type { GradeCourse, PlanTier, UserProfile } from '@/types/birdBrains';
 
 /**
  * Sign-in state.
@@ -54,7 +54,7 @@ interface SessionValue {
   createProfile: (profile: NewProfile) => Promise<void>;
   linkChild: (code: string) => Promise<void>;
   /** Testing accounts: switch view and plan without signing out. */
-  setTesterView: (change: { role?: 'student' | 'parent' | 'teacher'; plan?: 'free' | 'pro' }) => Promise<void>;
+  setTesterView: (change: { role?: 'student' | 'parent' | 'teacher'; plan?: PlanTier }) => Promise<void>;
   signOut: () => Promise<void>;
   /** Fetch the profile again (e.g. after Stripe Checkout changes the plan). */
   refreshProfile: () => Promise<void>;

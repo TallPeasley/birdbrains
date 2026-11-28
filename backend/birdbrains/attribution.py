@@ -112,7 +112,7 @@ def summary(users: list[dict], visits: list[dict], days: int, now: Optional[date
     for u in users:
         t = first(u)
         ch = channel(t)
-        paid = u.get("plan") == "pro" or bool(u.get("stripeCustomerId"))
+        paid = u.get("plan") in ("pro", "premium", "max") or bool(u.get("stripeCustomerId"))
         ch_signups[ch] += 1
         ch_paid[ch] += paid
         last = (u.get("attribution") or {}).get("last")
@@ -143,7 +143,7 @@ def summary(users: list[dict], visits: list[dict], days: int, now: Optional[date
         code = (first(u) or {}).get("ref") or ((u.get("attribution") or {}).get("last") or {}).get("ref")
         if code:
             referral_codes[code] += 1
-            referral_paid[code] += u.get("plan") == "pro" or bool(u.get("stripeCustomerId"))
+            referral_paid[code] += u.get("plan") in ("pro", "premium", "max") or bool(u.get("stripeCustomerId"))
 
     series = []
     d0 = datetime.fromisoformat(start)
@@ -183,7 +183,7 @@ def summary(users: list[dict], visits: list[dict], days: int, now: Optional[date
             {"at": u.get("createdAt"), "role": u.get("role"), "course": u.get("course"),
              "channel": channel(first(u)), "source": source_label(first(u)),
              "campaign": (first(u) or {}).get("campaign"),
-             "paid": u.get("plan") == "pro" or bool(u.get("stripeCustomerId"))}
+             "paid": u.get("plan") in ("pro", "premium", "max") or bool(u.get("stripeCustomerId"))}
             for u in recent
         ],
         "notes": [

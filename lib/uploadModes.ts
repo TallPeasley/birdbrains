@@ -7,10 +7,18 @@
 // Photos go to POST /submissions; slides and textbook pages to POST /submissions/batch.
 // A batch is limited to 30 MB in all (Cloud Run caps a request at 32 MiB).
 import type { UploadMode } from '@/types/birdBrains';
+import type { Feature } from '@/lib/plans';
 
 export type { UploadMode };
 
 export const UPLOAD_MODE_ORDER: UploadMode[] = ['WORKSHEET_PHOTO', 'SLIDES_DECK', 'TEXTBOOK_ASSIST'];
+
+/** The plan feature each mode needs: photos are Free, slides Premium, textbook pages Max. */
+export const UPLOAD_MODE_FEATURE: Record<UploadMode, Feature> = {
+  WORKSHEET_PHOTO: 'photo_upload',
+  SLIDES_DECK: 'slides_upload',
+  TEXTBOOK_ASSIST: 'textbook_assist',
+};
 
 export interface UploadModeConfig {
   /** Card and window title. */

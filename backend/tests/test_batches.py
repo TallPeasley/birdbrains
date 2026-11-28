@@ -61,6 +61,13 @@ def test_pptx_parts_has_text_and_pictures():
 
 
 # ------------------------------------------------------------------ routes
+@pytest.fixture
+def family(family, client):
+    """The usual family, with the student on Max: slides are Premium, textbook pages Max."""
+    client.post("/internal/users/alex/plan", json={"plan": "max"}, headers={"X-Batch-Token": "s3cret"})
+    return family
+
+
 def test_slides_batch_end_to_end(client, family):
     sid = family["studentId"]
     files = [("files", ("lesson.pptx", deck("Linear equations"), "application/octet-stream")),
@@ -185,15 +192,18 @@ def test_only_the_student_and_linked_parent_can_see_a_batch(client, family):
     assert send(client, family["studentId"], uid="stranger").status_code == 404
 
 
-def test_a_batch_counts_as_one_free_upload(client, family, deps):
-    deps.free_monthly_limit = 2
+def test_batches_need_the_right_plan(client, family, deps):
     sid = family["studentId"]
-    assert upload(client, sid).status_code == 201  # one photo upload
-    r = send(client, sid, files=[("files", (f"{i}.pdf", PDF, "application/pdf")) for i in range(3)])
-    assert r.status_code == 201  # three files, one upload
-    assert client.get(f"/students/{sid}/usage", headers=auth("alex")).json()["usedThisMonth"] == 2
-    r = send(client, sid)
-    assert r.status_code == 402 and r.json()["code"] == 402
+    token = {"X-Batch-Token": "s3cret"}
+    client.post("/internal/users/alex/plan", json={"plan": "free"}, headers=token)
+    assert send(client, sid).json()["detail"] == "PREMIUM_ONLY"
+    assert send(client, sid, mode="TEXTBOOK_ASSIST").json()["detail"] == "MAX_ONLY"
+    client.post("/internal/users/alex/plan", json={"plan": "premium"}, headers=token)
+    assert send(client, sid).status_code == 201  # slides: Premium
+    assert send(client, sid, mode="TEXTBOOK_ASSIST").json()["detail"] == "MAX_ONLY"
+    client.post("/internal/users/jordan/plan", json={"plan": "max"}, headers=token)  # a Max parent covers it
+    assert send(client, sid, mode="TEXTBOOK_ASSIST").status_code == 201
+    assert client.get(f"/students/{sid}/usage", headers=auth("alex")).json()["usedThisMonth"] == 2  # one upload each
 
 
 def test_images_are_scrubbed_before_storage(client, family, deps):

@@ -5,6 +5,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { FlaskConical, GraduationCap, Loader2, School, Users } from 'lucide-react';
 import { useSession } from '@/lib/session';
 import type { PlanTier } from '@/types/birdBrains';
+import { PLANS, PLAN_NAMES, normalizePlan } from '@/lib/plans';
 
 type ViewRole = 'student' | 'parent' | 'teacher';
 
@@ -13,14 +14,13 @@ const ROLES: { value: ViewRole; label: string; icon: typeof Users }[] = [
   { value: 'parent', label: 'Parent', icon: Users },
   { value: 'teacher', label: 'Teacher', icon: School },
 ];
-const PLANS: PlanTier[] = ['free', 'pro'];
 
 /** Pages that belong to one role: switching view from one of these goes to the new role's dashboard. */
 const ROLE_PAGES = ['/student', '/parent', '/teacher'];
 
 /**
  * Testing accounts only: a strip under the header to switch view (student, parent,
- * teacher) and plan (Free, Pro) on the fly. All views show the tester's own uploads.
+ * teacher) and plan (Free, Premium, Max) on the fly. All views show the tester's own uploads.
  * Nobody else sees it, and the API refuses the switch for anyone who is not a tester.
  */
 export default function TesterBar() {
@@ -31,7 +31,7 @@ export default function TesterBar() {
   const [error, setError] = useState('');
 
   if (!profile?.tester) return null;
-  const plan: PlanTier = profile.plan ?? 'pro';
+  const plan: PlanTier = normalizePlan(profile.plan ?? 'max');
 
   const run = async (key: string, change: { role?: ViewRole; plan?: PlanTier }) => {
     setBusy(key);
@@ -87,7 +87,7 @@ export default function TesterBar() {
               className={seg(plan === p)}
             >
               {busy === p && <Loader2 className="h-3 w-3 animate-spin" aria-hidden />}
-              {p === 'pro' ? 'Pro' : 'Free'}
+              {PLAN_NAMES[p]}
             </button>
           ))}
         </div>

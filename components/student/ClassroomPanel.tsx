@@ -6,6 +6,7 @@ import ClassroomBetaSignup from '@/components/ClassroomBetaSignup';
 import { api, ApiError } from '@/lib/api';
 import { useRole } from '@/lib/roleContext';
 import { useSession } from '@/lib/session';
+import { hasFeature } from '@/lib/plans';
 import type { ClassroomBetaStatus, ClassroomCourse, ClassroomStudentWork, PlanTier } from '@/types/birdBrains';
 
 interface Status {
@@ -30,7 +31,7 @@ const STATE_LABEL: Record<string, string> = {
 };
 
 /**
- * Google Classroom for students (beta, Pro). Once connected, each assignment shows the
+ * Google Classroom for students (beta, Max). Once connected, each assignment shows the
  * teacher's grade and what the teacher asked for, and has its own upload: the test is
  * then graded for learning with the teacher's instructions and rubric in mind.
  */
@@ -122,7 +123,7 @@ export default function ClassroomPanel() {
   };
 
   let body: React.ReactNode;
-  if (status.plan !== 'pro') return null; // Pro only; Free students don't see the beta at all
+  if (!hasFeature(status.plan, 'google_classroom')) return null; // Max only; other plans don't see the beta
   if (status.beta !== 'approved') {
     body = (
       <ClassroomBetaSignup

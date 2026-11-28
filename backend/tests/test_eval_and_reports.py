@@ -211,8 +211,8 @@ def test_student_progress_report(client, family):
     assert rep["errorCodes"] == [{"code": "PRC_SIGN_OR_FACTOR_DROPPED", "name": "Sign or Factor Dropped", "pillar": "PRC",
                                   "count": 2, "students": 1, "lastSeen": rep["lastUploadAt"]}]
     assert rep["recurringCodes"] == ["PRC_SIGN_OR_FACTOR_DROPPED"]
-    assert [p["rootErrors"] for p in rep["timeline"]] == [1, 1] and rep["timeline"][0]["valence"] is None  # Free: no mood
-    assert rep["masteryByStrand"] == [{"strandName": "Quadratic Relations", "mastery": 0.8}]
+    # Free: the error history, but mastery charts (and mood) are Premium
+    assert rep["timeline"] == [] and rep["masteryByStrand"] == [] and rep["averageMastery"] is None
     assert {p["pillar"]: p["percentageOfTotalErrors"] for p in rep["pillarErrorDistribution"]}["PRC"] == 100
     assert client.get(f"/students/{sid}/progress", headers=auth("stranger")).status_code == 404
 
@@ -220,14 +220,15 @@ def test_student_progress_report(client, family):
     sub = upload(client, sid).json()
     client.post(f"/submissions/{sub['submissionId']}/process", headers=auth("alex"))
     pro = client.get(f"/students/{sid}/progress", headers=auth("alex")).json()
-    assert pro["plan"] == "pro" and pro["timeline"][-1]["valence"] is not None
+    assert pro["plan"] == "premium" and pro["timeline"][-1]["valence"] is not None
+    assert [p["rootErrors"] for p in pro["timeline"]] == [1, 1, 1] and pro["masteryByStrand"]
 
 
 def test_teacher_class_report(client, family, deps):
     client.post("/me", json={"role": "teacher", "name": "Ms. Rivera"}, headers=auth("rivera"))
     assert client.get("/teacher/report", headers=auth("jordan")).status_code == 403
-    assert client.get("/teacher/report", headers=auth("rivera")).json()["detail"] == "PRO_ONLY"
-    client.post("/internal/users/rivera/plan", json={"plan": "pro"}, headers=TOKEN)
+    assert client.get("/teacher/report", headers=auth("rivera")).json()["detail"] == "MAX_ONLY"
+    client.post("/internal/users/rivera/plan", json={"plan": "max"}, headers=TOKEN)
     assert client.get("/teacher/report", headers=auth("rivera")).json()["students"] == []
 
     deps.classroom = FakeClassroom()
@@ -248,7 +249,7 @@ def test_teacher_class_report(client, family, deps):
     assert rep["errorCodes"][0]["code"] == "PRC_SIGN_OR_FACTOR_DROPPED" and rep["errorCodes"][0]["students"] == 1
     assert client.get("/teacher/report?googleCourseId=other", headers=auth("rivera")).json()["students"] == []
     one = client.get(f"/students/{ana['studentId']}/progress", headers=auth("rivera")).json()
-    assert one["plan"] == "pro" and one["timeline"][0]["valence"] is not None
+    assert one["plan"] == "max" and one["timeline"][0]["valence"] is not None
 
 
 # ---------------------------------------------------------------- privacy audit
@@ -300,7 +301,7 @@ def test_internal_stats_has_numbers_but_no_names_or_ids(client, family, deps):
     assert s["uploads"] == 2 and s["uploadsByStatus"] == {"GRADED": 1, "UPLOADED": 1}
     assert s["activeStudents"] == 1 and s["activeStudentsByPlan"] == {"free": 1} and s["freeStudentsAtCap"] == 0
     assert s["graded"] == 1 and s["gradedByPlan"] == {"free": 1} and s["gradedWithNoErrors"] == 0
-    assert s["topErrorCodes"] == [{"code": "PRC_SIGN_OR_FACTOR_DROPPED", "count": 1}] and s["worksheets"] == {"PRO_ONLY": 1}
+    assert s["topErrorCodes"] == [{"code": "PRC_SIGN_OR_FACTOR_DROPPED", "count": 1}] and s["worksheets"] == {"QUEUED": 1}
     text = json.dumps(s)
     for private in ("Alex", "Mercer", "Jordan", sid, sub["submissionId"]):
         assert private not in text

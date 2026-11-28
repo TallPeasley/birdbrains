@@ -30,7 +30,10 @@ import { useSession } from '@/lib/session';
 import PhoneQrPanel from '@/components/PhoneQrPanel';
 import BatchResult, { demoBatch } from '@/components/student/BatchResult';
 import { MathText } from '@/components/MathText';
-import { acceptsFile, UPLOAD_MODE_ORDER, UPLOAD_MODES, type UploadMode } from '@/lib/uploadModes';
+import { acceptsFile, UPLOAD_MODE_FEATURE, UPLOAD_MODE_ORDER, UPLOAD_MODES, type UploadMode } from '@/lib/uploadModes';
+import { hasFeature } from '@/lib/plans';
+import { useStudentPlan } from '@/lib/useStudentPlan';
+import { PlanBadge as FeatureBadge, UpgradePrompt } from '@/components/billing/PlanGate';
 import type {
   ApiBatch,
   ApiPhoneUpload,
@@ -99,6 +102,8 @@ export default function CaptureModal({ initialMode }: { initialMode?: UploadMode
   const cfg = UPLOAD_MODES[mode];
   const photoMode = mode === 'WORKSHEET_PHOTO';
   const { live, profile, activeStudentId, getToken, bumpData } = useSession();
+  const studentPlan = useStudentPlan();
+  const modeLocked = !hasFeature(studentPlan, UPLOAD_MODE_FEATURE[mode]);
   const [problem, setProblem] = useState<ProblemState | null>(null);
   const runId = useRef(0);
   // Demo uploads use the sample student; live uploads use the signed-in student (never shown).
@@ -243,6 +248,7 @@ export default function CaptureModal({ initialMode }: { initialMode?: UploadMode
     targetStudentId !== '' &&
     stage === 'IDLE' &&
     modeAvailable &&
+    !modeLocked &&
     (photoMode || unitTopic.trim() !== '');
 
   const failedCount = files.filter((f) => f.error || (f.quality && !f.quality.passed)).length;
@@ -619,7 +625,12 @@ export default function CaptureModal({ initialMode }: { initialMode?: UploadMode
                     mode === m ? 'bg-white font-semibold text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
-                  {UPLOAD_MODES[m].tab}
+                  <span className="inline-flex items-center gap-1">
+                    {UPLOAD_MODES[m].tab}
+                    {!hasFeature(studentPlan, UPLOAD_MODE_FEATURE[m]) && (
+                      <FeatureBadge feature={UPLOAD_MODE_FEATURE[m]} className="hidden sm:inline-flex" />
+                    )}
+                  </span>
                 </button>
               ))}
             </div>
@@ -649,6 +660,8 @@ export default function CaptureModal({ initialMode }: { initialMode?: UploadMode
               onRetry={live && batch?.status === 'FAILED' && (batch.failureCode ?? 900) >= 500 ? () => void retryBatch() : undefined}
               onClose={close}
             />
+          ) : stage === 'IDLE' && modeLocked ? (
+            <UpgradePrompt feature={UPLOAD_MODE_FEATURE[mode]} />
           ) : stage === 'IDLE' ? (
             <>
               {!photoMode && (
@@ -793,6 +806,8 @@ export default function CaptureModal({ initialMode }: { initialMode?: UploadMode
                   : 'Sign in on the home page before uploading.'
                 : !modeAvailable
                   ? 'Coming soon on your account.'
+                  : modeLocked
+                    ? 'Upgrade to use this upload type.'
                   : files.length === 0
                     ? photoMode
                       ? 'Add at least one photo.'

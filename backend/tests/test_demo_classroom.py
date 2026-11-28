@@ -8,7 +8,7 @@ TOKEN = {"X-Batch-Token": "s3cret"}
 def test_demo_classroom_end_to_end(client, deps):
     deps.classroom = DemoClassroom("http://localhost:8080")
     client.post("/me", json={"role": "teacher", "name": "Test Teacher"}, headers=auth("rivera"))
-    client.post("/internal/users/rivera/plan", json={"plan": "pro"}, headers=TOKEN)
+    client.post("/internal/users/rivera/plan", json={"plan": "max"}, headers=TOKEN)
     client.post("/classroom/beta", json={"googleEmail": "rivera@school.test"}, headers=auth("rivera"))
     client.post("/internal/classroom-beta", json={"uid": "rivera", "status": "approved"}, headers=TOKEN)
     url = client.post("/classroom/connect", headers=auth("rivera")).json()["url"]

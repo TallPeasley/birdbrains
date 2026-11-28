@@ -10,6 +10,7 @@ import PillarErrorChart from '@/components/parent/PillarErrorChart';
 import { LoadError, Loading, NoWorkNotice, useDashboardGate } from '@/components/DashboardStates';
 import {
   DEMO_FREE_USAGE,
+  DEMO_MAX_USAGE,
   DEMO_PRO_USAGE,
   LockedProCard,
   UploadsLeftMeter,
@@ -17,6 +18,8 @@ import {
 import { api, ApiError } from '@/lib/api';
 import { parentSummary as demoSummary } from '@/lib/mockData';
 import { useSession } from '@/lib/session';
+import { hasFeature } from '@/lib/plans';
+import { UpgradePrompt } from '@/components/billing/PlanGate';
 import type { ApiUsage, ParentProjectionSummary, PlanTier } from '@/types/birdBrains';
 import { MathText } from '@/components/MathText';
 import { courseGradeLabel, courseSubjectLabel } from '@/lib/curricula';
@@ -141,7 +144,13 @@ function ChildPicker({
 
 /** The sample parent (Jordan) on the How it works page: pure mock data, no session or API calls. */
 export function ParentDemo({ plan }: { plan: PlanTier }) {
-  return <View s={demoSummary} usage={plan === 'free' ? DEMO_FREE_USAGE : DEMO_PRO_USAGE} sample />;
+  return (
+    <View
+      s={demoSummary}
+      usage={plan === 'free' ? DEMO_FREE_USAGE : plan === 'max' ? DEMO_MAX_USAGE : DEMO_PRO_USAGE}
+      sample
+    />
+  );
 }
 
 function ParentUploadButton() {
@@ -154,7 +163,8 @@ function ParentUploadButton() {
 }
 
 function View({ s, usage, sample = false }: { s: ParentProjectionSummary; usage: ApiUsage | null; sample?: boolean }) {
-  const isFree = usage?.plan === 'free';
+  // Demo and sample views without usage show everything.
+  const plan = usage?.plan ?? 'max';
   return (
     <div className="space-y-6">
       <header className="flex flex-wrap items-end justify-between gap-3">
@@ -172,17 +182,17 @@ function View({ s, usage, sample = false }: { s: ParentProjectionSummary; usage:
 
       {usage && <UploadsLeftMeter usage={usage} compact />}
 
-      {isFree ? (
+      {!hasFeature(plan, 'parent_friction_alerts') ? (
         <LockedProCard
           title="Frustration & anxiety signals"
-          description="Pro detects moments where the work got frustrating or rushed and suggests concrete ways to help at home."
+          description="Premium detects moments where the work got frustrating or rushed and suggests concrete ways to help at home."
         />
       ) : (
         <FrictionAlerts alerts={s.cognitiveFrictionAlerts} />
       )}
       <MasteryChart strands={s.strandMasteries} />
       <div className="grid gap-6 lg:grid-cols-2">
-        <EqaoForecast summary={s} />
+        {hasFeature(plan, 'mastery_forecast') ? <EqaoForecast summary={s} /> : <UpgradePrompt feature="mastery_forecast" />}
         <PillarErrorChart data={s.pillarErrorDistribution} />
       </div>
     </div>

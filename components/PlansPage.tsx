@@ -1,75 +1,80 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import Link from 'next/link';
-import {
-  ArrowLeft,
-  Check,
-  Loader2,
-  Minus,
-  Sparkles,
-} from 'lucide-react';
+import { ArrowLeft, Check, Loader2, Minus } from 'lucide-react';
 import { api } from '@/lib/api';
 import { useRole } from '@/lib/roleContext';
 import { useSession } from '@/lib/session';
 import {
   DEMO_FREE_USAGE,
+  DEMO_MAX_USAGE,
   DEMO_PRO_USAGE,
   PlanBadge,
   UploadsLeftMeter,
 } from '@/components/PlanUsageBanner';
 import type { ApiUsage, PlanTier } from '@/types/birdBrains';
+import {
+  FEATURES,
+  PLANS,
+  PLAN_NAMES,
+  PLAN_TAGLINES,
+  hasFeature,
+  normalizePlan,
+  planRank,
+  type FeatureCategory,
+} from '@/lib/plans';
 import { formatPrice, ManageBillingButton, UpgradeButton, UpgradeReturnNotice, useBillingPrice } from '@/components/billing/Billing';
 
-const COMPARISON_ROWS: {
-  feature: string;
-  detail: string;
-  free: string | boolean;
-  pro: string | boolean;
-}[] = [
-  {
-    feature: 'Monthly work uploads',
-    detail: 'Handwritten pages checked per student each calendar month.',
-    free: '10 per month',
-    pro: 'Unlimited',
-  },
-  {
-    feature: 'Step-by-step check that finds the exact line with the mistake',
-    detail: 'Checks each line on its own so an early slip does not cost marks twice.',
-    free: true,
-    pro: true,
-  },
-  {
-    feature: '6-pillar breakdown & 48 error codes',
-    detail: 'Conceptual, Procedural, Calculation, and Communication scores with feedback.',
-    free: true,
-    pro: true,
-  },
-  {
-    feature: 'Mastery chart, achievement forecast & error distribution',
-    detail: 'Strand trends over time and provincial level forecast on the parent view.',
-    free: true,
-    pro: true,
-  },
-  {
-    feature: 'Mood & cognitive friction insights',
-    detail: 'Detects frustration or rushing on tough problems and gives parents tips to try at home.',
-    free: false,
-    pro: true,
-  },
-  {
-    feature: 'Adaptive scaffolding mode',
-    detail: 'Adjusts practice between standard fade, speed bumps, and extra support when frustration is high.',
-    free: false,
-    pro: true,
-  },
-  {
-    feature: 'Nightly 3-stage practice worksheets',
-    detail: 'Overnight worksheet built from the exact mistake: Diagnostic Mirror, Faded Scaffolding, and Independent Transfer.',
-    free: false,
-    pro: true,
-  },
+const CATEGORIES: FeatureCategory[] = [
+  'Uploads & Ingestion',
+  'AI Diagnostics',
+  'Affect & Scaffolding',
+  'Worksheets & Practice',
+  'Parent & School',
 ];
+
+const SUMMARY: Record<PlanTier, string> = {
+  free: 'Step-by-step diagnosis, error codes and practice worksheets for every student and parent.',
+  premium: 'Everything in Free with no upload cap, deeper diagnosis, mood-aware practice and mastery forecasts.',
+  max: 'Everything in Premium, plus textbook help, Google Classroom sync and whole-class reports.',
+};
+
+const CARD_STYLE: Record<PlanTier, string> = {
+  free: '',
+  premium: 'border-indigo-300 bg-gradient-to-b from-indigo-50/50 via-white to-white ring-1 ring-indigo-200',
+  max: 'border-violet-300 bg-gradient-to-b from-violet-50/50 via-white to-white ring-1 ring-violet-200',
+};
+
+const CHECK_COLOR: Record<PlanTier, string> = {
+  free: 'text-emerald-600',
+  premium: 'text-indigo-600',
+  max: 'text-violet-600',
+};
+
+/** The few features each card calls out (the table below lists all of them). */
+const HIGHLIGHTS: Record<PlanTier, string[]> = {
+  free: [
+    '10 uploads per student each month',
+    'Handwriting read into clean math, with the exact line of each mistake',
+    'Error codes across Conceptual, Procedural, Factual and Test-taking',
+    '3-stage practice worksheets online, nightly and as PDFs',
+    'Parent dashboard with linked student accounts',
+  ],
+  premium: [
+    'Unlimited uploads',
+    'Deep diagnosis of why each mistake happened',
+    'Mood signals from handwriting, with practice that adapts to them',
+    'Mastery charts and EQAO level forecast',
+    'Slides, bulk uploads (25 files), Chrome extension, Canvas & Brightspace',
+  ],
+  max: [
+    'Everything in Premium',
+    'Textbook pages and PDF booklets with hints, not answers',
+    'Google Classroom sync and assignment import',
+    'Teacher class overview and cohort reports',
+  ],
+};
 
 export default function PlansPage() {
   const { role } = useRole();
@@ -77,10 +82,7 @@ export default function PlansPage() {
   const [usage, setUsage] = useState<ApiUsage | null>(null);
   const [loading, setLoading] = useState(false);
   const [demoTier, setDemoTier] = useState<PlanTier>('free');
-  const [interestSubmitted, setInterestSubmitted] = useState(false);
-  const [interestEmail, setInterestEmail] = useState('');
   const billingPrice = useBillingPrice();
-  const proPrice = formatPrice(billingPrice);
   const canBuy = live && !!profile && !!billingPrice?.configured && !profile.tester;
 
   useEffect(() => {
@@ -109,27 +111,66 @@ export default function PlansPage() {
 
   const effectiveUsage = live
     ? usage
-    : demoTier === 'pro'
-      ? DEMO_PRO_USAGE
-      : DEMO_FREE_USAGE;
-  const currentPlan: PlanTier = effectiveUsage?.plan ?? profile?.plan ?? demoTier;
+    : demoTier === 'max'
+      ? DEMO_MAX_USAGE
+      : demoTier === 'premium'
+        ? DEMO_PRO_USAGE
+        : DEMO_FREE_USAGE;
+  // What the student gets (their own or a parent's plan) vs. what this account pays for.
+  const currentPlan = normalizePlan(effectiveUsage?.plan ?? profile?.plan ?? demoTier);
+  const ownPlan = normalizePlan(live ? profile?.plan : demoTier);
+
+  function action(plan: PlanTier) {
+    if (plan === currentPlan) {
+      return (
+        <div className="space-y-3">
+          <span className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-emerald-50 py-2.5 text-sm font-semibold text-emerald-800 ring-1 ring-emerald-200">
+            <Check className="h-4 w-4" aria-hidden /> {ownPlan === plan ? 'Your plan' : 'Covered by a linked account'}
+          </span>
+          {plan !== 'free' && live && profile?.hasBilling && <ManageBillingButton />}
+        </div>
+      );
+    }
+    if (plan === 'free') {
+      return (
+        <span className="inline-flex w-full items-center justify-center rounded-xl border border-slate-200 bg-slate-50 py-2.5 text-sm font-semibold text-slate-700">
+          {planRank(currentPlan) > 0 ? 'Included in your plan' : 'Included on every account'}
+        </span>
+      );
+    }
+    if (planRank(plan) < planRank(currentPlan) && ownPlan !== currentPlan) {
+      return (
+        <span className="inline-flex w-full items-center justify-center rounded-xl border border-slate-200 bg-slate-50 py-2.5 text-sm font-semibold text-slate-700">
+          Included in your plan
+        </span>
+      );
+    }
+    if (canBuy) return <UpgradeButton plan={plan} />;
+    if (live && profile?.tester) {
+      return <p className="text-center text-xs text-slate-500">Testing account: switch plans from the tester bar.</p>;
+    }
+    if (!live || !profile) {
+      return (
+        <Link href="/account" className="btn btn-primary w-full">
+          Sign up to get {PLAN_NAMES[plan]}
+        </Link>
+      );
+    }
+    return <p className="text-center text-xs text-slate-500">Online upgrades are opening soon.</p>;
+  }
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6">
+    <div className="mx-auto max-w-6xl space-y-6">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="eyebrow">Plans &amp; monthly usage</p>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-            Free vs. Pro
-          </h1>
+          <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Free, Premium and Max</h1>
           <p className="mt-1 max-w-2xl text-sm text-slate-600">
-            Every account starts on Free with 6-pillar step diagnostics. Pro covers the student or every child linked to a Pro parent account.
+            Every account starts on Free. A parent&apos;s plan covers every linked child, and a teacher&apos;s covers the
+            students they import.
           </p>
         </div>
-        <Link
-          href={`/${role}`}
-          className="btn btn-secondary"
-        >
+        <Link href={`/${role}`} className="btn btn-secondary">
           <ArrowLeft className="h-4 w-4" aria-hidden />
           Back to dashboard
         </Link>
@@ -140,23 +181,21 @@ export default function PlansPage() {
       {demo && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50/70 px-4 py-3 text-xs text-amber-900">
           <span>
-            <strong>Demo preview:</strong> switch between sample Free and Pro states to see how the usage meter respond.
+            <strong>Demo preview:</strong> switch between sample plans to see how the page responds.
           </span>
           <div className="inline-flex rounded-xl bg-white p-1 ring-1 ring-amber-200" role="radiogroup" aria-label="Preview plan">
-            {(['free', 'pro'] as const).map((tier) => (
+            {PLANS.map((tier) => (
               <button
                 key={tier}
                 type="button"
                 role="radio"
                 aria-checked={demoTier === tier}
                 onClick={() => setDemoTier(tier)}
-                className={`rounded-lg px-2.5 py-1 text-xs font-semibold capitalize ${
-                  demoTier === tier
-                    ? 'bg-indigo-600 text-white'
-                    : 'text-slate-600 hover:text-slate-900'
+                className={`rounded-lg px-2.5 py-1 text-xs font-semibold ${
+                  demoTier === tier ? 'bg-indigo-600 text-white' : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
-                {tier}
+                {PLAN_NAMES[tier]}
               </button>
             ))}
           </div>
@@ -173,181 +212,112 @@ export default function PlansPage() {
       )}
 
       {/* Plan cards */}
-      <div className="grid gap-5 md:grid-cols-2">
-        <section className="card flex flex-col justify-between p-5 sm:p-6" aria-labelledby="free-plan-heading">
-          <div>
-            <div className="flex items-center justify-between gap-2">
-              <h2 id="free-plan-heading" className="text-lg font-semibold text-slate-900">
-                Free
-              </h2>
-              <PlanBadge plan="free" />
-            </div>
-            <p className="mt-1 text-sm text-slate-600">
-              Core 6-pillar step diagnostics and mastery tracking for students and parents.
-            </p>
-            <p className="mt-4 text-2xl font-bold text-slate-900">
-              10 uploads <span className="text-sm font-normal text-slate-500">/ student / month</span>
-            </p>
-
-            <ul className="mt-5 space-y-2.5 text-sm text-slate-700">
-              <li className="flex items-start gap-2">
-                <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" aria-hidden />
-                <span>Step-by-step check that finds the exact line with the mistake, and no marks lost for later lines that follow from it</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" aria-hidden />
-                <span>6-pillar scores, 48 error codes, and supportive feedback</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" aria-hidden />
-                <span>Mastery chart, achievement forecast, and pillar error share</span>
-              </li>
-            </ul>
-          </div>
-
-          <div className="mt-6 border-t border-slate-200 pt-4">
-            <span className="inline-flex w-full items-center justify-center rounded-xl border border-slate-200 bg-slate-50 py-2.5 text-sm font-semibold text-slate-700">
-              {currentPlan === 'free' ? 'Current plan' : 'Included on every account'}
-            </span>
-          </div>
-        </section>
-
-        <section
-          className="card flex flex-col justify-between border-indigo-300 bg-gradient-to-b from-indigo-50/50 via-white to-white p-5 ring-1 ring-indigo-200 sm:p-6"
-          aria-labelledby="pro-plan-heading"
-        >
-          <div>
-            <div className="flex items-center justify-between gap-2">
-              <h2 id="pro-plan-heading" className="text-lg font-semibold text-slate-900">
-                Pro
-              </h2>
-              <PlanBadge plan="pro" />
-            </div>
-            <p className="mt-1 text-sm text-slate-600">
-              Unlimited uploads, mood &amp; friction insights, and overnight 3-stage practice worksheets. A Pro parent covers every linked child.
-            </p>
-            <p className="mt-4 text-2xl font-bold text-slate-900">
-              {proPrice ?? (
-                <>
-                  Unlimited uploads <span className="text-sm font-normal text-slate-500">each month</span>
-                </>
-              )}
-            </p>
-
-            <ul className="mt-5 space-y-2.5 text-sm text-slate-700">
-              <li className="flex items-start gap-2">
-                <Check className="mt-0.5 h-4 w-4 shrink-0 text-indigo-600" aria-hidden />
-                <span>Everything in Free, with no monthly upload cap</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <Check className="mt-0.5 h-4 w-4 shrink-0 text-indigo-600" aria-hidden />
-                <span>Mood &amp; friction signals on student work and parent home-support alerts</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <Check className="mt-0.5 h-4 w-4 shrink-0 text-indigo-600" aria-hidden />
-                <span>Adaptive scaffolding modes (speed bumps &amp; high-support de-escalation)</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <Check className="mt-0.5 h-4 w-4 shrink-0 text-indigo-600" aria-hidden />
-                <span>Nightly 3-stage practice worksheet built from each flagged diagnostic</span>
-              </li>
-            </ul>
-          </div>
-
-          <div className="mt-6 border-t border-indigo-100 pt-4">
-            {currentPlan === 'pro' ? (
-              <div className="space-y-3">
-                <span className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-emerald-50 py-2.5 text-sm font-semibold text-emerald-800 ring-1 ring-emerald-200">
-                  <Check className="h-4 w-4" aria-hidden /> Active on your account
-                </span>
-                {live && profile?.hasBilling && <ManageBillingButton />}
+      <div className="grid gap-5 lg:grid-cols-3">
+        {PLANS.map((plan) => (
+          <section
+            key={plan}
+            className={`card flex flex-col justify-between p-5 sm:p-6 ${CARD_STYLE[plan]}`}
+            aria-labelledby={`${plan}-plan-heading`}
+          >
+            <div>
+              <div className="flex items-center justify-between gap-2">
+                <h2 id={`${plan}-plan-heading`} className="text-lg font-semibold text-slate-900">
+                  {PLAN_NAMES[plan]}
+                </h2>
+                {plan === 'premium' ? (
+                  <span className="rounded-full bg-indigo-600 px-2.5 py-0.5 text-xs font-semibold text-white">Most popular</span>
+                ) : (
+                  <PlanBadge plan={plan} />
+                )}
               </div>
-            ) : canBuy ? (
-              <UpgradeButton label={proPrice ? `Upgrade to Pro · ${proPrice}` : 'Upgrade to Pro'} />
-            ) : interestSubmitted ? (
-              <p
-                role="status"
-                className="rounded-xl bg-emerald-50 p-3 text-center text-sm font-medium text-emerald-800 ring-1 ring-emerald-200"
-              >
-                Pro checkout is coming soon. Thanks for letting us know you&apos;re interested!
+              <p className="mt-4 text-2xl font-bold text-slate-900">
+                {plan === 'free' ? (
+                  <>
+                    $0 <span className="text-sm font-normal text-slate-500">/ month</span>
+                  </>
+                ) : (
+                  formatPrice(billingPrice, plan)
+                )}
               </p>
-            ) : (
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  setInterestSubmitted(true);
-                }}
-                className="space-y-2"
-              >
-                <div className="flex flex-col gap-2 sm:flex-row">
-                  <input
-                    type="email"
-                    value={interestEmail}
-                    onChange={(e) => setInterestEmail(e.target.value)}
-                    placeholder="Email for Pro pilot access (optional)"
-                    aria-label="Email for Pro pilot access"
-                    className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"
-                  />
-                  <button
-                    type="submit"
-                    className="shrink-0 btn btn-primary"
-                  >
-                    <Sparkles className="h-4 w-4" aria-hidden />
-                    Upgrade · Coming soon
-                  </button>
-                </div>
-                <p className="text-xs text-slate-500">
-                  Online checkout is coming soon. Tell us if your family wants early Pro access.
-                </p>
-              </form>
-            )}
-          </div>
-        </section>
+              <p className="text-sm font-medium text-slate-700">{PLAN_TAGLINES[plan]}</p>
+              <p className="mt-2 text-sm text-slate-600">{SUMMARY[plan]}</p>
+              <ul className="mt-5 space-y-2.5 text-sm text-slate-700">
+                {HIGHLIGHTS[plan].map((line) => (
+                  <li key={line} className="flex items-start gap-2">
+                    <Check className={`mt-0.5 h-4 w-4 shrink-0 ${CHECK_COLOR[plan]}`} aria-hidden />
+                    <span>{line}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="mt-6 border-t border-slate-200 pt-4">{action(plan)}</div>
+          </section>
+        ))}
       </div>
 
-      {/* Detailed comparison */}
+      {/* Full comparison */}
       <section className="card overflow-hidden" aria-labelledby="compare-heading">
         <div className="border-b border-slate-200 p-4 sm:p-6">
           <h2 id="compare-heading" className="text-lg font-semibold text-slate-900">
-            What each plan includes
+            Compare every feature
           </h2>
-          <p className="mt-1 text-sm text-slate-500">
-            Old diagnostics keep the features of the plan they were graded under.
-          </p>
+          <p className="mt-1 text-sm text-slate-500">Older diagnostics keep the features of the plan they were graded under.</p>
         </div>
-
-        <ul className="divide-y divide-slate-200">
-          {COMPARISON_ROWS.map((row) => (
-            <li key={row.feature} className="grid gap-3 p-4 sm:grid-cols-[1fr_auto_auto] sm:items-center sm:gap-6 sm:px-6">
-              <div className="min-w-0">
-                <p className="text-sm font-semibold text-slate-900">{row.feature}</p>
-                <p className="mt-0.5 text-xs text-slate-500">{row.detail}</p>
-              </div>
-              <div className="flex items-center justify-between gap-4 sm:contents">
-                <div className="flex items-center gap-1.5 text-xs font-medium text-slate-600 sm:w-28 sm:justify-center">
-                  <span className="text-slate-400 sm:hidden">Free:</span>
-                  {typeof row.free === 'string' ? (
-                    <span>{row.free}</span>
-                  ) : row.free ? (
-                    <Check className="h-4 w-4 text-emerald-600" aria-label="Included in Free" />
-                  ) : (
-                    <Minus className="h-4 w-4 text-slate-300" aria-label="Not in Free" />
-                  )}
-                </div>
-                <div className="flex items-center gap-1.5 text-xs font-semibold text-indigo-700 sm:w-28 sm:justify-center">
-                  <span className="text-indigo-400 sm:hidden">Pro:</span>
-                  {typeof row.pro === 'string' ? (
-                    <span>{row.pro}</span>
-                  ) : row.pro ? (
-                    <Check className="h-4 w-4 text-indigo-600" aria-label="Included in Pro" />
-                  ) : (
-                    <Minus className="h-4 w-4 text-slate-300" aria-label="Not in Pro" />
-                  )}
-                </div>
-              </div>
-            </li>
-          ))}
-        </ul>
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[36rem] text-sm">
+            <caption className="sr-only">Features included in Free, Premium and Max</caption>
+            <thead>
+              <tr className="border-b border-slate-200 bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
+                <th scope="col" className="px-4 py-3 font-semibold sm:px-6">
+                  Feature
+                </th>
+                {PLANS.map((plan) => (
+                  <th
+                    key={plan}
+                    scope="col"
+                    className={`w-24 px-2 py-3 text-center font-semibold ${plan === currentPlan ? 'text-indigo-700' : ''}`}
+                  >
+                    {PLAN_NAMES[plan]}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {CATEGORIES.map((category) => (
+                <Fragment key={category}>
+                  <tr className="border-b border-slate-200 bg-slate-50/60">
+                    <th colSpan={4} scope="colgroup" className="px-4 py-2 text-left text-xs font-semibold text-slate-700 sm:px-6">
+                      {category}
+                    </th>
+                  </tr>
+                  {/* 'unlimited_uploads' is shown by the allowance row */}
+                  {FEATURES.filter((f) => f.category === category && f.id !== 'unlimited_uploads').map((f) => (
+                    <tr key={f.id} className="border-b border-slate-100 last:border-0">
+                      <th scope="row" className="px-4 py-3 text-left font-normal sm:px-6">
+                        <span className="block font-semibold text-slate-900">{f.name}</span>
+                        <span className="mt-0.5 block text-xs text-slate-500">{f.description}</span>
+                      </th>
+                      {PLANS.map((plan) => (
+                        <td key={plan} className="px-2 py-3 text-center">
+                          {f.id === 'upload_cap' ? (
+                            <span className="text-xs font-medium text-slate-600">{plan === 'free' ? '10 / month' : 'Unlimited'}</span>
+                          ) : hasFeature(plan, f.id) ? (
+                            <Check
+                              className={`mx-auto h-4 w-4 ${CHECK_COLOR[plan]}`}
+                              aria-label={`Included in ${PLAN_NAMES[plan]}`}
+                            />
+                          ) : (
+                            <Minus className="mx-auto h-4 w-4 text-slate-300" aria-label={`Not in ${PLAN_NAMES[plan]}`} />
+                          )}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </Fragment>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </section>
     </div>
   );

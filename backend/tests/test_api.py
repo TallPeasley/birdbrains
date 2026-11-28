@@ -36,7 +36,7 @@ def test_full_flow(client, family):
     """Pro plan (set on the parent, which covers the linked child)."""
     sid = family["studentId"]
     assert client.post("/internal/users/jordan/plan", json={"plan": "pro"},
-                       headers={"X-Batch-Token": "s3cret"}).json()["plan"] == "pro"
+                       headers={"X-Batch-Token": "s3cret"}).json()["plan"] == "premium"  # old name for Premium
     r = upload(client, sid)
     assert r.status_code == 201, r.text
     sub = r.json()
@@ -158,7 +158,7 @@ def test_free_plan(client, family, deps):
     assert client.post("/internal/users/alex/plan", json={"plan": "pro"}).status_code == 401
     sub = upload(client, sid).json()
     grading = client.post(f"/submissions/{sub['submissionId']}/process", headers=auth("alex")).json()["grading"]
-    # Diagnosis and feedback yes; mood, scaffolding mode and worksheets no.
+    # Diagnosis, feedback and worksheets yes; mood and scaffolding mode no.
     assert grading["plan"] == "free" and grading["affectState"] is None and grading["scaffoldingMode"] is None
     assert grading["entityExtractions"][0]["misconceptionId"] == "PRC_SIGN_OR_FACTOR_DROPPED"
     assert grading["supportiveFramingMessage"]
@@ -167,7 +167,7 @@ def test_free_plan(client, family, deps):
     assert stored["stage2"]["sentiment_entities"] == []  # no affect telemetry kept
     assert deps.store.get("ledgers", sid)["valence_ewma"] is None
     ws = client.get(f"/gradings/{grading['gradingId']}/worksheet", headers=auth("alex")).json()
-    assert ws["detail"] == "WORKSHEET_PRO_ONLY"
+    assert ws["detail"] in ("WORKSHEET_QUEUED", "WORKSHEET_NOT_NEEDED")  # worksheets are on Free too
     summary = client.get(f"/students/{sid}/parent-summary", headers=auth("jordan")).json()
     assert summary["cognitiveFrictionAlerts"] == [] and summary["strandMasteries"]
 
@@ -190,6 +190,8 @@ def test_extension_upload_link(client, family, deps):
     sid = family["studentId"]
     body = {"studentId": sid, "course": "MPM2D", "unitTopic": "Factoring", "sharpnessScore": 80}
     assert client.post("/uploads", json=body, headers=auth("stranger")).status_code == 404
+    assert client.post("/uploads", json=body, headers=auth("alex")).json()["detail"] == "PREMIUM_ONLY"
+    client.post("/internal/users/alex/plan", json={"plan": "premium"}, headers={"X-Batch-Token": "s3cret"})
     t = client.post("/uploads", json=body, headers=auth("alex")).json()
     assert t["method"] == "PUT" and t["uploadUrl"].startswith(f"/uploads/{t['uploadId']}/file?token=")
     assert client.put(f"/uploads/{t['uploadId']}/file?token=wrong", content=photo()).status_code == 404
@@ -291,13 +293,13 @@ def test_one_unreadable_batch_job_does_not_block_the_others(deps, client):
 
 
 def test_make_the_worksheet_now(client, family, deps):
-    """Pro students needn't wait for the night: the worksheet is made on request, the
+    """No one needs to wait for the night: the worksheet is made on request, the
     nightly job then leaves it alone, and a failure keeps it queued."""
     sid = family["studentId"]
     token = {"X-Batch-Token": "s3cret"}
     free = upload(client, sid).json()
     g_free = client.post(f"/submissions/{free['submissionId']}/process", headers=auth("alex")).json()["grading"]
-    assert client.post(f"/gradings/{g_free['gradingId']}/worksheet/generate", headers=auth("alex")).status_code == 402
+    assert client.post(f"/gradings/{g_free['gradingId']}/worksheet/generate", headers=auth("alex")).status_code == 200
 
     client.post("/internal/users/alex/plan", json={"plan": "pro"}, headers=token)
     sub = upload(client, sid).json()

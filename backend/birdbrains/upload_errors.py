@@ -62,10 +62,10 @@ UPLOAD_ERRORS: dict[int, UploadErrorInfo] = dict([
     _e(305, "Phone link already used", "Photos were already sent with this QR code.", "Make a new QR code on your computer to send more.", False),
     # 4xx: account and plan
     _e(401, "Signed out", "You need to sign in again.", "Sign in and retry."),
-    _e(402, "Free limit reached", "All Free uploads for this month are used.", "The allowance resets on the 1st, or upgrade to Pro."),
+    _e(402, "Free limit reached", "All Free uploads for this month are used.", "The allowance resets on the 1st, or upgrade to Premium for unlimited uploads."),
     _e(403, "Not allowed", "This account can't upload for that student.", "Switch to the right student or account."),
     _e(404, "Finish account setup", "The account setup isn't finished.", "Complete your profile, then upload."),
-    _e(405, "Pro feature", "That feature needs a Pro plan.", "Upgrade to Pro to use it."),
+    _e(405, "Paid feature", "That feature needs Premium or Max.", "See Plans to upgrade."),
     # 5xx: our grading service
     _e(501, "Grading service unavailable", "Our grading service isn't available right now.", "Try again later. We have been told.", False, True),
     _e(502, "Grading service busy", "Lots of people are uploading right now.", "Wait a minute and press Try again.", False, True),

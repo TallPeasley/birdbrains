@@ -1,4 +1,4 @@
-"""Google Classroom (Pro, teacher accounts): OAuth connect and reading courses,
+"""Google Classroom (Max, teacher accounts): OAuth connect and reading courses,
 assignments and the image files students handed in.
 
 Scopes are read-only. ``drive.readonly`` is needed to download the attachments

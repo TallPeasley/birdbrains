@@ -18,6 +18,8 @@ import {
 } from 'lucide-react';
 import { api, ApiError } from '@/lib/api';
 import { useSession } from '@/lib/session';
+import { hasFeature } from '@/lib/plans';
+import { PlanBadge as FeatureBadge } from '@/components/billing/PlanGate';
 import { Loading, SignInNotice } from '@/components/DashboardStates';
 import MyStudents from '@/components/teacher/MyStudents';
 import ClassroomBetaSignup from '@/components/ClassroomBetaSignup';
@@ -41,7 +43,7 @@ const DEMO_PROVIDERS: LmsProviderStatus[] = [
     connected: true,
     requiresInstanceUrl: false,
     defaultPlaceholder: '',
-    plan: 'pro',
+    plan: 'max',
     beta: 'approved',
   },
   {
@@ -51,7 +53,7 @@ const DEMO_PROVIDERS: LmsProviderStatus[] = [
     connected: false,
     requiresInstanceUrl: true,
     defaultPlaceholder: 'https://school.brightspace.com',
-    plan: 'pro',
+    plan: 'max',
   },
   {
     id: 'canvas',
@@ -60,7 +62,7 @@ const DEMO_PROVIDERS: LmsProviderStatus[] = [
     connected: false,
     requiresInstanceUrl: true,
     defaultPlaceholder: 'https://school.instructure.com',
-    plan: 'pro',
+    plan: 'max',
   },
   {
     id: 'microsoft_edu',
@@ -69,7 +71,7 @@ const DEMO_PROVIDERS: LmsProviderStatus[] = [
     connected: false,
     requiresInstanceUrl: false,
     defaultPlaceholder: '',
-    plan: 'pro',
+    plan: 'max',
   },
 ];
 
@@ -90,7 +92,9 @@ const DEMO_ROSTER: RosterStudent[] = [
 
 // The API sends short codes for these; people see plain words instead.
 const PLAIN: Record<string, string> = {
-  PRO_ONLY: 'Connecting your school system is part of Pro.',
+  PRO_ONLY: 'Connecting your school system needs a paid plan.',
+  PREMIUM_ONLY: 'Connecting Canvas, Brightspace or Teams is part of Premium.',
+  MAX_ONLY: 'Google Classroom is part of Max.',
   LMS_NOT_CONFIGURED: 'This connection is not switched on yet. Please try again later.',
   LMS_SCHOOL_NOT_SET_UP: 'Your school has not set Quark up for this yet.',
   LMS_NOT_CONNECTED: 'Your connection has ended. Please connect again.',
@@ -450,7 +454,10 @@ export default function TeacherDashboard() {
   }
   if (loading) return <Loading />;
 
-  const isPro = !live || profile?.plan === 'pro';
+  const plan = live ? profile?.plan : 'max';
+  // Canvas, Brightspace and Teams are Premium; Google Classroom is Max.
+  const canUse = (id: string) => hasFeature(plan, id === 'google_classroom' ? 'google_classroom' : 'lms_integration');
+  const isPro = hasFeature(plan, 'lms_integration');
 
   return (
     <div className="mx-auto max-w-5xl space-y-6 px-4 py-8">
@@ -494,8 +501,8 @@ export default function TeacherDashboard() {
           <div className="flex items-center gap-3">
             <Crown className="h-5 w-5 text-amber-600" aria-hidden />
             <div>
-              <p className="text-sm font-semibold text-amber-950">LMS Import & Sync is a Pro Teacher feature</p>
-              <p className="text-xs text-amber-800">Upgrade to Pro to connect your school LMS and import student submissions.</p>
+              <p className="text-sm font-semibold text-amber-950">LMS import &amp; sync needs a paid plan</p>
+              <p className="text-xs text-amber-800">Premium connects Canvas, Brightspace and Teams; Max adds Google Classroom.</p>
             </div>
           </div>
           <Link href="/plans" className="rounded-xl bg-amber-600 px-4 py-2 text-xs font-semibold text-white hover:bg-amber-700">
@@ -516,6 +523,9 @@ export default function TeacherDashboard() {
                     <span className="rounded-full bg-indigo-50 px-2 py-0.5 text-[11px] font-semibold text-indigo-700 ring-1 ring-indigo-200">
                       Beta
                     </span>
+                  )}
+                  {!canUse(p.id) && (
+                    <FeatureBadge feature={p.id === 'google_classroom' ? 'google_classroom' : 'lms_integration'} />
                   )}
                 </h2>
                 <span
@@ -584,7 +594,7 @@ export default function TeacherDashboard() {
                     <Unlink className="h-3.5 w-3.5" aria-hidden /> Disconnect
                   </button>
                 </>
-              ) : p.id === 'google_classroom' && isPro && p.beta !== 'approved' ? (
+              ) : p.id === 'google_classroom' && canUse(p.id) && p.beta !== 'approved' ? (
                 <ClassroomBetaSignup
                   status={p.beta ?? 'none'}
                   email={betaEmail}
@@ -595,7 +605,7 @@ export default function TeacherDashboard() {
               ) : (
                 <button
                   type="button"
-                  disabled={!p.configured || !isPro || busyProvider === p.id || (p.requiresInstanceUrl && !(instanceUrls[p.id] ?? p.instanceUrl ?? '').trim())}
+                  disabled={!p.configured || !canUse(p.id) || busyProvider === p.id || (p.requiresInstanceUrl && !(instanceUrls[p.id] ?? p.instanceUrl ?? '').trim())}
                   onClick={() => void handleConnect(p)}
                   className="inline-flex w-full items-center justify-center gap-1.5 btn btn-sm btn-primary"
                 >

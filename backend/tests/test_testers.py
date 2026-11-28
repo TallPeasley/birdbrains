@@ -27,7 +27,7 @@ def test_tester_has_no_cap_and_can_resend_a_photo(client, family, deps):
     r = make_tester(client, email="alex@example.com")
     assert r.status_code == 200 and r.json()["tester"] is True
     usage = client.get(f"/students/{sid}/usage", headers=auth("alex")).json()
-    assert usage["monthlyLimit"] is None and usage["remaining"] is None and usage["plan"] == "pro"
+    assert usage["monthlyLimit"] is None and usage["remaining"] is None and usage["plan"] == "max"
     same = photo()
     for _ in range(3):
         assert upload(client, sid, files=[("files", ("a.jpg", same, "image/jpeg"))]).status_code == 201
@@ -100,13 +100,15 @@ def test_tester_switches_view_and_plan_on_the_fly(client, family, deps):
     assert upload(client, sid).status_code == 201
 
     # Parent view: linked to their own student record, listed by name.
-    me = client.post("/me/tester-view", json={"role": "parent", "plan": "pro"}, headers=auth("alex")).json()
-    assert me["role"] == "parent" and me["plan"] == "pro" and sid in me["childStudentIds"]
+    me = client.post("/me/tester-view", json={"role": "parent", "plan": "premium"}, headers=auth("alex")).json()
+    assert me["role"] == "parent" and me["plan"] == "premium" and sid in me["childStudentIds"]
     assert me["children"] == [{"studentId": sid, "name": "Alex Mercer", "course": "MPM2D"}]
-    assert client.get(f"/students/{sid}/usage", headers=auth("alex")).json()["plan"] == "pro"
+    assert client.get(f"/students/{sid}/usage", headers=auth("alex")).json()["plan"] == "premium"
 
-    # Teacher view: on their own class list, and the Pro class report works.
+    # Teacher view: on their own class list, and the class report works on Max.
     me = client.post("/me/tester-view", json={"role": "teacher"}, headers=auth("alex")).json()
+    assert client.get("/teacher/report", headers=auth("alex")).status_code == 402  # still on Premium
+    client.post("/me/tester-view", json={"plan": "max"}, headers=auth("alex"))
     assert me["role"] == "teacher"
     roster = client.get("/teacher/students", headers=auth("alex")).json()
     assert [r["studentId"] for r in roster] == [sid] and roster[0]["linkedAccount"] is True

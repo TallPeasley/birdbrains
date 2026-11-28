@@ -8,6 +8,7 @@ from typing import Optional
 
 from .questions import strip_label, written_label
 from .codes import CODES, LEGACY_CODES
+from .plans import has_feature, normalize_plan
 from .quirks import CHECKS, PILLARS, pillar_status, question_pillars, upload_check_statuses, upload_pillar_counts
 from .schemas import (
     AffectStateEnum,
@@ -235,7 +236,8 @@ def to_api_grading(record: dict) -> ApiGrading:
     stage2 = Stage2GradingAndAffectOutput.model_validate(record["stage2"])
     roots = [e for e in stage2.identified_errors if not e.is_cascading_consequence]
     per_pillar = Counter(e.pillar for e in roots)
-    pro = record.get("plan", "pro") == "pro"  # gradings made before plans existed count as pro
+    plan = normalize_plan(record.get("plan", "premium"))  # gradings made before plans existed count as paid
+    pro = has_feature(plan, "affect_telemetry")
     question_analyses = [_to_api_question_diagnostic(q) for q in stage2.question_analyses]
     return _plain_grading(ApiGrading(
         gradingId=record["gradingId"],
@@ -244,7 +246,7 @@ def to_api_grading(record: dict) -> ApiGrading:
         topic=record["unitTopic"],
         totalScore=round(sum(min(p.earned_score, p.max_score) for p in stage2.pillar_scores), 2),
         maxPossibleScore=round(sum(p.max_score for p in stage2.pillar_scores), 2),
-        affectState=dominant_affect(stage2) if pro else None,  # mood is a Pro feature
+        affectState=dominant_affect(stage2) if pro else None,  # mood is a Premium feature
         supportiveFramingMessage=stage2.supportive_framing_message,
         pillarBreakdowns=[
             dict(pillar=p.pillar, maxScore=p.max_score, earnedScore=min(p.earned_score, p.max_score),
@@ -260,7 +262,7 @@ def to_api_grading(record: dict) -> ApiGrading:
         pillarQuirks=grading_pillar_quirks(stage2),
         scaffoldingMode=record["scaffoldingMode"] if pro else None,
         gradedAt=record["gradedAt"],
-        plan="pro" if pro else "free",
+        plan=plan,
         course=record.get("course"),
         worksheetStatus=record.get("worksheetStatus"),
     ))
@@ -345,8 +347,8 @@ def _trajectories(ledger: StudentLedger) -> dict[str, list[dict]]:
 
 def parent_summary(profile: dict, ledger: StudentLedger, gradings: list[dict],
                    include_affect: bool = True) -> Optional[ApiParentSummary]:
-    """None when the student has no graded work yet. Friction alerts are a Pro
-    feature: only shown when ``include_affect`` and only from Pro gradings."""
+    """None when the student has no graded work yet. Friction alerts are a Premium
+    feature: only shown when ``include_affect`` and only from paid gradings."""
     if not ledger.history:
         return None
     level, confidence = eqao_forecast(ledger)
@@ -358,7 +360,7 @@ def parent_summary(profile: dict, ledger: StudentLedger, gradings: list[dict],
         stage2 = Stage2GradingAndAffectOutput.model_validate(g["stage2"])
         error_counts.update(e.pillar for e in stage2.identified_errors if not e.is_cascading_consequence)
         affect = dominant_affect(stage2)
-        pro_grading = g.get("plan", "pro") == "pro"
+        pro_grading = has_feature(g.get("plan", "premium"), "affect_telemetry")
         if (include_affect and pro_grading and affect in FRICTION_ALERT_STATES and stage2.parent_insight
                 and len(alerts) < MAX_ALERTS):
             alerts.append(

@@ -21,6 +21,7 @@ from PIL import Image
 
 from . import mastery_affect_ledger as ledger_engine
 from .billing import Billing, BillingError, plan_change
+from .plans import PAID_PLANS, best_plan, has_feature, normalize_plan, plan_rank, required_plan
 from .classroom import SCOPES, STUDENT_SCOPES, Classroom, ClassroomError, expectations_text
 from .lms import (LMS_PROVIDERS, SCHOOL_PROVIDERS, LmsError, LmsFactory, LmsProvider, Sealer, expired,
                   normalize_instance_url, school_key, school_provider, sso_uid)
@@ -65,6 +66,7 @@ from .schemas import (
     CreateClassRequest,
     CreateSchoolRequest,
     JoinClassRequest,
+    CheckoutRequest,
     SetPlanRequest,
     SetClassroomBetaRequest,
     SetLmsSchoolRequest,
@@ -154,7 +156,6 @@ class Deps:
     inline_images: bool = False  # local mode: send image bytes to the model, there is no gs:// URI
     scrubber: PhotoScrubber = field(default_factory=PhotoScrubber)
     free_monthly_limit: int = 10  # uploads per student per calendar month on the Free plan
-    free_worksheets: bool = False  # nightly 3-stage worksheets are a Pro feature
     billing: Optional[Billing] = None  # Stripe; None = upgrades not configured
     classroom: Optional[Classroom] = None  # Google Classroom OAuth; None = not configured
     lms_providers: dict[str, LmsProvider] = field(default_factory=dict)  # app-wide ones (Microsoft Edu)
@@ -218,8 +219,9 @@ def deps_from_env() -> Deps:
     if env("STRIPE_SECRET_KEY") and env("STRIPE_WEBHOOK_SECRET") and env("STRIPE_PRICE_ID"):
         from .billing import StripeBilling
 
+        # STRIPE_PRICE_ID is Premium (it was the Pro price); STRIPE_MAX_PRICE_ID is Max.
         billing = StripeBilling(env("STRIPE_SECRET_KEY"), env("STRIPE_WEBHOOK_SECRET"), env("STRIPE_PRICE_ID"),
-                                env("STRIPE_PORTAL_CONFIGURATION") or None)
+                                env("STRIPE_PORTAL_CONFIGURATION") or None, env("STRIPE_MAX_PRICE_ID") or None)
     if env("BIRDBRAINS_CLASSROOM") == "demo":
         if on_cloud_run:
             raise RuntimeError("The demo Classroom is not allowed on Cloud Run")
@@ -265,7 +267,6 @@ def deps_from_env() -> Deps:
         inline_images=backend != "gcp",
         scrubber=scrubber,
         free_monthly_limit=int(os.environ.get("BIRDBRAINS_FREE_MONTHLY_SUBMISSIONS", "10")),
-        free_worksheets=os.environ.get("BIRDBRAINS_FREE_WORKSHEETS", "0") == "1",
         billing=billing,
         classroom=classroom,
         lms_providers=lms_providers,
@@ -379,7 +380,7 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
     @app.post("/me/tester-view", response_model=UserProfile)
     def tester_view(body: TesterViewRequest, user: User):
         """Testing accounts switch between the student, parent and teacher views and
-        between Free and Pro. All three views show the tester's own uploads: as a
+        between Free, Premium and Max. All three views show the tester's own uploads: as a
         parent they are linked to themselves, as a teacher they are on their own list."""
         if user.get("tester") is not True:
             raise HTTPException(403, "Only testing accounts can switch views")
@@ -498,26 +499,30 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
 
     def is_tester(student_id: str) -> bool:
         """Testing accounts: no monthly cap, the same photo can be sent again, and
-        every Pro feature is on. Only POST /internal/testers (batch token) sets the
+        every paid feature is on. Only POST /internal/testers (batch token) sets the
         flag; no route a signed-in user can call writes it."""
         return any(a.get("tester") is True for a in linked_accounts(student_id))
 
     def account_plan(account: dict) -> str:
-        """The plan an account acts on. Testing accounts pick Free or Pro themselves
-        (POST /me/tester-view) to see both; they are Pro until they pick."""
+        """The plan an account acts on (free, premium or max). Testing accounts pick
+        their plan themselves (POST /me/tester-view) to see each one; they are Max
+        until they pick."""
         if account.get("tester") is True:
-            return account.get("testerPlan") or "pro"
-        return account.get("plan") or "free"
+            return normalize_plan(account.get("testerPlan") or "max")
+        return normalize_plan(account.get("plan"))
 
     def effective_plan(student_id: str) -> str:
-        """Pro if the student, a parent linked to them, or the teacher who imported
-        them from Classroom is on Pro. A testing account linked to the student
-        decides alone (its Free/Pro switch), so a tester can see the Free view."""
+        """The best plan among the student, a parent linked to them, and the teacher
+        who imported them from Classroom. A testing account linked to the student
+        decides alone (its plan switch), so a tester can see the Free view."""
         accounts = linked_accounts(student_id)
         testers = [a for a in accounts if a.get("tester") is True]
-        if testers:
-            return "pro" if any(account_plan(a) == "pro" for a in testers) else "free"
-        return "pro" if any(account_plan(a) == "pro" for a in accounts) else "free"
+        return best_plan(account_plan(a) for a in (testers or accounts))
+
+    def plan_gate(plan: str, feature: str) -> None:
+        """402 PREMIUM_ONLY or MAX_ONLY when the plan does not include the feature."""
+        if not has_feature(plan, feature):
+            raise HTTPException(402, f"{required_plan(feature).upper()}_ONLY")
 
     def usage(student_id: str) -> ApiUsage:
         now = datetime.now(timezone.utc)
@@ -528,7 +533,8 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
                     if b["uploadedAt"].startswith(month))  # a slides or textbook batch is one upload
         plan = effective_plan(student_id)
         # Testers on the Free view see the meter but never hit the cap (see ingest).
-        limit = d.free_monthly_limit if plan == "free" and not is_tester(student_id) else None
+        limit = (d.free_monthly_limit if not has_feature(plan, "unlimited_uploads") and not is_tester(student_id)
+                 else None)
         nxt = datetime(now.year + (now.month == 12), now.month % 12 + 1, 1, tzinfo=timezone.utc)
         return ApiUsage(studentId=student_id, plan=plan, monthlyLimit=limit, usedThisMonth=used,
                         remaining=None if limit is None else max(limit - used, 0), resetsAt=nxt.isoformat())
@@ -782,6 +788,7 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
         """Step 1 for the extension: get a link that accepts one photo for 15 minutes
         without the sign-in token (so a content script never has to hold it)."""
         require_student_access(user, body.studentId)
+        plan_gate(effective_plan(body.studentId), "chrome_extension")
         if usage(body.studentId).remaining == 0:
             raise UploadFailure(402, 402, "FREE_LIMIT_REACHED")
         upload_id, token = new_id("upl"), secrets.token_urlsafe(32)
@@ -986,6 +993,7 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
         require_student_access(user, studentId)
         if not unitTopic.strip():
             raise UploadFailure(422, 107, "Add the unit or topic")
+        plan_gate(effective_plan(studentId), "textbook_assist" if uploadMode == "TEXTBOOK_ASSIST" else "slides_upload")
         limit = BATCH_MAX_FILES[uploadMode]
         if not 1 <= len(files) <= limit:
             raise UploadFailure(422, 107, f"Attach between 1 and {limit} files")
@@ -1247,7 +1255,7 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
         strand = strand_for(ctx.course, ctx.unit_topic)
         stored_ledger = d.store.get("ledgers", student_id)
         before = StudentLedger.model_validate(stored_ledger) if stored_ledger else StudentLedger(student_id=student_id)
-        if plan == "free":
+        if not has_feature(plan, "affect_telemetry"):
             # Free plan: no affect telemetry is kept, and mood never changes the scaffolding mode.
             clean_questions = [
                 q.model_copy(update={
@@ -1262,7 +1270,7 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
                                                "sentiment_entities": [], "aggregate_valence": 0.0,
                                                "aggregate_friction": 0.0})
         ledger = ledger_engine.apply_observation(before, stage2, strand)
-        if plan == "free":
+        if not has_feature(plan, "adaptive_scaffolding"):
             ledger = ledger.model_copy(update={"valence_ewma": before.valence_ewma,
                                                "scaffolding_mode": before.scaffolding_mode})
         if not regrade:
@@ -1278,11 +1286,11 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
             "strand": strand,
             "gradedAt": now_iso(),
             # The ledger's mode (history-aware) wins over the model's single-submission suggestion.
-            "scaffoldingMode": ledger.scaffolding_mode.value if plan == "pro" else "STANDARD_PROGRESSIVE_FADE",
+            "scaffoldingMode": (ledger.scaffolding_mode.value if has_feature(plan, "adaptive_scaffolding")
+                                else "STANDARD_PROGRESSIVE_FADE"),
             "plan": plan,
             "stage2": stage2.model_dump(mode="json"),
-            "worksheetStatus": ("NOT_NEEDED" if not is_flagged(stage2)
-                                else "QUEUED" if plan == "pro" or d.free_worksheets else "PRO_ONLY"),
+            "worksheetStatus": "QUEUED" if is_flagged(stage2) else "NOT_NEEDED",  # every plan
             "worksheetAttempts": 0,
             "tenantId": tenant_of(record),
             "cost": meter.summary(),  # internal: never returned by the API
@@ -1341,8 +1349,8 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
 
     @app.post("/gradings/{grading_id}/worksheet/generate", response_model=ApiWorksheet)
     def generate_worksheet(grading_id: str, user: User, remake: bool = False):
-        """Make the practice worksheet now instead of waiting for the nightly job. Pro
-        (and testing accounts) only. A ready worksheet is returned as it is, so pressing
+        """Make the practice worksheet now instead of waiting for the nightly job (every
+        plan). A ready worksheet is returned as it is, so pressing
         twice costs nothing. If this fails the worksheet stays queued for the night."""
         grading = owned("gradings", grading_id, user)
         status = grading["worksheetStatus"]
@@ -1350,8 +1358,6 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
             return to_api_worksheet(d.store.get("worksheets", grading_id))  # testers may remake it
         if status == "NOT_NEEDED":
             raise HTTPException(409, "WORKSHEET_NOT_NEEDED")
-        if status == "PRO_ONLY" or (effective_plan(grading["studentId"]) != "pro" and not d.free_worksheets):
-            raise HTTPException(402, "PRO_ONLY")
         item = FlaggedGrading(
             grading_id=grading_id,
             course=CourseEnum(grading["course"]),
@@ -1389,8 +1395,6 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
         core = WorksheetContent.model_validate(record["content"])
         if core.practice_set:
             return to_api_worksheet(record)
-        if effective_plan(grading["studentId"]) != "pro" and not d.free_worksheets:
-            raise HTTPException(402, "PRO_ONLY")
         item = FlaggedGrading(
             grading_id=grading_id,
             course=CourseEnum(grading["course"]),
@@ -1426,24 +1430,34 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
         stored = d.store.get("ledgers", student_id)
         ledger = StudentLedger.model_validate(stored) if stored else StudentLedger(student_id=student_id)
         summary = parent_summary(student_profile(student_id), ledger, student_gradings(student_id),
-                                 include_affect=effective_plan(student_id) == "pro")
+                                 include_affect=has_feature(effective_plan(student_id), "parent_friction_alerts"))
         if summary is None:
             raise HTTPException(404, "NO_GRADED_WORK")
         return summary
 
     # ------------------------------------------------------- billing (Stripe)
     @app.post("/billing/checkout")
-    def billing_checkout(user: User):
-        """Start a Pro subscription: returns the Stripe Checkout URL to send the browser to."""
+    def billing_checkout(user: User, body: Optional[CheckoutRequest] = None):
+        """Subscribe to Premium or Max. Returns ``{"url"}`` (Stripe Checkout) for a new
+        subscription. An account that already pays is moved to the new plan on its
+        current subscription instead (Stripe prorates it) and gets ``{"switched": true}``;
+        the webhook then sets the plan."""
         if not d.billing:
             raise HTTPException(503, "BILLING_NOT_CONFIGURED")
-        if user.get("plan") == "pro":
-            raise HTTPException(409, "ALREADY_PRO")
-        if user.get("studentId") and not user.get("tester") and effective_plan(user["studentId"]) == "pro":
-            raise HTTPException(409, "COVERED_BY_PARENT")  # a linked parent's Pro already covers them
+        target = body.plan if body else "premium"
+        own = normalize_plan(user.get("plan"))
+        if own == target:
+            raise HTTPException(409, "ALREADY_ON_PLAN")
+        if user.get("studentId") and not user.get("tester") and \
+                plan_rank(effective_plan(user["studentId"])) >= plan_rank(target):
+            raise HTTPException(409, "COVERED_BY_PARENT")  # a linked parent's plan already covers them
         try:
+            if own in PAID_PLANS and user.get("stripeCustomerId"):
+                if d.billing.switch_plan(user["stripeCustomerId"], target):
+                    return {"switched": True}
             url = d.billing.checkout_url(user["uid"], user.get("stripeCustomerId"),
-                                         f"{d.site_url}/account?upgrade=success", f"{d.site_url}/account?upgrade=cancelled")
+                                         f"{d.site_url}/account?upgrade=success&plan={target}",
+                                         f"{d.site_url}/account?upgrade=cancelled", plan=target)
         except BillingError:
             log.exception("Stripe checkout failed")
             raise HTTPException(502, "Checkout could not be started. Please try again.")
@@ -1451,14 +1465,17 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
 
     @app.get("/billing/price")
     def billing_price():
-        """The Pro price for the Plans page (public). ``configured`` false = upgrades off."""
+        """Prices for the Plans page (public): ``premium`` and ``max``, each
+        ``{amount, currency, interval}`` (amount in cents; null when Stripe has no price
+        for that plan). ``configured`` false = upgrades off."""
         if not d.billing:
             return {"configured": False}
         try:
             return {"configured": True, **d.billing.price_info()}
         except BillingError:
             log.exception("Stripe price lookup failed")
-            return {"configured": True, "amount": None, "currency": None, "interval": None}
+            blank = {"amount": None, "currency": None, "interval": None}
+            return {"configured": True, "premium": blank, "max": blank}
 
     @app.post("/billing/portal")
     def billing_portal(user: User):
@@ -1482,7 +1499,7 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
             event = d.billing.parse_webhook(await request.body(), stripe_signature or "")
         except BillingError:
             raise HTTPException(400, "Invalid signature")
-        change = plan_change(event)
+        change = plan_change(event, d.billing.price_plans())
         created = event.get("created") if isinstance(event.get("created"), int) else 0
         if change:
             uid, customer, plan = change
@@ -1495,17 +1512,17 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
             if profile and stale:
                 log.info("Ignored older Stripe event %s for %s", event.get("type"), profile["uid"])
             elif profile and (not profile.get("stripeCustomerId") or profile["stripeCustomerId"] == customer
-                              or plan == "pro"):
+                              or plan != "free"):
                 profile.update(plan=plan, stripeCustomerId=customer or profile.get("stripeCustomerId"),
                                stripeEventAt=max(created, profile.get("stripeEventAt", 0)))
                 d.store.put("users", profile["uid"], profile)
                 log.info("Plan for %s set to %s by Stripe event %s", profile["uid"], plan, event.get("type"))
         return {"received": True}
 
-    # --------------------------------------------- Google Classroom (Pro teachers)
+    # --------------------------------------------- Google Classroom (Max teachers)
     # Google Classroom is a "sign up to test" beta: until Google verifies the app,
     # only accounts listed as Test users on the OAuth consent screen (at most 100)
-    # can connect. A Pro teacher signs up with the Google email they use for
+    # can connect. A Max teacher signs up with the Google email they use for
     # Classroom, Maalik adds that email in the Cloud console and approves the
     # request (POST /internal/classroom-beta), and only then does Connect work.
     def classroom_beta(user: dict) -> str:
@@ -1515,15 +1532,14 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
         return rec["status"] if rec else "none"
 
     def classroom_pro_member(user: dict) -> dict:
-        """Teachers on Pro, and students whose plan is Pro (their own or a parent's)."""
+        """Teachers on Max, and students whose plan is Max (their own or a parent's)."""
         if user["role"] == "teacher":
             plan = account_plan(user)
         elif user["role"] == "student" and user.get("studentId"):
             plan = effective_plan(user["studentId"])
         else:
             raise HTTPException(403, "Only teacher and student accounts can use Google Classroom")
-        if plan != "pro":
-            raise HTTPException(402, "PRO_ONLY")
+        plan_gate(plan, "google_classroom")
         return user
 
     def classroom_ready(user: dict) -> dict:
@@ -1578,7 +1594,7 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
 
     @app.post("/classroom/beta")
     def classroom_beta_join(body: ClassroomBetaRequest, user: User):
-        """Sign up to test Google Classroom (Pro teachers and students). Pending until
+        """Sign up to test Google Classroom (Max teachers and students). Pending until
         an admin approves it."""
         classroom_pro_member(user)
         email = body.googleEmail.strip().lower()
@@ -1731,7 +1747,7 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
     # ---------------------------------------- School LMS (Canvas, Brightspace, Microsoft Edu)
     # Canvas and Brightspace are set up per school: the school's LMS admin registers
     # Quark (docs/LMS.md) and Maalik records the keys with tools/lms_schools.py. Until
-    # then a Pro teacher's Connect just asks for their school to be set up. Tokens and
+    # then a Premium teacher's Connect just asks for their school to be set up. Tokens and
     # school secrets are sealed (lms.Sealer) before they are stored.
     def lms_school(provider_id: str, instance_url: Optional[str]) -> Optional[dict]:
         if not instance_url:
@@ -1766,8 +1782,7 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
             raise HTTPException(404, "Unknown school system")
         if user["role"] != "teacher":
             raise HTTPException(403, "Only teacher accounts can connect an LMS")
-        if account_plan(user) != "pro":
-            raise HTTPException(402, "PRO_ONLY")
+        plan_gate(account_plan(user), "lms_integration")
 
     def lms_token_key(uid: str, provider_id: str) -> str:
         return f"{uid}:{provider_id}"
@@ -2170,13 +2185,12 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
 
     @app.get("/teacher/report", response_model=ApiCohortReport)
     def teacher_report(user: User, googleCourseId: Optional[str] = None):
-        """The teacher's class at a glance (Pro). Optionally one Classroom course."""
+        """The teacher's class at a glance (Max). Optionally one Classroom course."""
         from .reports import cohort_report
 
         if user["role"] != "teacher":
             raise HTTPException(403, "Only teacher accounts have a class report")
-        if account_plan(user) != "pro":
-            raise HTTPException(402, "PRO_ONLY")
+        plan_gate(account_plan(user), "teacher_reports")
         roster = [r for r in d.store.query("rosters", "teacherUid", user["uid"])
                   if googleCourseId is None or r.get("googleCourseId") == googleCourseId]
         return cohort_report([build_progress(r["studentId"]) for r in roster], googleCourseId)
@@ -2281,7 +2295,7 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
 
     @app.post("/internal/users/{uid}/plan", response_model=UserProfile, dependencies=[Depends(require_batch_token)])
     def set_plan(uid: str, body: SetPlanRequest):
-        """Admin only until billing exists. A parent on Pro covers every linked child."""
+        """Admin override. A parent's plan covers every linked child."""
         profile = d.store.get("users", uid)
         if not profile:
             raise HTTPException(404, "Unknown user")
@@ -2406,7 +2420,7 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
                      for e in g["stage2"]["identified_errors"] if not e["is_cascading_consequence"]]
             codes.update(roots)
             clean += not roots
-            cost[g.get("plan", "free")] += (g.get("cost") or {}).get("usd", 0.0)
+            cost[normalize_plan(g.get("plan", "free"))] += (g.get("cost") or {}).get("usd", 0.0)
             if g.get("cost"):
                 seconds.append(g["cost"]["seconds"])
         students = {s["studentId"] for s in subs}
@@ -2423,7 +2437,7 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
             "activeStudentsByPlan": dict(Counter(plans.values())),
             "freeStudentsAtCap": sum(1 for sid, p in plans.items() if p == "free" and usage(sid).remaining == 0),
             "graded": len(grads),
-            "gradedByPlan": dict(Counter(g.get("plan", "free") for g in grads)),
+            "gradedByPlan": dict(Counter(normalize_plan(g.get("plan", "free")) for g in grads)),
             "gradedWithNoErrors": clean,
             "topErrorCodes": [{"code": c, "count": n} for c, n in codes.most_common(8)],
             "modelCostUsdByPlan": {k: round(v, 4) for k, v in cost.items()},

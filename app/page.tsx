@@ -94,7 +94,7 @@ const INTEGRATIONS: { name: string; status: 'Beta' | 'Coming soon'; body: string
   {
     name: 'Google Classroom',
     status: 'Beta',
-    body: 'Pro teachers import the photos students hand in and see the diagnosis for each one. Students see their Classroom assignments in Quark. Grades stay in Classroom for now. While Google reviews Quark, places are limited, so teachers sign up to test.',
+    body: 'Teachers on Max import the photos students hand in and see the diagnosis for each one. Students see their Classroom assignments in Quark. Grades stay in Classroom for now. While Google reviews Quark, places are limited, so teachers sign up to test.',
   },
   {
     name: 'Brightspace (D2L)',
@@ -178,7 +178,7 @@ const FAQ: [q: string, a: string][] = [
   ],
   [
     'What does it cost?',
-    'There is a free plan with a monthly upload limit. Pro adds unlimited uploads, mood and pacing insights, and nightly practice worksheets. See the plans page for details.',
+    'Free includes 10 uploads a month, step-by-step diagnosis and practice worksheets. Premium ($15/month) adds unlimited uploads, deeper diagnosis, mood-aware practice and mastery forecasts. Max ($29/month) adds textbook help, Google Classroom sync and class reports. See the plans page for details.',
   ],
 ];
 
@@ -341,7 +341,7 @@ export default function HomePage() {
           id="lms-heading"
           n={5}
           title="Works with your school's systems"
-          sub="Teachers bring in the work students already hand in, instead of collecting photos twice. Part of Pro for teachers."
+          sub="Teachers bring in the work students already hand in, instead of collecting photos twice. Canvas and Brightspace come with Premium; Google Classroom and class reports with Max."
         />
         <div className="aero-cells mt-8 md:grid-cols-3">
           {INTEGRATIONS.map(({ name, status, body }) => (
@@ -368,8 +368,9 @@ export default function HomePage() {
           <SectionIndex n={6} />
           <h2 className="mt-2 font-display text-2xl font-extrabold tracking-display text-slate-900">Start free</h2>
           <p className="mt-2 text-slate-600">
-            The free plan reads your work, finds the mistakes across all six pillars and explains them, up to a monthly
-            limit. Pro adds unlimited uploads, mood and pacing insights, and nightly practice worksheets.
+            The free plan reads your work, finds the mistakes and explains them, and builds practice worksheets, up to
+            10 uploads a month. Premium adds unlimited uploads, deeper diagnosis, mood-aware practice and mastery
+            forecasts; Max adds textbook help, Google Classroom and class reports.
           </p>
           <div className="mt-auto pt-6">
             <Link href="/plans" className="btn btn-primary">
@@ -410,7 +411,7 @@ export default function HomePage() {
             <h3 className="font-display text-lg font-bold tracking-display text-slate-900">Try it with sample work</h3>
             <p className="mt-1 text-sm text-slate-600">
               The How it works page has the real student and parent screens built in, filled with a sample quiz. Click
-              through both and switch between Free and Pro. No account needed, nothing is saved.
+              through both and switch between Free, Premium and Max. No account needed, nothing is saved.
             </p>
             <Link href="/how-it-works" className="btn btn-lg btn-primary mt-5 w-full">
               See how it works <ArrowRight className="h-5 w-5" aria-hidden />

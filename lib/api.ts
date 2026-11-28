@@ -151,13 +151,13 @@ export const api = {
     return request<ProcessResult>(`/submissions/${submissionId}/photos`, t, { method: 'POST', body: form });
   },
   worksheet: (t: string, gradingId: string) => request<WS_3STAGE_V1>(`/gradings/${gradingId}/worksheet`, t),
-  /** Make the practice worksheet now instead of overnight (Pro). Returns the worksheet; ~30 s.
+  /** Make the practice worksheet now instead of overnight (every plan). Returns the worksheet; ~30 s.
    *  502 WORKSHEET_NOT_MADE if it didn't pass the checks (it stays queued for the night). */
   generateWorksheet: (t: string, gradingId: string) =>
     request<WS_3STAGE_V1>(`/gradings/${gradingId}/worksheet/generate`, t, { method: 'POST' }),
   /** Add the 8-problem practice set (section D) to a ready worksheet that has none. "Make it now"
    *  answers with sections A-C first (~10 s); this fills in D (~10-20 s). Returns the whole worksheet.
-   *  502 PRACTICE_NOT_MADE if the set didn't pass the checks; 402 PRO_ONLY. */
+   *  502 PRACTICE_NOT_MADE if the set didn't pass the checks. */
   generatePracticeSet: (t: string, gradingId: string) =>
     request<WS_3STAGE_V1>(`/gradings/${gradingId}/worksheet/practice`, t, { method: 'POST' }),
   parentSummary: (t: string, studentId: string) =>
@@ -170,7 +170,7 @@ export const api = {
     t: string,
     body: { studentId: string; course: string; unitTopic: string; sharpnessScore: number },
   ) => request<ApiUploadTicket>('/uploads', t, json(body)),
-  /** The worksheet as a PDF (Pro, once the worksheet is ready). Use URL.createObjectURL to download. */
+  /** The worksheet as a PDF (once the worksheet is ready). Use URL.createObjectURL to download. */
   worksheetPdf: async (t: string, gradingId: string): Promise<Blob> => {
     const res = await fetch(`${API_URL}/gradings/${gradingId}/worksheet.pdf`, {
       headers: { Authorization: `Bearer ${t}` },
@@ -178,13 +178,15 @@ export const api = {
     if (!res.ok) throw new ApiError(res.status, 'The worksheet PDF is not available yet.');
     return res.blob();
   },
-  /** The Pro price (public). configured false = online upgrades are off. Amount is in cents. */
+  /** Premium and Max prices (public). configured false = online upgrades are off. Amounts are in cents. */
   billingPrice: () => send<BillingPrice>('/billing/price', {}),
-  /** Upgrade to Pro: returns the Stripe Checkout URL; send the browser there (window.location). */
-  startCheckout: (t: string) => request<{ url: string }>('/billing/checkout', t, { method: 'POST' }),
+  /** Subscribe to Premium or Max. A new subscriber gets the Stripe Checkout URL (send the browser
+   *  there); an account that already pays is switched in place and gets { switched: true }. */
+  startCheckout: (t: string, plan: 'premium' | 'max' = 'premium') =>
+    request<{ url?: string; switched?: boolean }>('/billing/checkout', t, json({ plan })),
   /** Manage or cancel the subscription: returns the Stripe portal URL. 404 NO_SUBSCRIPTION if never subscribed. */
   billingPortal: (t: string) => request<{ url: string }>('/billing/portal', t, { method: 'POST' }),
-  /** Google Classroom (Pro teacher accounts). */
+  /** Google Classroom (Max accounts). */
   classroomStatus: (t: string) =>
     request<{ configured: boolean; plan: PlanTier; connected: boolean; beta: ClassroomBetaStatus }>('/classroom/status', t),
   /** Returns Google's consent URL; Google returns the teacher to /teacher?classroom=connected|failed. */
@@ -267,7 +269,7 @@ export const api = {
     request<UserProfile>('/me/tester-view', t, json(body)),
   /** Results over time for one student (student, linked parent or their teacher). */
   progress: (t: string, studentId: string) => request<ProgressReport>(`/students/${studentId}/progress`, t),
-  /** Class overview for a Pro teacher. 402 PRO_ONLY on Free. */
+  /** Class overview for a Max teacher. 402 MAX_ONLY on other plans. */
   teacherReport: (t: string, googleCourseId?: string) =>
     request<CohortReport>(`/teacher/report${googleCourseId ? `?googleCourseId=${encodeURIComponent(googleCourseId)}` : ''}`, t),
   /** Plan and uploads left this month. A 402 FREE_LIMIT_REACHED on upload means remaining hit 0. */
