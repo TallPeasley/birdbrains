@@ -3,7 +3,7 @@ import type { BosonBrandKey } from './brands';
 /**
  * Brand stage, fixed at build time.
  *   NEXT_PUBLIC_BRAND_STAGE="axiom-internal"  previews the Axiom (boson-axiom.web.app) identity for the tutoring network.
- *   anything else (unset in production)        keeps its live name, Swift Skills (swiftskills.ca).
+ *   The switcher always shows Axiom now; the stage no longer swaps in Swift Skills.
  */
 export const BRAND_STAGE = process.env.NEXT_PUBLIC_BRAND_STAGE ?? '';
 
