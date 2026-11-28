@@ -28,12 +28,14 @@ import { Loading, SignInNotice } from '@/components/DashboardStates';
 import { PILLARS } from '@/lib/pillars';
 import { mistakeName } from '@/lib/errorCodes';
 import type { CohortReport, PlanTier, ProgressReport } from '@/types/birdBrains';
+import { PLANS, PLAN_NAMES, hasFeature } from '@/lib/plans';
+import { UpgradePrompt } from '@/components/billing/PlanGate';
 
 const DEMO_PROGRESS: ProgressReport = {
   studentId: 'stu_zvd02PynvXEK',
   studentName: 'Alex Mercer',
   course: 'MPM2D',
-  plan: 'pro',
+  plan: 'max',
   uploads: 5,
   firstUploadAt: '2026-10-18T14:20:00Z',
   lastUploadAt: '2026-11-14T19:05:00Z',
@@ -121,7 +123,7 @@ export default function ReportsDashboard() {
 
   const isTeacher = profile?.role === 'teacher';
   const [tab, setTab] = useState<'progress' | 'class'>('progress');
-  const [demoPlan, setDemoPlan] = useState<PlanTier>('pro');
+  const [demoPlan, setDemoPlan] = useState<PlanTier>('max');
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -138,15 +140,12 @@ export default function ReportsDashboard() {
     if (!live) {
       setProgress(
         demoPlan === 'free'
-          ? {
-              ...DEMO_PROGRESS,
-              plan: 'free',
-              timeline: DEMO_PROGRESS.timeline.map((pt) => ({ ...pt, valence: null })),
-            }
-          : DEMO_PROGRESS,
+          ? // the API leaves mastery charts and mood out on Free
+            { ...DEMO_PROGRESS, plan: 'free', timeline: [], masteryByStrand: [], averageMastery: null }
+          : { ...DEMO_PROGRESS, plan: demoPlan },
       );
-      setCohort(demoPlan === 'pro' ? DEMO_COHORT : null);
-      setCohortProOnly(demoPlan === 'free');
+      setCohort(hasFeature(demoPlan, 'teacher_reports') ? DEMO_COHORT : null);
+      setCohortProOnly(!hasFeature(demoPlan, 'teacher_reports'));
       setLoading(false);
       return;
     }
@@ -222,16 +221,16 @@ export default function ReportsDashboard() {
         <div className="flex flex-wrap items-center gap-2">
           {!live && (
             <div className="flex items-center gap-1 rounded-xl border border-slate-200 bg-white p-1 text-xs">
-              {(['pro', 'free'] as const).map((tier) => (
+              {PLANS.map((tier) => (
                 <button
                   key={tier}
                   type="button"
                   onClick={() => setDemoPlan(tier)}
-                  className={`rounded-lg px-2.5 py-1 font-semibold capitalize ${
+                  className={`rounded-lg px-2.5 py-1 font-semibold ${
                     demoPlan === tier ? 'bg-indigo-600 text-white' : 'text-slate-600 hover:bg-slate-100'
                   }`}
                 >
-                  {tier}
+                  {PLAN_NAMES[tier]}
                 </button>
               ))}
             </div>
@@ -295,12 +294,14 @@ export default function ReportsDashboard() {
               <div className="card p-5">
                 <p className="eyebrow">Student</p>
                 <p className="mt-1 text-lg font-bold text-slate-900">{progress.studentName}</p>
-                <p className="text-xs text-slate-500">{progress.course} · {progress.plan.toUpperCase()} plan</p>
+                <p className="text-xs text-slate-500">{progress.course} · {PLAN_NAMES[progress.plan] ?? progress.plan} plan</p>
               </div>
               <div className="card p-5">
                 <p className="eyebrow">Average Mastery</p>
                 <p className="mt-1 text-2xl font-bold text-indigo-700">
-                  {progress.averageMastery !== null ? `${Math.round(progress.averageMastery * 100)}%` : '—'}
+                  {hasFeature(progress.plan, 'mastery_forecast') && progress.averageMastery !== null
+                    ? `${Math.round(progress.averageMastery * 100)}%`
+                    : '—'}
                 </p>
                 <p className="text-xs text-slate-500">{progress.uploads} graded uploads</p>
               </div>
@@ -320,7 +321,10 @@ export default function ReportsDashboard() {
               </div>
             </div>
 
-            {/* Mastery over time chart */}
+            {/* Mastery over time chart (Premium) */}
+            {!hasFeature(progress.plan, 'mastery_forecast') ? (
+              <UpgradePrompt feature="mastery_forecast" />
+            ) : (
             <section className="card p-5 sm:p-6">
               <h2 className="text-base font-bold text-slate-900">Mastery Over Time</h2>
               <p className="text-xs text-slate-500">EWMA mastery progression across graded submissions</p>
@@ -336,17 +340,18 @@ export default function ReportsDashboard() {
                 </ResponsiveContainer>
               </div>
             </section>
+            )}
 
-            {/* Mood trend (Pro) or Locked card (Free) */}
-            {progress.plan === 'free' ? (
+            {/* Mood trend (Premium) or Locked card (Free) */}
+            {!hasFeature(progress.plan, 'affect_telemetry') ? (
               <section className="card border-amber-200 bg-amber-50/50 p-5">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="flex items-start gap-3">
                     <Lock className="mt-0.5 h-5 w-5 text-amber-700" aria-hidden />
                     <div>
-                      <h3 className="text-sm font-bold text-slate-900">Mood &amp; Valence Trend (Pro)</h3>
+                      <h3 className="text-sm font-bold text-slate-900">Mood &amp; Valence Trend (Premium)</h3>
                       <p className="text-xs text-slate-600">
-                        Track confidence and frustration trends across assignments with Quark Pro.
+                        Track confidence and frustration trends across assignments with Quark Premium.
                       </p>
                     </div>
                   </div>
@@ -354,7 +359,7 @@ export default function ReportsDashboard() {
                     href="/plans"
                     className="btn btn-sm btn-primary"
                   >
-                    <Sparkles className="h-3.5 w-3.5" aria-hidden /> Upgrade to Pro
+                    <Sparkles className="h-3.5 w-3.5" aria-hidden /> Upgrade to Premium
                   </Link>
                 </div>
               </section>
@@ -380,6 +385,11 @@ export default function ReportsDashboard() {
             <div className="grid gap-6 lg:grid-cols-2">
               <section className="card p-5">
                 <h2 className="text-base font-bold text-slate-900">Mastery by Strand</h2>
+                {!hasFeature(progress.plan, 'mastery_forecast') && (
+                  <div className="mt-3">
+                    <UpgradePrompt feature="mastery_forecast" compact />
+                  </div>
+                )}
                 <ul className="mt-4 space-y-3">
                   {progress.masteryByStrand.map((s) => (
                     <li key={s.strandName}>
@@ -424,9 +434,9 @@ export default function ReportsDashboard() {
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="space-y-2">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-900">
-                  <Crown className="h-3.5 w-3.5" aria-hidden /> Pro Teacher Feature
+                  <Crown className="h-3.5 w-3.5" aria-hidden /> Max Teacher Feature
                 </span>
-                <h2 className="text-xl font-bold text-slate-900">Upgrade to Pro for Class Reports</h2>
+                <h2 className="text-xl font-bold text-slate-900">Upgrade to Max for Class Reports</h2>
                 <p className="max-w-xl text-sm text-slate-600">
                   See which students need attention, track class-wide strand mastery, and spot common misconceptions across your cohort.
                 </p>
@@ -435,7 +445,7 @@ export default function ReportsDashboard() {
                 href="/plans"
                 className="shrink-0 btn btn-primary"
               >
-                <Sparkles className="h-4 w-4" aria-hidden /> View Pro Plan
+                <Sparkles className="h-4 w-4" aria-hidden /> View Max Plan
               </Link>
             </div>
           </section>

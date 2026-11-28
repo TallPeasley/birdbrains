@@ -22,7 +22,7 @@ class FakeStripe(StripeBilling):
     """Real signature checking and event parsing; no network."""
 
     def __init__(self):
-        super().__init__("sk_test_x", "whsec_test", "price_x")
+        super().__init__("sk_test_x", "whsec_test", "price_x", max_price_id="price_max")
         self.calls = []
 
     def _request(self, method, path, fields=None):
@@ -30,7 +30,8 @@ class FakeStripe(StripeBilling):
         if path.startswith("/prices/"):
             return {"unit_amount": 1299, "currency": "cad", "recurring": {"interval": "month"}}
         if path == "/subscriptions":
-            return {"data": [{"id": "sub_live", "status": "active"}, {"id": "sub_old", "status": "canceled"}]}
+            return {"data": [{"id": "sub_live", "status": "active", "items": {"data": [{"id": "si_1"}]}},
+                             {"id": "sub_old", "status": "canceled"}]}
         return {"url": f"https://checkout.stripe.test{path}"}
 
 
@@ -51,7 +52,7 @@ def test_stripe_upgrade_and_cancel(client, family, deps):
     assert url.endswith("/checkout/sessions")
     fields = stripe.calls[0][1]
     assert fields["client_reference_id"] == "jordan" and fields["mode"] == "subscription"
-    assert fields["success_url"] == "https://quark.study/account?upgrade=success"
+    assert fields["success_url"] == "https://quark.study/account?upgrade=success&plan=premium"
     assert client.post("/billing/portal", headers=auth("jordan")).json()["detail"] == "NO_SUBSCRIPTION"
 
     def hook(event, header=None):
@@ -63,16 +64,21 @@ def test_stripe_upgrade_and_cancel(client, family, deps):
     assert hook(done, "t=1,v1=bad").status_code == 400          # forged: nothing changes
     assert client.get("/me", headers=auth("jordan")).json()["plan"] == "free"
     assert hook(done).status_code == 200
-    assert client.get("/me", headers=auth("jordan")).json()["plan"] == "pro"
+    assert client.get("/me", headers=auth("jordan")).json()["plan"] == "premium"
     sid = family["studentId"]                                    # a Pro parent covers the child
-    assert client.get(f"/students/{sid}/usage", headers=auth("alex")).json()["plan"] == "pro"
-    assert client.post("/billing/checkout", headers=auth("jordan")).json()["detail"] == "ALREADY_PRO"
+    assert client.get(f"/students/{sid}/usage", headers=auth("alex")).json()["plan"] == "premium"
+    assert client.post("/billing/checkout", headers=auth("jordan")).json()["detail"] == "ALREADY_ON_PLAN"
+    # Premium -> Max moves the live subscription to the Max price (no second checkout)
+    assert client.post("/billing/checkout", json={"plan": "max"}, headers=auth("jordan")).json() == {"switched": True}
+    path, fields = stripe.calls[-1]
+    assert path == "/subscriptions/sub_live" and fields["items[0][price]"] == "price_max"
+    assert fields["items[0][id]"] == "si_1" and fields["metadata[plan]"] == "max"
     assert client.post("/billing/portal", headers=auth("jordan")).json()["url"].endswith("/billing_portal/sessions")
     assert "stripeCustomerId" not in client.get("/me", headers=auth("jordan")).json()
 
     other = {"type": "customer.subscription.deleted", "data": {"object": {"customer": "cus_other", "status": "canceled"}}}
     hook(other)
-    assert client.get("/me", headers=auth("jordan")).json()["plan"] == "pro"
+    assert client.get("/me", headers=auth("jordan")).json()["plan"] == "premium"
     gone = {"type": "customer.subscription.deleted", "data": {"object": {"customer": "cus_1", "status": "canceled"}}}
     hook(gone)
     assert client.get("/me", headers=auth("jordan")).json()["plan"] == "free"
@@ -86,23 +92,23 @@ def _hook(client, event):
 def test_price_child_covered_order_and_delete(client, family, deps):
     assert client.get("/billing/price").json() == {"configured": False}
     deps.billing = stripe = FakeStripe()
-    assert client.get("/billing/price").json() == {"configured": True, "amount": 1299, "currency": "cad",
-                                                   "interval": "month"}
+    price = {"amount": 1299, "currency": "cad", "interval": "month"}
+    assert client.get("/billing/price").json() == {"configured": True, "premium": price, "max": price}
     client.get("/billing/price")
-    assert sum(1 for p, _ in stripe.calls if p.startswith("GET /prices/")) == 1   # cached
+    assert sum(1 for p, _ in stripe.calls if p.startswith("GET /prices/")) == 2   # cached
 
     sub = lambda status, t, kind="customer.subscription.updated": {"type": kind, "created": t, "data": {
         "object": {"customer": "cus_1", "status": status, "metadata": {"uid": "jordan"}}}}
     assert _hook(client, sub("active", 200)).status_code == 200
     me = client.get("/me", headers=auth("jordan")).json()
-    assert me["plan"] == "pro" and me["hasBilling"] is True
+    assert me["plan"] == "premium" and me["hasBilling"] is True
     # the child is already covered: no second subscription
     assert client.post("/billing/checkout", headers=auth("alex")).json()["detail"] == "COVERED_BY_PARENT"
     _hook(client, sub("canceled", 300, "customer.subscription.deleted"))
     _hook(client, sub("active", 250))                        # late, older event: ignored
     assert client.get("/me", headers=auth("jordan")).json()["plan"] == "free"
     _hook(client, sub("active", 400))
-    assert client.get("/me", headers=auth("jordan")).json()["plan"] == "pro"
+    assert client.get("/me", headers=auth("jordan")).json()["plan"] == "premium"
 
     assert client.delete("/me", headers=auth("jordan")).status_code == 204
     assert ("DELETE /subscriptions/sub_live", None) in stripe.calls
@@ -111,14 +117,21 @@ def test_price_child_covered_order_and_delete(client, family, deps):
 
 def test_plan_change_mapping():
     sub = lambda kind, status: {"type": kind, "data": {"object": {"customer": "c", "status": status}}}
-    assert plan_change(sub("customer.subscription.updated", "active")) == (None, "c", "pro")
+    assert plan_change(sub("customer.subscription.updated", "active")) == (None, "c", "premium")
+    on_max = {"type": "customer.subscription.updated", "data": {"object": {
+        "customer": "c", "status": "active", "items": {"data": [{"price": {"id": "price_max"}}]}}}}
+    assert plan_change(on_max, {"price_x": "premium", "price_max": "max"}) == (None, "c", "max")
+    meta = {"type": "checkout.session.completed", "data": {"object": {
+        "mode": "subscription", "payment_status": "paid", "client_reference_id": "u", "customer": "c",
+        "metadata": {"plan": "max"}}}}
+    assert plan_change(meta) == ("u", "c", "max")
     assert plan_change(sub("customer.subscription.updated", "unpaid")) == (None, "c", "free")
     assert plan_change({"type": "invoice.paid", "data": {"object": {}}}) is None
     unpaid = {"type": "checkout.session.completed", "data": {"object": {"mode": "subscription", "payment_status": "unpaid"}}}
     assert plan_change(unpaid) is None
     later = {"type": "checkout.session.async_payment_succeeded", "data": {"object": {
         "mode": "subscription", "payment_status": "paid", "client_reference_id": "u", "customer": "c"}}}
-    assert plan_change(later) == ("u", "c", "pro")
+    assert plan_change(later) == ("u", "c", "premium")
 
 
 class FakeClassroom:
@@ -181,8 +194,8 @@ class FakeClassroom:
 def test_classroom_connect_and_import(client, family, deps):
     client.post("/me", json={"role": "teacher", "name": "Ms. Rivera"}, headers=auth("rivera"))
     assert client.post("/classroom/connect", headers=auth("jordan")).status_code == 403   # parents can't
-    assert client.post("/classroom/connect", headers=auth("rivera")).json()["detail"] == "PRO_ONLY"
-    client.post("/internal/users/rivera/plan", json={"plan": "pro"}, headers=TOKEN)
+    assert client.post("/classroom/connect", headers=auth("rivera")).json()["detail"] == "MAX_ONLY"
+    client.post("/internal/users/rivera/plan", json={"plan": "max"}, headers=TOKEN)
     assert client.post("/classroom/connect", headers=auth("rivera")).json()["detail"] == "CLASSROOM_BETA_NOT_APPROVED"
     client.post("/classroom/beta", json={"googleEmail": "rivera@school.test"}, headers=auth("rivera"))
     client.post("/internal/classroom-beta", json={"uid": "rivera", "status": "approved"}, headers=TOKEN)
@@ -198,7 +211,7 @@ def test_classroom_connect_and_import(client, family, deps):
     assert r.status_code == 303 and r.headers["location"] == "https://quark.study/teacher?classroom=connected"
     r = client.get(f"/classroom/callback?state={state}&code=good", follow_redirects=False)  # state is single-use
     assert r.headers["location"].endswith("classroom=failed")
-    assert client.get("/classroom/status", headers=auth("rivera")).json() == {"configured": True, "plan": "pro", "connected": True, "beta": "approved"}
+    assert client.get("/classroom/status", headers=auth("rivera")).json() == {"configured": True, "plan": "max", "connected": True, "beta": "approved"}
 
     assert client.get("/classroom/courses", headers=auth("rivera")).json()[0]["name"] == "MPM2D-01"
     assert client.get("/classroom/courses/c1/coursework", headers=auth("rivera")).json()[0]["id"] == "w1"
@@ -215,7 +228,7 @@ def test_classroom_connect_and_import(client, family, deps):
     sub = deps.store.get("submissions", ana["submissionId"])
     assert sub["source"] == "classroom" and sub["sharpnessScore"] is None
     done = client.post(f"/submissions/{ana['submissionId']}/process", headers=auth("rivera")).json()
-    assert done["grading"]["plan"] == "pro" and done["grading"]["affectState"]     # teacher's Pro covers the class
+    assert done["grading"]["plan"] == "max" and done["grading"]["affectState"]     # teacher's Max covers the class
     roster = client.get("/teacher/students", headers=auth("rivera")).json()
     assert [(s["name"], s["course"]) for s in roster] == [("Ana Silva", "MPM2D"), ("Ben Okoro", "MPM2D")]
     summary = client.get(f"/students/{ana['studentId']}/parent-summary", headers=auth("rivera")).json()
@@ -242,7 +255,7 @@ def test_google_auth_url():
 def test_classroom_grade_sync_is_refused(client, deps):
     """Google only lets the app that created an assignment set its grades."""
     client.post("/me", json={"role": "teacher", "name": "Ms. Rivera"}, headers=auth("rivera"))
-    client.post("/internal/users/rivera/plan", json={"plan": "pro"}, headers=TOKEN)
+    client.post("/internal/users/rivera/plan", json={"plan": "max"}, headers=TOKEN)
     client.post("/classroom/beta", json={"googleEmail": "rivera@school.test"}, headers=auth("rivera"))
     client.post("/internal/classroom-beta", json={"uid": "rivera", "status": "approved"}, headers=TOKEN)
     deps.classroom = FakeClassroom()
@@ -255,9 +268,9 @@ def test_classroom_beta_signup_and_approval(client, deps, monkeypatch):
     deps.classroom = FakeClassroom()
     client.post("/me", json={"role": "teacher", "name": "Ms. Rivera"}, headers=auth("rivera"))
     join = {"googleEmail": "Rivera@School.test"}
-    assert client.post("/classroom/beta", json=join, headers=auth("rivera")).json()["detail"] == "PRO_ONLY"
+    assert client.post("/classroom/beta", json=join, headers=auth("rivera")).json()["detail"] == "MAX_ONLY"
     assert client.post("/classroom/beta", json=join, headers=auth("jordan")).status_code == 403  # not a teacher
-    client.post("/internal/users/rivera/plan", json={"plan": "pro"}, headers=TOKEN)
+    client.post("/internal/users/rivera/plan", json={"plan": "max"}, headers=TOKEN)
     assert client.post("/classroom/beta", json={"googleEmail": "nope"}, headers=auth("rivera")).status_code == 422
     assert client.get("/classroom/status", headers=auth("rivera")).json()["beta"] == "none"
 
@@ -284,7 +297,7 @@ def test_classroom_beta_signup_and_approval(client, deps, monkeypatch):
 
     # The group is capped (Google allows 100 test users).
     client.post("/me", json={"role": "teacher", "name": "Mr. Lee"}, headers=auth("lee"))
-    client.post("/internal/users/lee/plan", json={"plan": "pro"}, headers=TOKEN)
+    client.post("/internal/users/lee/plan", json={"plan": "max"}, headers=TOKEN)
     client.post("/classroom/beta", json={"googleEmail": "lee@school.test"}, headers=auth("lee"))
     monkeypatch.setenv("BIRDBRAINS_CLASSROOM_BETA_LIMIT", "1")
     from birdbrains.api import create_app
@@ -306,8 +319,8 @@ def test_student_classroom_grades_and_upload_portal(client, family, deps):
     google = deps.classroom = FakeClassroom()
     sid = family["studentId"]
     join = {"googleEmail": "alex@gmail.test"}
-    assert client.post("/classroom/beta", json=join, headers=auth("alex")).json()["detail"] == "PRO_ONLY"
-    client.post("/internal/users/jordan/plan", json={"plan": "pro"}, headers=TOKEN)  # a Pro parent covers the child
+    assert client.post("/classroom/beta", json=join, headers=auth("alex")).json()["detail"] == "MAX_ONLY"
+    client.post("/internal/users/jordan/plan", json={"plan": "max"}, headers=TOKEN)  # a Max parent covers the child
     assert client.post("/classroom/beta", json=join, headers=auth("alex")).json()["beta"] == "pending"
     assert client.post("/classroom/beta", json=join, headers=auth("jordan")).status_code == 403  # parents can't
     assert client.post("/classroom/connect", headers=auth("alex")).json()["detail"] == "CLASSROOM_BETA_NOT_APPROVED"

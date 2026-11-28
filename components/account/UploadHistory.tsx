@@ -25,6 +25,7 @@ import { gradingOutput, worksheet as demoWorksheet } from "@/lib/mockData";
 import MakeWorksheetButton, { MAKEABLE } from "@/components/student/MakeWorksheetButton";
 import { AFFECT_META, PILLAR_ORDER, PILLARS } from "@/lib/pillars";
 import { useSession } from "@/lib/session";
+import { PLAN_NAMES, isPaid, normalizePlan } from "@/lib/plans";
 import { codePillar, mistakeName, uniqueMistakes } from "@/lib/errorCodes";
 import { PillarQuirkChips } from "@/components/student/Quirks";
 import type {
@@ -53,8 +54,9 @@ const STATUS: Record<string, { label: string; tone: string }> = {
     tone: "bg-slate-100 text-slate-600 ring-slate-200",
   },
   PRO_ONLY: {
-    label: "Worksheet on Pro",
-    tone: "bg-violet-50 text-violet-700 ring-violet-200",
+    // Gradings from when worksheets were a paid feature: every plan can make them now.
+    label: "Worksheet not made yet",
+    tone: "bg-indigo-50 text-indigo-700 ring-indigo-200",
   },
   FAILED: {
     label: "Worksheet failed",
@@ -69,7 +71,7 @@ const WORKSHEET_NOTES: Record<string, string> = {
     "This practice worksheet is in tonight's batch. Make it now if you don't want to wait.",
   NOT_NEEDED:
     "No mistakes to practise from this upload, so no worksheet was needed.",
-  PRO_ONLY: "Practice worksheets are part of Pro.",
+  PRO_ONLY: "This practice worksheet hasn't been made yet. Make it now.",
   FAILED: "The last try at this worksheet did not pass our checks. Try making it again.",
 };
 
@@ -381,9 +383,9 @@ function HistoryCard({
               {g.course}
             </span>
           )}
-          {g.plan === "pro" ? (
+          {isPaid(g.plan) ? (
             <span className="inline-flex items-center gap-1 rounded-md bg-violet-50 px-2 py-0.5 text-[11px] font-semibold text-violet-700 ring-1 ring-violet-200">
-              <Sparkles className="h-3 w-3" aria-hidden /> Pro
+              <Sparkles className="h-3 w-3" aria-hidden /> {PLAN_NAMES[normalizePlan(g.plan)]}
             </span>
           ) : (
             <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600 ring-1 ring-slate-200">
@@ -479,7 +481,7 @@ function HistoryCard({
           </span>
         ) : g.plan === "free" ? (
           <span className="inline-flex items-center gap-1 rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-500 ring-1 ring-slate-200">
-            <Lock className="h-2.5 w-2.5" aria-hidden /> Mood on Pro
+            <Lock className="h-2.5 w-2.5" aria-hidden /> Mood on Premium
           </span>
         ) : null}
       </div>

@@ -4,20 +4,24 @@ import { useEffect, useRef, useState } from 'react';
 import { CreditCard, Loader2, Sparkles } from 'lucide-react';
 import { api, ApiError } from '@/lib/api';
 import { useSession } from '@/lib/session';
-import type { BillingPrice } from '@/types/birdBrains';
+import { LIST_PRICES, PLAN_NAMES, normalizePlan, planRank } from '@/lib/plans';
+import type { BillingPrice, PlanTier } from '@/types/birdBrains';
 
-/** "$12.99 CAD / month", or null when the price is unknown. */
-export function formatPrice(p: BillingPrice | null): string | null {
-  if (!p?.configured || p.amount == null || !p.currency) return null;
+type PaidPlan = Exclude<PlanTier, 'free'>;
+
+/** "$15 CAD / month" from Stripe, or the list price while Stripe is unknown. */
+export function formatPrice(p: BillingPrice | null, plan: PaidPlan): string {
+  const live = p?.configured ? p[plan] : undefined;
+  if (!live || live.amount == null || !live.currency) return `$${LIST_PRICES[plan]} CAD / month`;
   const money = new Intl.NumberFormat('en-CA', {
     style: 'currency',
-    currency: p.currency.toUpperCase(),
+    currency: live.currency.toUpperCase(),
     currencyDisplay: 'narrowSymbol',
-  }).format(p.amount / 100);
-  return `${money} ${p.currency.toUpperCase()}${p.interval ? ` / ${p.interval}` : ''}`;
+  }).format(live.amount / 100);
+  return `${money} ${live.currency.toUpperCase()}${live.interval ? ` / ${live.interval}` : ''}`;
 }
 
-/** The Pro price from Stripe. null while loading or when the API can't be reached. */
+/** Premium and Max prices from Stripe. null while loading or when the API can't be reached. */
 export function useBillingPrice(): BillingPrice | null {
   const { live } = useSession();
   const [price, setPrice] = useState<BillingPrice | null>(null);
@@ -36,16 +40,20 @@ export function useBillingPrice(): BillingPrice | null {
 }
 
 const CHECKOUT_ERRORS: Record<string, string> = {
-  ALREADY_PRO: 'This account is already on Pro.',
-  COVERED_BY_PARENT: 'A parent account linked to you already has Pro, so you are covered.',
+  ALREADY_ON_PLAN: 'This account is already on that plan.',
+  ALREADY_PRO: 'This account is already on that plan.',
+  COVERED_BY_PARENT: 'A parent account linked to you already covers this plan.',
   BILLING_NOT_CONFIGURED: 'Online upgrades are not open yet.',
 };
 
-/** Sends the browser to Stripe Checkout for Pro. */
-export function UpgradeButton({ label = 'Upgrade to Pro' }: { label?: string }) {
-  const { getToken } = useSession();
+/** Subscribes to Premium or Max (Stripe Checkout), or switches a paying account in place. */
+export function UpgradeButton({ plan = 'premium', label }: { plan?: PaidPlan; label?: string }) {
+  const { getToken, profile } = useSession();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const current = normalizePlan(profile?.plan);
+  const downgrade = planRank(plan) < planRank(current);
+  const text = label ?? `${downgrade ? 'Switch' : 'Upgrade'} to ${PLAN_NAMES[plan]}`;
   return (
     <div className="space-y-2">
       <button
@@ -56,8 +64,9 @@ export function UpgradeButton({ label = 'Upgrade to Pro' }: { label?: string }) 
           setBusy(true);
           setError('');
           try {
-            const { url } = await api.startCheckout(await getToken());
-            window.location.assign(url);
+            const res = await api.startCheckout(await getToken(), plan);
+            if (res.url) window.location.assign(res.url);
+            else window.location.assign(`/account?upgrade=success&plan=${plan}`);
           } catch (e) {
             const detail = e instanceof ApiError ? e.message : '';
             setError(CHECKOUT_ERRORS[detail] ?? (detail || 'Checkout could not be started. Please try again.'));
@@ -66,19 +75,23 @@ export function UpgradeButton({ label = 'Upgrade to Pro' }: { label?: string }) 
         }}
       >
         {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Sparkles className="h-4 w-4" aria-hidden />}
-        {busy ? 'Opening secure checkout…' : label}
+        {busy ? (current === 'free' ? 'Opening secure checkout…' : 'Switching plan…') : text}
       </button>
       {error && (
         <p role="alert" className="text-xs text-rose-700">
           {error}
         </p>
       )}
-      <p className="text-xs text-slate-500">Payment is handled by Stripe. Cancel any time from your account page.</p>
+      <p className="text-xs text-slate-500">
+        {current === 'free'
+          ? 'Payment is handled by Stripe. Cancel any time from your account page.'
+          : 'Your subscription changes now; Stripe adjusts the charge for the rest of the month.'}
+      </p>
     </div>
   );
 }
 
-/** Opens Stripe's customer portal: change card, see invoices, cancel. */
+/** Opens Stripe's customer portal: change card, see invoices, switch plan, cancel. */
 export function ManageBillingButton() {
   const { getToken } = useSession();
   const [busy, setBusy] = useState(false);
@@ -114,24 +127,28 @@ export function ManageBillingButton() {
 }
 
 /**
- * Back from Stripe Checkout (?upgrade=success|cancelled). The webhook sets the plan a
- * few seconds after payment, so on success the profile is re-read until it says Pro.
+ * Back from Stripe Checkout (?upgrade=success&plan=premium|max, or ?upgrade=cancelled). The
+ * webhook sets the plan a few seconds after payment, so on success the profile is re-read
+ * until it shows the plan that was bought.
  */
 export function UpgradeReturnNotice() {
   const { live, profile, refreshProfile } = useSession();
   const [status, setStatus] = useState<'success' | 'cancelled' | null>(null);
+  const [bought, setBought] = useState<PaidPlan>('premium');
   const [waiting, setWaiting] = useState(false);
   const refresh = useRef(refreshProfile);
   refresh.current = refreshProfile;
 
   useEffect(() => {
-    const value = new URLSearchParams(window.location.search).get('upgrade');
+    const params = new URLSearchParams(window.location.search);
+    const value = params.get('upgrade');
     if (value === 'success' || value === 'cancelled') setStatus(value);
+    if (params.get('plan') === 'max') setBought('max');
   }, []);
 
-  const isPro = profile?.plan === 'pro';
+  const active = normalizePlan(profile?.plan) === bought;
   useEffect(() => {
-    if (!live || status !== 'success' || isPro) {
+    if (!live || status !== 'success' || active) {
       setWaiting(false);
       return;
     }
@@ -146,7 +163,7 @@ export function UpgradeReturnNotice() {
       }
     }, 2000);
     return () => window.clearInterval(timer);
-  }, [live, status, isPro]);
+  }, [live, status, active]);
 
   if (!status) return null;
   if (status === 'cancelled') {
@@ -156,13 +173,14 @@ export function UpgradeReturnNotice() {
       </p>
     );
   }
+  const name = PLAN_NAMES[bought];
   return (
     <p role="status" className="rounded-xl bg-emerald-50 p-3 text-sm font-medium text-emerald-800 ring-1 ring-emerald-200">
-      {isPro
-        ? 'Thanks! Pro is now active on your account.'
+      {active
+        ? `Thanks! ${name} is now active on your account.`
         : waiting
-          ? 'Payment received. Turning on Pro…'
-          : 'Payment received. Pro can take a minute to appear; refresh this page if it still says Free.'}
+          ? `Done. Turning on ${name}…`
+          : `${name} can take a minute to appear; refresh this page if it still shows your old plan.`}
     </p>
   );
 }

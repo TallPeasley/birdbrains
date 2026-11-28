@@ -1,7 +1,7 @@
 """Progress and class reports, built from stored gradings and the ledger.
 
 Pure functions: the API routes fetch the records and check access, these turn
-them into the report payloads. Mood data appears only for Pro students.
+them into the report payloads. Mood data appears only for Premium and Max students.
 """
 from __future__ import annotations
 
@@ -42,7 +42,11 @@ def _code_rows(count: Counter, last_seen: dict[str, str], students: Optional[Cou
 
 
 def progress_report(profile: dict, plan: str, ledger: Optional[StudentLedger], gradings: list[dict]) -> ApiProgressReport:
-    pro = plan == "pro"
+    from .plans import has_feature
+
+    affect = has_feature(plan, "affect_telemetry")
+    # Mastery charts and the level forecast are Premium: Free gets the error history only.
+    charts = has_feature(plan, "mastery_forecast")
     count: Counter = Counter()
     appearances: Counter = Counter()  # uploads on which each code was given
     last_seen: dict[str, str] = {}
@@ -54,7 +58,7 @@ def progress_report(profile: dict, plan: str, ledger: Optional[StudentLedger], g
         count.update(codes)
         appearances.update(set(codes))
         last_seen.update({c: g["gradedAt"] for c in codes})
-    mastery = ledger.mastery_by_strand if ledger else {}
+    mastery = ledger.mastery_by_strand if ledger and charts else {}
     dates = sorted(g["gradedAt"] for g in gradings)
     return ApiProgressReport(
         studentId=profile["studentId"], studentName=profile["name"], course=profile["course"], plan=plan,
@@ -63,8 +67,8 @@ def progress_report(profile: dict, plan: str, ledger: Optional[StudentLedger], g
         masteryByStrand=[ApiStrandLevel(strandName=s, mastery=round(m, 3)) for s, m in sorted(mastery.items())],
         timeline=[ApiProgressPoint(date=o.observed_at, strand=o.strand, scoreFraction=round(o.score_fraction, 3),
                                    masteryAfter=round(o.mastery_after, 3), rootErrors=o.root_error_count,
-                                   valence=round(o.valence_after, 3) if pro else None)
-                  for o in (ledger.history if ledger else [])],
+                                   valence=round(o.valence_after, 3) if affect else None)
+                  for o in (ledger.history if ledger and charts else [])],
         errorCodes=_code_rows(count, last_seen),
         recurringCodes=sorted(c for c, n in appearances.items() if n >= 2),
         pillarErrorDistribution=_pillar_shares(Counter({p.value: sum(n for c, n in count.items() if c.startswith(p.value))

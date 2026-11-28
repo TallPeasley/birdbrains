@@ -28,6 +28,7 @@ import MakeWorksheetButton, { MAKEABLE } from '@/components/student/MakeWorkshee
 import { LoadError, Loading, NoWorkNotice, useDashboardGate } from '@/components/DashboardStates';
 import {
   DEMO_FREE_USAGE,
+  DEMO_MAX_USAGE,
   DEMO_PRO_USAGE,
   LockedProCard,
   UploadsLeftMeter,
@@ -35,7 +36,9 @@ import {
 import { api, ApiError } from '@/lib/api';
 import { demoPersonas, gradingOutput, worksheet as demoWorksheet } from '@/lib/mockData';
 import { useSession } from '@/lib/session';
-import { UPLOAD_MODE_ORDER, UPLOAD_MODES, type UploadMode } from '@/lib/uploadModes';
+import { hasFeature } from '@/lib/plans';
+import { UPLOAD_MODE_FEATURE, UPLOAD_MODE_ORDER, UPLOAD_MODES, type UploadMode } from '@/lib/uploadModes';
+import { PlanBadge as FeatureBadge } from '@/components/billing/PlanGate';
 import { BatchHistoryItem, demoBatch } from '@/components/student/BatchResult';
 import type { ApiBatch, ApiUsage, PlanTier, PillarCategory, PillarTally, Stage2GradingAndAffectOutput, WS_3STAGE_V1 } from '@/types/birdBrains';
 
@@ -130,11 +133,9 @@ export default function StudentDashboard() {
         next.worksheet = await api.worksheet(token, selectedId);
       } catch (err) {
         if (!(err instanceof ApiError) || err.status !== 404) throw err;
-        if (err.detail === 'WORKSHEET_PRO_ONLY') next.proOnly = true;
-        else {
-          next.note = WORKSHEET_NOTES[err.detail] ?? WORKSHEET_NOTES.WORKSHEET_QUEUED;
-          next.canMake = MAKEABLE.has(err.detail.replace(/^WORKSHEET_/, ''));
-        }
+        // Worksheets are on every plan; WORKSHEET_PRO_ONLY (older Free gradings) can be made now too.
+        next.note = WORKSHEET_NOTES[err.detail] ?? WORKSHEET_NOTES.WORKSHEET_QUEUED;
+        next.canMake = MAKEABLE.has(err.detail.replace(/^WORKSHEET_/, ''));
       }
       if (!cancelled) setWs(next);
     })().catch(() => {
@@ -255,9 +256,7 @@ export default function StudentDashboard() {
       ? { state: 'loading', line: 'Loading your latest practice worksheet…' }
       : latestSheet.worksheet
         ? { state: 'ready', line: latestSheet.worksheet.title }
-        : latestSheet.proOnly || latestGrading.plan === 'free'
-          ? { state: 'locked', line: 'Pro makes a practice worksheet from every upload with a mistake to practise.' }
-          : { state: latestSheet.canMake ? 'makeable' : 'waiting', line: latestSheet.note };
+        : { state: latestSheet.canMake ? 'makeable' : 'waiting', line: latestSheet.note };
     return (
       <PortalHub
         name={profile!.name}
@@ -282,10 +281,10 @@ export default function StudentDashboard() {
           <Loading variant="student" />
         ) : sheet.worksheet ? (
           <WorksheetViewer worksheet={sheet.worksheet} steps={grading.stepDiagnostics} />
-        ) : sheet.proOnly || grading.plan === 'free' ? (
+        ) : sheet.proOnly ? (
           <LockedProCard
             title="3-stage practice worksheet"
-            description="Pro builds a custom practice worksheet whenever your work has a mistake to practise."
+            description="A custom practice worksheet is made whenever your work has a mistake to practise."
             features={[
               'Stage A · Diagnostic Mirror: your line side-by-side with the corrected step.',
               'Stage B · Faded Scaffolding: guided practice with fill-in-the-blank checkpoints.',
@@ -440,7 +439,9 @@ function PortalHub({
   empty?: React.ReactNode;
 }) {
   const { openCaptureMode } = useRole();
-  const limitReached = usage !== null && usage.plan === 'free' && usage.remaining === 0;
+  // The usage carries the plan the student acts on (theirs or a linked parent's); demo shows all.
+  const plan = live ? (usage?.plan ?? 'free') : 'max';
+  const limitReached = usage !== null && !hasFeature(usage.plan, 'unlimited_uploads') && usage.remaining === 0;
   const first = name.split(' ')[0];
   const noWorksheet = worksheet.state === 'none';
   return (
@@ -507,6 +508,7 @@ function PortalHub({
           const cfg = UPLOAD_MODES[m];
           const Icon = MODE_ICONS[m];
           const soon = live && !cfg.liveReady;
+          const locked = !hasFeature(plan, UPLOAD_MODE_FEATURE[m]);
           return (
             <button
               key={m}
@@ -518,7 +520,7 @@ function PortalHub({
                 <span className="grid h-10 w-10 place-items-center rounded-lg bg-indigo-50 text-indigo-700 ring-1 ring-indigo-200">
                   <Icon className="h-5 w-5" aria-hidden />
                 </span>
-                {soon && <span className="aero-badge">Coming soon</span>}
+                {soon ? <span className="aero-badge">Coming soon</span> : locked && <FeatureBadge feature={UPLOAD_MODE_FEATURE[m]} />}
               </span>
               <span className="font-display font-bold tracking-display text-slate-900">{cfg.title}</span>
               <span className="text-sm text-slate-600">{cfg.blurb}</span>
@@ -655,23 +657,23 @@ function formatWhen(iso?: string): string {
 
 /**
  * The sample student (Alex) on the How it works page. Pure mock data, no session or API calls,
- * so it behaves the same on every build. The plan switch shows what Free and Pro each include.
+ * so it behaves the same on every build. The plan switch shows what Free and the paid plans each include.
  */
 export function StudentDemo({ plan }: { plan: PlanTier }) {
   const free = plan === 'free';
   const grading: Stage2GradingAndAffectOutput = free
     ? { ...gradingOutput, plan: 'free', affectState: null, scaffoldingMode: null }
-    : { ...gradingOutput, plan: 'pro' };
+    : { ...gradingOutput, plan };
   return (
     <View
       name={demoPersonas.student.name}
       own
       sample
       grading={grading}
-      worksheet={free ? null : demoWorksheet}
+      worksheet={demoWorksheet}
       worksheetNote=""
-      worksheetProOnly={free}
-      usage={free ? DEMO_FREE_USAGE : DEMO_PRO_USAGE}
+      worksheetProOnly={false}
+      usage={free ? DEMO_FREE_USAGE : plan === 'max' ? DEMO_MAX_USAGE : DEMO_PRO_USAGE}
       quirkRows={tallyFromGradings([grading])}
     />
   );
@@ -710,7 +712,7 @@ function View({
   newQuirks?: Set<PillarCategory>;
 }) {
   const { openCapture } = useRole();
-  const limitReached = usage !== null && usage.plan === 'free' && usage.remaining === 0;
+  const limitReached = usage !== null && !hasFeature(usage.plan, 'unlimited_uploads') && usage.remaining === 0;
 
   return (
     <div className="space-y-6">
@@ -777,10 +779,10 @@ function View({
       <div id="practice-worksheet" className="scroll-mt-24" />
       {worksheet ? (
         <WorksheetViewer worksheet={worksheet} steps={grading.stepDiagnostics} />
-      ) : worksheetProOnly || grading.plan === 'free' ? (
+      ) : worksheetProOnly ? (
         <LockedProCard
           title="3-stage practice worksheet"
-          description="Pro builds a custom practice worksheet whenever your work has a mistake to practise."
+          description="A custom practice worksheet is made whenever your work has a mistake to practise."
           features={[
             'Stage A · Diagnostic Mirror: your line side-by-side with the corrected step.',
             'Stage B · Faded Scaffolding: guided practice with fill-in-the-blank checkpoints.',

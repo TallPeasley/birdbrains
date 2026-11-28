@@ -5,7 +5,7 @@ import { AFFECT_META } from '@/lib/pillars';
 import { MathNumber, MathText } from '@/components/MathText';
 
 export default function AffectCard({ grading }: { grading: Stage2GradingAndAffectOutput }) {
-  // affectState is null on the Free plan: show locked Pro mood & friction callout.
+  // affectState is null on the Free plan: show the locked Premium mood & friction callout.
   const affect = grading.affectState ? AFFECT_META[grading.affectState] : null;
   const pct = Math.round((grading.totalScore / grading.maxPossibleScore) * 100);
   const highFriction = affect !== null && affect.level >= 2;
@@ -47,10 +47,10 @@ export default function AffectCard({ grading }: { grading: Stage2GradingAndAffec
               <div className="min-w-0 flex-1">
                 <p className="flex items-center gap-1.5 font-semibold text-slate-900">
                   <Lock className="h-3.5 w-3.5 text-indigo-600" aria-hidden />
-                  Mood &amp; friction insights (Pro)
+                  Mood &amp; friction insights (Premium)
                 </p>
                 <p className="mt-0.5 text-xs text-slate-600">
-                  Pro spots when a problem feels frustrating or rushed and adjusts practice steps to match.
+                  Premium spots when a problem feels frustrating or rushed and adjusts practice steps to match.
                 </p>
               </div>
               <Link

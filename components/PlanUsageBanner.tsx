@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { Lock, Sparkles } from 'lucide-react';
 import type { ApiUsage, PlanTier } from '@/types/birdBrains';
+import { PLAN_NAMES, normalizePlan } from '@/lib/plans';
 import { MathNumber, MathText } from '@/components/MathText';
 
 export const DEMO_FREE_USAGE: ApiUsage = {
@@ -16,24 +17,26 @@ export const DEMO_FREE_USAGE: ApiUsage = {
 
 export const DEMO_PRO_USAGE: ApiUsage = {
   studentId: 'stu_alexmercer99',
-  plan: 'pro',
+  plan: 'premium',
   monthlyLimit: null,
   usedThisMonth: 7,
   remaining: null,
   resetsAt: '2026-12-01T00:00:00Z',
 };
 
-export function PlanBadge({ plan }: { plan: PlanTier }) {
+export const DEMO_MAX_USAGE: ApiUsage = { ...DEMO_PRO_USAGE, plan: 'max' };
+
+export function PlanBadge({ plan: raw }: { plan: PlanTier }) {
+  const plan = normalizePlan(raw);
+  const tone = {
+    free: 'bg-slate-100 text-slate-700 ring-slate-200',
+    premium: 'bg-indigo-50 text-indigo-700 ring-indigo-200',
+    max: 'bg-violet-50 text-violet-700 ring-violet-200',
+  }[plan];
   return (
-    <span
-      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ${
-        plan === 'pro'
-          ? 'bg-indigo-50 text-indigo-700 ring-indigo-200'
-          : 'bg-slate-100 text-slate-700 ring-slate-200'
-      }`}
-    >
-      {plan === 'pro' && <Sparkles className="h-3 w-3" aria-hidden />}
-      {plan === 'pro' ? 'Pro' : 'Free'}
+    <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ${tone}`}>
+      {plan !== 'free' && <Sparkles className="h-3 w-3" aria-hidden />}
+      {PLAN_NAMES[plan]}
     </span>
   );
 }
@@ -45,12 +48,12 @@ export function UploadsLeftMeter({
   usage: ApiUsage;
   compact?: boolean;
 }) {
-  const isPro = usage.plan === 'pro' || usage.monthlyLimit === null || usage.remaining === null;
-  if (isPro) {
+  const plan = normalizePlan(usage.plan);
+  if (plan !== 'free' || usage.monthlyLimit === null || usage.remaining === null) {
     return (
       <div className="card flex flex-wrap items-center justify-between gap-3 p-4">
         <div className="flex items-center gap-2.5">
-          <PlanBadge plan="pro" />
+          <PlanBadge plan={plan} />
           <p className="text-sm font-medium text-slate-800">
             Unlimited uploads this month ·{' '}
             <span className="text-slate-500">
@@ -91,7 +94,7 @@ export function UploadsLeftMeter({
           className="btn btn-sm btn-primary"
         >
           <Sparkles className="h-3.5 w-3.5" aria-hidden />
-          Upgrade to Pro
+          Upgrade to Premium
         </Link>
       </div>
 
@@ -114,8 +117,8 @@ export function UploadsLeftMeter({
           <MathText
             text={
               exhausted
-                ? 'You have reached the Free monthly upload limit. Upgrade to Pro for unlimited uploads, mood insights, and nightly practice worksheets.'
-                : 'Free includes 10 uploads per calendar month. Pro adds unlimited uploads, mood & friction insights, and nightly 3-stage practice worksheets.'
+                ? 'You have reached the Free monthly upload limit. Premium gives unlimited uploads, deep diagnosis, mood insights and mastery charts.'
+                : 'Free includes 10 uploads per calendar month. Premium adds unlimited uploads, deep diagnosis, mood & friction insights and mastery charts.'
             }
           />
         </p>
@@ -124,14 +127,17 @@ export function UploadsLeftMeter({
   );
 }
 
+/** A locked feature card. `plan` is the plan that unlocks it (Premium by default). */
 export function LockedProCard({
   title,
   description,
   features,
+  plan = 'premium',
 }: {
   title: string;
   description: string;
   features?: string[];
+  plan?: Exclude<PlanTier, 'free'>;
 }) {
   return (
     <section className="card border-indigo-200 bg-gradient-to-br from-indigo-50/60 via-white to-violet-50/50 p-5 sm:p-6">
@@ -139,7 +145,7 @@ export function LockedProCard({
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
             <span className="inline-flex items-center gap-1 rounded-full bg-indigo-100 px-2.5 py-0.5 text-xs font-semibold text-indigo-800">
-              <Lock className="h-3 w-3" aria-hidden /> Pro feature
+              <Lock className="h-3 w-3" aria-hidden /> {PLAN_NAMES[plan]} feature
             </span>
           </div>
           <h2 className="mt-2 text-lg font-semibold text-slate-900">
@@ -163,7 +169,7 @@ export function LockedProCard({
           className="shrink-0 btn btn-primary"
         >
           <Sparkles className="h-4 w-4" aria-hidden />
-          Upgrade to Pro
+          Get {PLAN_NAMES[plan]}
         </Link>
       </div>
     </section>

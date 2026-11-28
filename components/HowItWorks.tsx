@@ -8,6 +8,7 @@ import { ParentDemo } from '@/components/parent/ParentDashboard';
 import SectionIndex from '@/components/aero/SectionIndex';
 import { demoPersonas } from '@/lib/mockData';
 import { IS_LIVE } from '@/lib/api';
+import { PLANS, PLAN_NAMES } from '@/lib/plans';
 import type { PlanTier } from '@/types/birdBrains';
 
 const STEPS = [
@@ -19,10 +20,10 @@ const STEPS = [
 /**
  * How it works, with the product built in: the sample student (Alex) on top and the sample parent (Jordan)
  * below, both drawn from mock data with no sign-in, session or API calls. One plan switch drives both views,
- * so Free and Pro always match. This replaces the old site-wide demo mode.
+ * so the plans always match. This replaces the old site-wide demo mode.
  */
 export default function HowItWorks() {
-  const [plan, setPlan] = useState<PlanTier>('pro');
+  const [plan, setPlan] = useState<PlanTier>('premium');
 
   return (
     <div className="space-y-14 pb-8">
@@ -34,7 +35,7 @@ export default function HowItWorks() {
         <p className="mt-4 text-lg text-slate-600">
           {demoPersonas.student.name} uploaded a photo of a quadratics quiz. Below is exactly what {demoPersonas.student.name.split(' ')[0]} sees,
           and then what {demoPersonas.parent.name.split(' ')[0]}, a parent, sees. Click around: open steps, flip through the worksheet,
-          and switch between Free and Pro. Nothing here is saved.
+          and switch between Free, Premium and Max. Nothing here is saved.
         </p>
         <ol className="mt-8 grid gap-3 sm:grid-cols-3">
           {STEPS.map(({ icon: Icon, title, body }, i) => (
@@ -66,7 +67,7 @@ export default function HowItWorks() {
           <div className="flex items-center gap-2">
             <span className="text-sm font-medium text-slate-600">Show plan:</span>
             <div role="radiogroup" aria-label="Plan" className="inline-flex rounded-xl border-2 border-slate-200 bg-slate-50 p-1">
-              {(['free', 'pro'] as PlanTier[]).map((t) => (
+              {PLANS.map((t) => (
                 <button
                   key={t}
                   role="radio"
@@ -76,7 +77,7 @@ export default function HowItWorks() {
                     plan === t ? 'bg-indigo-600 text-white shadow' : 'text-slate-600 hover:bg-white hover:text-slate-900'
                   }`}
                 >
-                  {t === 'free' ? 'Free' : 'Pro'}
+                  {PLAN_NAMES[t]}
                 </button>
               ))}
             </div>

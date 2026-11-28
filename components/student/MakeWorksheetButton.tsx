@@ -7,7 +7,7 @@ import { useSession } from '@/lib/session';
 import type { WS_3STAGE_V1 } from '@/types/birdBrains';
 
 /** Worksheet statuses that can be made on the spot instead of overnight. */
-export const MAKEABLE = new Set(['QUEUED', 'PENDING', 'FAILED']);
+export const MAKEABLE = new Set(['QUEUED', 'PENDING', 'FAILED', 'PRO_ONLY']); // PRO_ONLY: older Free gradings
 
 /** "Make my worksheet now": builds the practice worksheet on request (about 10 seconds; the practice set follows). */
 export default function MakeWorksheetButton({
@@ -32,9 +32,7 @@ export default function MakeWorksheetButton({
     } catch (err) {
       const status = err instanceof ApiError ? err.status : 0;
       setError(
-        status === 402
-          ? 'Making worksheets is part of Pro.'
-          : status === 502
+        status === 502
             ? 'That worksheet did not pass our checks. Try again, or it will be made overnight.'
             : `The worksheet could not be made (${status || 'no connection'}). Try again, or it will be made overnight.`,
       );

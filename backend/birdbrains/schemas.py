@@ -13,9 +13,9 @@ Two families live here:
 from __future__ import annotations
 
 from enum import Enum
-from typing import Any, ClassVar, List, Literal, Optional
+from typing import Annotated, Any, ClassVar, List, Literal, Optional
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, model_validator
 from pydantic_core import core_schema
 
 from . import curricula
@@ -625,7 +625,10 @@ class ApiQuestionDiagnostic(Api):
     pillarQuirks: List[ApiPillarQuirk] = Field(default_factory=list)
 
 
-PlanTier = Literal["free", "pro"]
+# Free, Premium or Max (see plans.py). Records and requests from before Premium and
+# Max say "pro": that reads as Premium.
+PlanTier = Annotated[Literal["free", "premium", "max"],
+                     BeforeValidator(lambda v: "premium" if v == "pro" else v)]
 
 
 class ApiGrading(Api):
@@ -653,9 +656,9 @@ class ApiGrading(Api):
     pillarQuirks: List[ApiPillarQuirk] = Field(default_factory=list)
     scaffoldingMode: Optional[ScaffoldingModeEnum]  # null on the Free plan
     gradedAt: str
-    plan: PlanTier = "pro"  # the plan the work was graded under
+    plan: PlanTier = "premium"  # the plan the work was graded under
     course: Optional[str] = None  # a course id, as read from the page
-    # QUEUED, PENDING, READY, NOT_NEEDED, PRO_ONLY or FAILED (shown in the upload history).
+    # QUEUED, PENDING, READY, NOT_NEEDED or FAILED (PRO_ONLY on old Free gradings) (shown in the upload history).
     worksheetStatus: Optional[str] = None
 
 
@@ -860,6 +863,12 @@ class SetPlanRequest(Api):
     plan: PlanTier
 
 
+class CheckoutRequest(Api):
+    """POST /billing/checkout: the paid plan to subscribe or switch to."""
+
+    plan: Literal["premium", "max"] = "premium"
+
+
 class SetTesterRequest(Api):
     """Admin: mark a testing account. Give the sign-in email or the uid."""
 
@@ -879,7 +888,7 @@ ClassroomBetaStatus = Literal["none", "pending", "approved", "declined"]
 
 
 class ClassroomBetaRequest(Api):
-    """A Pro teacher asks to join the Google Classroom test group. Google only lets
+    """A Max teacher asks to join the Google Classroom test group. Google only lets
     accounts listed as Test users connect, so Maalik adds this email by hand."""
 
     model_config = ConfigDict(extra="forbid")
@@ -1084,7 +1093,7 @@ class ApiProgressPoint(Api):
     scoreFraction: float
     masteryAfter: float
     rootErrors: int
-    valence: Optional[float] = None  # Pro only
+    valence: Optional[float] = None  # Premium and Max only
 
 
 class ApiErrorCodeCount(Api):

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""End-to-end check of the live API: the week 1 exit check and the Free vs Pro test,
+"""End-to-end check of the live API: the week 1 exit check and the Free vs Premium test,
 run by a script instead of by hand.
 
 Against the live project (from backend/, on any machine signed in to gcloud):
@@ -14,7 +14,7 @@ deletes the accounts and everything they uploaded. Locally, against the dev back
 
     python tools/smoke_test.py --url http://localhost:8080 --dev --batch-token dev
 
-Model cost: two graded uploads by default (one Free, one Pro). The uploads used to
+Model cost: two graded uploads by default (one Free, one Premium). The uploads used to
 reach the Free cap are not graded.
 """
 from __future__ import annotations
@@ -138,7 +138,7 @@ def run(args) -> None:
             check("Free result has error codes and feedback but no mood", free_grading["plan"] == "free"
                   and free_grading["affectState"] is None and len(free_grading["pillarBreakdowns"]) == 6)
             ws = student.http.get(f"/gradings/{free_grading['gradingId']}/worksheet").json().get("detail", "")
-            check("Free gets no nightly worksheet", ws in ("WORKSHEET_PRO_ONLY", "WORKSHEET_NOT_NEEDED"), ws)
+            check("Free gets the nightly worksheet too", ws in ("WORKSHEET_QUEUED", "WORKSHEET_NOT_NEEDED"), ws)
         n = 0
         while use["remaining"] and n < 40:  # fill the cap; these uploads are not graded
             n += 1
@@ -152,22 +152,22 @@ def run(args) -> None:
         check("At the cap the next upload is blocked with the upgrade signal",
               blocked.status_code == 402 and "FREE_LIMIT_REACHED" in blocked.text, f"HTTP {blocked.status_code}")
 
-        print("Pro plan")
-        r = anon.post(f"/internal/users/{parent.profile['uid']}/plan", json={"plan": "pro"}, headers=admin)
-        check("Admin can put the parent on Pro", r.status_code == 200, f"HTTP {r.status_code}")
+        print("Premium plan")
+        r = anon.post(f"/internal/users/{parent.profile['uid']}/plan", json={"plan": "premium"}, headers=admin)
+        check("Admin can put the parent on Premium", r.status_code == 200, f"HTTP {r.status_code}")
         use = student.http.get(f"/students/{sid}/usage").json()
-        check("A Pro parent covers the linked student: no cap", use["plan"] == "pro" and use["monthlyLimit"] is None)
+        check("A Premium parent covers the linked student: no cap", use["plan"] == "premium" and use["monthlyLimit"] is None)
         up = student.upload(sid, page(seed + 100, base=base))
-        check("Uploads work again on Pro", up.status_code == 201, f"HTTP {up.status_code}")
+        check("Uploads work again on Premium", up.status_code == 201, f"HTTP {up.status_code}")
         if up.status_code == 201:
             g = student.http.post(f"/submissions/{up.json()['submissionId']}/process")
             status = g.json()["submission"]["status"] if g.status_code == 200 else f"HTTP {g.status_code}"
             if status == "GRADED":
                 pro = g.json()["grading"]
-                check("Pro result includes mood tracking", pro["plan"] == "pro" and pro["affectState"] is not None,
+                check("Premium result includes mood tracking", pro["plan"] == "premium" and pro["affectState"] is not None,
                       str(pro["affectState"]))
                 ws = student.http.get(f"/gradings/{pro['gradingId']}/worksheet").json().get("detail", "")
-                check("Pro result queues a worksheet when there is an error",
+                check("Premium result queues a worksheet when there is an error",
                       ws in ("WORKSHEET_QUEUED", "WORKSHEET_PENDING", "WORKSHEET_NOT_NEEDED"), ws)
             else:
                 check("Pro result includes mood tracking", None, f"upload was not graded: {status}")

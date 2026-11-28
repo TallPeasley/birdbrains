@@ -29,6 +29,8 @@ import CourseSetting from '@/components/account/CourseSetting';
 import InviteLink from '@/components/account/InviteLink';
 import { courseGradeLabel } from '@/lib/curricula';
 import { ManageBillingButton, UpgradeReturnNotice } from '@/components/billing/Billing';
+import { PlanBadge } from '@/components/PlanUsageBanner';
+import { PLAN_NAMES, normalizePlan } from '@/lib/plans';
 import type { ApiClass, ApiUsage, UserProfile } from '@/types/birdBrains';
 
 const DEMO_PROFILES: { student: UserProfile; parent: UserProfile } = {
@@ -217,7 +219,7 @@ export default function AccountSettings() {
   const isStudent = activeProfile.role === 'student';
   const displayedClasses = live ? classes : isStudent ? DEMO_CLASSES : [];
   const displayedUsage = live ? usage : DEMO_USAGE;
-  const effectivePlan = displayedUsage?.plan ?? activeProfile.plan ?? 'free';
+  const effectivePlan = normalizePlan(displayedUsage?.plan ?? activeProfile.plan ?? 'free');
 
   const handleCopyCode = async () => {
     if (!activeProfile.linkCode) return;
@@ -454,15 +456,7 @@ export default function AccountSettings() {
               Plan &amp; monthly uploads
             </h2>
           </div>
-          <span
-            className={`rounded-full px-3 py-1 text-xs font-semibold ring-1 ${
-              effectivePlan === 'pro'
-                ? 'bg-indigo-50 text-indigo-700 ring-indigo-200'
-                : 'bg-slate-100 text-slate-700 ring-slate-200'
-            }`}
-          >
-            {effectivePlan === 'pro' ? 'Pro plan' : 'Free plan'}
-          </span>
+          <PlanBadge plan={effectivePlan} />
         </div>
 
         {usageLoading ? (
@@ -503,13 +497,13 @@ export default function AccountSettings() {
                   />
                 </div>
                 <p className="mt-2 text-xs text-slate-500">
-                  Allowance resets at the start of next month. Pro adds unlimited uploads, mood and friction insights, and nightly practice worksheets.
+                  Allowance resets at the start of next month. Premium adds unlimited uploads, deep diagnosis, mood insights and mastery charts.
                 </p>
               </>
             ) : (
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <p className="text-sm font-semibold text-slate-900">
-                  Unlimited uploads on Pro
+                  Unlimited uploads on {PLAN_NAMES[effectivePlan]}
                 </p>
                 <span className="text-xs tabular-nums text-slate-500">
                   {displayedUsage.usedThisMonth} uploaded this month
@@ -527,14 +521,13 @@ export default function AccountSettings() {
 
         {live && (
           <div className="mt-4 flex flex-wrap items-center gap-3">
-            {activeProfile?.hasBilling ? (
-              <ManageBillingButton />
-            ) : effectivePlan !== 'pro' ? (
-              <Link href="/plans" className="btn btn-primary">
+            {activeProfile?.hasBilling && <ManageBillingButton />}
+            {effectivePlan !== 'max' && (
+              <Link href="/plans" className={activeProfile?.hasBilling ? 'btn btn-secondary' : 'btn btn-primary'}>
                 <Sparkles className="h-4 w-4" aria-hidden />
-                See Pro
+                {effectivePlan === 'free' ? 'See Premium and Max' : 'See Max'}
               </Link>
-            ) : null}
+            )}
           </div>
         )}
       </section>

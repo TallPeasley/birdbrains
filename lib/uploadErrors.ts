@@ -162,7 +162,7 @@ export const UPLOAD_ERRORS: Record<number, UploadErrorInfo> = {
   402: {
     title: "Free limit reached",
     message: "All Free uploads for this month are used.",
-    action: "The allowance resets on the 1st, or upgrade to Pro.",
+    action: "The allowance resets on the 1st, or upgrade to Premium for unlimited uploads.",
     retake: false,
     ours: false,
   },
@@ -181,9 +181,9 @@ export const UPLOAD_ERRORS: Record<number, UploadErrorInfo> = {
     ours: false,
   },
   405: {
-    title: "Pro feature",
-    message: "That feature needs a Pro plan.",
-    action: "Upgrade to Pro to use it.",
+    title: "Paid feature",
+    message: "That feature needs Premium or Max.",
+    action: "See Plans to upgrade.",
     retake: false,
     ours: false,
   },
@@ -245,7 +245,7 @@ export function uploadErrorCode(status: number, detail: string, code?: number): 
   if (status === 401) return 401;
   if (detail === 'FREE_LIMIT_REACHED') return 402;
   if (detail === 'PROFILE_REQUIRED') return 404;
-  if (detail === 'PRO_ONLY') return 405;
+  if (detail === 'PRO_ONLY' || detail === 'PREMIUM_ONLY' || detail === 'MAX_ONLY') return 405;
   if (status === 403 || status === 404) return 403;
   return 900;
 }

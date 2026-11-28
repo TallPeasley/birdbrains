@@ -61,7 +61,7 @@ class FakePipeline:
             }
         )
 
-    def run_stage2(self, ctx: SubmissionContext, stage1: Stage1TranscriptionOutput, plan: str = "pro",
+    def run_stage2(self, ctx: SubmissionContext, stage1: Stage1TranscriptionOutput, plan: str = "premium",
                    meter: Optional[Meter] = None) -> Stage2GradingAndAffectOutput:
         import time
 

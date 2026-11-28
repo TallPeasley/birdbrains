@@ -210,7 +210,7 @@ export interface Stage2GradingAndAffectOutput {
   topic: string;
   totalScore: number;
   maxPossibleScore: number;
-  /** null on the Free plan (mood is a Pro feature). */
+  /** null on the Free plan (mood is a Premium feature). */
   affectState: AffectState | null;
   supportiveFramingMessage: string;
   pillarBreakdowns: PillarBreakdown[];
@@ -236,7 +236,7 @@ export interface Stage2GradingAndAffectOutput {
   gradedAt?: string;
   /** A course id (see GradeCourse). Set by the API (not on older demo data). */
   course?: string | null;
-  /** QUEUED, PENDING, READY, NOT_NEEDED, PRO_ONLY or FAILED. */
+  /** QUEUED, PENDING, READY, NOT_NEEDED or FAILED (PRO_ONLY on old Free gradings). */
   worksheetStatus?: string | null;
 }
 
@@ -334,7 +334,7 @@ export interface UserProfile {
   referralCode?: string | null;
   childStudentIds: string[];
   tenantId?: string | null;
-  /** Free by default. A parent on Pro covers every linked child. */
+  /** Free by default. A parent's plan covers every linked child. */
   plan?: PlanTier;
   /** Students: classes joined with a class code. */
   classIds?: string[];
@@ -360,21 +360,27 @@ export interface ApiClass {
   schoolName: string;
 }
 
-export type PlanTier = 'free' | 'pro';
+/** Free, Premium or Max (lib/plans.ts says what each includes). */
+export type PlanTier = 'free' | 'premium' | 'max';
+
+export interface PlanPrice {
+  /** Cents, e.g. 1500 = $15. Null if Stripe could not be reached or has no price for the plan. */
+  amount: number | null;
+  currency: string | null;
+  interval: string | null;
+}
 
 export interface BillingPrice {
   configured: boolean;
-  /** Cents, e.g. 1299 = $12.99. Null if Stripe could not be reached. */
-  amount?: number | null;
-  currency?: string | null;
-  interval?: string | null;
+  premium?: PlanPrice;
+  max?: PlanPrice;
 }
 
 /** Upload allowance for one student this calendar month (GET /students/{id}/usage). */
 export interface ApiUsage {
   studentId: string;
   plan: PlanTier;
-  monthlyLimit: number | null; // null = unlimited (Pro)
+  monthlyLimit: number | null; // null = unlimited (Premium and Max)
   usedThisMonth: number;
   remaining: number | null;
   resetsAt: string; // ISO 8601, first moment of next month (UTC)
@@ -547,7 +553,7 @@ export interface ProgressReport {
   pillarTallies?: PillarTally[];
 }
 
-/** GET /teacher/report: a Pro teacher's class at a glance. */
+/** GET /teacher/report: a Max teacher's class at a glance. */
 export interface CohortStudent {
   studentId: string;
   studentName: string;
