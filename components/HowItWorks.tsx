@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { ArrowDown, ArrowRight, Camera, FileText, GraduationCap, ScanSearch, Sparkles, Users } from 'lucide-react';
 import { StudentDemo } from '@/components/student/StudentDashboard';
 import { ParentDemo } from '@/components/parent/ParentDashboard';
-import SectionIndex from '@/components/aero/SectionIndex';
+import SectionIndex from '@/components/boson/SectionIndex';
 import { demoPersonas } from '@/lib/mockData';
 import { IS_LIVE } from '@/lib/api';
 import { PLANS, PLAN_NAMES } from '@/lib/plans';
@@ -28,7 +28,7 @@ export default function HowItWorks() {
   return (
     <div className="space-y-14 pb-8">
       <header className="max-w-3xl pt-2 lg:pt-6">
-        <span className="aero-badge aero-badge--accent">Interactive demo · sample data</span>
+        <span className="boson-badge boson-badge--accent">Interactive demo · sample data</span>
         <h1 className="mt-4 font-display text-4xl font-extrabold leading-[1.05] tracking-display text-slate-900 sm:text-5xl">
           How Quark works
         </h1>
@@ -44,7 +44,7 @@ export default function HowItWorks() {
                 <Icon className="h-5 w-5" aria-hidden />
               </span>
               <span>
-                <span className="aero-coord block">STEP {String(i + 1).padStart(2, '0')}</span>
+                <span className="boson-coord block">STEP {String(i + 1).padStart(2, '0')}</span>
                 <span className="mt-1 block font-semibold text-slate-900">{title}</span>
                 <span className="block text-sm text-slate-600">{body}</span>
               </span>

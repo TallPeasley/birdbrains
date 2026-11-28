@@ -2,13 +2,13 @@
 
 import Link from 'next/link';
 import { useEffect, useId, useRef, useState } from 'react';
-import AeroLogo from '@/components/aero/AeroLogo';
-import { aeroBrand, aeroSwitcher, type AeroBrandKey } from '@/lib/aero/brands';
-import { AERO_URLS, BRAND_STAGE } from '@/lib/aero/stage';
+import BosonLogo from '@/components/boson/BosonLogo';
+import { bosonBrand, bosonSwitcher, type BosonBrandKey } from '@/lib/boson/brands';
+import { BOSON_URLS, BRAND_STAGE } from '@/lib/boson/stage';
 
-export interface AeroGlobalHeaderProps {
+export interface BosonGlobalHeaderProps {
   /** Which ecosystem pillar this app is. */
-  brand: AeroBrandKey;
+  brand: BosonBrandKey;
   /** Where the brand lockup links to. */
   home?: string;
   /** Monospace coordinate badge at the far right, e.g. "QK-01 / STUDENT". */
@@ -24,14 +24,14 @@ export interface AeroGlobalHeaderProps {
 /**
  * The shared shell header used by Axiom, Quark and Planck (Boson ecosystem):
  *   [ecosystem switcher pill] | [logo + brand name + "by Boson"] | nav … actions | [coordinate]
- * The markup and class names match aero-kit/src/aero-shell.js (used by the plain-HTML apps), so all three
- * render from the same stylesheet (app/aero.css).
+ * The markup and class names match aero-kit/src/aero-shell.js (used by the plain-HTML apps) with aero- renamed to boson-, so all three
+ * render from the same stylesheet (app/boson.css).
  */
-export default function AeroGlobalHeader({ brand, home = '/', coord, nav, children, stack }: AeroGlobalHeaderProps) {
-  const isAero = brand === 'boson';
-  const me = aeroBrand(brand, BRAND_STAGE);
-  const items = aeroSwitcher(brand, BRAND_STAGE, AERO_URLS);
-  const aeroUrl = isAero ? home : AERO_URLS.boson || aeroBrand('boson', BRAND_STAGE).url || '/';
+export default function BosonGlobalHeader({ brand, home = '/', coord, nav, children, stack }: BosonGlobalHeaderProps) {
+  const isBoson = brand === 'boson';
+  const me = bosonBrand(brand, BRAND_STAGE);
+  const items = bosonSwitcher(brand, BRAND_STAGE, BOSON_URLS);
+  const bosonUrl = isBoson ? home : BOSON_URLS.boson || bosonBrand('boson', BRAND_STAGE).url || '/';
   const menuId = useId();
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
@@ -47,7 +47,7 @@ export default function AeroGlobalHeader({ brand, home = '/', coord, nav, childr
   }, [open]);
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
-    const links = Array.from(box.current?.querySelectorAll<HTMLAnchorElement>('.aero-switcher__item') ?? []);
+    const links = Array.from(box.current?.querySelectorAll<HTMLAnchorElement>('.boson-switcher__item') ?? []);
     const at = links.indexOf(document.activeElement as HTMLAnchorElement);
     if (e.key === 'Escape' && open) {
       setOpen(false);
@@ -56,7 +56,7 @@ export default function AeroGlobalHeader({ brand, home = '/', coord, nav, childr
       e.preventDefault();
       if (!open) {
         setOpen(true);
-        requestAnimationFrame(() => box.current?.querySelector<HTMLAnchorElement>('.aero-switcher__item')?.focus());
+        requestAnimationFrame(() => box.current?.querySelector<HTMLAnchorElement>('.boson-switcher__item')?.focus());
       } else {
         links[(at + 1) % links.length].focus();
       }
@@ -67,10 +67,10 @@ export default function AeroGlobalHeader({ brand, home = '/', coord, nav, childr
   };
 
   return (
-    <header className={`aero-header no-print${stack ? ' aero-header--stack' : ''}`}>
-      <div className="aero-header__bar">
+    <header className={`boson-header no-print${stack ? ' boson-header--stack' : ''}`}>
+      <div className="boson-header__bar">
         <div
-          className="aero-switcher"
+          className="boson-switcher"
           ref={box}
           onKeyDown={onKeyDown}
           onBlur={(e) => {
@@ -80,65 +80,65 @@ export default function AeroGlobalHeader({ brand, home = '/', coord, nav, childr
           <button
             ref={pill}
             type="button"
-            className="aero-switcher__pill"
+            className="boson-switcher__pill"
             aria-haspopup="true"
             aria-expanded={open}
             aria-controls={menuId}
             aria-label="Boson ecosystem: switch app"
             onClick={() => setOpen((v) => !v)}
           >
-            <AeroLogo brand="boson" />
-            <span className="aero-switcher__label">Boson</span>
-            <svg className="aero-switcher__chev" viewBox="0 0 10 10" fill="none" aria-hidden>
+            <BosonLogo brand="boson" />
+            <span className="boson-switcher__label">Boson</span>
+            <svg className="boson-switcher__chev" viewBox="0 0 10 10" fill="none" aria-hidden>
               <path d="M2 3.5L5 6.5L8 3.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </button>
-          <div className="aero-switcher__menu" id={menuId} hidden={!open}>
-            <p className="aero-switcher__head">
+          <div className="boson-switcher__menu" id={menuId} hidden={!open}>
+            <p className="boson-switcher__head">
               <span>Boson ecosystem</span>
               <span>SYS-00</span>
             </p>
             {items.map((i) => (
               <a
                 key={i.key}
-                className="aero-switcher__item"
+                className="boson-switcher__item"
                 href={i.current ? home : i.href}
-                data-aero-brand={i.paletteKey}
+                data-boson-brand={i.paletteKey}
                 aria-current={i.current ? 'true' : undefined}
               >
-                <AeroLogo brand={i.key} />
+                <BosonLogo brand={i.key} />
                 <span>
-                  <span className="aero-switcher__name">{i.name}</span>
-                  <span className="aero-switcher__role">{i.role}</span>
+                  <span className="boson-switcher__name">{i.name}</span>
+                  <span className="boson-switcher__role">{i.role}</span>
                 </span>
-                <span className="aero-switcher__meta">
-                  {i.current && <span className="aero-switcher__here">Here</span>}
+                <span className="boson-switcher__meta">
+                  {i.current && <span className="boson-switcher__here">Here</span>}
                   <span>{i.domain}</span>
                 </span>
               </a>
             ))}
-            <a className="aero-switcher__foot" href={aeroUrl} aria-current={isAero ? 'true' : undefined}>
-              <AeroLogo brand="boson" />
+            <a className="boson-switcher__foot" href={bosonUrl} aria-current={isBoson ? 'true' : undefined}>
+              <BosonLogo brand="boson" />
               <span>One system, three tools.</span>
-              <span className="aero-switcher__foot-go">{isAero ? 'Here' : 'Overview →'}</span>
+              <span className="boson-switcher__foot-go">{isBoson ? 'Here' : 'Overview →'}</span>
             </a>
           </div>
         </div>
 
-        <Link href={home} className="aero-lockup" aria-label={isAero ? 'Boson, home' : `${me.name} by Boson, home`}>
-          <AeroLogo brand={brand} />
-          <span className="aero-lockup__name">{me.name}</span>
-          <span className="aero-lockup__by">{isAero ? 'SYS-00' : 'by Boson'}</span>
+        <Link href={home} className="boson-lockup" aria-label={isBoson ? 'Boson, home' : `${me.name} by Boson, home`}>
+          <BosonLogo brand={brand} />
+          <span className="boson-lockup__name">{me.name}</span>
+          <span className="boson-lockup__by">{isBoson ? 'SYS-00' : 'by Boson'}</span>
         </Link>
 
         {nav && (
-          <nav className="aero-header__nav" aria-label="Primary">
+          <nav className="boson-header__nav" aria-label="Primary">
             {nav}
           </nav>
         )}
-        {children && <div className="aero-header__actions">{children}</div>}
+        {children && <div className="boson-header__actions">{children}</div>}
         {coord && (
-          <span className="aero-header__coord" aria-hidden>
+          <span className="boson-header__coord" aria-hidden>
             {coord}
           </span>
         )}

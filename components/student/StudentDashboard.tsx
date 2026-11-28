@@ -520,7 +520,7 @@ function PortalHub({
                 <span className="grid h-10 w-10 place-items-center rounded-lg bg-indigo-50 text-indigo-700 ring-1 ring-indigo-200">
                   <Icon className="h-5 w-5" aria-hidden />
                 </span>
-                {soon ? <span className="aero-badge">Coming soon</span> : locked && <FeatureBadge feature={UPLOAD_MODE_FEATURE[m]} />}
+                {soon ? <span className="boson-badge">Coming soon</span> : locked && <FeatureBadge feature={UPLOAD_MODE_FEATURE[m]} />}
               </span>
               <span className="font-display font-bold tracking-display text-slate-900">{cfg.title}</span>
               <span className="text-sm text-slate-600">{cfg.blurb}</span>
@@ -728,7 +728,7 @@ function View({
           </h1>
         </div>
         {sample ? (
-          <span className="aero-badge aero-badge--accent">Sample data</span>
+          <span className="boson-badge boson-badge--accent">Sample data</span>
         ) : limitReached ? (
           <Link
             href="/plans"

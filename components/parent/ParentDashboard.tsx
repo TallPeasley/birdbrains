@@ -174,7 +174,7 @@ function View({ s, usage, sample = false }: { s: ParentProjectionSummary; usage:
             How {s.studentName.split(' ')[0]} is doing in <MathText text={courseSubjectLabel(s.course)} />
           </h1>
         </div>
-        {sample ? <span className="aero-badge aero-badge--accent">Sample data</span> : <ParentUploadButton />}
+        {sample ? <span className="boson-badge boson-badge--accent">Sample data</span> : <ParentUploadButton />}
         <span className="rounded-full bg-white px-3 py-1 text-xs font-medium text-slate-600 ring-1 ring-slate-200">
           {s.studentName} · <MathText text={courseGradeLabel(s.course) || s.course} />
         </span>
