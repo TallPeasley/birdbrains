@@ -20,14 +20,17 @@ export interface CaptureContext {
 interface RoleContextValue {
   role: Role;
   setRole: (role: Role, navigate?: boolean) => void;
+  /** True on the upload page (/upload). */
   isCaptureOpen: boolean;
-  /** What the open upload window is for, when it was opened from a worksheet problem. */
+  /** What the upload page is for, when it was opened from a worksheet problem. */
   captureContext: CaptureContext | null;
+  /** Go to the upload page (photos), remembering the worksheet problem or assignment if any. */
   openCapture: (context?: CaptureContext) => void;
-  /** Which kind of upload the window opens on (photo, slides or textbook). */
+  /** Which kind of upload the page opens on (photo, slides or textbook). */
   captureMode: UploadMode;
-  /** Open the upload window on a given mode (the student portal's action cards). */
+  /** Go to the upload page on a given mode (the student portal's action cards). */
   openCaptureMode: (mode: UploadMode) => void;
+  /** Leave the upload page: back where the student came from, or their dashboard. */
   closeCapture: () => void;
 }
 
@@ -39,11 +42,12 @@ export function RoleProvider({ children }: { children: React.ReactNode }) {
   const [roleState, setRoleState] = useState<Role>(
     pathname.startsWith('/parent') ? 'parent' : 'student',
   );
-  const [isCaptureOpen, setCaptureOpen] = useState(false);
   const [captureContext, setCaptureContext] = useState<CaptureContext | null>(null);
   const [captureMode, setCaptureMode] = useState<UploadMode>('WORKSHEET_PHOTO');
 
   // Keep the toggle honest when someone lands directly on a dashboard URL.
+  const isCaptureOpen = pathname === '/upload' || pathname.startsWith('/upload/');
+
   const role: Role = pathname.startsWith('/parent')
     ? 'parent'
     : pathname.startsWith('/student')
@@ -69,17 +73,22 @@ export function RoleProvider({ children }: { children: React.ReactNode }) {
         // Also used straight as an onClick handler, so ignore anything that isn't a context.
         setCaptureContext(context && typeof context === 'object' && 'problem' in context ? context : null);
         setCaptureMode('WORKSHEET_PHOTO');
-        setCaptureOpen(true);
+        router.push('/upload');
       },
       captureMode,
       openCaptureMode: (mode: UploadMode) => {
         setCaptureContext(null);
         setCaptureMode(mode);
-        setCaptureOpen(true);
+        router.push('/upload');
       },
-      closeCapture: () => setCaptureOpen(false),
+      closeCapture: () => {
+        setCaptureContext(null);
+        // Client-side history: back to the dashboard the upload was started from.
+        if (window.history.length > 1) router.back();
+        else router.push(`/${role}`);
+      },
     }),
-    [role, setRole, isCaptureOpen, captureContext, captureMode],
+    [role, setRole, isCaptureOpen, captureContext, captureMode, router],
   );
 
   return <RoleContext.Provider value={value}>{children}</RoleContext.Provider>;
