@@ -103,6 +103,9 @@ To exercise real Gemini from your machine, keep `BIRDBRAINS_BACKEND=local`, set
 | `STRIPE_PORTAL_CONFIGURATION` | unset (account default) | Customer portal settings id (`bpc_...`) |
 | `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`, `BIRDBRAINS_PUBLIC_URL` | unset (Classroom off) | Google OAuth web client and the API's own URL (for the redirect) |
 | `BIRDBRAINS_SITE_URL` | `https://quark.study` | Where Stripe and Google send people back to |
+| `RESEND_API_KEY` | unset (thank-you emails skipped, logged) | Resend key for the one thank-you email sent after a paid Checkout (once per Checkout Session) |
+| `BIRDBRAINS_EMAIL_FROM` | `Quark by Boson <hello@quark.study>` | Sender of that email; its domain must be verified in Resend |
+| `BIRDBRAINS_FEEDBACK_URL` | `mailto:feedback@quark.study` (placeholder) | Feedback link in the thank-you email. The site's `NEXT_PUBLIC_FEEDBACK_URL` should match |
 | `MLFLOW_TRACKING_URI` | unset (tracing off) | Where `@mlflow.trace` spans go |
 | `BIRDBRAINS_CLASSROOM` | unset | `demo` swaps in a pretend Google Classroom (3 classes, invented students) for testing. Refused on Cloud Run. See `docs/TEST_CLASSROOMS.md` |
 

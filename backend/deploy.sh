@@ -89,6 +89,7 @@ optional_secret STRIPE_MAX_PRICE_ID        birdbrains-stripe-max-price-id
 optional_secret STRIPE_PORTAL_CONFIGURATION birdbrains-stripe-portal-config
 optional_secret GOOGLE_OAUTH_CLIENT_ID      birdbrains-google-oauth-client-id
 optional_secret GOOGLE_OAUTH_CLIENT_SECRET  birdbrains-google-oauth-client-secret
+optional_secret RESEND_API_KEY             birdbrains-resend-api-key  # thank-you email after a paid checkout
 # Canvas and Brightspace keys belong to each school (tools/lms_schools.py stores
 # them, sealed with this key). Made once here; never rotate it without re-adding
 # every school, or their stored keys and teachers' tokens can't be read.
@@ -123,8 +124,9 @@ echo "== Deploying to Cloud Run"
 # Model and region overrides: export them before running, for example
 #   BIRDBRAINS_VERTEX_LOCATION=northamerica-northeast2 BIRDBRAINS_STAGE1_MODEL=gemini-3.5-flash ./deploy.sh <project>
 # (python tools/check_models.py shows which models each Canadian region serves.)
+# BIRDBRAINS_FEEDBACK_URL and BIRDBRAINS_EMAIL_FROM (thank-you email) are passed through the same way.
 EXTRA=""
-for v in BIRDBRAINS_VERTEX_LOCATION BIRDBRAINS_STAGE1_MODEL BIRDBRAINS_STAGE2_MODEL BIRDBRAINS_STAGE2_FREE_MODEL BIRDBRAINS_WORKSHEET_MODEL; do
+for v in BIRDBRAINS_VERTEX_LOCATION BIRDBRAINS_STAGE1_MODEL BIRDBRAINS_STAGE2_MODEL BIRDBRAINS_STAGE2_FREE_MODEL BIRDBRAINS_WORKSHEET_MODEL \n         BIRDBRAINS_FEEDBACK_URL BIRDBRAINS_EMAIL_FROM; do
   [ -n "${!v:-}" ] && EXTRA="$EXTRA;$v=${!v}"
 done
 # --allow-unauthenticated: the browser calls the API directly; every route except

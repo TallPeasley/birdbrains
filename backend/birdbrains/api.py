@@ -22,6 +22,7 @@ from PIL import Image
 
 from . import mastery_affect_ledger as ledger_engine
 from .billing import Billing, BillingError, plan_change
+from .mailer import DEFAULT_FEEDBACK_URL, Mailer, MailError, thank_you_email
 from .plans import PAID_PLANS, best_plan, has_feature, normalize_plan, plan_rank, required_plan
 from .classroom import SCOPES, STUDENT_SCOPES, Classroom, ClassroomError, expectations_text
 from .lms import (LMS_PROVIDERS, SCHOOL_PROVIDERS, LmsError, LmsFactory, LmsProvider, Sealer, expired,
@@ -167,6 +168,8 @@ class Deps:
     lms_sealer: Optional[Sealer] = None
     lms_factory: Optional[LmsFactory] = None
     site_url: str = "https://quark.study"
+    mailer: Optional[Mailer] = None  # Resend; None = thank-you emails are skipped (and logged)
+    feedback_url: str = DEFAULT_FEEDBACK_URL  # BIRDBRAINS_FEEDBACK_URL; linked in the thank-you email
 
 
 def deps_from_env() -> Deps:
@@ -227,6 +230,12 @@ def deps_from_env() -> Deps:
         billing = StripeBilling(env("STRIPE_SECRET_KEY"), env("STRIPE_WEBHOOK_SECRET"), env("STRIPE_PRICE_ID"),
                                 env("STRIPE_PORTAL_CONFIGURATION") or None, env("STRIPE_MAX_PRICE_ID") or None,
                                 automatic_tax=env("STRIPE_AUTOMATIC_TAX") == "1")
+    mailer = None
+    if env("RESEND_API_KEY"):
+        from .mailer import DEFAULT_SENDER, ResendMailer
+
+        # BIRDBRAINS_EMAIL_FROM must be on a domain verified in Resend.
+        mailer = ResendMailer(env("RESEND_API_KEY"), env("BIRDBRAINS_EMAIL_FROM") or DEFAULT_SENDER)
     if env("BIRDBRAINS_CLASSROOM") == "demo":
         if on_cloud_run:
             raise RuntimeError("The demo Classroom is not allowed on Cloud Run")
@@ -278,6 +287,8 @@ def deps_from_env() -> Deps:
         lms_sealer=lms_sealer,
         lms_factory=lms_factory,
         site_url=(env("BIRDBRAINS_SITE_URL") or Deps.site_url).rstrip("/"),
+        mailer=mailer,
+        feedback_url=env("BIRDBRAINS_FEEDBACK_URL") or DEFAULT_FEEDBACK_URL,
     )
 
 
@@ -1539,7 +1550,32 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
                                stripeEventAt=max(created, profile.get("stripeEventAt", 0)))
                 d.store.put("users", profile["uid"], profile)
                 log.info("Plan for %s set to %s by Stripe event %s", profile["uid"], plan, event.get("type"))
+                if plan != "free" and str(event.get("type", "")).startswith("checkout.session."):
+                    await run_in_threadpool(send_thank_you, event["data"]["object"], profile, plan)
         return {"received": True}
+
+    def send_thank_you(session: dict, profile: dict, plan: str) -> None:
+        """One thank-you email per paid checkout. Keyed on the Checkout Session id, so
+        Stripe's retries (and the completed + async_payment_succeeded pair) send it once."""
+        session_id = session.get("id")
+        to = (session.get("customer_details") or {}).get("email") or session.get("customer_email")
+        if not session_id or not to:
+            log.warning("No thank-you email for %s: checkout session has no id or email", profile["uid"])
+            return
+        if not d.mailer:
+            log.info("Thank-you email for %s skipped: RESEND_API_KEY is not set", profile["uid"])
+            return
+        # Claim the session first (atomic in Firestore): only one delivery wins.
+        if not d.store.add_to_counter("thankyouemails", session_id, 1, limit=1,
+                                      fields={"uid": profile["uid"], "plan": plan, "at": now_iso()}):
+            log.info("Thank-you email for checkout %s already sent", session_id)
+            return
+        subject, text, html_body = thank_you_email(plan, profile.get("name", ""), d.feedback_url, d.site_url)
+        try:
+            d.mailer.send(to, subject, text, html_body, idempotency_key=f"thanks-{session_id}")
+            log.info("Thank-you email sent to %s for checkout %s", profile["uid"], session_id)
+        except MailError:
+            log.exception("Thank-you email for checkout %s failed", session_id)
 
     # --------------------------------------------- Google Classroom (Max teachers)
     # Google Classroom is a "sign up to test" beta: until Google verifies the app,
