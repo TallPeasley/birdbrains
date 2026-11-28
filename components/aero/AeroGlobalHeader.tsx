@@ -23,7 +23,7 @@ export interface AeroGlobalHeaderProps {
 
 /**
  * The shared shell header used by Axiom, Quark and Planck (Boson ecosystem):
- *   [ecosystem switcher pill] | [logo + brand name + "by Aero"] | nav … actions | [coordinate]
+ *   [ecosystem switcher pill] | [logo + brand name + "by Boson"] | nav … actions | [coordinate]
  * The markup and class names match aero-kit/src/aero-shell.js (used by the plain-HTML apps), so all three
  * render from the same stylesheet (app/aero.css).
  */
@@ -84,18 +84,18 @@ export default function AeroGlobalHeader({ brand, home = '/', coord, nav, childr
             aria-haspopup="true"
             aria-expanded={open}
             aria-controls={menuId}
-            aria-label="Aero ecosystem: switch app"
+            aria-label="Boson ecosystem: switch app"
             onClick={() => setOpen((v) => !v)}
           >
             <AeroLogo brand="boson" />
-            <span className="aero-switcher__label">Aero</span>
+            <span className="aero-switcher__label">Boson</span>
             <svg className="aero-switcher__chev" viewBox="0 0 10 10" fill="none" aria-hidden>
               <path d="M2 3.5L5 6.5L8 3.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </button>
           <div className="aero-switcher__menu" id={menuId} hidden={!open}>
             <p className="aero-switcher__head">
-              <span>Aero ecosystem</span>
+              <span>Boson ecosystem</span>
               <span>SYS-00</span>
             </p>
             {items.map((i) => (
@@ -125,10 +125,10 @@ export default function AeroGlobalHeader({ brand, home = '/', coord, nav, childr
           </div>
         </div>
 
-        <Link href={home} className="aero-lockup" aria-label={isAero ? 'Aero, home' : `${me.name} by Aero, home`}>
+        <Link href={home} className="aero-lockup" aria-label={isAero ? 'Boson, home' : `${me.name} by Boson, home`}>
           <AeroLogo brand={brand} />
           <span className="aero-lockup__name">{me.name}</span>
-          <span className="aero-lockup__by">{isAero ? 'SYS-00' : 'by Aero'}</span>
+          <span className="aero-lockup__by">{isAero ? 'SYS-00' : 'by Boson'}</span>
         </Link>
 
         {nav && (

@@ -25,7 +25,7 @@ const COORDS: Record<string, string> = {
   '/how-it-works': 'QK-07 / DEMO',
 };
 
-/** Quark's own links and controls, inside the shared Aero shell header. */
+/** Quark's own links and controls, inside the shared Boson shell header. */
 export default function Navbar() {
   const { role, setRole } = useRole();
   const pathname = usePathname();

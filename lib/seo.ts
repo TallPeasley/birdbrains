@@ -17,7 +17,7 @@ export function appPage(title: string): Metadata {
 
 /** schema.org data for the home page: who makes Quark, the site, and the app with its plans. */
 export function homeJsonLd(faq: [q: string, a: string][]) {
-  const org = { '@type': 'Organization', '@id': `${SITE_URL}/#org`, name: 'Aero', url: SITE_URL, logo: `${SITE_URL}/icons/icon-512.png` };
+  const org = { '@type': 'Organization', '@id': `${SITE_URL}/#org`, name: 'Boson', url: SITE_URL, logo: `${SITE_URL}/icons/icon-512.png` };
   return {
     '@context': 'https://schema.org',
     '@graph': [

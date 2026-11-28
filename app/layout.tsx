@@ -12,7 +12,7 @@ import AeroFooter from '@/components/aero/AeroFooter';
 
 import { SITE_DESCRIPTION as DESCRIPTION, SITE_URL } from '@/lib/seo';
 
-const TITLE = 'Quark by Aero · See why a math answer went wrong, K–12';
+const TITLE = 'Quark by Boson · See why a math answer went wrong, K–12';
 
 export const metadata: Metadata = {
   // Main address (custom domain on boson-quark). The same build is also served at boson-quark.web.app and
@@ -34,7 +34,7 @@ export const metadata: Metadata = {
   },
   openGraph: {
     type: 'website',
-    siteName: 'Quark by Aero',
+    siteName: 'Quark by Boson',
     title: TITLE,
     locale: 'en_CA',
     description: DESCRIPTION,

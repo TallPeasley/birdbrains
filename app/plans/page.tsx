@@ -7,7 +7,7 @@ export const metadata = {
   title: 'Plans & Pricing · Quark',
   description: DESCRIPTION,
   alternates: { canonical: '/plans' },
-  openGraph: { type: 'website', siteName: 'Quark by Aero', title: 'Plans & Pricing · Quark', description: DESCRIPTION, url: '/plans' },
+  openGraph: { type: 'website', siteName: 'Quark by Boson', title: 'Plans & Pricing · Quark', description: DESCRIPTION, url: '/plans' },
 };
 
 export default function PlansRoutePage() {
