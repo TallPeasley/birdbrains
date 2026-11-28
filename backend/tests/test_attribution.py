@@ -106,3 +106,32 @@ def test_summary_window_and_paid():
     assert s["referralCodes"] == [{"code": "ABC1234", "signups": 1, "paid": 1}]
     assert s["totals"]["conversion"] is None  # no visits to divide by
     assert len(s["daily"]) == 8
+
+
+def test_tagged_link_clicks_count_without_cookies(client, growth):
+    komo = {"source": "komo", "medium": "partner", "campaign": "komo", "landingPath": "/",
+            "referrerHost": "news.example.com"}
+    for consented in (False, False, True):
+        assert client.post("/attribution/click", json={"touch": komo, "consented": consented}).status_code == 204
+    # Untagged arrivals are not clicks on anyone's link.
+    client.post("/attribution/click", json={"touch": {"referrerHost": "www.google.com"}})
+    clicks = growth.store.query_since("clicks", "at", "2000-01-01")
+    assert len(clicks) == 3
+    assert all(set(c) <= {"source", "medium", "campaign", "landingPath", "referrerHost", "at", "consented",
+                          "channel", "clickIds"} for c in clicks)  # no visitor id, IP or user agent
+    assert client.post("/attribution/click", json={"touch": {"ref": "bad code!"}}).status_code == 422
+
+
+def test_link_summary_for_a_partner(client, growth):
+    komo = {"source": "Komo", "medium": "partner", "campaign": "komo", "referrerHost": "news.example.com"}
+    for consented in (False, True):
+        client.post("/attribution/click", json={"touch": komo, "consented": consented})
+    client.post("/attribution/visit", json={"visitorId": "v_" + "k" * 16, "touch": komo})
+    client.post("/me", json={"role": "parent", "name": "Kim", "attribution": {"first": komo}}, headers=auth("kim"))
+    s = client.get("/internal/attribution?days=7", headers=KEY).json()
+    row = next(r for r in s["links"] if r["link"] == "komo")
+    assert row["clicks"] == 2 and row["cookieClicks"] == 1 and row["visits"] == 1 and row["signups"] == 1
+    assert row["conversion"] == 0.5 and row["firstClick"] <= row["lastClick"]
+    assert row["referrers"] == [{"host": "news.example.com", "clicks": 2}] and row["mediums"] == ["partner"]
+    assert row["daily"][-1]["clicks"] == 2 and s["daily"][-1]["clicks"] == 2 and s["totals"]["clicks"] == 2
+    assert len(s["recentClicks"]) == 2 and s["recentClicks"][0]["link"] == "komo"

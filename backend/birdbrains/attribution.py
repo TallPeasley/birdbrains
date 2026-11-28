@@ -76,10 +76,27 @@ def _day(iso: str) -> str:
     return (iso or "")[:10]
 
 
-def summary(users: list[dict], visits: list[dict], days: int, now: Optional[datetime] = None) -> dict:
+def link_key(touch: Optional[dict]) -> Optional[str]:
+    """Which tracked link a touch came from: its utm_source (lower case), else its
+    campaign, else ``ref:<code>``. None for untagged arrivals."""
+    if not touch:
+        return None
+    if touch.get("source"):
+        return touch["source"].strip().lower()
+    if touch.get("campaign"):
+        return touch["campaign"].strip().lower()
+    if touch.get("ref"):
+        return f"ref:{touch['ref']}"
+    return None
+
+
+def summary(users: list[dict], visits: list[dict], days: int, now: Optional[datetime] = None,
+            clicks: Optional[list[dict]] = None) -> dict:
     """The dashboard payload: totals, channels (visits, sign-ups, conversion, paid),
     first-touch sources and campaigns, referral codes, referring sites, landing pages, a
-    daily series, and the latest sign-ups (role, course, channel; no names).
+    daily series, the latest sign-ups (role, course, channel; no names), and tracked
+    links (a partner's link: every click on it, cookie visits, sign-ups, paid, and its
+    latest clicks).
 
     Sign-ups are credited to their first touch (how they first found Quark); the latest
     touch is reported beside it."""
@@ -87,6 +104,7 @@ def summary(users: list[dict], visits: list[dict], days: int, now: Optional[date
     start = since_iso(days, now)
     users = [u for u in users if (u.get("createdAt") or "") >= start]
     visits = [v for v in visits if (v.get("at") or "") >= start]
+    clicks = [c for c in (clicks or []) if (c.get("at") or "") >= start]
 
     def first(u: dict) -> Optional[dict]:
         a = u.get("attribution") or {}
@@ -145,15 +163,62 @@ def summary(users: list[dict], visits: list[dict], days: int, now: Optional[date
             referral_codes[code] += 1
             referral_paid[code] += u.get("plan") in ("pro", "premium", "max") or bool(u.get("stripeCustomerId"))
 
+    links: dict[str, dict] = {}
+
+    def link(key: str) -> dict:
+        return links.setdefault(key, {"link": key, "clicks": 0, "cookieClicks": 0, "visits": 0, "signups": 0,
+                                      "paid": 0, "firstClick": None, "lastClick": None,
+                                      "daily": Counter(), "mediums": Counter(), "referrers": Counter()})
+
+    for c in clicks:
+        k = link_key(c)
+        if not k:
+            continue
+        row = link(k)
+        row["clicks"] += 1
+        row["cookieClicks"] += bool(c.get("consented"))
+        at = c.get("at") or ""
+        row["firstClick"] = min(filter(None, [row["firstClick"], at]), default=None)
+        row["lastClick"] = max(filter(None, [row["lastClick"], at]), default=None)
+        row["daily"][_day(at)] += 1
+        if c.get("medium"):
+            row["mediums"][c["medium"]] += 1
+        if c.get("referrerHost"):
+            row["referrers"][c["referrerHost"]] += 1
+    for v in visits:
+        k = link_key(v)
+        if k:
+            link(k)["visits"] += 1
+    for u in users:
+        k = link_key(first(u))
+        if k:
+            row = link(k)
+            row["signups"] += 1
+            row["paid"] += u.get("plan") in ("pro", "premium", "max") or bool(u.get("stripeCustomerId"))
+
     series = []
     d0 = datetime.fromisoformat(start)
     by_day_v = Counter(_day(v.get("at", "")) for v in visits)
     by_day_s = Counter(_day(u.get("createdAt", "")) for u in users)
+    by_day_c = Counter(_day(c.get("at", "")) for c in clicks if link_key(c))
+    days_list = []
     for i in range(days + 1):
         day = (d0 + timedelta(days=i)).date().isoformat()
         if day > now.date().isoformat():
             break
-        series.append({"day": day, "visits": by_day_v[day], "signups": by_day_s[day]})
+        days_list.append(day)
+        series.append({"day": day, "visits": by_day_v[day], "signups": by_day_s[day], "clicks": by_day_c[day]})
+
+    link_rows = []
+    for row in links.values():
+        link_rows.append(row | {
+            "conversion": rate(row["signups"], row["clicks"]),
+            "daily": [{"day": day, "clicks": row["daily"][day]} for day in days_list],
+            "mediums": [m for m, _ in row["mediums"].most_common(5)],
+            "referrers": [{"host": h, "clicks": n} for h, n in row["referrers"].most_common(10)],
+        })
+    link_rows.sort(key=lambda r: (-r["clicks"], -r["signups"], r["link"]))
+    recent_clicks = [c for c in sorted(clicks, key=lambda c: c.get("at", ""), reverse=True) if link_key(c)][:100]
 
     recent = sorted(users, key=lambda u: u.get("createdAt", ""), reverse=True)[:25]
     return {
@@ -162,6 +227,7 @@ def summary(users: list[dict], visits: list[dict], days: int, now: Optional[date
         "generatedAt": now.isoformat().replace("+00:00", "Z"),
         "totals": {
             "visits": len(visits),
+            "clicks": sum(by_day_c.values()),
             "signups": len(users),
             "paid": sum(ch_paid.values()),
             "conversion": rate(len(users), len(visits)),
@@ -179,6 +245,13 @@ def summary(users: list[dict], visits: list[dict], days: int, now: Optional[date
         "referralCodes": [{"code": k, "signups": n, "paid": referral_paid[k]}
                           for k, n in referral_codes.most_common(25)],
         "daily": series,
+        "links": link_rows[:50],
+        "recentClicks": [
+            {"at": c.get("at"), "link": link_key(c), "source": c.get("source"), "medium": c.get("medium"),
+             "campaign": c.get("campaign"), "content": c.get("content"), "referrerHost": c.get("referrerHost"),
+             "landingPath": c.get("landingPath"), "consented": bool(c.get("consented"))}
+            for c in recent_clicks
+        ],
         "recentSignups": [
             {"at": u.get("createdAt"), "role": u.get("role"), "course": u.get("course"),
              "channel": channel(first(u)), "source": source_label(first(u)),
@@ -188,6 +261,8 @@ def summary(users: list[dict], visits: list[dict], days: int, now: Optional[date
         ],
         "notes": [
             "Visits are counted only for visitors who allowed cookies, once per visitor per day.",
+            "Clicks count every arrival on a tagged link (utm_source, utm_campaign or ref), with or "
+            "without cookies, and cannot be joined up into a person; a reload counts again.",
             "Sign-ups are credited to their first touch; lastTouchSignups credits the latest one.",
             "Accounts made before attribution was added count as Direct.",
         ],

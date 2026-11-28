@@ -9,6 +9,7 @@ import os
 import secrets
 import string
 import urllib.parse
+import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from typing import Annotated, Optional
@@ -76,6 +77,7 @@ from .schemas import (
     LinkChildRequest,
     RegisterRequest,
     VisitRequest,
+    ClickRequest,
     ApiBatch,
     ApiBatchFile,
     ApiPracticeProblem,
@@ -103,6 +105,7 @@ MIN_SHORT_EDGE = 1080  # matches lib/imageQuality.ts
 MIN_SHARPNESS_SCORE = 59  # the client's "Too Blurry" cut-off (variance 60) on its 0-100 scale
 MAX_FILES = 6
 VISITS_PER_DAY_CAP = 50_000  # anonymous visit records per day (see record_visit)
+CLICKS_PER_DAY_CAP = 50_000  # anonymous tagged-link clicks per day (see record_click)
 # Slides and textbook pages (POST /submissions/batch). Cloud Run caps a request at 32 MiB,
 # so a batch is limited to 30 MB in all, whatever the per-file limit.
 BATCH_MAX_FILES: dict[str, int] = {"SLIDES_DECK": 25, "TEXTBOOK_ASSIST": 10}
@@ -444,6 +447,22 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
                                                "channel": attr.channel(touch)})
         return Response(status_code=204)
 
+    @app.post("/attribution/click", status_code=204)
+    def record_click(body: ClickRequest):
+        """One arrival on a tagged link (utm_source, utm_campaign or ?ref=), counted
+        whether or not the visitor allowed cookies, so a partner's link shows every view.
+        Nothing on the device is read or written for it, and it holds no visitor id, IP
+        or user agent. Untagged arrivals are ignored; a daily cap limits flooding."""
+        touch = body.touch.model_dump(mode="json", exclude_none=True)
+        touch.pop("at", None)
+        if not (touch.get("source") or touch.get("campaign") or touch.get("ref")):
+            return Response(status_code=204)
+        if not d.store.add_to_counter("clickcounts", now_iso()[:10], 1, limit=CLICKS_PER_DAY_CAP):
+            return Response(status_code=204)
+        d.store.put("clicks", f"c_{uuid.uuid4().hex}", touch | {
+            "at": now_iso(), "consented": body.consented, "channel": attr.channel(touch)})
+        return Response(status_code=204)
+
     def require_growth_key(x_growth_key: Annotated[Optional[str], Header()] = None) -> None:
         """The growth dashboard's read key (QUARK_GROWTH_KEY). Read-only, aggregate data."""
         if not d.growth_key:
@@ -457,7 +476,8 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
         since = attr.since_iso(days)
         users = d.store.query_since("users", "createdAt", since)
         visits = d.store.query_since("visits", "at", since)
-        return attr.summary(users, visits, days)
+        clicks = d.store.query_since("clicks", "at", since)
+        return attr.summary(users, visits, days, clicks=clicks)
 
     @app.post("/me/children", response_model=UserProfile)
     def link_child(body: LinkChildRequest, user: User):
