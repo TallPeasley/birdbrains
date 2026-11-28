@@ -77,6 +77,7 @@ from .schemas import (
     LinkChildRequest,
     RegisterRequest,
     VisitRequest,
+    FeedbackRequest,
     ApiBatch,
     ApiBatchFile,
     ApiPracticeProblem,
@@ -103,6 +104,7 @@ log = logging.getLogger(__name__)
 MIN_SHORT_EDGE = 1080  # matches lib/imageQuality.ts
 MIN_SHARPNESS_SCORE = 59  # the client's "Too Blurry" cut-off (variance 60) on its 0-100 scale
 MAX_FILES = 6
+FEEDBACK_PER_DAY_CAP = 500  # feedback messages kept per day (see send_feedback)
 VISITS_PER_DAY_CAP = 50_000  # anonymous visit records per day (see record_visit)
 # Slides and textbook pages (POST /submissions/batch). Cloud Run caps a request at 32 MiB,
 # so a batch is limited to 30 MB in all, whatever the per-file limit.
@@ -453,6 +455,25 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
         touch.pop("at", None)
         d.store.put("visits", doc_id, touch | {"visitorId": body.visitorId, "at": now_iso(),
                                                "channel": attr.channel(touch)})
+        return Response(status_code=204)
+
+    @app.post("/feedback", status_code=204)
+    def send_feedback(body: FeedbackRequest, authorization: Annotated[Optional[str], Header()] = None):
+        """Feedback from the /feedback page. Signing in is optional: when the browser is
+        signed in, the account (uid, role, plan) is kept with it so we can follow up. No
+        IP or user agent is stored. A daily cap keeps a flood from filling the store."""
+        uid = d.auth.verify(authorization[7:]) if authorization and authorization.startswith("Bearer ") else None
+        if not body.message.strip():
+            raise HTTPException(422, "Please write a message")
+        day = now_iso()[:10]
+        if not d.store.add_to_counter("feedbackcounts", day, 1, limit=FEEDBACK_PER_DAY_CAP):
+            raise HTTPException(429, "We have had a lot of feedback today. Please try again tomorrow.")
+        doc = {"id": new_id("fb"), "message": body.message.strip(), "rating": body.rating,
+               "page": body.page, "at": now_iso()}
+        profile = d.store.get("users", uid) if uid else None
+        if profile:
+            doc |= {"uid": uid, "role": profile.get("role"), "plan": normalize_plan(profile.get("plan"))}
+        d.store.put("feedback", doc["id"], doc)
         return Response(status_code=204)
 
     def require_growth_key(x_growth_key: Annotated[Optional[str], Header()] = None) -> None:
@@ -2434,6 +2455,12 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
         rec.update(status=body.status, decidedAt=now_iso())
         d.store.put("classroombeta", rec["uid"], rec)
         return rec
+
+    @app.get("/internal/feedback", dependencies=[Depends(require_batch_token)])
+    def list_feedback(days: int = 30):
+        """Admin: feedback from the last ``days`` days (at most 365), newest first."""
+        since = (datetime.now(timezone.utc) - timedelta(days=max(1, min(days, 365)))).isoformat()
+        return sorted(d.store.query_since("feedback", "at", since), key=lambda f: f["at"], reverse=True)
 
     @app.get("/internal/stats", dependencies=[Depends(require_batch_token)])
     def stats(days: int = 1):

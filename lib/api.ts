@@ -117,6 +117,9 @@ export const api = {
     t: string,
     body: { role: 'student' | 'parent' | 'teacher'; name: string; course?: string; attribution?: Attribution },
   ) => request<UserProfile>('/me', t, json(body)),
+  /** Feedback from /feedback. The token is optional: signed-in feedback names the account. */
+  sendFeedback: (body: { message: string; rating?: number; page?: string }, token?: string) =>
+    send<void>('/feedback', token ? { Authorization: `Bearer ${token}` } : {}, json(body)),
   /** One anonymous visit a day, only after the visitor allowed cookies (lib/attribution.ts). */
   recordVisit: (body: { visitorId: string; touch: TouchPoint }) => send<void>('/attribution/visit', {}, json(body)),
   linkChild: (t: string, linkCode: string) => request<UserProfile>('/me/children', t, json({ linkCode })),

@@ -795,14 +795,15 @@ export default function AccountSettings() {
             Tell us what works and what doesn&apos;t. It shapes what we build next.
           </p>
         </div>
-        <a
-          href={FEEDBACK_URL}
-          target={FEEDBACK_URL.startsWith('mailto:') ? undefined : '_blank'}
-          rel="noopener noreferrer"
-          className="btn btn-secondary"
-        >
-          Give feedback
-        </a>
+        {FEEDBACK_URL.startsWith('/') ? (
+          <Link href={`${FEEDBACK_URL}?from=account`} className="btn btn-secondary">
+            Give feedback
+          </Link>
+        ) : (
+          <a href={FEEDBACK_URL} target="_blank" rel="noopener noreferrer" className="btn btn-secondary">
+            Give feedback
+          </a>
+        )}
       </section>
 
       {/* Delete my data */}

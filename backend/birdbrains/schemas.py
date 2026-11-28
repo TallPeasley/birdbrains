@@ -863,6 +863,15 @@ class SetPlanRequest(Api):
     plan: PlanTier
 
 
+class FeedbackRequest(Api):
+    """POST /feedback: a rating (optional) and what they want to tell us."""
+
+    model_config = ConfigDict(extra="forbid")
+    message: str = Field(min_length=1, max_length=4000)
+    rating: Optional[int] = Field(default=None, ge=1, le=5)
+    page: Optional[str] = Field(default=None, max_length=200)  # where they came from, e.g. "email"
+
+
 class CheckoutRequest(Api):
     """POST /billing/checkout: the paid plan to subscribe or switch to."""
 

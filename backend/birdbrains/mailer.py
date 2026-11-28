@@ -16,8 +16,8 @@ from typing import Optional, Protocol
 log = logging.getLogger("birdbrains.mailer")
 
 DEFAULT_SENDER = "Quark by Boson <hello@quark.study>"
-# Placeholder until there is a real feedback form: set BIRDBRAINS_FEEDBACK_URL.
-DEFAULT_FEEDBACK_URL = "mailto:feedback@quark.study?subject=Quark%20feedback"
+# The site's feedback form (app/feedback). BIRDBRAINS_FEEDBACK_URL overrides it.
+DEFAULT_FEEDBACK_URL = "https://quark.study/feedback?from=email"
 
 
 class MailError(Exception):

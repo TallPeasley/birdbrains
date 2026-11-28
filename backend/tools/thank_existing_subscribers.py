@@ -6,8 +6,7 @@ who subscribed before that existed. Run it from the ``backend`` folder on a comp
 with ``gcloud`` signed in to the project (Maalik's PC, or Cloud Shell):
 
     python tools/thank_existing_subscribers.py --project birdbrain-514606            # list only
-    python tools/thank_existing_subscribers.py --project birdbrain-514606 --send \\
-      --feedback-url https://forms.example/quark
+    python tools/thank_existing_subscribers.py --project birdbrain-514606 --send
 
 Without ``--send`` it only lists who would get one (uid, plan, masked address) and
 sends nothing. Who counts: accounts on Premium or Max that have a Stripe customer
@@ -129,8 +128,8 @@ def main() -> int:
     args = ap.parse_args()
 
     feedback = args.feedback_url or DEFAULT_FEEDBACK_URL
-    if args.send and not args.feedback_url:
-        print("Refusing to send with the placeholder feedback link. Pass --feedback-url.", file=sys.stderr)
+    if args.send and feedback.startswith("mailto:"):
+        print("Refusing to send with a mailto: feedback link. Pass a web --feedback-url.", file=sys.stderr)
         return 2
 
     from birdbrains.store import FirestoreStore

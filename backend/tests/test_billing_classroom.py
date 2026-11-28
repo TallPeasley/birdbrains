@@ -442,3 +442,29 @@ def test_thank_you_email_skipped_or_failing(client, family, deps, caplog):
     deps.mailer = broken = FakeMailer(fail=True)
     assert _hook(client, _checkout("cs_fail")).status_code == 200
     assert len(broken.sent) == 1
+
+
+def test_feedback_form(client, family, deps):
+    TOKEN = {"X-Batch-Token": "s3cret"}
+    assert client.post("/feedback", json={"message": "Love the pillars", "rating": 5, "page": "email"}).status_code == 204
+    assert client.post("/feedback", json={"message": "Upload was slow"}, headers=auth("jordan")).status_code == 204
+    assert client.post("/feedback", json={"message": "   "}).status_code == 422
+    assert client.post("/feedback", json={"message": "x", "rating": 9}).status_code == 422
+    assert client.post("/feedback", json={"message": "x", "email": "a@b.c"}).status_code == 422   # no extra fields
+    assert client.post("/feedback", json={"message": "x"}, headers={"Authorization": "Bearer junk"}).status_code == 401
+
+    assert client.get("/internal/feedback").status_code == 401
+    items = client.get("/internal/feedback", headers=TOKEN).json()
+    assert len(items) == 2
+    signed = next(f for f in items if f["message"] == "Upload was slow")
+    assert signed["uid"] == "jordan" and signed["role"] == "parent" and signed["plan"] == "free"
+    anon = next(f for f in items if f["message"] == "Love the pillars")
+    assert "uid" not in anon and anon["rating"] == 5 and anon["page"] == "email"
+
+
+def test_feedback_daily_cap(client, monkeypatch):
+    from birdbrains import api as api_mod
+
+    monkeypatch.setattr(api_mod, "FEEDBACK_PER_DAY_CAP", 2)
+    codes = [client.post("/feedback", json={"message": f"m{i}"}).status_code for i in range(3)]
+    assert codes == [204, 204, 429]
