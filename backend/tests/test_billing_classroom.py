@@ -378,3 +378,67 @@ def test_student_classroom_grades_and_upload_portal(client, family, deps):
                                           "classroomWorkId": "nope"},
                     files=[("files", ("p.jpg", photo(), "image/jpeg"))], headers=auth("alex"))
     assert r.status_code == 404
+
+
+class FakeMailer:
+    def __init__(self, fail=False):
+        self.sent, self.fail = [], fail
+
+    def send(self, to, subject, text, html_body, idempotency_key=None):
+        from birdbrains.mailer import MailError
+
+        self.sent.append({"to": to, "subject": subject, "text": text, "html": html_body, "key": idempotency_key})
+        if self.fail:
+            raise MailError("down")
+
+
+def _checkout(session_id="cs_1", kind="checkout.session.completed", plan="premium", paid="paid"):
+    return {"type": kind, "data": {"object": {
+        "id": session_id, "mode": "subscription", "payment_status": paid, "client_reference_id": "jordan",
+        "customer": "cus_1", "customer_details": {"email": "jordan@example.com"}, "metadata": {"plan": plan}}}}
+
+
+def test_thank_you_email_once_per_checkout(client, family, deps):
+    deps.billing = FakeStripe()
+    deps.mailer = mail = FakeMailer()
+    deps.feedback_url = "https://forms.example/quark"
+    assert _hook(client, _checkout()).status_code == 200
+    assert len(mail.sent) == 1
+    msg = mail.sent[0]
+    assert msg["to"] == "jordan@example.com" and msg["subject"] == "Thanks for choosing Quark Premium"
+    assert "https://forms.example/quark" in msg["text"] and 'href="https://forms.example/quark"' in msg["html"]
+    assert "Hi Jordan," in msg["text"] and msg["key"] == "thanks-cs_1"
+
+    # Stripe retries the same event, and async payments also send async_payment_succeeded: no second email.
+    _hook(client, _checkout())
+    _hook(client, _checkout(kind="checkout.session.async_payment_succeeded"))
+    assert len(mail.sent) == 1
+
+    # Subscription events (renewals, Premium -> Max switches) never send one.
+    _hook(client, {"type": "customer.subscription.updated", "data": {"object": {
+        "customer": "cus_1", "status": "active", "metadata": {"uid": "jordan", "plan": "max"}}}})
+    assert len(mail.sent) == 1
+
+    # A later, separate purchase (e.g. after cancelling) is a new checkout session: one more email.
+    _hook(client, _checkout("cs_2", plan="max"))
+    assert [m["subject"] for m in mail.sent][-1] == "Thanks for choosing Quark Max" and len(mail.sent) == 2
+
+
+def test_thank_you_email_skipped_or_failing(client, family, deps, caplog):
+    deps.billing = FakeStripe()
+    # Unpaid (async payment still pending): no plan change, no email.
+    deps.mailer = mail = FakeMailer()
+    _hook(client, _checkout("cs_wait", paid="unpaid"))
+    assert mail.sent == []
+
+    # No RESEND_API_KEY: the plan still changes, the email is skipped and logged.
+    deps.mailer = None
+    with caplog.at_level("INFO", logger="birdbrains.api"):
+        assert _hook(client, _checkout("cs_nokey")).status_code == 200
+    assert client.get("/me", headers=auth("jordan")).json()["plan"] == "premium"
+    assert "RESEND_API_KEY is not set" in caplog.text
+
+    # A failing mail service never fails the webhook (Stripe would retry and replay the plan change).
+    deps.mailer = broken = FakeMailer(fail=True)
+    assert _hook(client, _checkout("cs_fail")).status_code == 200
+    assert len(broken.sent) == 1

@@ -14,6 +14,7 @@ import {
   Link2,
   Loader2,
   LogOut,
+  MessageSquare,
   Sparkles,
   Trash2,
   UserCheck,
@@ -31,6 +32,7 @@ import { courseGradeLabel } from '@/lib/curricula';
 import { ManageBillingButton, UpgradeReturnNotice } from '@/components/billing/Billing';
 import { PlanBadge } from '@/components/PlanUsageBanner';
 import { PLAN_NAMES, normalizePlan } from '@/lib/plans';
+import { FEEDBACK_URL } from '@/lib/feedback';
 import type { ApiClass, ApiUsage, UserProfile } from '@/types/birdBrains';
 
 const DEMO_PROFILES: { student: UserProfile; parent: UserProfile } = {
@@ -775,6 +777,32 @@ export default function AccountSettings() {
             Students join classes from their own account using a 6-character class code from their teacher.
           </p>
         )}
+      </section>
+
+      {/* Feedback */}
+      <section
+        className="card flex flex-wrap items-center justify-between gap-3 p-5 sm:p-6"
+        aria-labelledby="feedback-heading"
+      >
+        <div>
+          <div className="flex items-center gap-2">
+            <MessageSquare className="h-5 w-5 text-slate-500" aria-hidden />
+            <h2 id="feedback-heading" className="text-lg font-semibold text-slate-900">
+              Share feedback
+            </h2>
+          </div>
+          <p className="mt-1 text-sm text-slate-600">
+            Tell us what works and what doesn&apos;t. It shapes what we build next.
+          </p>
+        </div>
+        <a
+          href={FEEDBACK_URL}
+          target={FEEDBACK_URL.startsWith('mailto:') ? undefined : '_blank'}
+          rel="noopener noreferrer"
+          className="btn btn-secondary"
+        >
+          Give feedback
+        </a>
       </section>
 
       {/* Delete my data */}
