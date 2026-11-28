@@ -38,6 +38,13 @@ def hosting_config(firebase_json: str) -> dict:
                for r in h.get("headers", [])]
     if headers:
         cfg["headers"] = headers
+    # Same translation the Firebase CLI makes: "source" (a glob, with :name captures
+    # usable in the destination) becomes "glob"; "regex" stays "regex".
+    redirects = [{("regex" if "regex" in r else "glob"): r.get("regex", r.get("source")),
+                  "location": r["destination"], "statusCode": int(r.get("type", 301))}
+                 for r in h.get("redirects", [])]
+    if redirects:
+        cfg["redirects"] = redirects
     return cfg
 
 
