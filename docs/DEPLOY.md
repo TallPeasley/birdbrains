@@ -67,6 +67,34 @@ One-time console steps (cannot be done from the repo; DNS and custom domains wai
    by hand. Needs the Stripe key, so Maalik runs it on his PC.
 6. Signed-in people are signed in per address: anyone who opens quark.study signs in once again.
 
+## Sign-in domain (auth.quark.study)
+
+Google's sign-in screen names the Firebase **auth domain**. All accounts live in Firebase project
+`birdbrain-514606`, whose default auth domain is `birdbrain-514606.firebaseapp.com`, so that is what
+students saw. quark.study can't be used directly: it is on Hosting project `boson-quark`, and its
+`/__/auth/handler` would sign people into the wrong project. Instead, `auth.quark.study` is connected to
+`birdbrain-514606`'s Hosting, which already serves the site (and with it the sign-in handler).
+
+One time, in this order (switching the build first breaks sign-in):
+
+1. Firebase console, project **birdbrain-514606** > Hosting > Add custom domain: `auth.quark.study`.
+   Add the DNS records it shows at the quark.study registrar; wait for the certificate (status *Connected*).
+2. Same project > Authentication > Settings > Authorized domains: add `auth.quark.study`
+   (quark.study and www.quark.study should already be there).
+3. Google Cloud console, project **birdbrain-514606** > APIs & Services > Credentials > the
+   *Web client (auto created by Google Service)* OAuth client: add
+   `https://auth.quark.study/__/auth/handler` to **Authorized redirect URIs** and
+   `https://auth.quark.study` to **Authorized JavaScript origins**. If Microsoft sign-in is on, add the same
+   redirect URI to the Azure app registration.
+4. APIs & Services > OAuth consent screen (Branding): app name **Quark**, home page https://quark.study,
+   Quark logo, authorized domain `quark.study`.
+5. Build with the new domain: `FIREBASE_AUTH_DOMAIN=auth.quark.study ./deploy-web.sh`, and change the
+   auto-deploy trigger's `_FIREBASE_AUTH_DOMAIN` substitution to `auth.quark.study`
+   (`gcloud builds triggers update github birdbrains-main --update-substitutions=_FIREBASE_AUTH_DOMAIN=auth.quark.study`).
+
+Google sign-in always shows the account chooser (`prompt: select_account` in `lib/session.tsx`),
+so a second account can be picked on a phone already signed in to Google.
+
 ## Search engines (SEO)
 
 - Public, indexable pages: `/`, `/how-it-works`, `/plans` (listed in `public/sitemap.xml`; bump `lastmod` when they change).

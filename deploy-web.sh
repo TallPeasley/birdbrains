@@ -53,10 +53,12 @@ cfg() { python3 -c "import json,sys; print(json.loads(sys.argv[1]).get(sys.argv[
 
 export NEXT_PUBLIC_API_URL="$API_URL"
 export NEXT_PUBLIC_FIREBASE_API_KEY="$(cfg apiKey)"
-export NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN="$(cfg authDomain)"
+# Domain named on Google's sign-in screen. FIREBASE_AUTH_DOMAIN=auth.quark.study once that subdomain is
+# connected to this project's Hosting (docs/DEPLOY.md, "Sign-in domain"); otherwise <project>.firebaseapp.com.
+export NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN="${FIREBASE_AUTH_DOMAIN:-$(cfg authDomain)}"
 export NEXT_PUBLIC_FIREBASE_PROJECT_ID="$(cfg projectId)"
 echo "   API: $NEXT_PUBLIC_API_URL"
-echo "   Firebase project: $NEXT_PUBLIC_FIREBASE_PROJECT_ID"
+echo "   Firebase project: $NEXT_PUBLIC_FIREBASE_PROJECT_ID (sign-in domain $NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN)"
 
 echo "== Building the site"
 npm ci --no-audit --no-fund

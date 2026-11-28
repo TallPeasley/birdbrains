@@ -18,7 +18,7 @@ const BLURRY_BELOW = 60;
 const EXCELLENT_ABOVE = 250;
 const ANALYSIS_LONG_EDGE = 800;
 
-function loadImage(file: File): Promise<HTMLImageElement> {
+export function loadImage(file: File): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const url = URL.createObjectURL(file);
     const img = new Image();

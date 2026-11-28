@@ -57,7 +57,7 @@ APP="$(curl -fsS -H "Authorization: Bearer $TOKEN" -H "x-goog-user-project: $PRO
 CONFIG="$(curl -fsS -H "Authorization: Bearer $TOKEN" -H "x-goog-user-project: $PROJECT" \
   "https://firebase.googleapis.com/v1beta1/$APP/config")"
 cfg() { python3 -c "import json,sys; print(json.loads(sys.argv[1]).get(sys.argv[2],''))" "$CONFIG" "$1"; }
-SUBS="_API_URL=$API_URL,_FIREBASE_API_KEY=$(cfg apiKey),_FIREBASE_AUTH_DOMAIN=$(cfg authDomain)"
+SUBS="_API_URL=$API_URL,_FIREBASE_API_KEY=$(cfg apiKey),_FIREBASE_AUTH_DOMAIN=${FIREBASE_AUTH_DOMAIN:-$(cfg authDomain)}"  # see deploy-web.sh
 
 echo "== Trigger on main"
 # Only changes to the API or the site deploy; docs-only merges do not.

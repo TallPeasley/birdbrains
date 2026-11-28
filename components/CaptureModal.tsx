@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { useRole } from '@/lib/roleContext';
 import { analyzeImage, MIN_SHORT_EDGE, type ImageQualityResult } from '@/lib/imageQuality';
+import { preparePhoto } from '@/lib/photoPrep';
 import { codePillar, mistakeName, uniqueMistakes } from '@/lib/errorCodes';
 import { PillarQuirkChips } from '@/components/student/Quirks';
 import { PILLARS } from '@/lib/pillars';
@@ -170,16 +171,30 @@ export default function CaptureModal({ initialMode }: { initialMode?: UploadMode
   // Leaving the page mid-upload stops following it (the server still finishes the work).
   useEffect(() => reset, [reset]);
 
-  const addFiles = (list: FileList | null) => {
+  const addFiles = async (list: FileList | null) => {
     if (!list) return;
-    const incoming = Array.from(list).map((file) => ({
+    const raw = Array.from(list); // copy now: the input is cleared right after this call starts
+    // Photo modes: HEIC becomes JPEG and oversized camera shots are shrunk, before any check runs.
+    const prepared = await Promise.all(
+      raw.map((file) =>
+        photoMode
+          ? preparePhoto(file, cfg.maxFileBytes).then(
+              (f) => ({ file: f, prepError: '' }),
+              (err: Error) => ({ file, prepError: `Code 105 · ${err.message}` }),
+            )
+          : { file, prepError: '' },
+      ),
+    );
+    const incoming = prepared.map(({ file, prepError }) => ({
       id: `${file.name}-${file.size}-${Math.random().toString(36).slice(2, 8)}`,
       file,
       previewUrl: URL.createObjectURL(file),
+      prepError,
     }));
     setFiles((prev) => {
       const existingSignatures = new Set(prev.map((f) => `${f.file.name}:${f.file.size}:${f.file.lastModified}`));
-      const annotated = incoming.map((q) => {
+      const annotated = incoming.map(({ prepError, ...q }, idx) => {
+        if (prepError) return { ...q, error: prepError };
         const sig = `${q.file.name}:${q.file.size}:${q.file.lastModified}`;
         if (existingSignatures.has(sig)) {
           return { ...q, error: 'Code 108 · Duplicate photo: this file is already in your upload list.' };
@@ -190,7 +205,7 @@ export default function CaptureModal({ initialMode }: { initialMode?: UploadMode
           return { ...q, error: `Code 106 · File is over ${mb} MB. Please choose a smaller file.` };
         }
         if (!photoMode) {
-          const used = [...prev, ...incoming.slice(0, incoming.indexOf(q))]
+          const used = [...prev, ...incoming.slice(0, idx)]
             .filter((f) => !('error' in f && f.error))
             .reduce((sum, f) => sum + f.file.size, 0);
           if (used + q.file.size > cfg.maxTotalBytes) {
@@ -213,7 +228,7 @@ export default function CaptureModal({ initialMode }: { initialMode?: UploadMode
 
     if (!cfg.runBlurCheck) return;
     incoming.forEach(async (q) => {
-      if (!q.file.type.startsWith('image/') || q.file.size > cfg.maxFileBytes) return;
+      if (q.prepError || !q.file.type.startsWith('image/') || q.file.size > cfg.maxFileBytes) return;
       try {
         const quality = await analyzeImage(q.file);
         setFiles((prev) =>

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { AlertTriangle, Camera, CheckCircle2, ImagePlus, Loader2, Monitor, Send, Trash2 } from 'lucide-react';
 import { analyzeImage, type ImageQualityResult } from '@/lib/imageQuality';
+import { preparePhoto } from '@/lib/photoPrep';
 import { ApiError, phoneApi } from '@/lib/api';
 import { UPLOAD_ERRORS } from '@/lib/uploadErrors';
 import { MathText } from '@/components/MathText';
@@ -82,16 +83,28 @@ export default function PhoneUpload() {
 
   const max = info?.maxFiles ?? 6;
 
-  const add = (list: FileList | null) => {
-    const incoming: Shot[] = Array.from(list ?? []).map((file) => ({
+  const add = async (list: FileList | null) => {
+    const raw = Array.from(list ?? []); // copy now: the input is cleared right after this call starts
+    // HEIC becomes JPEG and oversized camera shots are shrunk before the checks below.
+    const prepared = await Promise.all(
+      raw.map((file) =>
+        preparePhoto(file, MAX_FILE_BYTES).then(
+          (f) => ({ file: f, prepError: undefined as string | undefined }),
+          (err: Error) => ({ file, prepError: err.message }),
+        ),
+      ),
+    );
+    const incoming: Shot[] = prepared.map(({ file, prepError }) => ({
       id: `${file.name}-${file.size}-${Math.random().toString(36).slice(2, 8)}`,
       file,
       url: URL.createObjectURL(file),
-      error: !file.type.startsWith('image/')
-        ? 'Not a photo.'
-        : file.size > MAX_FILE_BYTES
-          ? 'Over 12 MB. Take it again.'
-          : undefined,
+      error:
+        prepError ??
+        (!file.type.startsWith('image/')
+          ? 'Not a photo.'
+          : file.size > MAX_FILE_BYTES
+            ? 'Over 12 MB. Take it again.'
+            : undefined),
     }));
     setShots((prev) => [...prev, ...incoming].slice(0, max));
     incoming

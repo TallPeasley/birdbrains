@@ -7,7 +7,7 @@
  * - Everything else from this site: served from cache, refreshed in the background.
  * Bump VERSION to drop every old cache on the next visit.
  */
-const VERSION = 'v2'; // v2: Quark rename (new name and icons)
+const VERSION = 'v3'; // v3: Boson cube app icons
 const PAGES = `bb-pages-${VERSION}`;
 const ASSETS = `bb-assets-${VERSION}`;
 const OFFLINE = '/offline.html';

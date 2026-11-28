@@ -214,6 +214,9 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
         else {
           const { auth, instance } = await firebaseAuth();
           const provider = new auth.GoogleAuthProvider();
+          // Always show Google's account chooser, so a second account (a sibling, a parent) can be picked
+          // instead of silently reusing the account the phone is already signed in with.
+          provider.setCustomParameters({ prompt: 'select_account' });
           await auth.signInWithPopup(instance, provider).catch((e) => {
             throw friendlyAuthError(e);
           });
@@ -226,6 +229,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
         else {
           const { auth, instance } = await firebaseAuth();
           const provider = new auth.OAuthProvider('microsoft.com');
+          provider.setCustomParameters({ prompt: 'select_account' }); // same: let a different account be chosen
           await auth.signInWithPopup(instance, provider).catch((e) => {
             throw friendlyAuthError(e);
           });
