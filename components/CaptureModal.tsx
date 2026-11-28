@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
   AlertTriangle,
+  ArrowLeft,
   BookOpen,
   Camera,
   CheckCircle2,
@@ -16,7 +17,6 @@ import {
   ShieldCheck,
   Trash2,
   UploadCloud,
-  X,
 } from 'lucide-react';
 import { useRole } from '@/lib/roleContext';
 import { analyzeImage, MIN_SHORT_EDGE, type ImageQualityResult } from '@/lib/imageQuality';
@@ -87,13 +87,13 @@ const TIER_STYLE = {
 } as const;
 
 /**
- * The upload window. `initialMode` (or the mode the portal opened it with, see
- * `openCaptureMode`) picks what it takes: photos of handwritten work (graded now),
- * slides and PDF booklets, or textbook pages. Opening it from a worksheet problem or a
- * Classroom assignment always uses photos.
+ * The upload page (/upload). `initialMode`, the mode the portal opened it with (see
+ * `openCaptureMode`) or `?mode=` in the address picks what it takes: photos of
+ * handwritten work (graded now), slides and PDF booklets, or textbook pages. Opening it
+ * from a worksheet problem or a Classroom assignment always uses photos.
  */
 export default function CaptureModal({ initialMode }: { initialMode?: UploadMode } = {}) {
-  const { isCaptureOpen, closeCapture, captureContext, captureMode } = useRole();
+  const { closeCapture, captureContext, captureMode, role } = useRole();
   const [mode, setMode] = useState<UploadMode>('WORKSHEET_PHOTO');
   const [unitTopic, setUnitTopic] = useState('');
   const cfg = UPLOAD_MODES[mode];
@@ -101,7 +101,8 @@ export default function CaptureModal({ initialMode }: { initialMode?: UploadMode
   const { live, profile, activeStudentId, getToken, bumpData } = useSession();
   const [problem, setProblem] = useState<ProblemState | null>(null);
   const runId = useRef(0);
-  const [studentId, setStudentId] = useState<string>(demoPersonas.student.id);
+  // Demo uploads use the sample student; live uploads use the signed-in student (never shown).
+  const studentId = demoPersonas.student.id;
   const [files, setFiles] = useState<QueuedFile[]>([]);
   const [dragging, setDragging] = useState(false);
   const [stage, setStage] = useState<Stage>('IDLE');
@@ -146,12 +147,13 @@ export default function CaptureModal({ initialMode }: { initialMode?: UploadMode
     reset();
   }, [closeCapture, reset]);
 
-  // Each time the window opens, start on the mode it was opened for.
+  // Start on the mode the page was opened for (a ?mode= link works too).
   useEffect(() => {
-    if (!isCaptureOpen) return;
-    setMode(captureContext ? 'WORKSHEET_PHOTO' : (initialMode ?? captureMode));
+    const fromUrl = new URLSearchParams(window.location.search).get('mode');
+    const linked = UPLOAD_MODE_ORDER.find((m) => m === fromUrl);
+    setMode(captureContext ? 'WORKSHEET_PHOTO' : (initialMode ?? linked ?? captureMode));
     setUnitTopic('');
-  }, [isCaptureOpen, captureContext, captureMode, initialMode]);
+  }, [captureContext, captureMode, initialMode]);
 
   const switchMode = (next: UploadMode) => {
     if (next === mode) return;
@@ -160,12 +162,8 @@ export default function CaptureModal({ initialMode }: { initialMode?: UploadMode
     setMode(next);
   };
 
-  useEffect(() => {
-    if (!isCaptureOpen) return;
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && close();
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [isCaptureOpen, close]);
+  // Leaving the page mid-upload stops following it (the server still finishes the work).
+  useEffect(() => reset, [reset]);
 
   const addFiles = (list: FileList | null) => {
     if (!list) return;
@@ -545,26 +543,26 @@ export default function CaptureModal({ initialMode }: { initialMode?: UploadMode
   const showPhone = live && !touch && targetStudentId !== '' && photoMode;
   const ModeIcon = MODE_ICON[mode];
 
-  if (!isCaptureOpen) return null;
   const activeIndex =
     stage === 'ERROR' || stage === 'DUPLICATE' || stage === 'NEEDS_RETAKE'
       ? (problem?.failedAt ?? 0)
       : PIPELINE.findIndex((p) => p.stage === stage);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/50 p-0 backdrop-blur-sm sm:items-center sm:p-6">
-      <div
-        role="dialog"
-        aria-modal="true"
+    <div className="mx-auto w-full max-w-3xl space-y-4">
+      <button type="button" onClick={close} className="btn btn-sm btn-secondary">
+        <ArrowLeft className="h-4 w-4" aria-hidden /> {role === 'parent' ? 'Parent dashboard' : 'Student portal'}
+      </button>
+      <section
         aria-labelledby="capture-title"
-        className="flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl"
+        className="flex w-full flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm"
       >
         <div className="flex items-start justify-between border-b border-slate-200 px-4 py-4 sm:px-6">
           <div>
-            <h2 id="capture-title" className="flex items-center gap-2 text-lg font-semibold text-slate-900">
+            <h1 id="capture-title" className="flex items-center gap-2 text-xl font-bold text-slate-900 sm:text-2xl">
               {!captureContext && <ModeIcon className="h-5 w-5 text-indigo-600" aria-hidden />}
               {captureContext ? 'Upload your work' : cfg.title}
-            </h2>
+            </h1>
             {captureContext ? (
               <p className="text-sm text-slate-600">
                 For{' '}
@@ -582,16 +580,9 @@ export default function CaptureModal({ initialMode }: { initialMode?: UploadMode
               </p>
             )}
           </div>
-          <button
-            onClick={close}
-            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
-            aria-label="Close"
-          >
-            <X className="h-5 w-5" />
-          </button>
         </div>
 
-        <div className="flex-1 space-y-5 overflow-y-auto px-4 py-5 sm:px-6">
+        <div className="flex-1 space-y-5 px-4 py-5 sm:px-6">
           {/* Kept mounted through the progress steps so it keeps watching for the phone's photos. */}
           {showPhone && (
             <div className={stage === 'IDLE' ? 'rounded-2xl bg-indigo-50/60 p-3 ring-1 ring-indigo-100' : 'hidden'}>
@@ -672,18 +663,6 @@ export default function CaptureModal({ initialMode }: { initialMode?: UploadMode
                   />
                 </label>
               )}
-              <div>
-                <label className="block">
-                  <span className="mb-1 block text-sm font-medium text-slate-700">Student ID</span>
-                  <input
-                    value={live ? targetStudentId : studentId}
-                    readOnly={live}
-                    onChange={(e) => setStudentId(e.target.value)}
-                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm read-only:bg-slate-50 read-only:text-slate-500 focus:border-indigo-500 focus:ring-indigo-500"
-                  />
-                </label>
-              </div>
-
               <div
                 onDragOver={(e) => {
                   e.preventDefault();
@@ -799,7 +778,8 @@ export default function CaptureModal({ initialMode }: { initialMode?: UploadMode
                 setProblem(null);
                 setStage('IDLE');
               }}
-              onClose={close}
+              resultsHref={`/${role}`}
+              onLeave={reset}
             />
           )}
         </div>
@@ -837,7 +817,7 @@ export default function CaptureModal({ initialMode }: { initialMode?: UploadMode
             </button>
           </div>
         )}
-      </div>
+      </section>
     </div>
   );
 }
@@ -1089,7 +1069,8 @@ function PipelineView({
   onRetry,
   onRetake,
   onBack,
-  onClose,
+  resultsHref,
+  onLeave,
 }: {
   stage: Stage;
   activeIndex: number;
@@ -1099,7 +1080,10 @@ function PipelineView({
   onRetry: () => void;
   onRetake: () => void;
   onBack: () => void;
-  onClose: () => void;
+  /** The dashboard the results links open (student or parent). */
+  resultsHref: string;
+  /** Clears the upload as a results link navigates away. */
+  onLeave: () => void;
 }) {
   const done = stage === 'DONE';
   const duplicate = stage === 'DUPLICATE';
@@ -1129,8 +1113,8 @@ function PipelineView({
             <Camera className="h-4 w-4" aria-hidden /> Choose a different photo
           </button>
           <Link
-            href="/student"
-            onClick={onClose}
+            href={resultsHref}
+            onClick={onLeave}
             className="btn btn-primary"
           >
             Open earlier diagnostic
@@ -1316,8 +1300,8 @@ function PipelineView({
           </details>
           <div className="flex justify-end">
             <Link
-              href="/student"
-              onClick={onClose}
+              href={resultsHref}
+              onClick={onLeave}
               className="btn btn-primary"
             >
               See the results

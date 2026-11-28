@@ -5,7 +5,6 @@ import './globals.css';
 import { RoleProvider } from '@/lib/roleContext';
 import { SessionProvider } from '@/lib/session';
 import Navbar from '@/components/Navbar';
-import CaptureModal from '@/components/CaptureModal';
 import PwaSetup from '@/components/PwaSetup';
 import TesterBar from '@/components/TesterBar';
 import CookieConsent from '@/components/CookieConsent';
@@ -73,7 +72,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               {children}
             </main>
             <AeroFooter />
-            <CaptureModal />
             <CookieConsent />
           </RoleProvider>
         </SessionProvider>
