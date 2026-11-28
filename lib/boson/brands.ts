@@ -7,7 +7,7 @@ export type BosonLogoVariant = 'kinetic' | 'isometric' | 'origami';
 export type BosonSvgNode = readonly [tag: string, attrs: Readonly<Record<string, string>>];
 export interface BosonLogoArt { viewBox: string; nodes: readonly BosonSvgNode[] }
 export interface BosonIdentity {
-  /** Pillar key. Stays 'axiom' even while the tutoring network is shown as Swift Skills. */
+  /** Pillar key ('birdbrains' is Quark). */
   key: BosonBrandKey;
   /** Value for data-boson-brand (selects the palette). */
   paletteKey: string;
@@ -810,24 +810,14 @@ const BRANDS: Record<BosonBrandKey, Brand> = {
   }
 };
 
-/** Identity to show for a pillar. Until cutover the tutoring network is still "Swift Skills" unless the stage is axiom-internal. */
-export function bosonBrand(key: BosonBrandKey, stage?: string | null): BosonIdentity {
-  const b = BRANDS[key];
-  const legacy = b.legacy && stage !== AXIOM_STAGE ? b.legacy : null;
-  const s = legacy ?? b;
+/** Identity to show for a pillar. The tutoring network is shown as Axiom (Swift Skills is retired from the switcher). */
+export function bosonBrand(key: BosonBrandKey, _stage?: string | null): BosonIdentity {
+  const s = BRANDS[key];
   return {
-    key, paletteKey: legacy ? legacy.key : key, legacy: !!legacy,
+    key, paletteKey: key, legacy: false,
     name: s.name, code: s.code, role: s.role, domain: s.domain, url: s.url,
     primary: s.primary, secondary: s.secondary, tertiary: s.tertiary,
   };
-}
-
-/** Locked artwork for a pillar. */
-export function bosonLogo(key: BosonBrandKey, variant: BosonLogoVariant, stage?: string | null): BosonLogoArt {
-  const b = BRANDS[key];
-  if (b.legacy && stage !== AXIOM_STAGE) return { viewBox: b.legacy.viewBox, nodes: b.legacy.mark };
-  const art = variant === 'origami' ? b.origami : variant === 'kinetic' ? b.kinetic : b.isometric;
-  return { viewBox: '0 0 48 48', nodes: art };
 }
 
 /** Rows for the ecosystem switcher. urls overrides a pillar's link (local previews). */

@@ -24,7 +24,7 @@ Long-pressing the installed icon on Android offers **Upload work** and **Parent 
 | `components/PwaSetup.tsx` | Registers the service worker, shows the install strip, opens Upload Work for the `?capture=1` shortcut. |
 | `public/sw.js` | Service worker. Caches only this site's own files; API, Firebase and Stripe calls always go to the network. |
 | `public/offline.html` | Shown when offline on a page the device has not opened before. |
-| `public/icons/` | App icons: the Boson cube from `app/icon.svg` on a white tile. Regenerate with `node tools/make_pwa_icons.js` after a logo change (uses `sharp`, installed with Next.js). |
+| `public/icons/` | App icons: the Boson v2.1 Quark Q7 mark (`tools/brand/quark-3d.svg`, 2D version for favicons; `app/icon.svg` is the 2D one) on a white tile. Regenerate with `node tools/make_pwa_icons.js` after a logo change (uses `sharp`, installed with Next.js). |
 | `firebase.json` | `sw.js` and the manifest are served with `no-cache` so updates reach phones on the next open. |
 
 ## Camera

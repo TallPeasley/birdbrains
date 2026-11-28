@@ -87,7 +87,7 @@ export default function BosonGlobalHeader({ brand, home = '/', coord, nav, child
             aria-label="Boson ecosystem: switch app"
             onClick={() => setOpen((v) => !v)}
           >
-            <BosonLogo brand="boson" />
+            <BosonLogo brand="boson" variant="2d" />
             <span className="boson-switcher__label">Boson</span>
             <svg className="boson-switcher__chev" viewBox="0 0 10 10" fill="none" aria-hidden>
               <path d="M2 3.5L5 6.5L8 3.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
@@ -118,7 +118,7 @@ export default function BosonGlobalHeader({ brand, home = '/', coord, nav, child
               </a>
             ))}
             <a className="boson-switcher__foot" href={bosonUrl} aria-current={isBoson ? 'true' : undefined}>
-              <BosonLogo brand="boson" />
+              <BosonLogo brand="boson" variant="2d" />
               <span>One system, three tools.</span>
               <span className="boson-switcher__foot-go">{isBoson ? 'Here' : 'Overview →'}</span>
             </a>
