@@ -55,16 +55,20 @@ class ResendMailer:
 PLAN_LABELS = {"premium": "Premium", "max": "Max"}
 
 
-def thank_you_email(plan: str, name: str, feedback_url: str, site_url: str) -> tuple[str, str, str]:
-    """``(subject, text, html)`` for the note sent after a paid checkout."""
+def thank_you_email(plan: str, name: str, feedback_url: str, site_url: str,
+                    existing: bool = False) -> tuple[str, str, str]:
+    """``(subject, text, html)`` for the note sent after a paid checkout. ``existing``:
+    the wording for someone who subscribed before these emails existed."""
     label = PLAN_LABELS.get(plan, "Premium")
     first = (name or "").split(" ")[0].strip()
     hello = f"Hi {first}," if first else "Hi,"
     subject = f"Thanks for choosing Quark {label}"
+    opening = (f"Thank you for being a Quark {label} subscriber." if existing
+               else f"Thank you for subscribing to Quark {label}. Your plan is active now.")
     account = f"{site_url}/account"
     text = (
         f"{hello}\n\n"
-        f"Thank you for subscribing to Quark {label}. Your plan is active now.\n\n"
+        f"{opening}\n\n"
         "Quark is still young, and what you tell us shapes what we build next. "
         f"If something works well, or doesn't, we'd love to hear it:\n{feedback_url}\n\n"
         f"You can manage your plan anytime from your account page: {account}\n\n"
@@ -73,7 +77,7 @@ def thank_you_email(plan: str, name: str, feedback_url: str, site_url: str) -> t
     e = html.escape
     html_body = (
         f"<p>{e(hello)}</p>"
-        f"<p>Thank you for subscribing to Quark {e(label)}. Your plan is active now.</p>"
+        f"<p>{e(opening)}</p>"
         "<p>Quark is still young, and what you tell us shapes what we build next. "
         "If something works well, or doesn't, we'd love to hear it:</p>"
         f'<p><a href="{e(feedback_url)}">Share feedback</a></p>'
