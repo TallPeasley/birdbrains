@@ -76,13 +76,17 @@ class StripeBilling:
     API = "https://api.stripe.com/v1"
 
     def __init__(self, secret_key: str, webhook_secret: str, price_id: str,
-                 portal_configuration: Optional[str] = None, max_price_id: Optional[str] = None) -> None:
+                 portal_configuration: Optional[str] = None, max_price_id: Optional[str] = None,
+                 automatic_tax: bool = False) -> None:
         """``price_id`` is Premium (it was the one Pro price, so old subscribers stay on
-        it); ``max_price_id`` is Max (None: Max cannot be bought yet)."""
+        it); ``max_price_id`` is Max (None: Max cannot be bought yet). ``automatic_tax``
+        has Stripe Tax add sales tax at checkout; it needs Stripe Tax set up in the
+        dashboard (origin address and registrations) or checkout fails."""
         self._key, self._webhook_secret = secret_key, webhook_secret
         self._prices = {"premium": price_id, **({"max": max_price_id} if max_price_id else {})}
         self._portal_config = portal_configuration  # None: the account's default portal settings
         self._price_cache: Optional[tuple[float, dict]] = None
+        self._automatic_tax = automatic_tax
 
     def _request(self, method: str, path: str, fields: Optional[dict[str, str]] = None) -> dict:
         headers = {"Authorization": f"Bearer {self._key}", "Stripe-Version": STRIPE_API_VERSION}
@@ -142,6 +146,16 @@ class StripeBilling:
             fields["customer"] = customer_id
         elif email:
             fields["customer_email"] = email  # prefilled; Stripe creates the customer
+        if self._automatic_tax:
+            # Tax depends on where the buyer is, so ask for a billing address, and let
+            # businesses add a GST/HST number. The subscription keeps automatic tax on
+            # renewals and on Premium <-> Max switches.
+            fields["automatic_tax[enabled]"] = "true"
+            fields["billing_address_collection"] = "required"
+            fields["tax_id_collection[enabled]"] = "true"
+            if customer_id:
+                fields["customer_update[address]"] = "auto"
+                fields["customer_update[name]"] = "auto"
         return self._post("/checkout/sessions", fields)["url"]
 
     def switch_plan(self, customer_id: str, plan: str) -> bool:

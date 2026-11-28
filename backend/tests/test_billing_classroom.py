@@ -45,6 +45,23 @@ def test_signature_checks():
         verify_signature(body + b" ", _signed(body), "whsec_test")
 
 
+def test_checkout_tax_is_off_unless_switched_on():
+    plain = FakeStripe()
+    plain.checkout_url("u1", None, "https://s", "https://c", email="a@b.c")
+    assert not any(k.startswith(("automatic_tax", "billing_address", "tax_id")) for k in plain.calls[0][1])
+
+    taxed = FakeStripe()
+    taxed._automatic_tax = True
+    taxed.checkout_url("u1", None, "https://s", "https://c", email="a@b.c")
+    f = taxed.calls[0][1]
+    assert f["automatic_tax[enabled]"] == "true" and f["billing_address_collection"] == "required"
+    assert f["tax_id_collection[enabled]"] == "true" and "customer_update[address]" not in f
+    # A returning customer's address is saved back to them, so renewals are taxed right.
+    taxed.checkout_url("u1", "cus_1", "https://s", "https://c")
+    f = taxed.calls[1][1]
+    assert f["customer"] == "cus_1" and f["customer_update[address]"] == "auto" and f["customer_update[name]"] == "auto"
+
+
 def test_stripe_upgrade_and_cancel(client, family, deps):
     assert client.post("/billing/checkout", headers=auth("jordan")).json()["detail"] == "BILLING_NOT_CONFIGURED"
     deps.billing = stripe = FakeStripe()
