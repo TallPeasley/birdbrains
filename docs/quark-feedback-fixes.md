@@ -39,21 +39,50 @@ Kelsey met both systems on one screen, plus a right/wrong idea of scoring from s
   summed (up to 20), so two missed checks among many met ones never reach the 1/4
   threshold. Missed questions are never counted anywhere.
 
-**Proposed fix.**
-- One headline everywhere: the percent (`95%`). The ring shows `95%` in the middle;
-  the raw `47.5 / 50` moves into the explainer below. History list and upload header
-  show only the percent.
-- Add a "How this score works" line under the ring: *"Your score comes from checking
-  every step against six skills (pillars), not just whether the final answer is right.
-  Each question is worth 10 points spread over the pillars, and a mistake only costs
-  points in the pillar it came from."* with a link to the key (item 5).
-- Add a plain fact line beside it: **"Answers that check out: 3 of 5"**, from the
-  existing `finalAnswerVerification.satisfiesInitialQuestion` per question (already used
-  for the green/red dots at `StepDiagnostics.tsx:110-129`). This is a count, not a second
-  score. *Decision for Maalik: keep or drop this line.*
+**Proposed fix (Maalik, 2026-12-01: two named scores).**
+
+Results lead with two clearly named scores instead of one unexplained number:
+
+> **Grader score 76%**: answers 60% correct (3 of 5), with the work shown.
+> **Skills score 45 / 50**: points across the six pillars.
+
+- **Grader score** (new, the headline %). Each question is worth 10:
+  - **6 for the final answer**, when `final_answer_verification.satisfies_initial_question`
+    is true (already graded today, and already behind the green and red question dots at
+    `StepDiagnostics.tsx:110-129`);
+  - **4 for work shown**, in proportion to the question's `key_step_checks` that are
+    PRESENT or EQUIVALENT_METHOD (PRESENT_WITH_ERROR counts half, MISSING counts zero).
+    Questions with no key steps give the 4 to the answer.
+  - A right answer with every step = 10, a right answer with half the steps = 8, and a
+    wrong answer with all the work = 4. The page score is the sum over questions as a %.
+  - Computed in `projections.py` from fields the grader already returns, so **no prompt
+    change** and old gradings get it too. Blank questions score 0.
+  - Sub-line always states the plain count: "answers 60% correct (3 of 5)".
+  - *The 6/4 split is a proposal; Maalik can change the weights before implementation.*
+- **Skills score** = today's pillar points, renamed and kept on the 2/2/2/2/1/1 system,
+  shown as "45 / 50 points" with the per-pillar cards underneath (item 4).
+- The score ring, history list (`StudentDashboard.tsx:633-655`) and upload header
+  (`UploadHistory.tsx:93-95,403,556`) show the grader score %; the skills score shows
+  beside it, always labelled. The bare "47.5 / 50" without a name goes away.
+- "How these scores work" line under them: *"Grader score: did your answers check out,
+  and did you show the key steps. Skills score: each question is also worth 10 points
+  across six skills (pillars); a mistake costs points only in the skill it came from."*
+- Teachers and parents see the same two scores; Classroom grade sync
+  (`api.py:1930`) keeps sending the **skills** total until Maalik says to switch it.
 - Replace the "N quirks · N antiquirks" header with "N strengths · N to work on" (see
   item 5), where "to work on" counts pillars marked "Needs work" under the new rule in
   item 2, so a page with mistakes can no longer read "0".
+
+### 1b. Enforce the 2/2/2/2/1/1 split in code
+
+**Confirmed root cause.** The per-pillar maximums exist only in the grader prompt
+(`pipeline.py:271-274`, and each `subjects/*.json` `max_score`). Validation
+(`pipeline.py:530-532`) checks that every pillar appears once but never checks
+`max_score`, so a model run could return other maximums and change the page total.
+
+**Proposed fix.** After grading, overwrite each `PillarScore.max_score` with the
+subject's configured value and clamp `earned_score` to it; log when the model's value
+differed. Test: a grading returning `CON max_score=5` is stored as 2.
 
 ## 2. Green starred chips on the pillar that was flagged
 
@@ -129,12 +158,13 @@ in `Quirks.tsx` (headings, badges, tracker), `CaptureModal.tsx:1298`,
 **Proposed fix.**
 - A short collapsible key on the results page, above the pillars:
   - **Pillar**: one of six skills every step is checked against.
-  - **Points**: each question is worth 10, split across the pillars. This is your score.
+  - **Grader score**: did your answers check out, and did you show the key steps.
+  - **Skills score**: each question is also worth 10 points, split across the pillars.
   - **Check**: a good habit we look for (4 per pillar per question). Checks never change
     your score.
   - **Strength** ★: you met most checks in a pillar and made no mistake in it.
   - **Needs work**: you missed most checks, or made a mistake in that pillar.
-- One scale on screen: percent for the headline, "X of Y points" for pillars, and
+- One unit per number on screen: percent for the grader score, "X of Y points" for pillars, and
   "X of Y checks" for habits, each labelled with its unit.
 - Display names (ids unchanged): quirk → "Strength", neutral → "On the way",
   antiquirk → "Needs work", in student, parent and teacher views. Headings become
@@ -147,11 +177,15 @@ in `Quirks.tsx` (headings, badges, tracker), `CaptureModal.tsx:1298`,
 ## Out of scope
 
 - No change to the grader prompt, point values, error codes or check list.
+- No minimum point deduction for a wrong answer: the new grader score already makes a
+  wrong answer cost 6 of 10, so the skills score can stay a pure skills measure.
 - No deploy, no push to `main`. After approval: one implementation PR on top of this one.
 
 ## Files that will change
 
 `backend/birdbrains/quirks.py`, `backend/birdbrains/quirks.json` (about text),
+`backend/birdbrains/projections.py`, `backend/birdbrains/pipeline.py`, `types/birdBrains.ts`,
+`backend/tests/test_api.py`,
 `backend/tools/error_codes_doc.py`, `docs/QUIRKS.md`, `backend/tests/test_quirks.py`,
 `lib/quirks.ts`, `components/student/Quirks.tsx`, `components/student/AffectCard.tsx`,
 `components/student/PillarCards.tsx`, `components/student/StepDiagnostics.tsx`,
