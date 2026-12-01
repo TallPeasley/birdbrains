@@ -28,6 +28,7 @@ import { useSession } from "@/lib/session";
 import { PLAN_NAMES, isPaid, normalizePlan } from "@/lib/plans";
 import { codePillar, mistakeName, uniqueMistakes } from "@/lib/errorCodes";
 import { PillarQuirkChips } from "@/components/student/Quirks";
+import { gradeSummary, points } from "@/lib/scores";
 import type {
   Stage2GradingAndAffectOutput,
   WS_3STAGE_V1,
@@ -89,10 +90,8 @@ function formatWhen(iso?: string): string {
       });
 }
 
-const pct = (g: Stage2GradingAndAffectOutput) =>
-  g.maxPossibleScore
-    ? Math.round((g.totalScore / g.maxPossibleScore) * 100)
-    : 0;
+/** The grader score as a percent: the one headline number for an upload. */
+const pct = (g: Stage2GradingAndAffectOutput) => gradeSummary(g).graderPct;
 
 const scoreTone = (p: number) =>
   p >= 85
@@ -400,7 +399,7 @@ function HistoryCard({
         <span
           className={`latex-num shrink-0 rounded-lg px-2.5 py-0.5 text-xs font-bold ring-1 ${scoreTone(p)}`}
         >
-          {g.totalScore.toFixed(1)} / {g.maxPossibleScore.toFixed(1)}
+          {p}%
         </span>
       </div>
 
@@ -417,7 +416,8 @@ function HistoryCard({
         />
       </div>
 
-      <div className="mt-3 grid grid-cols-3 gap-1.5">
+      <p className="mt-3 text-[10px] font-semibold uppercase tracking-wider text-slate-400">Skills points by pillar</p>
+      <div className="mt-1 grid grid-cols-3 gap-1.5">
         {pillars.map((b) => {
           const w = b!.maxScore
             ? Math.round((b!.earnedScore / b!.maxScore) * 100)
@@ -553,7 +553,7 @@ function Inspector({ grading: g }: { grading: Stage2GradingAndAffectOutput }) {
             </span>
           </div>
           <span className="latex-num rounded-xl bg-white/10 px-3 py-1 text-sm font-bold ring-1 ring-white/15">
-            {g.totalScore.toFixed(1)} / {g.maxPossibleScore.toFixed(1)} · {p}%
+            Grader score {p}% · Skills {points(g.totalScore)} / {points(g.maxPossibleScore)}
           </span>
         </div>
         <h3 className="mt-3 text-xl font-bold tracking-tight sm:text-2xl">
@@ -622,7 +622,7 @@ function Inspector({ grading: g }: { grading: Stage2GradingAndAffectOutput }) {
                 </p>
               </div>
             )}
-            <PillarCards pillars={g.pillarBreakdowns} />
+            <PillarCards pillars={g.pillarBreakdowns} questionCount={g.questionAnalyses?.length || 1} />
             <StepDiagnostics grading={g} />
             <Photo submissionId={g.submissionId} />
           </>

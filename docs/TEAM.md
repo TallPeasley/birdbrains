@@ -140,7 +140,7 @@ are set with the admin route below.
 | | Free | Pro |
 |---|---|---|
 | Uploads | 10 per student per calendar month (server setting) | unlimited |
-| Diagnosis: steps, 4 pillars, error codes, feedback message | yes | yes |
+| Diagnosis: steps, 6 pillars, error codes, feedback message | yes | yes |
 | Mood / friction (`affectState`, parent friction alerts) | no: `affectState` is `null`, alerts are `[]` | yes |
 | Scaffolding mode (speed bump, de-escalation) | no: `scaffoldingMode` is `null` | yes |
 | Nightly 3-stage worksheet | no: worksheet route returns 404 `WORKSHEET_PRO_ONLY` | yes |

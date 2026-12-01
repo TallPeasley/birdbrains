@@ -1,7 +1,8 @@
-// Quirks and antiquirks, per pillar. Every pillar has 4 checks (24 in all, from
+// Checks per pillar. Every pillar has 4 checks per question (24 in all, from
 // backend/birdbrains/quirks.json, the same list the grader uses). Of a pillar's
 // checks that apply, 2/3+ met = the pillar's quirk, 1/4 or fewer = its antiquirk,
-// anything else neutral. Ids stay internal; people see plain names.
+// anything else neutral; a pillar with a mistake is never a quirk. Ids and the words
+// quirk/antiquirk stay internal: people see Strength / On the way / Needs work.
 import data from '@/backend/birdbrains/quirks.json';
 import type { PillarCategory, PillarQuirk, PillarQuirkStatus, PillarTally, Stage2GradingAndAffectOutput } from '@/types/birdBrains';
 import { PILLAR_ORDER, PILLARS } from '@/lib/pillars';
@@ -30,29 +31,43 @@ export function checkName(id: string): string {
   return BY_ID[id]?.plain_name ?? 'Check';
 }
 
-/** Same rule as backend quirks.pillar_status. */
-export function pillarStatus(met: number, tested: number): PillarQuirkStatus {
-  if (tested === 0) return 'NOT_SHOWN';
-  if (met * 3 >= tested * 2) return 'QUIRK';
+/** Checks per pillar on one question (4), from the real list. */
+export function checksPerPillar(pillar: PillarCategory): number {
+  return CHECKS.filter((c) => c.pillar === pillar).length;
+}
+
+/** Same rule as backend quirks.pillar_status. A `flagged` pillar (a mistake started in it)
+ *  is never a quirk. */
+export function pillarStatus(met: number, tested: number, flagged = false): PillarQuirkStatus {
+  if (tested === 0) return flagged ? 'ANTIQUIRK' : 'NOT_SHOWN';
   if (met * 4 <= tested) return 'ANTIQUIRK';
+  if (met * 3 >= tested * 2 && !flagged) return 'QUIRK';
   return 'NEUTRAL';
 }
 
-/** "Concepts quirk", "Procedure antiquirk" ... */
+/** "Concepts: strength", "Procedure: needs work" ... */
 export function pillarQuirkName(pillar: PillarCategory, status: PillarQuirkStatus): string {
   const p = PILLARS[pillar].short;
-  if (status === 'QUIRK') return `${p} quirk`;
-  if (status === 'ANTIQUIRK') return `${p} antiquirk`;
-  if (status === 'NEUTRAL') return `${p}: on the way`;
-  return p;
+  if (status === 'NOT_SHOWN') return p;
+  return `${p}: ${STATUS_STYLE[status].label.toLowerCase()}`;
 }
 
+/** What people see for each status. Only a strength is green with a star; anything with a
+ *  mistake or weak checks is amber, never green. */
 export const STATUS_STYLE: Record<PillarQuirkStatus, { label: string; badge: string; card: string }> = {
-  QUIRK: { label: 'Quirk', badge: 'bg-emerald-100 text-emerald-800 ring-emerald-200', card: 'border-emerald-200 bg-emerald-50/50' },
-  NEUTRAL: { label: 'Neutral', badge: 'bg-slate-100 text-slate-700 ring-slate-200', card: 'border-slate-200 bg-white' },
-  ANTIQUIRK: { label: 'Antiquirk', badge: 'bg-rose-100 text-rose-800 ring-rose-200', card: 'border-rose-200 bg-rose-50/40' },
-  NOT_SHOWN: { label: 'Not tested', badge: 'bg-slate-50 text-slate-500 ring-slate-200', card: 'border-dashed border-slate-200 bg-white' },
+  QUIRK: { label: 'Strength', badge: 'bg-emerald-100 text-emerald-800 ring-emerald-200', card: 'border-emerald-200 bg-emerald-50/50' },
+  NEUTRAL: { label: 'On the way', badge: 'bg-slate-100 text-slate-700 ring-slate-200', card: 'border-slate-200 bg-white' },
+  ANTIQUIRK: { label: 'Needs work', badge: 'bg-amber-100 text-amber-900 ring-amber-300', card: 'border-amber-300 bg-amber-50/50' },
+  NOT_SHOWN: { label: 'Did not come up', badge: 'bg-slate-50 text-slate-500 ring-slate-200', card: 'border-dashed border-slate-200 bg-white' },
 };
+
+/** A flagged pillar that is only "on the way" still gets the amber look, with its own label. */
+export function displayStyle(p: { status: PillarQuirkStatus; flagged?: boolean }) {
+  if (p.flagged && p.status === 'NEUTRAL') {
+    return { label: 'Mistake here', badge: STATUS_STYLE.ANTIQUIRK.badge, card: STATUS_STYLE.ANTIQUIRK.card };
+  }
+  return STATUS_STYLE[p.status];
+}
 
 /** All six pillars in order, filling any missing pillar as not tested. */
 export function allPillars(items: PillarQuirk[] | undefined): PillarQuirk[] {

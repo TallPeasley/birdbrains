@@ -1,12 +1,14 @@
 'use client';
 
-// Quirks and antiquirks: every pillar has 4 checks. Of the checks that apply, 2/3+ met
-// earns the pillar's quirk, 1/4 or fewer gives its antiquirk. All six pillars are always
-// shown. Ids never show: people see plain names.
-import { Check, Minus, Sparkles, Star, X } from 'lucide-react';
+// Strengths and things to work on (internally quirks and antiquirks): every pillar has 4
+// checks per question. Of the checks that apply, 2/3+ met earns the pillar's strength
+// (never when a mistake started in it), 1/4 or fewer means it needs work. All six pillars
+// are always shown. Ids and the words quirk/antiquirk never show: people see plain names.
+import { AlertTriangle, Check, ChevronDown, Info, Minus, Sparkles, Star, X } from 'lucide-react';
 import type { CheckStatus, PillarCategory, PillarQuirk, PillarTally } from '@/types/birdBrains';
 import { PILLARS } from '@/lib/pillars';
-import { STATUS_STYLE, allPillars, checkInfo, checkName, pillarQuirkName } from '@/lib/quirks';
+import { CHECKS, STATUS_STYLE, allPillars, checkInfo, checkName, displayStyle, pillarQuirkName } from '@/lib/quirks';
+import { PILLAR_POINTS } from '@/lib/scores';
 import { MathText } from '@/components/MathText';
 
 const CHECK_ICON: Record<CheckStatus, { icon: typeof Check; cls: string; label: string }> = {
@@ -15,23 +17,77 @@ const CHECK_ICON: Record<CheckStatus, { icon: typeof Check; cls: string; label: 
   NOT_TESTED: { icon: Minus, cls: 'bg-slate-100 text-slate-400', label: 'Did not come up' },
 };
 
+const PER_PILLAR = CHECKS.length / Object.keys(PILLARS).length;
+
+/** A short key for everything on a result: scores, pillars, points and checks. */
+export function ScoreKey() {
+  const split = (Object.keys(PILLAR_POINTS) as PillarCategory[])
+    .map((p) => `${PILLARS[p].short} ${PILLAR_POINTS[p as keyof typeof PILLAR_POINTS]}`)
+    .join(', ');
+  return (
+    <details className="card group p-4 text-sm">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-2 font-semibold text-slate-900">
+        <span className="flex items-center gap-2">
+          <Info className="h-4 w-4 text-indigo-600" aria-hidden /> How to read your results
+        </span>
+        <ChevronDown className="h-4 w-4 text-slate-400 transition group-open:rotate-180" aria-hidden />
+      </summary>
+      <dl className="mt-3 grid gap-2 text-slate-700 sm:grid-cols-2">
+        <div>
+          <dt className="font-semibold text-slate-900">Grader score</dt>
+          <dd>Did each answer check out (6 of 10 per question), and did you show the key steps (4 of 10).</dd>
+        </div>
+        <div>
+          <dt className="font-semibold text-slate-900">Skills score (points)</dt>
+          <dd>Each question is also worth 10 points split across the pillars: {split}. A mistake only costs points in the pillar it came from.</dd>
+        </div>
+        <div>
+          <dt className="font-semibold text-slate-900">Pillar</dt>
+          <dd>One of six skills every step is checked against.</dd>
+        </div>
+        <div>
+          <dt className="font-semibold text-slate-900">Check</dt>
+          <dd>
+            A good habit we look for, {PER_PILLAR} per pillar on each question. On a page with several questions they add
+            up. Checks never change your scores.
+          </dd>
+        </div>
+        <div>
+          <dt className="flex items-center gap-1 font-semibold text-emerald-800">
+            <Star className="h-3.5 w-3.5 fill-emerald-500 text-emerald-600" aria-hidden /> Strength
+          </dt>
+          <dd>You met most of the pillar’s checks and made no mistake in it.</dd>
+        </div>
+        <div>
+          <dt className="flex items-center gap-1 font-semibold text-amber-900">
+            <AlertTriangle className="h-3.5 w-3.5" aria-hidden /> Needs work / Mistake here
+          </dt>
+          <dd>You missed most of the pillar’s checks, or a mistake started in it. “On the way” is in between.</dd>
+        </div>
+      </dl>
+    </details>
+  );
+}
+
 /** All six pillars for one upload (or one question): status, checks met, and the 4 checks. */
 export function PillarQuirks({
   pillars,
-  heading = 'Quirks and antiquirks',
+  heading = 'Strengths and things to work on',
   newPillars,
   own = true,
+  questionCount = 1,
 }: {
   pillars: PillarQuirk[] | undefined;
   heading?: string;
-  /** Pillars whose quirk was earned for the first time here get a "New!" tag. */
+  /** Pillars that became a strength for the first time here get a "New!" tag. */
   newPillars?: Set<PillarCategory>;
   own?: boolean;
+  questionCount?: number;
 }) {
   if (!pillars || pillars.length === 0) return null;
   const all = allPillars(pillars);
   const quirks = all.filter((p) => p.status === 'QUIRK').length;
-  const antiquirks = all.filter((p) => p.status === 'ANTIQUIRK').length;
+  const toWork = all.filter((p) => p.status === 'ANTIQUIRK' || p.flagged).length;
   return (
     <section className="card p-4 sm:p-6">
       <div className="flex flex-wrap items-end justify-between gap-2">
@@ -40,31 +96,32 @@ export function PillarQuirks({
             <Sparkles className="h-5 w-5 text-emerald-600" aria-hidden /> {heading}
           </h2>
           <p className="text-sm text-slate-500">
-            Each pillar has 4 checks. Meet most of the ones that came up to earn its quirk; miss most and it’s an
-            antiquirk.
+            Each pillar has {PER_PILLAR} checks per question
+            {questionCount > 1 ? `, added up over ${questionCount} questions` : ''}. Meet most of the ones that came up
+            with no mistake in the pillar and it’s a strength; miss most and it needs work. Checks never change your
+            scores.
           </p>
         </div>
         <p className="text-sm font-semibold">
           <span className="text-emerald-700">
-            {quirks} quirk{quirks === 1 ? '' : 's'}
+            {quirks} strength{quirks === 1 ? '' : 's'}
           </span>
           <span className="text-slate-400"> · </span>
-          <span className="text-rose-700">
-            {antiquirks} antiquirk{antiquirks === 1 ? '' : 's'}
-          </span>
+          <span className="text-amber-800">{toWork} to work on</span>
         </p>
       </div>
       <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {all.map((p) => (
-          <PillarCard key={p.pillar} p={p} isNew={newPillars?.has(p.pillar)} own={own} />
+          <PillarCard key={p.pillar} p={p} isNew={newPillars?.has(p.pillar)} own={own} questionCount={questionCount} />
         ))}
       </div>
     </section>
   );
 }
 
-function PillarCard({ p, isNew, own }: { p: PillarQuirk; isNew?: boolean; own: boolean }) {
-  const style = STATUS_STYLE[p.status];
+function PillarCard({ p, isNew, own, questionCount }: { p: PillarQuirk; isNew?: boolean; own: boolean; questionCount: number }) {
+  const style = displayStyle(p);
+  const warn = p.status === 'ANTIQUIRK' || p.flagged;
   const pillar = PILLARS[p.pillar];
   return (
     <article className={`min-w-0 rounded-xl border p-3.5 ${style.card}`}>
@@ -80,12 +137,19 @@ function PillarCard({ p, isNew, own }: { p: PillarQuirk; isNew?: boolean; own: b
           )}
           <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1 ${style.badge}`}>
             {p.status === 'QUIRK' && <Star className="h-3 w-3 fill-emerald-500 text-emerald-600" aria-hidden />}
+            {warn && <AlertTriangle className="h-3 w-3" aria-hidden />}
             {style.label}
           </span>
         </span>
       </div>
       <p className="mt-1 text-xs text-slate-500">
-        {p.tested === 0 ? 'None of these checks came up.' : `${p.met} of ${p.tested} checks met`}
+        {p.tested === 0
+          ? p.flagged
+            ? 'A mistake started in this pillar.'
+            : 'None of these checks came up.'
+          : `${p.met} of ${p.tested} checks met${questionCount > 1 ? ` across ${questionCount} questions` : ''}${
+              p.flagged ? ' · a mistake started here' : ''
+            }`}
       </p>
       <ul className="mt-2 space-y-1.5">
         {p.checks.map((c) => {
@@ -122,7 +186,7 @@ function PillarCard({ p, isNew, own }: { p: PillarQuirk; isNew?: boolean; own: b
   );
 }
 
-/** A compact row: one chip per pillar that came up (quirk, neutral or antiquirk). */
+/** A compact row: one chip per pillar that came up (strength, on the way, needs work). */
 export function PillarQuirkChips({ pillars, className = '' }: { pillars: PillarQuirk[] | undefined; className?: string }) {
   const shown = allPillars(pillars).filter((p) => p.status !== 'NOT_SHOWN');
   if (!pillars || pillars.length === 0 || shown.length === 0) return null;
@@ -131,18 +195,21 @@ export function PillarQuirkChips({ pillars, className = '' }: { pillars: PillarQ
       {shown.map((p) => (
         <li
           key={p.pillar}
-          className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1 ${STATUS_STYLE[p.status].badge}`}
-          title={`${p.met} of ${p.tested} checks met`}
+          className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1 ${displayStyle(p).badge}`}
+          title={`${p.met} of ${p.tested} checks met${p.flagged ? '; a mistake started here' : ''}`}
         >
           {p.status === 'QUIRK' && <Star className="h-2.5 w-2.5 fill-emerald-500 text-emerald-600" aria-hidden />}
-          {pillarQuirkName(p.pillar, p.status)}
+          {(p.status === 'ANTIQUIRK' || p.flagged) && <AlertTriangle className="h-2.5 w-2.5" aria-hidden />}
+          {p.flagged && p.status === 'NEUTRAL'
+            ? `${PILLARS[p.pillar].short}: mistake here`
+            : pillarQuirkName(p.pillar, p.status)}
         </li>
       ))}
     </ul>
   );
 }
 
-/** Quirks and antiquirks per pillar over every upload, with each check's met/missed count. */
+/** Strengths and things to work on per pillar over every upload, with each check's met/missed count. */
 export function QuirkTracker({ rows, own = true }: { rows: PillarTally[]; own?: boolean }) {
   const totalQ = rows.reduce((n, r) => n + r.quirks, 0);
   const totalA = rows.reduce((n, r) => n + r.antiquirks, 0);
@@ -150,13 +217,15 @@ export function QuirkTracker({ rows, own = true }: { rows: PillarTally[]; own?: 
     <section className="card p-4 sm:p-6">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
-          <h2 className="text-lg font-semibold text-slate-900">{own ? 'Your quirk tracker' : 'Quirk tracker'}</h2>
-          <p className="text-sm text-slate-500">Quirks and antiquirks earned in each pillar, across every upload.</p>
+          <h2 className="text-lg font-semibold text-slate-900">{own ? 'Your skills tracker' : 'Skills tracker'}</h2>
+          <p className="text-sm text-slate-500">
+            How many uploads each pillar was a strength or needed work, across every upload.
+          </p>
         </div>
         <p className="text-sm font-semibold">
-          <span className="text-emerald-700">{totalQ} quirks</span>
+          <span className="text-emerald-700">★ {totalQ} strengths</span>
           <span className="text-slate-400"> · </span>
-          <span className="text-rose-700">{totalA} antiquirks</span>
+          <span className="text-amber-800">{totalA} to work on</span>
         </p>
       </div>
       <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
@@ -177,15 +246,15 @@ export function QuirkTracker({ rows, own = true }: { rows: PillarTally[]; own?: 
               </div>
               <p className="mt-1 text-sm">
                 <span className="font-semibold text-emerald-700">★ {r.quirks}</span>
-                <span className="text-slate-500"> quirk{r.quirks === 1 ? '' : 's'} · </span>
-                <span className="font-semibold text-rose-700">{r.antiquirks}</span>
-                <span className="text-slate-500"> antiquirk{r.antiquirks === 1 ? '' : 's'}</span>
+                <span className="text-slate-500"> strength{r.quirks === 1 ? '' : 's'} · </span>
+                <span className="font-semibold text-amber-800">{r.antiquirks}</span>
+                <span className="text-slate-500"> to work on</span>
               </p>
               {total > 0 && (
                 <div className="mt-2 flex h-2 overflow-hidden rounded-full bg-slate-100" aria-hidden>
                   <div className="bg-emerald-500" style={{ width: `${(100 * r.quirks) / total}%` }} />
                   <div className="bg-slate-300" style={{ width: `${(100 * r.neutral) / total}%` }} />
-                  <div className="bg-rose-500" style={{ width: `${(100 * r.antiquirks) / total}%` }} />
+                  <div className="bg-amber-500" style={{ width: `${(100 * r.antiquirks) / total}%` }} />
                 </div>
               )}
               <ul className="mt-3 space-y-1">
@@ -206,13 +275,14 @@ export function QuirkTracker({ rows, own = true }: { rows: PillarTally[]; own?: 
   );
 }
 
-/** A parent's or teacher's short view: quirks and antiquirks per pillar so far. */
+/** A parent's or teacher's short view: strengths and things to work on per pillar so far. */
 export function PillarTallySummary({ rows, name }: { rows: PillarTally[]; name?: string }) {
   const any = rows.some((r) => r.quirks + r.antiquirks + r.neutral > 0);
   return (
     <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-4">
       <h3 className="flex items-center gap-1.5 text-sm font-semibold text-slate-800">
-        <Sparkles className="h-4 w-4 text-emerald-600" aria-hidden /> {name ? `${name}’s quirks and antiquirks` : 'Quirks and antiquirks'}
+        <Sparkles className="h-4 w-4 text-emerald-600" aria-hidden />{' '}
+        {name ? `${name}’s strengths and things to work on` : 'Strengths and things to work on'}
       </h3>
       {!any ? (
         <p className="mt-2 text-sm text-slate-600">None yet. They show up as uploads are checked.</p>
@@ -225,11 +295,9 @@ export function PillarTallySummary({ rows, name }: { rows: PillarTally[]; name?:
                 <span className="text-slate-800">{PILLARS[r.pillar].short}</span>
               </span>
               <span className="shrink-0 text-xs">
-                <span className="font-semibold text-emerald-700">★ {r.quirks} quirk{r.quirks === 1 ? '' : 's'}</span>
+                <span className="font-semibold text-emerald-700">★ {r.quirks} strength{r.quirks === 1 ? '' : 's'}</span>
                 <span className="text-slate-400"> · </span>
-                <span className="font-semibold text-rose-700">
-                  {r.antiquirks} antiquirk{r.antiquirks === 1 ? '' : 's'}
-                </span>
+                <span className="font-semibold text-amber-800">{r.antiquirks} to work on</span>
               </span>
             </li>
           ))}

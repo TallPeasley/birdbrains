@@ -4,10 +4,15 @@ Quirk is a play on the product name. Every pillar has 4 checks (24 in all). The
 grader marks every check MET, MISSED or NOT_TESTED on every question. For each
 pillar, of the checks that apply (MET or MISSED):
 
-* met at least two thirds -> the pillar's **quirk** (3-4 of 4, 2 of 3, 2 of 2, 1 of 1)
+* met at least two thirds -> the pillar's **quirk** (3-4 of 4, 2 of 3, 2 of 2, 1 of 1),
+  unless the pillar has a root mistake (it is then neutral at best)
 * met a quarter or fewer -> the pillar's **antiquirk** (0-1 of 4, 0 of 3, 0 of 2 ...)
 * anything else -> neutral (2 of 4, 1 of 3, 1 of 2)
 * no check applies -> not shown
+
+A pillar with a root mistake on the question (on any question, for a whole page) can't
+be a quirk, so a pillar that was flagged never shows as a strength (Maalik, 2026-12-01).
+People see quirk as "Strength", neutral as "On the way" and antiquirk as "Needs work".
 
 Checks that don't apply are skipped and the rule scales (Maalik, 2026-11-26). Every
 pillar is shown on every upload, and both quirks and antiquirks are tallied over time.
@@ -61,15 +66,26 @@ CHECKS = QUIRKS  # clearer name for new code
 QUIRK_PATTERN = "^(" + "|".join(QUIRKS) + ")$"
 
 
-def pillar_status(met: int, tested: int) -> str:
-    """The pillar result from how many of its applicable checks were met."""
-    if tested == 0:
-        return NOT_SHOWN
-    if met * 3 >= tested * 2:
-        return QUIRK
+def pillar_status(met: int, tested: int, flagged: bool = False) -> str:
+    """The pillar result from how many of its applicable checks were met. A ``flagged``
+    pillar (one with a root mistake) is never a quirk: at best it is neutral, and with
+    no check to weigh it is an antiquirk."""
+    if tested == 0:  # no check came up: a mistake is the only evidence
+        return ANTIQUIRK if flagged else NOT_SHOWN
     if met * 4 <= tested:
         return ANTIQUIRK
+    if met * 3 >= tested * 2 and not flagged:
+        return QUIRK
     return NEUTRAL
+
+
+def flagged_pillars(q: "QuestionGradingOutput") -> set[str]:
+    """Pillars with a root mistake (not a cascading one) on this question."""
+    return {_pillar_value(e.pillar) for e in q.identified_errors if not e.is_cascading_consequence}
+
+
+def _pillar_value(p) -> str:
+    return getattr(p, "value", p)
 
 
 def clean_requirement_checks(q: "QuestionGradingOutput") -> "QuestionGradingOutput":
@@ -105,14 +121,16 @@ def clean_requirement_checks(q: "QuestionGradingOutput") -> "QuestionGradingOutp
 
 
 def question_pillars(q: "QuestionGradingOutput") -> dict[str, dict]:
-    """pillar -> {status, met, tested, checks: [RequirementCheck ...]} for one question."""
+    """pillar -> {status, met, tested, flagged, checks: [RequirementCheck ...]} for one question."""
     by_id = {c.check_id: c for c in q.requirement_checks}
+    flagged = flagged_pillars(q)
     out = {}
     for p in PILLARS:
         checks = [by_id[c.id] for c in QUIRKS.values() if c.pillar == p and c.id in by_id]
         met = sum(1 for c in checks if c.status == MET)
         tested = sum(1 for c in checks if c.status in (MET, MISSED))
-        out[p] = dict(status=pillar_status(met, tested), met=met, tested=tested, checks=checks)
+        out[p] = dict(status=pillar_status(met, tested, p in flagged), met=met, tested=tested,
+                      flagged=p in flagged, checks=checks)
     return out
 
 
@@ -152,10 +170,16 @@ def upload_pillar_counts(questions: Sequence["QuestionGradingOutput"]) -> dict[s
     return {p: (m, t) for p, (m, t) in totals.items()}
 
 
+def upload_flagged_pillars(questions: Sequence["QuestionGradingOutput"]) -> set[str]:
+    """Pillars with a root mistake on any question of the upload."""
+    return set().union(*(flagged_pillars(q) for q in questions)) if questions else set()
+
+
 def upload_pillar_statuses(questions: Sequence["QuestionGradingOutput"]) -> dict[str, str]:
     """pillar -> QUIRK / NEUTRAL / ANTIQUIRK / NOT_SHOWN for a whole upload: the same
     rule as one question, over every check on every question."""
-    return {p: pillar_status(m, t) for p, (m, t) in upload_pillar_counts(questions).items()}
+    flagged = upload_flagged_pillars(questions)
+    return {p: pillar_status(m, t, p in flagged) for p, (m, t) in upload_pillar_counts(questions).items()}
 
 
 def quirks_text() -> str:

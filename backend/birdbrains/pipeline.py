@@ -323,6 +323,23 @@ DEFAULT_PRICES = {
 }
 
 _PILLAR_ORDER = tuple(PillarEnum)  # CON, STR, PRC, FAC, COM, TST
+# Skills-score points per maths question (the prompt states the same split). Enforced in
+# code so a model run can't change the total: see ``enforce_pillar_max``.
+PILLAR_MAX: dict[str, float] = {"CON": 2.0, "STR": 2.0, "PRC": 2.0, "FAC": 2.0, "COM": 1.0, "TST": 1.0}
+
+
+def enforce_pillar_max(scores: Sequence[PillarScore], label: str = "") -> list[PillarScore]:
+    """Each pillar's max set to ``PILLAR_MAX`` and its earned score clamped to 0..max."""
+    out = []
+    for p in scores:
+        cap = PILLAR_MAX[p.pillar.value]
+        earned = min(max(p.earned_score, 0.0), cap)
+        if p.max_score != cap:
+            log.warning("Q%s %s: model gave max %s, using %s", label, p.pillar.value, p.max_score, cap)
+            if p.max_score > 0:  # keep the model's share of its own max
+                earned = min(round(cap * p.earned_score / p.max_score, 2), cap)
+        out.append(p.model_copy(update={"max_score": cap, "earned_score": earned}))
+    return out
 
 
 def prices() -> dict[str, tuple[float, float, float]]:
@@ -490,6 +507,7 @@ def sanitize_question_grading(
         "question_number": source.question_number,
         "problem_statement": q.problem_statement.strip() or source.problem_statement,
         "step_evaluations": clean_steps,
+        "pillar_scores": enforce_pillar_max(q.pillar_scores, source.question_number),
     }
     q = clean_requirement_checks(q.model_copy(update={"step_evaluations": clean_steps}))
     if free:
