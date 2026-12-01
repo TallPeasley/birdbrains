@@ -527,14 +527,17 @@ class ApiQuirkCheck(Api):
 
 
 class ApiPillarQuirk(Api):
-    """A pillar's quirk result: QUIRK (2/3+ of applicable checks met), ANTIQUIRK
-    (1/4 or fewer), NEUTRAL, or NOT_SHOWN (no check applied)."""
+    """A pillar's quirk result: QUIRK (2/3+ of applicable checks met, no root mistake),
+    ANTIQUIRK (1/4 or fewer), NEUTRAL, or NOT_SHOWN (no check applied). People see
+    Strength / Needs work / On the way."""
 
     pillar: PillarEnum
     status: PillarQuirkStatusEnum
     met: int
     tested: int
     checks: List[ApiQuirkCheck]
+    # A root mistake was made in this pillar (on any question, for a whole upload).
+    flagged: bool = False
 
 
 class ApiCheckTally(Api):
@@ -612,8 +615,13 @@ class ApiFinalAnswerVerification(Api):
 class ApiQuestionDiagnostic(Api):
     questionNumber: str
     problemStatement: str
+    # Skills score: pillar points, 2/2/2/2/1/1 per maths question.
     totalScore: float
     maxPossibleScore: float
+    # Grader score (scores.py): 6 for an answer that checks out + 4 for key steps shown.
+    graderScore: float = 0.0
+    graderMax: float = 0.0
+    answerCorrect: bool = False
     answerKey: ApiQuestionAnswerKey
     finalAnswerVerification: ApiFinalAnswerVerification
     keyStepChecks: List[ApiKeyStepCheck]
@@ -638,8 +646,14 @@ class ApiGrading(Api):
     submissionId: str
     studentId: str
     topic: str
+    # Skills score: pillar points, 2/2/2/2/1/1 per maths question.
     totalScore: float
     maxPossibleScore: float
+    # Grader score (scores.py): answers that check out and key steps shown, 10 per question.
+    graderScore: float = 0.0
+    graderMax: float = 0.0
+    answersCorrect: int = 0
+    questionCount: int = 0
     affectState: Optional[AffectStateEnum]  # null on the Free plan
     supportiveFramingMessage: str
     pillarBreakdowns: List[ApiPillarBreakdown]

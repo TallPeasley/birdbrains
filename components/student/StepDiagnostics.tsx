@@ -22,6 +22,7 @@ import { PILLARS } from '@/lib/pillars';
 import { mistakeName } from '@/lib/errorCodes';
 import { errorCodeHelp, errorCodePillar } from '@/components/student/errorCodeHelp';
 import { PillarQuirkChips } from '@/components/student/Quirks';
+import { QUESTION_POINTS, points, questionGraderScore } from '@/lib/scores';
 import { MathNumber, MathText } from '@/components/MathText';
 
 const KEY_STEP_BADGE: Record<
@@ -130,7 +131,7 @@ export default function StepDiagnostics({ grading }: { grading: Stage2GradingAnd
                     />
                     <span>Q{q.questionNumber}</span>
                     <span className={active ? 'text-indigo-100' : 'text-slate-500'}>
-                      · <MathNumber value={q.totalScore} />/<MathNumber value={q.maxPossibleScore} />
+                      · <MathNumber value={points(questionGraderScore(q))} />/<MathNumber value={QUESTION_POINTS} />
                     </span>
                   </button>
                 );
@@ -226,10 +227,14 @@ function QuestionCard({
           )}
         </div>
         <span className="latex-math rounded-lg bg-slate-100 px-2.5 py-1 text-sm font-bold text-slate-800">
-          <MathNumber value={q.totalScore} />
+          <span className="text-xs font-medium text-slate-500">Grader </span>
+          <MathNumber value={points(questionGraderScore(q))} />
           <span className="font-medium text-slate-400">
             {' / '}
-            <MathNumber value={q.maxPossibleScore} />
+            <MathNumber value={QUESTION_POINTS} />
+          </span>
+          <span className="ml-2 text-xs font-medium text-slate-500">
+            Skills {points(q.totalScore)}/{points(q.maxPossibleScore)}
           </span>
           <span className="ml-2 inline-flex align-middle text-slate-400">
             {open ? <ChevronUp className="h-4 w-4" aria-hidden /> : <ChevronDown className="h-4 w-4" aria-hidden />}
@@ -264,7 +269,7 @@ function QuestionCard({
         </div>
       )}
 
-      {/* This question's quirks and antiquirks on pages with several questions; the whole
+      {/* This question's strengths and things to work on, on pages with several questions; the whole
           upload's six pillars are shown at the top of the dashboard. */}
       {multi && <PillarQuirkChips pillars={q.pillarQuirks} className="mt-3" />}
 

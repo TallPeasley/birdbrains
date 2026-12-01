@@ -60,6 +60,14 @@ def render_quirks() -> str:
         "questions the pillar's checks are added up over every question (e.g. 3 of 4 plus 1",
         "of 3 = 4 of 7, neutral). All six pillars show on every upload, and quirks and antiquirks",
         "are tallied per pillar over time. Quirks never change a mark. Every plan gets them.",
+        "",
+        "A pillar with a root mistake on the question (on any question, for a whole page) is",
+        "never a quirk: at best it is neutral, and with no check to weigh it is an antiquirk.",
+        "People never see the words quirk or antiquirk: the site shows **Strength** (quirk),",
+        "**On the way** (neutral), **Needs work** (antiquirk) and **Mistake here** (a neutral",
+        "pillar with a root mistake). Checks are separate from both scores: the **grader",
+        "score** (answers that check out and key steps shown, `scores.py`) and the **skills",
+        "score** (pillar points, 2/2/2/2/1/1 per question).",
     ]
     for pillar, title in PILLAR_NAMES.items():
         out += ["", f"## {title} ({pillar})"]

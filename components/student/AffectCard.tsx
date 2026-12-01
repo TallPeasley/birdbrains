@@ -2,12 +2,13 @@ import Link from 'next/link';
 import { Flame, HeartHandshake, Lock, Sparkles, Sprout } from 'lucide-react';
 import type { Stage2GradingAndAffectOutput } from '@/types/birdBrains';
 import { AFFECT_META } from '@/lib/pillars';
+import { gradeSummary, points } from '@/lib/scores';
 import { MathNumber, MathText } from '@/components/MathText';
 
 export default function AffectCard({ grading }: { grading: Stage2GradingAndAffectOutput }) {
   // affectState is null on the Free plan: show the locked Premium mood & friction callout.
   const affect = grading.affectState ? AFFECT_META[grading.affectState] : null;
-  const pct = Math.round((grading.totalScore / grading.maxPossibleScore) * 100);
+  const score = gradeSummary(grading);
   const highFriction = affect !== null && affect.level >= 2;
 
   return (
@@ -63,15 +64,45 @@ export default function AffectCard({ grading }: { grading: Stage2GradingAndAffec
             </div>
           )}
         </div>
-        <div className="flex items-center justify-center border-t border-slate-200 bg-slate-50 p-6 md:border-l md:border-t-0">
-          <ScoreRing value={grading.totalScore} max={grading.maxPossibleScore} pct={pct} />
+        <div className="flex flex-col items-center justify-center gap-3 border-t border-slate-200 bg-slate-50 p-6 md:w-72 md:border-l md:border-t-0">
+          <ScoreRing pct={score.graderPct} label={score.questionCount ? 'Grader score' : 'Score'} />
+          <dl className="w-full space-y-1 text-sm">
+            {score.questionCount > 0 && (
+              <div className="flex justify-between gap-3">
+                <dt className="text-slate-600">Answers correct</dt>
+                <dd className="font-semibold text-slate-900">
+                  <MathNumber value={score.answersPct} suffix="%" />{' '}
+                  <span className="font-normal text-slate-500">
+                    ({score.answersCorrect} of {score.questionCount})
+                  </span>
+                </dd>
+              </div>
+            )}
+            <div className="flex justify-between gap-3">
+              <dt className="text-slate-600">Skills score</dt>
+              <dd className="font-semibold text-slate-900">
+                {points(score.skillsScore)} / {points(score.skillsMax)}{' '}
+                <span className="font-normal text-slate-500">points</span>
+              </dd>
+            </div>
+          </dl>
+          <p className="text-xs leading-relaxed text-slate-500">
+            {score.questionCount > 0 && (
+              <>
+                <strong className="font-semibold text-slate-600">Grader score:</strong> did each answer check out (6
+                of 10), and did you show the key steps (4 of 10).{' '}
+              </>
+            )}
+            <strong className="font-semibold text-slate-600">Skills score:</strong> each question is also worth 10
+            points across six skills (pillars); a mistake only costs points in the skill it came from.
+          </p>
         </div>
       </div>
     </section>
   );
 }
 
-function ScoreRing({ value, max, pct }: { value: number; max: number; pct: number }) {
+function ScoreRing({ pct, label }: { pct: number; label: string }) {
   const r = 52;
   const c = 2 * Math.PI * r;
   return (
@@ -91,10 +122,8 @@ function ScoreRing({ value, max, pct }: { value: number; max: number; pct: numbe
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <MathNumber value={value} className="text-3xl font-bold text-slate-900" />
-        <span className="text-xs text-slate-500">
-          out of <MathNumber value={max} />
-        </span>
+        <MathNumber value={pct} suffix="%" className="text-3xl font-bold text-slate-900" />
+        <span className="text-xs text-slate-500">{label}</span>
       </div>
     </div>
   );

@@ -162,14 +162,17 @@ export interface QuirkCheck {
   evidence?: string;
 }
 
-/** A pillar's result: QUIRK (2/3+ of the checks that apply met), ANTIQUIRK (1/4 or fewer),
- *  NEUTRAL, or NOT_SHOWN (no check applied). */
+/** A pillar's result: QUIRK (2/3+ of the checks that apply met and no mistake in the
+ *  pillar), ANTIQUIRK (1/4 or fewer), NEUTRAL, or NOT_SHOWN (no check applied). People see
+ *  Strength / Needs work / On the way (lib/quirks.ts). */
 export interface PillarQuirk {
   pillar: PillarCategory;
   status: PillarQuirkStatus;
   met: number;
   tested: number;
   checks: QuirkCheck[];
+  /** A mistake started in this pillar (on any question, for a whole upload). */
+  flagged?: boolean;
 }
 
 /** A pillar over all of a student's uploads. */
@@ -187,8 +190,13 @@ export interface PillarTally {
 export interface QuestionDiagnostic {
   questionNumber: string;
   problemStatement: string;
+  /** Skills score: pillar points (2/2/2/2/1/1 per maths question). */
   totalScore: number;
   maxPossibleScore: number;
+  /** Grader score out of 10: 6 for an answer that checks out + 4 for key steps shown. */
+  graderScore?: number;
+  graderMax?: number;
+  answerCorrect?: boolean;
   answerKey: QuestionAnswerKey;
   finalAnswerVerification: FinalAnswerVerification;
   keyStepChecks: KeyStepCheck[];
@@ -208,8 +216,15 @@ export interface Stage2GradingAndAffectOutput {
   submissionId: string;
   studentId: string;
   topic: string;
+  /** Skills score: pillar points (2/2/2/2/1/1 per maths question). */
   totalScore: number;
   maxPossibleScore: number;
+  /** Grader score: answers that check out and key steps shown, 10 per question.
+   *  Missing on demo data: use gradeSummary() from lib/scores.ts. */
+  graderScore?: number;
+  graderMax?: number;
+  answersCorrect?: number;
+  questionCount?: number;
   /** null on the Free plan (mood is a Premium feature). */
   affectState: AffectState | null;
   supportiveFramingMessage: string;

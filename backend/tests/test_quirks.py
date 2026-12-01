@@ -145,3 +145,32 @@ def test_quirks_json_ids_unique():
     raw = json.loads((ROOT / "backend" / "birdbrains" / "quirks.json").read_text())
     ids = [q["id"] for q in raw["quirks"]]
     assert len(ids) == len(set(ids)) == 24
+
+
+# Kelsey's feedback (2026-12-01): a pillar with a mistake must never show as a strength.
+
+@pytest.mark.parametrize("met,tested,status", [
+    (4, 4, "NEUTRAL"), (3, 4, "NEUTRAL"), (2, 4, "NEUTRAL"), (1, 4, "ANTIQUIRK"), (0, 0, "ANTIQUIRK"),
+])
+def test_flagged_pillar_is_never_a_quirk(met, tested, status):
+    assert Q.pillar_status(met, tested, flagged=True) == status
+
+
+def test_procedure_mistake_with_three_checks_met_is_not_a_quirk():
+    checks = [("QK_PRC_EVERY_STEP_SHOWN", "MET", 1), ("QK_PRC_SIGNS_CARRIED", "MET", 1),
+              ("QK_PRC_CLEAN_FACTORING", "MET", 1), ("QK_PRC_FULLY_SIMPLIFIED", "MET", 1)]
+    q = Q.clean_requirement_checks(_question(["PRC_INCOMPLETE_SIMPLIFICATION"], checks))
+    pillars = Q.question_pillars(q)
+    assert (pillars["PRC"]["met"], pillars["PRC"]["tested"]) == (3, 4)
+    assert pillars["PRC"]["status"] == "NEUTRAL" and pillars["PRC"]["flagged"]
+
+
+def test_order_of_operations_flags_procedure_even_though_it_cancels_a_calculation_check():
+    checks = [(c, "MET", 1) for c in ("QK_PRC_EVERY_STEP_SHOWN", "QK_PRC_SIGNS_CARRIED",
+                                       "QK_PRC_CLEAN_FACTORING", "QK_PRC_FULLY_SIMPLIFIED")]
+    q = Q.clean_requirement_checks(_question(["PRC_ORDER_OF_OPERATIONS"], checks))
+    assert Q.question_pillars(q)["PRC"]["status"] == "NEUTRAL"
+    # On the whole page too, even when another question had clean Procedure work.
+    clean = Q.clean_requirement_checks(_question([], checks, number="2"))
+    assert Q.upload_pillar_statuses([q, clean])["PRC"] == "NEUTRAL"
+    assert Q.upload_pillar_statuses([clean])["PRC"] == "QUIRK"

@@ -1,4 +1,4 @@
-# Quark feedback fixes (plan only, no code yet)
+# Quark feedback fixes (approved by Maalik 2026-12-01, implemented)
 
 Tester feedback from Kelsey, 2026-12-01. Every root cause below was confirmed by
 reading the code on `main` at `8edea9e`; file references point at that commit.

@@ -22,7 +22,8 @@ import AffectCard from '@/components/student/AffectCard';
 import PillarCards from '@/components/student/PillarCards';
 import StepDiagnostics from '@/components/student/StepDiagnostics';
 import WorksheetViewer from '@/components/student/WorksheetViewer';
-import { PillarQuirks, QuirkTracker } from '@/components/student/Quirks';
+import { PillarQuirks, QuirkTracker, ScoreKey } from '@/components/student/Quirks';
+import { gradeSummary } from '@/lib/scores';
 import { firstTimeQuirks, tallyFromGradings } from '@/lib/quirks';
 import MakeWorksheetButton, { MAKEABLE } from '@/components/student/MakeWorksheetButton';
 import { LoadError, Loading, NoWorkNotice, useDashboardGate } from '@/components/DashboardStates';
@@ -630,7 +631,7 @@ function UploadHistory({
       <ul className="mt-3 grid gap-2 sm:grid-cols-2">
         {shown.map((g) => {
           const active = g.gradingId === selectedId;
-          const pct = g.maxPossibleScore ? Math.round((g.totalScore / g.maxPossibleScore) * 100) : 0;
+          const pct = gradeSummary(g).graderPct; // the grader score, the same headline as the result
           const questions = g.questionAnalyses?.length || g.questions?.length || 1;
           return (
             <li key={g.gradingId}>
@@ -727,7 +728,7 @@ function View({
   sample?: boolean;
   /** False when an older upload from the history is open. */
   latest?: boolean;
-  /** Quirks and antiquirks per pillar over every upload. */
+  /** Strengths and things to work on per pillar over every upload. */
   quirkRows?: PillarTally[];
   /** Pillars whose quirk this upload earned for the first time. */
   newQuirks?: Set<PillarCategory>;
@@ -786,14 +787,16 @@ function View({
 
       {usage && <UploadsLeftMeter usage={usage} compact />}
 
+      <AffectCard grading={grading} />
+      <ScoreKey />
+      <PillarCards pillars={grading.pillarBreakdowns} questionCount={grading.questionAnalyses?.length || 1} />
       <PillarQuirks
         pillars={grading.pillarQuirks}
-        heading={own ? 'Your quirks and antiquirks on this upload' : 'Quirks and antiquirks on this upload'}
+        heading={own ? 'Your strengths and things to work on' : 'Strengths and things to work on'}
         newPillars={newQuirks}
         own={own}
+        questionCount={grading.questionAnalyses?.length || 1}
       />
-      <AffectCard grading={grading} />
-      <PillarCards pillars={grading.pillarBreakdowns} />
       <StepDiagnostics grading={grading} />
       {quirkRows && <QuirkTracker rows={quirkRows} own={own} />}
 

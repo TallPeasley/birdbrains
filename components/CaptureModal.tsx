@@ -1295,7 +1295,7 @@ function PipelineView({
 
           {grading?.pillarQuirks?.length ? (
             <div className="rounded-2xl border border-slate-200 bg-white p-4">
-              <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Quirks and antiquirks</p>
+              <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Strengths and things to work on</p>
               <PillarQuirkChips pillars={grading.pillarQuirks} className="mt-2" />
             </div>
           ) : null}

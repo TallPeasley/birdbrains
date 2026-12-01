@@ -9,7 +9,9 @@ from typing import Optional
 from .questions import strip_label, written_label
 from .codes import CODES, LEGACY_CODES
 from .plans import has_feature, normalize_plan
-from .quirks import CHECKS, PILLARS, pillar_status, question_pillars, upload_check_statuses, upload_pillar_counts
+from .quirks import (CHECKS, PILLARS, pillar_status, question_pillars, upload_check_statuses,
+                     upload_flagged_pillars, upload_pillar_counts)
+from .scores import answer_correct, grader_summary, question_grader_score, QUESTION_POINTS
 from .schemas import (
     AffectStateEnum,
     ApiGrading,
@@ -132,7 +134,8 @@ def question_pillar_quirks(q: QuestionGradingOutput) -> list[dict]:
     """All six pillars for one question (empty on gradings made before the checks)."""
     if not q.requirement_checks:
         return []
-    return [dict(pillar=p, status=r["status"], met=r["met"], tested=r["tested"], checks=_api_checks(r["checks"]))
+    return [dict(pillar=p, status=r["status"], met=r["met"], tested=r["tested"], flagged=r["flagged"],
+                 checks=_api_checks(r["checks"]))
             for p, r in question_pillars(q).items()]
 
 
@@ -143,6 +146,7 @@ def grading_pillar_quirks(stage2: Stage2GradingAndAffectOutput) -> list[dict]:
         return []
     statuses = upload_check_statuses(qs)
     counts = upload_pillar_counts(qs)  # met / applied, added up over every question
+    flagged = upload_flagged_pillars(qs)
     # The evidence shown for a check on the upload comes from the question its status came from.
     out = []
     for p in PILLARS:
@@ -157,7 +161,8 @@ def grading_pillar_quirks(stage2: Stage2GradingAndAffectOutput) -> list[dict]:
                                stepNumber=source.step_number if source else None,
                                evidence=source.evidence if source else ""))
         met, tested = counts[p]
-        out.append(dict(pillar=p, status=pillar_status(met, tested), met=met, tested=tested, checks=checks))
+        out.append(dict(pillar=p, status=pillar_status(met, tested, p in flagged), met=met, tested=tested,
+                        flagged=p in flagged, checks=checks))
     return out
 
 
@@ -169,6 +174,9 @@ def _to_api_question_diagnostic(q: QuestionGradingOutput) -> ApiQuestionDiagnost
         problemStatement=q.problem_statement,
         totalScore=round(sum(min(p.earned_score, p.max_score) for p in q.pillar_scores), 2),
         maxPossibleScore=round(sum(p.max_score for p in q.pillar_scores), 2),
+        graderScore=question_grader_score(q),
+        graderMax=QUESTION_POINTS,
+        answerCorrect=answer_correct(q),
         answerKey=dict(
             methodUsed=q.answer_key.method_used,
             steps=[
@@ -246,6 +254,7 @@ def to_api_grading(record: dict) -> ApiGrading:
         topic=record["unitTopic"],
         totalScore=round(sum(min(p.earned_score, p.max_score) for p in stage2.pillar_scores), 2),
         maxPossibleScore=round(sum(p.max_score for p in stage2.pillar_scores), 2),
+        **grader_summary(stage2.question_analyses),
         affectState=dominant_affect(stage2) if pro else None,  # mood is a Premium feature
         supportiveFramingMessage=stage2.supportive_framing_message,
         pillarBreakdowns=[
