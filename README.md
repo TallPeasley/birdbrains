@@ -28,8 +28,8 @@ Roll back from Firebase console > Hosting > Release history.
 
 | Route | What it is |
 |---|---|
-| `/` | Split hero (4-pillar framework) + quick sign-in with Student / Parent demo personas |
-| `/student` | Affect & mindset card, four-pillar scores, step-by-step error localization with carry-forward badges, 3-stage worksheet (A: Diagnostic Mirror, B: Faded Scaffolding, C: Independent Transfer + checklist) |
+| `/` | Split hero (6-pillar framework) + quick sign-in with Student / Parent demo personas |
+| `/student` | Affect & mindset card, six-pillar scores, step-by-step error localization with carry-forward badges, 3-stage worksheet (A: Diagnostic Mirror, B: Faded Scaffolding, C: Independent Transfer + checklist) |
 | `/parent` | Friction alerts with at-home prompts, EWMA mastery chart with 2-week projection, EQAO Level 1–4 forecast, pillar error distribution |
 | Capture modal | "Upload Work" button on every page. Student ID, course (MTH1W / MPM2D), unit + topic tags, multi-file drag-and-drop. Each photo is checked in the browser for resolution (shorter side ≥ 1080px) and sharpness (variance of the Laplacian) and rated Excellent / Acceptable / Too Blurry. Submitting builds a `SubmissionIngestionPayload` and walks through Uploading → Pre-Checking Sharpness → Ingesting via Pipeline → Processing Diagnostic. |
 
