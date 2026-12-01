@@ -13,7 +13,7 @@ PROJECT="${1:?usage: ./deploy.sh <gcp-project-id> [frontend-origin]}"
 ORIGIN="${2:-https://quark.study}"
 # Also allowed: www.quark.study (redirects to quark.study), the boson-quark Firebase addresses and the
 # first address (<project>.web.app), all still served.
-CORS="$ORIGIN,https://quark.study,https://www.quark.study,https://boson-quark.web.app,https://boson-quark.firebaseapp.com,https://boson-planck.web.app,https://boson-planck.firebaseapp.com,https://${PROJECT}.web.app,https://${PROJECT}.firebaseapp.com"
+CORS="$ORIGIN,https://quark.study,https://www.quark.study,https://boson-quark.web.app,https://boson-quark.firebaseapp.com,https://planck.boson.systems,https://boson-planck.web.app,https://boson-planck.firebaseapp.com,https://${PROJECT}.web.app,https://${PROJECT}.firebaseapp.com"
 REGION="northamerica-northeast1"   # PIPEDA: everything stays in Montréal
 SERVICE="birdbrains-api"
 BUCKET="${PROJECT}-birdbrains"
