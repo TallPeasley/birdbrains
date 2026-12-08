@@ -242,7 +242,7 @@ export default function HomePage() {
             id="how-heading"
             n={1}
             title="How it works"
-            sub="From a photo of a marked test to a plan, in six steps. Scroll through a real diagnosis."
+            sub="From a photo of a marked test to a plan. Scroll through a real diagnosis, then everything else Quark does with it."
           />
         </Reveal>
         <div className="mt-4 lg:mt-0">

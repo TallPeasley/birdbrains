@@ -2,11 +2,15 @@
 
 import { useEffect, useRef, useState } from 'react';
 import {
+  BookOpen,
   Camera,
+  ChevronRight,
+  History,
+  Layers,
+  Presentation,
   Check,
   CheckCircle2,
   EyeOff,
-  FileDown,
   MapPinOff,
   Minus,
   ScanSearch,
@@ -61,11 +65,30 @@ const CHAPTERS: Chapter[] = [
     points: ['Quirks build up across uploads', 'New ones are flagged the moment you earn them'],
   },
   {
-    key: 'practice',
-    kicker: 'Practise',
+    key: 'worksheet',
+    kicker: 'Worksheet',
     title: 'A worksheet built from your mistakes.',
-    body: 'Quark writes practice that targets exactly the skills that went wrong, in three stages: a warm-up, core questions, then a stretch.',
-    points: ['Print it, or work through it on screen', 'Full answer key in the PDF', 'Premium practice adapts to how the session is going'],
+    body: 'Every upload with a mistake gets its own worksheet, made overnight. It starts from your own line of working, walks you through the fix, then hands you a fresh problem to solve alone.',
+    points: [
+      'Stage A puts your line next to the corrected one',
+      'Stage B fills in step by step, checked as you go',
+      'Stage C is a new problem with a self-check list',
+      'Then more practice from warm-up to stretch, or print it as a PDF',
+    ],
+  },
+  {
+    key: 'textbook',
+    kicker: 'Textbook assist',
+    title: 'Stuck on homework? Hints, not answers.',
+    body: 'Send pages from your textbook or a PDF booklet. Quark finds each problem and gives hints one at a time, so you try every step yourself before seeing the next.',
+    points: ['Up to 10 pages or screenshots at once', 'Ends with a way to check your own answer', 'Included with Max'],
+  },
+  {
+    key: 'portal',
+    kicker: 'Portal',
+    title: 'Everything in one place.',
+    body: 'The student portal opens on today’s worksheet. From there, grade a photo of handwritten work, turn a teacher’s slides into practice, or get help with textbook pages.',
+    points: ['Upload history with every past diagnosis', 'A meter shows uploads left this month', 'Works on any phone, and on a computer with a QR code to your phone'],
   },
   {
     key: 'progress',
@@ -242,8 +265,12 @@ function Scene({ index, on }: { index: number; on: boolean }) {
       return <SortScene on={on} />;
     case 'quirks':
       return <QuirksScene on={on} />;
-    case 'practice':
-      return <PracticeScene on={on} />;
+    case 'worksheet':
+      return <WorksheetScene on={on} />;
+    case 'textbook':
+      return <TextbookScene on={on} />;
+    case 'portal':
+      return <PortalScene on={on} />;
     default:
       return <ProgressScene on={on} />;
   }
@@ -515,51 +542,176 @@ function QuirksScene({ on }: { on: boolean }) {
   );
 }
 
-/* ── 5. Practice worksheet ──────────────────────────────────────────────── */
+/* ── 5. The 3-stage worksheet ──────────────────────────────────────────── */
 
-const SHEETS = [
-  { label: 'Warm-up', cls: 'bg-emerald-50 text-emerald-700 ring-emerald-200', qs: ['What is −b ÷ 2a when a = 2 and b = 8?', 'Find the vertex of y = x² − 6x + 5.'] },
-  { label: 'Core', cls: 'bg-indigo-50 text-indigo-700 ring-indigo-200', qs: ['h = −5t² + 30t + 2. Find the maximum height.', 'When does the ball reach that height?'] },
-  { label: 'Stretch', cls: 'bg-violet-50 text-violet-700 ring-violet-200', qs: ['A rocket follows h = −4.9t² + 49t. Find its peak.', 'Explain how you know the answer makes sense.'] },
-];
-
-function PracticeScene({ on }: { on: boolean }) {
+function WorksheetScene({ on }: { on: boolean }) {
   return (
     <div className="flex h-full flex-col">
-      <SceneHead icon={FileDown} label="Practice: finding the vertex" tag="6 QUESTIONS" />
-      <div className="relative mt-5 flex-1">
-        <div className="space-y-3">
-          {SHEETS.map((s, i) => (
-            <div
-              key={s.label}
-              {...fx(on, 150 + i * 260, 'tour-sheet rounded-xl border border-slate-200 bg-white p-3.5 shadow-[0_10px_24px_-16px_rgba(15,23,42,0.35)]')}
-              style={{ ['--d' as string]: `${150 + i * 260}ms`, ['--r' as string]: `${(i - 1) * 1.2}deg` }}
-            >
-              <div className="flex items-center justify-between">
-                <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1 ${s.cls}`}>{s.label}</span>
-                <span className="boson-coord">STAGE {i + 1} / 3</span>
-              </div>
-              <ol className="mt-2 space-y-1">
-                {s.qs.map((q, j) => (
-                  <li key={q} className="flex gap-2 text-[13px] text-slate-700">
-                    <span className="font-mono text-xs text-slate-400">{i * 2 + j + 1}.</span>
-                    {q}
-                  </li>
-                ))}
-              </ol>
+      <SceneHead icon={Layers} label="Worksheet: finding the vertex" tag="3 STAGES" />
+      <div className="mt-4 flex flex-1 flex-col justify-center gap-2.5">
+        {/* Stage A: Diagnostic Mirror */}
+        <div {...fx(on, 100, 'rounded-xl border border-slate-200 p-3')}>
+          <StageLabel letter="A" title="Diagnostic Mirror" />
+          <div className="mt-2 grid grid-cols-2 gap-2 text-[13px]">
+            <div className="rounded-lg bg-rose-50 px-2.5 py-1.5 ring-1 ring-rose-200">
+              <p className="font-mono text-[10px] text-rose-700">YOUR LINE</p>
+              <MathText text="t = \frac{20}{-10} = -2" mode="math" />
             </div>
-          ))}
+            <div {...fx(on, 500, 'rounded-lg bg-emerald-50 px-2.5 py-1.5 ring-1 ring-emerald-200')}>
+              <p className="font-mono text-[10px] text-emerald-700">CORRECTED</p>
+              <MathText text="t = -\frac{20}{2(-5)} = 2" mode="math" />
+            </div>
+          </div>
+        </div>
+        {/* Stage B: Faded Scaffolding, blanks fill in */}
+        <div {...fx(on, 350, 'rounded-xl border border-slate-200 p-3')}>
+          <StageLabel letter="B" title="Faded Scaffolding" />
+          <p className="mt-2 flex flex-wrap items-center gap-1.5 text-[13px] text-slate-700">
+            For h = −5t² + 30t, t = −b ÷ 2a =
+            <Blank on={on} delay={900} value="−30" /> ÷ <Blank on={on} delay={1150} value="−10" /> =
+            <Blank on={on} delay={1400} value="3" />
+          </p>
+        </div>
+        {/* Stage C: Independent Transfer */}
+        <div {...fx(on, 600, 'rounded-xl border border-slate-200 p-3')}>
+          <StageLabel letter="C" title="Independent Transfer" />
+          <p className="mt-2 text-[13px] text-slate-700">A rocket follows h = −4.9t² + 49t. Find its peak.</p>
+          <ul className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-[11.5px] text-slate-500">
+            {['Used −b ÷ 2a', 'Height is positive', 'Units in metres'].map((c, i) => (
+              <li key={c} className="flex items-center gap-1">
+                <span {...fx(on, 1600 + i * 150, 'tour-pop grid h-3.5 w-3.5 place-items-center rounded-sm bg-emerald-500 text-white')}>
+                  <Check className="h-2.5 w-2.5" aria-hidden />
+                </span>
+                {c}
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
-      <div {...fx(on, 1100, 'mt-4 flex flex-wrap items-center gap-2 text-xs')}>
-        <span className="boson-badge boson-badge--accent">Targets: Procedure · Test habits</span>
+      <div {...fx(on, 1800, 'mt-3 flex flex-wrap items-center gap-2 text-xs')}>
+        <span className="boson-badge boson-badge--accent">Then: warm-up → core → stretch</span>
         <span className="boson-badge">PDF with answer key</span>
       </div>
     </div>
   );
 }
 
-/* ── 6. Parents and teachers ────────────────────────────────────────────── */
+function StageLabel({ letter, title }: { letter: string; title: string }) {
+  return (
+    <p className="flex items-center gap-2 text-xs font-semibold text-slate-800">
+      <span className="grid h-5 w-5 place-items-center rounded-md bg-indigo-600 font-mono text-[11px] text-white">{letter}</span>
+      {title}
+    </p>
+  );
+}
+
+function Blank({ on, delay, value }: { on: boolean; delay: number; value: string }) {
+  return (
+    <span className="inline-grid min-w-[2.6rem] place-items-center rounded-md border border-dashed border-indigo-300 bg-indigo-50/50 px-1.5 py-0.5">
+      <span {...fx(on, delay, 'font-semibold text-indigo-800 [grid-area:1/1]')}>{value}</span>
+    </span>
+  );
+}
+
+/* ── 6. Textbook assist ─────────────────────────────────────────────────── */
+
+const TEXTBOOK_HINTS = [
+  'Both equations have a y, with opposite signs.',
+  'Add the two equations to get rid of y.',
+  'You get 2x = 14. Solve for x, then put it back in to find y.',
+];
+
+function TextbookScene({ on }: { on: boolean }) {
+  return (
+    <div className="flex h-full flex-col">
+      <SceneHead icon={BookOpen} label="Textbook · Chapter 4, Linear systems" tag="MAX" />
+      <div className="mt-4 grid flex-1 gap-3 sm:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
+        {/* The textbook page, with the problem picked out */}
+        <div {...fx(on, 0, 'tour-paper relative self-start overflow-hidden rounded-lg border border-slate-200 bg-[#fbfaf6] p-3.5 shadow-sm')}>
+          <p className="font-mono text-[10px] text-slate-400">P. 212 · EXERCISES</p>
+          <div className="mt-2 space-y-2 font-serif text-[13px] text-slate-500">
+            <p>3. Solve 3x + y = 7 and x − y = 1.</p>
+            <p className="relative">
+              <span className="relative z-10 text-slate-900">4. Solve the system x + y = 10 and x − y = 4.</span>
+              <span {...fx(on, 450, 'tour-mask absolute -inset-x-1 -inset-y-0.5 rounded bg-amber-200/70')} />
+            </p>
+            <p>5. Solve 2x + 3y = 12 and x − y = 1.</p>
+            <p className="hidden sm:block">6. A store sells 40 tickets…</p>
+          </div>
+        </div>
+        {/* Hints, one at a time */}
+        <div className="flex flex-col gap-2">
+          <p {...fx(on, 300, 'text-sm font-semibold text-slate-900')}>Problem 4</p>
+          {TEXTBOOK_HINTS.map((h, i) => (
+            <div key={h} {...fx(on, 700 + i * 450, 'rounded-lg bg-amber-50 px-3 py-2 text-[13px] text-amber-950 ring-1 ring-amber-200')}>
+              <span className="font-semibold">Hint {i + 1}</span> · {h}
+            </div>
+          ))}
+          <div {...fx(on, 2100, 'mt-auto rounded-lg bg-emerald-50 px-3 py-2 text-[13px] text-emerald-900 ring-1 ring-emerald-200')}>
+            <span className="font-semibold">Check:</span> put your x and y into both equations.
+          </div>
+        </div>
+      </div>
+      <p {...fx(on, 2200, 'mt-3 text-xs text-slate-500')}>No answer key handed over. Each hint opens only when you ask for the next one.</p>
+    </div>
+  );
+}
+
+/* ── 7. Student portal ──────────────────────────────────────────────────── */
+
+const PORTAL_MODES = [
+  { icon: Camera, title: 'Grade Worksheet Photo', blurb: 'Snap handwritten work, see why each step went right or wrong.', plan: 'Free' },
+  { icon: Presentation, title: 'Generate from Slides', blurb: 'Turn slides or a PDF booklet into practice problems.', plan: 'Premium' },
+  { icon: BookOpen, title: 'Assist Textbook', blurb: 'Send textbook pages and get step-by-step hints.', plan: 'Max' },
+];
+
+function PortalScene({ on }: { on: boolean }) {
+  return (
+    <div className="flex h-full flex-col">
+      <div {...fx(on, 0)}>
+        <p className="eyebrow">Student portal</p>
+        <p className="mt-1 font-display text-xl font-bold tracking-display text-slate-900 sm:text-2xl">Hi Jordan, what are we working on?</p>
+      </div>
+      <div {...fx(on, 150, 'mt-3 flex items-center gap-3 text-xs text-slate-500')}>
+        <span className="flex h-1.5 flex-1 overflow-hidden rounded-full bg-slate-100">
+          <span className={`tour-grow-x h-full bg-indigo-500 ${on ? 'is-on' : ''}`} style={{ width: '70%', ['--d' as string]: '400ms' }} />
+        </span>
+        7 of 10 uploads left
+      </div>
+      <div {...fx(on, 300, 'mt-4 flex items-center gap-3 rounded-xl bg-indigo-600 px-4 py-3.5 text-white shadow-[0_10px_30px_-12px_rgba(79,70,229,0.7)]')}>
+        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-white/15">
+          <Layers className="h-5 w-5" aria-hidden />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-sm font-bold">Today’s worksheet</span>
+          <span className="block truncate text-xs text-indigo-100">Finding the vertex · ready</span>
+        </span>
+        <ChevronRight className="h-5 w-5" aria-hidden />
+      </div>
+      <div {...fx(on, 450, 'mt-2 flex items-center gap-3 rounded-xl border border-slate-200 px-4 py-2.5')}>
+        <History className="h-4 w-4 text-indigo-600" aria-hidden />
+        <span className="flex-1 text-sm font-semibold text-slate-800">Upload history</span>
+        <span className="text-xs text-slate-500">12 uploads</span>
+      </div>
+      <div className="mt-3 grid flex-1 content-start gap-2 sm:grid-cols-3">
+        {PORTAL_MODES.map(({ icon: Icon, title, blurb, plan }, i) => (
+          <div key={title} {...fx(on, 650 + i * 160, 'tour-drop rounded-xl border border-slate-200 bg-white p-3 shadow-sm')}>
+            <div className="flex items-center justify-between">
+              <span className="grid h-8 w-8 place-items-center rounded-lg bg-indigo-50 text-indigo-700 ring-1 ring-indigo-200">
+                <Icon className="h-4 w-4" aria-hidden />
+              </span>
+              <span className={`boson-badge ${plan === 'Free' ? 'boson-badge--ok' : 'boson-badge--accent'}`}>{plan}</span>
+            </div>
+            <p className="mt-2 text-[13px] font-semibold leading-snug text-slate-900">{title}</p>
+            <p className="mt-0.5 text-[11.5px] leading-snug text-slate-500">{blurb}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* ── 8. Parents and teachers ────────────────────────────────────────────── */
 
 const FORECAST = [
   { label: 'Level 1', h: 8 },
