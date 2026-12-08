@@ -97,7 +97,7 @@ def test_dashboard_summary(client, growth):
 def test_summary_window_and_paid():
     now = datetime(2026, 11, 28, 12, tzinfo=timezone.utc)
     users = [
-        {"createdAt": "2026-11-27T10:00:00+00:00", "role": "parent", "plan": "pro",
+        {"createdAt": "2026-11-27T10:00:00+00:00", "role": "parent", "plan": "pro", "stripeCustomerId": "cus_1",
          "attribution": {"first": {"ref": "ABC1234"}}},
         {"createdAt": "2026-10-01T10:00:00+00:00", "role": "student"},  # outside 7 days
     ]
@@ -135,3 +135,20 @@ def test_link_summary_for_a_partner(client, growth):
     assert row["referrers"] == [{"host": "news.example.com", "clicks": 2}] and row["mediums"] == ["partner"]
     assert row["daily"][-1]["clicks"] == 2 and s["daily"][-1]["clicks"] == 2 and s["totals"]["clicks"] == 2
     assert len(s["recentClicks"]) == 2 and s["recentClicks"][0]["link"] == "komo"
+
+
+def test_test_accounts_and_unbilled_plans_are_not_customers():
+    now = datetime(2026, 11, 28, 12, tzinfo=timezone.utc)
+    at = "2026-11-27T10:00:00+00:00"
+    users = [
+        {"createdAt": at, "role": "student", "plan": "max", "tester": True, "stripeCustomerId": "cus_t"},
+        {"createdAt": at, "role": "parent", "name": "Smoke Parent", "plan": "premium"},
+        {"createdAt": at, "role": "student", "plan": "premium"},  # admin override, never billed
+        {"createdAt": at, "role": "parent", "plan": "free", "stripeCustomerId": "cus_x"},  # checkout not finished
+        {"createdAt": at, "role": "parent", "plan": "premium", "stripeCustomerId": "cus_p"},
+    ]
+    s = A.summary(users, [], 7, now)
+    assert s["totals"]["signups"] == 3
+    assert s["totals"]["paid"] == 1
+    assert s["totals"]["testAccountsExcluded"] == 2
+    assert [u["paid"] for u in s["recentSignups"]].count(True) == 1
