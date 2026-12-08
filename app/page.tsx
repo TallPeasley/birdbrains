@@ -4,22 +4,8 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
   ArrowRight,
-  Atom,
-  BookOpen,
-  Calculator,
-  Dna,
-  FlaskConical,
-  Globe,
-  Landmark,
   CheckCircle2,
   ChevronDown,
-  GraduationCap,
-  Lock,
-  School,
-  Plug,
-  ShieldCheck,
-  Sparkles,
-  Users,
   XCircle,
 } from 'lucide-react';
 import { PILLARS, PILLAR_ORDER } from '@/lib/pillars';
@@ -33,112 +19,14 @@ import { useSession } from '@/lib/session';
 import { MathText } from '@/components/MathText';
 import FeatureTour from '@/components/home/FeatureTour';
 import Reveal from '@/components/home/Reveal';
+import { ExploreGrid } from '@/components/info/InfoPage';
 import ScrollStatement from '@/components/home/ScrollStatement';
 import WhatAreQuarks from '@/components/home/WhatAreQuarks';
 
-const AUDIENCES = [
-  {
-    icon: GraduationCap,
-    who: 'Students',
-    points: [
-      'Find out which step went wrong, and why',
-      'Short explanations in plain language',
-      'Practise only what you actually need',
-    ],
-  },
-  {
-    icon: Users,
-    who: 'Parents',
-    points: [
-      'A clear picture of progress, without a tutor bill',
-      'Spot the gaps before report-card time',
-      'Link to your child with a simple code',
-    ],
-  },
-  {
-    icon: School,
-    who: 'Teachers',
-    points: [
-      'Class-wide patterns across the six pillars',
-      'Works with Google Classroom, with Canvas and Brightspace next',
-      'Progress reports you can share',
-    ],
-  },
-];
 
-/** School systems on the home page. Keep these in step with docs/LMS.md and what is deployed. */
-const INTEGRATIONS: { name: string; status: 'Beta' | 'Coming soon'; body: string }[] = [
-  {
-    name: 'Google Classroom',
-    status: 'Beta',
-    body: 'Teachers on Max import the photos students hand in and see the diagnosis for each one. Students see their Classroom assignments in Quark. Grades stay in Classroom for now. While Google reviews Quark, places are limited, so teachers sign up to test.',
-  },
-  {
-    name: 'Brightspace (D2L)',
-    status: 'Coming soon',
-    body: 'Import hand-ins from an assignment folder and send scores back as draft feedback you publish yourself. Set up once per school with your Brightspace admin.',
-  },
-  {
-    name: 'Canvas',
-    status: 'Coming soon',
-    body: 'Import hand-ins from an assignment and send scores and feedback back. Set up once per school with your Canvas admin.',
-  },
-];
 
-type SubjectStatus = 'Live' | 'Grading next' | 'Planned';
 
-/** What Quark covers. Keep in step with gradable_subjects in curricula.json. */
-const SUBJECTS: { icon: typeof Calculator; name: string; status: SubjectStatus; body: string }[] = [
-  {
-    icon: Calculator,
-    name: 'Math',
-    status: 'Live',
-    body: 'Kindergarten to Grade 12 in your curriculum: number sense, fractions, algebra, geometry, functions, statistics and calculus.',
-  },
-  {
-    icon: Dna,
-    name: 'Biology',
-    status: 'Grading next',
-    body: 'Cells, genetics, ecology, evolution and body systems. Topics and common mistakes are mapped for every grade.',
-  },
-  {
-    icon: FlaskConical,
-    name: 'Chemistry',
-    status: 'Grading next',
-    body: 'Matter, atoms and bonding, reactions, the mole, stoichiometry and equilibrium. Mapped for every grade.',
-  },
-  {
-    icon: Atom,
-    name: 'Physics',
-    status: 'Grading next',
-    body: 'Forces and motion, energy, electricity and magnetism, waves and light. Mapped for every grade.',
-  },
-  {
-    icon: Globe,
-    name: 'Earth & space science',
-    status: 'Grading next',
-    body: 'Weather and climate, rocks and plate tectonics, the solar system and beyond. Mapped for every grade.',
-  },
-  {
-    icon: BookOpen,
-    name: 'English',
-    status: 'Planned',
-    body: 'Reading, essays, evidence and writing, sorted on the same six pillars.',
-  },
-  {
-    icon: Landmark,
-    name: 'History, geography & civics',
-    status: 'Planned',
-    body: 'Thinking with sources, building an argument and recalling the facts that matter.',
-  },
-];
 
-const PRIVACY = [
-  'Student names are masked before any photo is read',
-  'Location and camera details are stripped from every photo',
-  'Photos are deleted automatically after 90 days',
-  'Delete everything from your account at any time',
-];
 
 const FAQ: [q: string, a: string][] = [
   [
@@ -261,126 +149,15 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ── Subjects ─────────────────────────────────────────────────────── */}
-      <section aria-labelledby="subjects-heading">
-        <Reveal>
-          <SectionHeading
-          id="subjects-heading"
-          n={3}
-          title="Subjects"
-          sub="Math is graded today from kindergarten to Grade 12. The sciences are mapped grade by grade and are next, then English and history."
-        />
-        </Reveal>
-        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {SUBJECTS.map(({ icon: Icon, name, status, body }, i) => (
-            <Reveal key={name} className="card p-5" delay={(i % 4) * 80}>
-              <div className="flex items-center justify-between gap-2">
-                <span className="grid h-10 w-10 place-items-center rounded-lg bg-indigo-50 text-indigo-700 ring-1 ring-indigo-200">
-                  <Icon className="h-5 w-5" aria-hidden />
-                </span>
-                <span className={`boson-badge ${status === 'Live' ? 'boson-badge--ok' : status === 'Grading next' ? 'boson-badge--accent' : ''}`}>{status}</span>
-              </div>
-              <h3 className="mt-4 font-display text-lg font-bold tracking-display text-slate-900">{name}</h3>
-              <p className="mt-1.5 text-sm text-slate-600">{body}</p>
-            </Reveal>
-          ))}
-        </div>
-      </section>
-
-      {/* ── Who it's for ─────────────────────────────────────────────────── */}
-      <section aria-labelledby="who-heading">
-        <Reveal>
-          <SectionHeading id="who-heading" n={4} title="Built for the whole team" sub="One photo, three views." />
-        </Reveal>
-        <div className="mt-8 grid gap-4 md:grid-cols-3">
-          {AUDIENCES.map(({ icon: Icon, who, points }, i) => (
-            <Reveal key={who} className="card p-6" delay={i * 90}>
-              <div className="flex items-center gap-3">
-                <span className="grid h-10 w-10 place-items-center rounded-lg bg-indigo-50 text-indigo-700 ring-1 ring-indigo-200">
-                  <Icon className="h-5 w-5" aria-hidden />
-                </span>
-                <h3 className="font-display text-lg font-bold tracking-display text-slate-900">For {who.toLowerCase()}</h3>
-              </div>
-              <ul className="mt-4 space-y-2.5">
-                {points.map((pt) => (
-                  <li key={pt} className="flex gap-2 text-sm text-slate-600">
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-indigo-600" aria-hidden />
-                    {pt}
-                  </li>
-                ))}
-              </ul>
-            </Reveal>
-          ))}
-        </div>
-      </section>
-
-      {/* ── School systems ─────────────────────────────────────────────── */}
-      <section aria-labelledby="lms-heading">
-        <Reveal>
-          <SectionHeading
-          id="lms-heading"
-          n={5}
-          title="Works with your school's systems"
-          sub="Teachers bring in the work students already hand in, instead of collecting photos twice. Canvas and Brightspace come with Premium; Google Classroom and class reports with Max."
-        />
-        </Reveal>
-        <div className="boson-cells mt-8 md:grid-cols-3">
-          {INTEGRATIONS.map(({ name, status, body }, i) => (
-            <Reveal key={name} className="p-5 sm:p-6" delay={i * 90}>
-              <div className="flex items-center justify-between gap-2">
-                <span className="flex items-center gap-2 font-display font-bold tracking-display text-slate-900">
-                  <Plug className="h-4 w-4 text-indigo-600" aria-hidden />
-                  {name}
-                </span>
-                <span className={`boson-badge ${status === 'Beta' ? 'boson-badge--accent' : ''}`}>{status}</span>
-              </div>
-              <p className="mt-3 text-sm leading-relaxed text-slate-600">{body}</p>
-            </Reveal>
-          ))}
-        </div>
-        <p className="mt-4 max-w-2xl text-sm text-slate-500">
-          Microsoft Teams for Education, and opening Quark from inside Canvas or Brightspace, are planned for later.
-        </p>
-      </section>
-
-      {/* ── Plans + privacy ──────────────────────────────────────────────── */}
-      <section className="grid gap-4 lg:grid-cols-2">
-        <Reveal className="card flex flex-col p-6 sm:p-8">
-          <SectionIndex n={6} />
-          <h2 className="mt-2 font-display text-2xl font-extrabold tracking-display text-slate-900">Start free</h2>
-          <p className="mt-2 text-slate-600">
-            The free plan reads your work, finds the mistakes and explains them, and builds practice worksheets, up to
-            10 uploads a month. Premium adds unlimited uploads, deeper diagnosis, mood-aware practice and mastery
-            forecasts; Max adds textbook help, Google Classroom and class reports.
-          </p>
-          <div className="mt-auto pt-6">
-            <Link href="/plans" className="btn btn-primary">
-              <Sparkles className="h-4 w-4" aria-hidden /> Compare plans
-            </Link>
-          </div>
-        </Reveal>
-        <Reveal className="card flex flex-col p-6 sm:p-8" delay={90}>
-          <SectionIndex n={7} />
-          <h2 className="mt-2 flex items-center gap-2 font-display text-2xl font-extrabold tracking-display text-slate-900">
-            <ShieldCheck className="h-6 w-6 text-emerald-600" aria-hidden /> Private by design
-          </h2>
-          <ul className="mt-4 space-y-2.5">
-            {PRIVACY.map((t) => (
-              <li key={t} className="flex gap-2 text-sm text-slate-600">
-                <Lock className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" aria-hidden />
-                {t}
-              </li>
-            ))}
-          </ul>
-        </Reveal>
-      </section>
+      {/* ── Explore: the detail pages ───────────────────────────────────── */}
+      <ExploreGrid n={3} title="Explore Quark" />
 
       {/* ── Get started ──────────────────────────────────────────────────── */}
       <section id="get-started" aria-labelledby="start-heading" className="scroll-mt-24">
         <Reveal>
           <SectionHeading
           id="start-heading"
-          n={8}
+          n={4}
           title="Get started"
           sub={
             IS_LIVE
@@ -409,7 +186,7 @@ export default function HomePage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(homeJsonLd(FAQ)).replace(/</g, '\\u003c') }} />
       <section aria-labelledby="faq-heading">
         <Reveal>
-          <SectionHeading id="faq-heading" n={9} title="Questions" />
+          <SectionHeading id="faq-heading" n={5} title="Questions" />
         </Reveal>
         <div className="mt-6 divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white">
           {FAQ.map(([q, a]) => (
