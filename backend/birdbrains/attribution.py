@@ -90,6 +90,22 @@ def link_key(touch: Optional[dict]) -> Optional[str]:
     return None
 
 
+def is_test_account(u: dict) -> bool:
+    """Accounts that are not real customers: testing accounts (POST /internal/testers),
+    the smoke test's "Smoke ..." accounts, and accounts flagged ``internal``."""
+    return (u.get("tester") is True or u.get("internal") is True
+            or str(u.get("name") or "").startswith("Smoke "))
+
+
+def is_paid(u: dict) -> bool:
+    """A paying customer: on a paid plan *and* billed through Stripe. A plan set by the
+    admin override (POST /internal/users/{uid}/plan) or a testing account's Max view is
+    not a payment, and neither is a Stripe customer id alone (it is made when checkout
+    starts, before anyone pays)."""
+    return (not is_test_account(u) and u.get("plan") in ("pro", "premium", "max")
+            and bool(u.get("stripeCustomerId")))
+
+
 def summary(users: list[dict], visits: list[dict], days: int, now: Optional[datetime] = None,
             clicks: Optional[list[dict]] = None) -> dict:
     """The dashboard payload: totals, channels (visits, sign-ups, conversion, paid),
@@ -103,6 +119,8 @@ def summary(users: list[dict], visits: list[dict], days: int, now: Optional[date
     now = now or datetime.now(timezone.utc)
     start = since_iso(days, now)
     users = [u for u in users if (u.get("createdAt") or "") >= start]
+    excluded = sum(1 for u in users if is_test_account(u))
+    users = [u for u in users if not is_test_account(u)]
     visits = [v for v in visits if (v.get("at") or "") >= start]
     clicks = [c for c in (clicks or []) if (c.get("at") or "") >= start]
 
@@ -130,7 +148,7 @@ def summary(users: list[dict], visits: list[dict], days: int, now: Optional[date
     for u in users:
         t = first(u)
         ch = channel(t)
-        paid = u.get("plan") in ("pro", "premium", "max") or bool(u.get("stripeCustomerId"))
+        paid = is_paid(u)
         ch_signups[ch] += 1
         ch_paid[ch] += paid
         last = (u.get("attribution") or {}).get("last")
@@ -161,7 +179,7 @@ def summary(users: list[dict], visits: list[dict], days: int, now: Optional[date
         code = (first(u) or {}).get("ref") or ((u.get("attribution") or {}).get("last") or {}).get("ref")
         if code:
             referral_codes[code] += 1
-            referral_paid[code] += u.get("plan") in ("pro", "premium", "max") or bool(u.get("stripeCustomerId"))
+            referral_paid[code] += is_paid(u)
 
     links: dict[str, dict] = {}
 
@@ -194,7 +212,7 @@ def summary(users: list[dict], visits: list[dict], days: int, now: Optional[date
         if k:
             row = link(k)
             row["signups"] += 1
-            row["paid"] += u.get("plan") in ("pro", "premium", "max") or bool(u.get("stripeCustomerId"))
+            row["paid"] += is_paid(u)
 
     series = []
     d0 = datetime.fromisoformat(start)
@@ -232,6 +250,7 @@ def summary(users: list[dict], visits: list[dict], days: int, now: Optional[date
             "paid": sum(ch_paid.values()),
             "conversion": rate(len(users), len(visits)),
             "byRole": dict(roles),
+            "testAccountsExcluded": excluded,
         },
         "channels": [
             {"channel": c, "visits": ch_visits[c], "signups": ch_signups[c], "lastTouchSignups": ch_last[c],
@@ -256,7 +275,7 @@ def summary(users: list[dict], visits: list[dict], days: int, now: Optional[date
             {"at": u.get("createdAt"), "role": u.get("role"), "course": u.get("course"),
              "channel": channel(first(u)), "source": source_label(first(u)),
              "campaign": (first(u) or {}).get("campaign"),
-             "paid": u.get("plan") in ("pro", "premium", "max") or bool(u.get("stripeCustomerId"))}
+             "paid": is_paid(u)}
             for u in recent
         ],
         "notes": [
@@ -265,5 +284,6 @@ def summary(users: list[dict], visits: list[dict], days: int, now: Optional[date
             "without cookies, and cannot be joined up into a person; a reload counts again.",
             "Sign-ups are credited to their first touch; lastTouchSignups credits the latest one.",
             "Accounts made before attribution was added count as Direct.",
+            f"Test accounts are left out ({excluded} in this period). Paid means a paid plan billed through Stripe.",
         ],
     }
