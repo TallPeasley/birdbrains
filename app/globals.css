@@ -230,9 +230,8 @@
 .tour-grow-x.is-on { transform: scaleX(1); }
 @media (prefers-reduced-motion: reduce) { .tour-grow-x { transform: none; transition: none; } }
 
-/* "What are quarks?" (WhatAreQuarks.tsx): the ring drifts, nodes light up in turn. */
-.quark-orbit { animation: bb-orbit 14s linear infinite; }
-@keyframes bb-orbit { to { stroke-dashoffset: -160; } }
-.quark-node__glow { opacity: 0; animation: bb-glow 4.8s ease-in-out infinite; animation-delay: calc(var(--i) * 0.8s); }
-@keyframes bb-glow { 0%, 22%, 100% { opacity: 0; } 8% { opacity: .22; } }
-@media (prefers-reduced-motion: reduce) { .quark-orbit, .quark-node__glow { animation: none; } }
+/* Inside hairline cell grids the cell itself stays put (so no grey gaps show); its contents rise in. */
+.boson-cells > .reveal[data-reveal="pending"] { opacity: 1; transform: none; }
+.boson-cells > .reveal > * { transition: opacity .8s cubic-bezier(.2,.7,.2,1), transform .9s cubic-bezier(.2,.7,.2,1); transition-delay: var(--d, 0ms); }
+.boson-cells > .reveal[data-reveal="pending"] > * { opacity: 0; transform: translate3d(0, 20px, 0); }
+@media (prefers-reduced-motion: reduce) { .boson-cells > .reveal > * { transition: none; } .boson-cells > .reveal[data-reveal="pending"] > * { opacity: 1; transform: none; } }
