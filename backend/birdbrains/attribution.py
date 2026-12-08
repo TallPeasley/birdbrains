@@ -6,8 +6,9 @@ were present (never their values). With the visitor's consent it keeps the first
 latest touch in first-party cookies and sends one anonymous visit a day; at sign-up it
 sends both touches with the registration (see lib/attribution.ts).
 
-Nothing here holds a name, email, IP address or user agent. ``summary`` is what the
-growth dashboard in Planck reads, through ``GET /internal/attribution``.
+Visits and clicks hold no name, email, IP address or user agent. ``summary`` is what the
+growth dashboard in Planck reads, through ``GET /internal/attribution``; its sign-up lists
+carry each account's name and sign-in email, for the owner only (growth key).
 """
 from __future__ import annotations
 
@@ -107,10 +108,10 @@ def is_paid(u: dict) -> bool:
 
 
 def summary(users: list[dict], visits: list[dict], days: int, now: Optional[datetime] = None,
-            clicks: Optional[list[dict]] = None) -> dict:
+            clicks: Optional[list[dict]] = None, emails: Optional[dict[str, str]] = None) -> dict:
     """The dashboard payload: totals, channels (visits, sign-ups, conversion, paid),
     first-touch sources and campaigns, referral codes, referring sites, landing pages, a
-    daily series, the latest sign-ups (role, course, channel; no names), and tracked
+    daily series, the latest sign-ups (role, course, channel, name and sign-in email), and tracked
     links (a partner's link: every click on it, cookie visits, sign-ups, paid, and its
     latest clicks).
 
@@ -119,8 +120,15 @@ def summary(users: list[dict], visits: list[dict], days: int, now: Optional[date
     now = now or datetime.now(timezone.utc)
     start = since_iso(days, now)
     users = [u for u in users if (u.get("createdAt") or "") >= start]
-    excluded = sum(1 for u in users if is_test_account(u))
+    test_accounts = [u for u in users if is_test_account(u)]
+    excluded = len(test_accounts)
     users = [u for u in users if not is_test_account(u)]
+    emails = emails or {}
+
+    def person(u: dict) -> dict:
+        """Who signed up: for the owner's dashboard only (behind the growth key)."""
+        return {"uid": u.get("uid"), "name": u.get("name"), "email": emails.get(u.get("uid") or ""),
+                "test": is_test_account(u)}
     visits = [v for v in visits if (v.get("at") or "") >= start]
     clicks = [c for c in (clicks or []) if (c.get("at") or "") >= start]
 
@@ -275,8 +283,12 @@ def summary(users: list[dict], visits: list[dict], days: int, now: Optional[date
             {"at": u.get("createdAt"), "role": u.get("role"), "course": u.get("course"),
              "channel": channel(first(u)), "source": source_label(first(u)),
              "campaign": (first(u) or {}).get("campaign"),
-             "paid": is_paid(u)}
+             "paid": is_paid(u)} | person(u)
             for u in recent
+        ],
+        "testAccounts": [
+            {"at": u.get("createdAt"), "role": u.get("role"), "plan": u.get("plan")} | person(u)
+            for u in sorted(test_accounts, key=lambda u: u.get("createdAt", ""), reverse=True)[:50]
         ],
         "notes": [
             "Visits are counted only for visitors who allowed cookies, once per visitor per day.",
