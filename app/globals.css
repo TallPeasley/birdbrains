@@ -167,3 +167,75 @@
     pointer-events: none;
   }
 }
+
+/* ── Home page motion (components/home) ──────────────────────────────────
+   Everything here is transform/opacity only, so it stays on the compositor.
+   prefers-reduced-motion turns every effect into its finished, still state. */
+
+/* Hero: a short rise on load. */
+@keyframes bb-rise { from { opacity: 0; transform: translate3d(0, 18px, 0); } to { opacity: 1; transform: none; } }
+.hero-rise { animation: bb-rise .8s cubic-bezier(.2,.7,.2,1) both; animation-delay: var(--d, 0ms); }
+
+/* Blocks that fade up the first time they scroll into view (Reveal.tsx). */
+.reveal { transition: opacity .8s cubic-bezier(.2,.7,.2,1), transform .9s cubic-bezier(.2,.7,.2,1); transition-delay: var(--d, 0ms); }
+.reveal[data-reveal="pending"] { opacity: 0; transform: translate3d(0, 32px, 0); }
+
+/* Statement whose words light up with scroll (ScrollStatement.tsx). */
+.scroll-statement__word {
+  opacity: calc(0.16 + 0.84 * clamp(0, var(--p, 1) * (var(--n) + 3) - var(--i), 1));
+  transition: opacity .15s linear;
+}
+
+/* Feature tour pieces (FeatureTour.tsx). */
+.tour-fx { transition: opacity .6s cubic-bezier(.2,.7,.2,1), transform .7s cubic-bezier(.2,.7,.2,1); transition-delay: var(--d, 0ms); }
+.tour-fx:not(.is-on) { opacity: 0; transform: translate3d(0, 14px, 0); transition-delay: 0ms; transition-duration: .25s; }
+.tour-pop:not(.is-on) { transform: scale(.4); }
+.tour-drop:not(.is-on) { transform: translate3d(0, -28px, 0) rotate(-4deg); }
+.tour-paper:not(.is-on) { transform: translate3d(0, 24px, 0) rotate(-3deg) scale(.96); }
+.tour-mask { transform-origin: left center; }
+.tour-mask:not(.is-on) { opacity: 1; transform: scaleX(0); }
+.tour-sheet.is-on { transform: rotate(var(--r, 0deg)); }
+.tour-sheet:not(.is-on) { transform: translate3d(0, 40px, 0) rotate(0deg); }
+.tour-bar { width: var(--w); }
+.tour-grow { transform-origin: bottom; transform: scaleY(0); transition: transform .9s cubic-bezier(.2,.7,.2,1); transition-delay: var(--d, 0ms); }
+.tour-grow.is-on { transform: scaleY(1); }
+
+.tour-scan { opacity: 0; background: linear-gradient(to bottom, rgba(99,102,241,0), rgba(99,102,241,.18) 70%, rgba(99,102,241,.7)); border-bottom: 2px solid rgb(99,102,241); }
+.tour-scan.is-on { animation: bb-scan 1.4s cubic-bezier(.45,0,.25,1) .35s both; }
+@keyframes bb-scan { 0% { opacity: 0; transform: translateY(-100%); } 15% { opacity: 1; } 85% { opacity: 1; } 100% { opacity: 0; transform: translateY(calc(var(--scan-h, 260px))); } }
+
+/* Desktop stage layers cross-fade with a slight scale, like a product page. */
+.tour-layer { opacity: 0; transform: scale(.97); transition: opacity .5s ease, transform .6s cubic-bezier(.2,.7,.2,1); pointer-events: none; }
+.tour-layer.is-on { opacity: 1; transform: none; pointer-events: auto; }
+
+/* Chapter text dims when it is not the one on stage (desktop only). */
+@media (min-width: 1024px) {
+  .tour-chapter { opacity: .3; transition: opacity .5s ease; }
+  .tour-chapter.is-active { opacity: 1; }
+  .tour-chapter__dot { width: 7px; height: 7px; border-radius: 999px; background: rgb(99,102,241); margin-left: -2.75rem; margin-right: calc(2.75rem - 7px - .5rem); box-shadow: 0 0 0 4px #f8fafc; transform: scale(.6); transition: transform .4s; }
+  .tour-chapter.is-active .tour-chapter__dot { transform: scale(1.2); }
+  .tour-rail__fill { height: calc(var(--tour-p, 0) * 100%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-rise, .tour-scan.is-on { animation: none; }
+  .reveal, .tour-fx, .tour-grow, .tour-layer, .tour-chapter, .scroll-statement__word { transition: none; }
+  .reveal[data-reveal="pending"] { opacity: 1; transform: none; }
+  .tour-fx:not(.is-on), .tour-pop:not(.is-on), .tour-drop:not(.is-on), .tour-paper:not(.is-on), .tour-sheet:not(.is-on), .tour-mask:not(.is-on) { opacity: 1; transform: none; }
+  .tour-grow { transform: none; }
+  .tour-layer { transform: none; }
+  .scroll-statement__word { opacity: 1; }
+}
+.tour-grow-x { transform-origin: left; transform: scaleX(0); transition: transform 1s cubic-bezier(.2,.7,.2,1); transition-delay: var(--d, 0ms); }
+.tour-grow-x.is-on { transform: scaleX(1); }
+@media (prefers-reduced-motion: reduce) { .tour-grow-x { transform: none; transition: none; } }
+
+/* Inside hairline cell grids the cell itself stays put (so no grey gaps show); its contents rise in. */
+.boson-cells > .reveal[data-reveal="pending"] { opacity: 1; transform: none; }
+.boson-cells > .reveal > * { transition: opacity .8s cubic-bezier(.2,.7,.2,1), transform .9s cubic-bezier(.2,.7,.2,1); transition-delay: var(--d, 0ms); }
+.boson-cells > .reveal[data-reveal="pending"] > * { opacity: 0; transform: translate3d(0, 20px, 0); }
+@media (prefers-reduced-motion: reduce) { .boson-cells > .reveal > * { transition: none; } .boson-cells > .reveal[data-reveal="pending"] > * { opacity: 1; transform: none; } }
+/* Headline version: words light up once, in turn, as the page loads. */
+.scroll-statement--load .scroll-statement__word { opacity: .16; animation: bb-word .5s ease-out both; animation-delay: calc(120ms + var(--i) * 55ms); }
+@keyframes bb-word { from { opacity: .16; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .scroll-statement--load .scroll-statement__word { animation: none; opacity: 1; } }
