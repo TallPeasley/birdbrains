@@ -1,13 +1,12 @@
 import { PILLARS, PILLAR_ORDER } from '@/lib/pillars';
+import { PILLAR_ICONS } from '@/lib/pillarIcons';
 import type { PillarCategory } from '@/types/birdBrains';
 import Reveal from './Reveal';
 
 /**
  * "What are quarks?" A plain explainer for first-timers: the six kinds of mistake
- * (the pillars) as a grid, each with an everyday example. The letters are the six quark
- * flavours (u, d, c, s, t, b) from the Q7 brand mark.
+ * (the pillars) as a grid, each with its icon and an everyday example.
  */
-const FLAVOURS = ['u', 'd', 'c', 's', 't', 'b'] as const;
 
 const PLAIN: Record<PillarCategory, { ask: string; example: string }> = {
   CON: { ask: 'Do you get the idea?', example: 'Thinking a bigger denominator means a bigger fraction.' },
@@ -35,13 +34,7 @@ export default function WhatAreQuarks() {
       <div className="boson-cells mt-8 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
         {PILLAR_ORDER.map((p, i) => (
           <Reveal key={p} delay={(i % 3) * 90} className="group flex gap-4 p-5 sm:p-6">
-            <span
-              className="grid h-11 w-11 shrink-0 place-items-center rounded-xl font-mono text-lg font-semibold text-white shadow-sm transition-transform duration-300 group-hover:-translate-y-0.5"
-              style={{ background: PILLARS[p].color }}
-              aria-hidden
-            >
-              {FLAVOURS[i]}
-            </span>
+            <PillarIcon p={p} />
             <div className="min-w-0">
               <p className="font-display text-lg font-bold tracking-display text-slate-900">{PILLARS[p].short}</p>
               <p className="text-sm font-medium text-slate-700">{PLAIN[p].ask}</p>
@@ -59,5 +52,19 @@ export default function WhatAreQuarks() {
         </p>
       </Reveal>
     </section>
+  );
+}
+
+function PillarIcon({ p }: { p: PillarCategory }) {
+  const Icon = PILLAR_ICONS[p];
+  const c = PILLARS[p].color;
+  return (
+    <span
+      className="grid h-11 w-11 shrink-0 place-items-center rounded-xl ring-1 transition-transform duration-300 group-hover:-translate-y-0.5"
+      style={{ color: c, background: `color-mix(in srgb, ${c} 10%, #fff)`, ['--tw-ring-color' as string]: `color-mix(in srgb, ${c} 30%, #fff)` }}
+      aria-hidden
+    >
+      <Icon className="h-5 w-5" />
+    </span>
   );
 }
