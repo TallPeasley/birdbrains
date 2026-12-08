@@ -36,13 +36,6 @@ import Reveal from '@/components/home/Reveal';
 import ScrollStatement from '@/components/home/ScrollStatement';
 import WhatAreQuarks from '@/components/home/WhatAreQuarks';
 
-/** Telemetry strip under the hero. Each figure is a fact about the product, not a metric. */
-const SPECS: [figure: string, label: string][] = [
-  ['06', 'Pillars in every diagnostic'],
-  ['07', 'Subjects on the same six pillars'],
-  ['03', 'Stages in each practice worksheet'],
-];
-
 const AUDIENCES = [
   {
     icon: GraduationCap,
@@ -172,27 +165,25 @@ export default function HomePage() {
 
   return (
     <div className="space-y-20 pb-8 sm:space-y-24">
+      {/* ── Headline: words light up in turn as the page loads ─────────────── */}
+      <section aria-label="What Quark does" className="pt-6 sm:pt-12">
+        <ScrollStatement as="h1" mode="load" lead="A red mark says an answer is wrong." accent="Quark shows why, and what to practise next." />
+      </section>
+
       {/* ── Hero ─────────────────────────────────────────────────────────── */}
-      <section className="grid items-center gap-10 pt-4 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-14 lg:pt-10">
+      <section className="!mt-12 grid items-center gap-10 sm:!mt-16 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-14">
         <div>
-          <div className="hero-rise flex flex-wrap items-center gap-2">
+          <div className="hero-rise flex flex-wrap items-center gap-2" style={{ ['--d' as string]: '850ms' }}>
             <span className="boson-badge boson-badge--accent">Your curriculum</span>
             <span className="boson-coord">MATH K–12 LIVE · SCIENCES NEXT</span>
           </div>
-          <h1
-            className="hero-rise mt-5 max-w-2xl font-display text-4xl font-extrabold leading-[1.05] tracking-display text-slate-900 sm:text-[3.5rem]"
-            style={{ ['--d' as string]: '80ms' }}
-          >
-            See <em className="font-serif font-normal tracking-normal text-brand">why</em> an answer went wrong, not just
-            that it did.
-          </h1>
-          <p className="hero-rise mt-5 max-w-xl text-lg text-slate-600" style={{ ['--d' as string]: '160ms' }}>
+          <p className="hero-rise mt-5 max-w-xl text-lg text-slate-600" style={{ ['--d' as string]: '900ms' }}>
             Snap a photo of handwritten work. Quark traces every step, sorts each mistake into six pillars so a slip
             never looks like a real gap, and builds practice that targets exactly what to work on next. Pick your
             curriculum and grade: math is live from kindergarten to Grade 12, with sciences, English and history on the
             way.
           </p>
-          <div className="hero-rise mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap" style={{ ['--d' as string]: '240ms' }}>
+          <div className="hero-rise mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap" style={{ ['--d' as string]: '1000ms' }}>
             <Link href="/how-it-works" className="btn btn-lg btn-primary">
               See how it works <ArrowRight className="h-5 w-5" aria-hidden />
             </Link>
@@ -206,7 +197,7 @@ export default function HomePage() {
               </Link>
             )}
           </div>
-          <ul className="hero-rise mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm text-slate-500" style={{ ['--d' as string]: '300ms' }}>
+          <ul className="hero-rise mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm text-slate-500" style={{ ['--d' as string]: '1080ms' }}>
             {['Try it without an account', 'Works on any phone', 'Works with your curriculum'].map((t) => (
               <li key={t} className="inline-flex items-center gap-1.5">
                 <CheckCircle2 className="h-4 w-4 text-emerald-600" aria-hidden />
@@ -216,25 +207,10 @@ export default function HomePage() {
           </ul>
         </div>
 
-        <div className="hero-rise" style={{ ['--d' as string]: '220ms' }}>
+        <div className="hero-rise" style={{ ['--d' as string]: '950ms' }}>
           <DiagnosisPreview />
         </div>
       </section>
-
-      {/* ── Statement ────────────────────────────────────────────────────── */}
-      <section aria-label="What Quark does" className="py-6 sm:py-16">
-        <ScrollStatement lead="A red mark says an answer is wrong." accent="Quark shows why, and what to practise next." />
-      </section>
-
-      {/* ── Specs ────────────────────────────────────────────────────────── */}
-      <dl className="boson-cells m-0 grid-cols-3">
-        {SPECS.map(([figure, label]) => (
-          <div key={label} className="flex flex-col justify-between gap-2 p-4 sm:p-6">
-            <dd className="m-0 font-mono text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl">{figure}</dd>
-            <dt className="text-xs leading-snug text-slate-500 sm:text-sm">{label}</dt>
-          </div>
-        ))}
-      </dl>
 
       {/* ── What are quarks? (first-timer explainer) ──────────────────────── */}
       <WhatAreQuarks />

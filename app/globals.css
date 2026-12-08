@@ -235,3 +235,7 @@
 .boson-cells > .reveal > * { transition: opacity .8s cubic-bezier(.2,.7,.2,1), transform .9s cubic-bezier(.2,.7,.2,1); transition-delay: var(--d, 0ms); }
 .boson-cells > .reveal[data-reveal="pending"] > * { opacity: 0; transform: translate3d(0, 20px, 0); }
 @media (prefers-reduced-motion: reduce) { .boson-cells > .reveal > * { transition: none; } .boson-cells > .reveal[data-reveal="pending"] > * { opacity: 1; transform: none; } }
+/* Headline version: words light up once, in turn, as the page loads. */
+.scroll-statement--load .scroll-statement__word { opacity: .16; animation: bb-word .5s ease-out both; animation-delay: calc(120ms + var(--i) * 55ms); }
+@keyframes bb-word { from { opacity: .16; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .scroll-statement--load .scroll-statement__word { animation: none; opacity: 1; } }

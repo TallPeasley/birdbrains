@@ -51,13 +51,6 @@ const CHAPTERS: Chapter[] = [
     points: ['Step-by-step, in your curriculum and grade', 'Plain-language notes on each mistake'],
   },
   {
-    key: 'sort',
-    kicker: 'Sort',
-    title: 'Six pillars. Slip or real gap.',
-    body: 'Each mistake lands in one of six pillars and is marked as a one-off slip or a real gap. A careless sign error never looks like a missing concept.',
-    points: ['48 error codes behind the six pillars', 'The same six for every subject'],
-  },
-  {
     key: 'quirks',
     kicker: 'Quirks',
     title: 'Credit for what went right, too.',
@@ -261,8 +254,6 @@ function Scene({ index, on }: { index: number; on: boolean }) {
       return <CaptureScene on={on} />;
     case 'diagnose':
       return <DiagnoseScene on={on} />;
-    case 'sort':
-      return <SortScene on={on} />;
     case 'quirks':
       return <QuirksScene on={on} />;
     case 'worksheet':
@@ -409,53 +400,6 @@ function KindTag({ kind }: { kind: 'slip' | 'gap' }) {
     >
       {kind === 'gap' ? 'Real gap' : 'Slip'}
     </span>
-  );
-}
-
-/* ── 3. Sort into pillars ───────────────────────────────────────────────── */
-
-const SORTED: Record<PillarCategory, { text: string; subject: string; kind: 'slip' | 'gap' }> = {
-  CON: { text: 'Water moves into the cell', subject: 'Biology', kind: 'gap' },
-  STR: { text: 'Read the mole ratio as 2 : 1', subject: 'Chemistry', kind: 'gap' },
-  PRC: { text: 'Dropped the minus in −b ÷ 2a', subject: 'Math', kind: 'gap' },
-  FAC: { text: '25 × 4 written as 1000', subject: 'Physics', kind: 'slip' },
-  COM: { text: 'Answer given without units', subject: 'Chemistry', kind: 'slip' },
-  TST: { text: 'Never checked a negative height', subject: 'Math', kind: 'slip' },
-};
-
-function SortScene({ on }: { on: boolean }) {
-  return (
-    <div className="flex h-full flex-col">
-      <SceneHead icon={Sparkles} label="Sorted into six pillars" tag="SAMPLE" />
-      <div className="mt-5 grid flex-1 content-center grid-cols-2 gap-2.5 sm:grid-cols-3">
-        {PILLAR_ORDER.map((p, i) => {
-          const m = SORTED[p];
-          return (
-            <div key={p} {...fx(on, i * 70, 'flex flex-col rounded-xl border border-slate-200 bg-slate-50/70 p-2.5')}>
-              <div className="flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-full" style={{ background: PILLARS[p].color }} aria-hidden />
-                <span className="truncate text-xs font-semibold text-slate-800">{PILLARS[p].short}</span>
-              </div>
-              {/* The mistake "drops" into its pillar */}
-              <div {...fx(on, 500 + i * 160, 'tour-drop mt-2 rounded-lg border bg-white p-2 shadow-sm')} style={{ ['--d' as string]: `${500 + i * 160}ms`, borderColor: `${PILLARS[p].color}55` }}>
-                <p className="text-[12px] leading-snug text-slate-800">{m.text}</p>
-                <div className="mt-1.5 flex items-center justify-between gap-1">
-                  <span className="font-mono text-[10px] text-slate-400">{m.subject.toUpperCase()}</span>
-                  <KindTag kind={m.kind} />
-                </div>
-              </div>
-            </div>
-          );
-        })}
-      </div>
-      <div {...fx(on, 1600, 'mt-4 flex items-center gap-3 text-xs text-slate-600')}>
-        <span className="flex h-2 flex-1 overflow-hidden rounded-full bg-slate-100">
-          <span className="tour-bar h-full bg-rose-400" style={{ ['--w' as string]: '50%' }} />
-          <span className="tour-bar h-full bg-amber-300" style={{ ['--w' as string]: '50%' }} />
-        </span>
-        <span className="whitespace-nowrap">3 real gaps · 3 slips</span>
-      </div>
-    </div>
   );
 }
 
