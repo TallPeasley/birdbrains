@@ -70,10 +70,10 @@ const CHAPTERS: Chapter[] = [
     title: 'A worksheet built from your mistakes.',
     body: 'Every upload with a mistake gets its own worksheet, made overnight. It starts from your own line of working, walks you through the fix, then hands you a fresh problem to solve alone.',
     points: [
-      'Stage A puts your line next to the corrected one',
-      'Stage B fills in step by step, checked as you go',
-      'Stage C is a new problem with a self-check list',
-      'Then more practice from warm-up to stretch, or print it as a PDF',
+      'Step 1 shows what you wrote next to the right way',
+      'Step 2 has you fill in the fix, checked as you go',
+      'Step 3 gives you a new problem to try on your own',
+      'Then extra practice from easy to hard, or print it as a PDF',
     ],
   },
   {
@@ -547,25 +547,25 @@ function QuirksScene({ on }: { on: boolean }) {
 function WorksheetScene({ on }: { on: boolean }) {
   return (
     <div className="flex h-full flex-col">
-      <SceneHead icon={Layers} label="Worksheet: finding the vertex" tag="3 STAGES" />
+      <SceneHead icon={Layers} label="Your practice worksheet · Finding the vertex" tag="SAMPLE" />
       <div className="mt-4 flex flex-1 flex-col justify-center gap-2.5">
         {/* Stage A: Diagnostic Mirror */}
         <div {...fx(on, 100, 'rounded-xl border border-slate-200 p-3')}>
-          <StageLabel letter="A" title="Diagnostic Mirror" />
+          <StageLabel n={1} title="See what went wrong" sub="Your line next to the right one" />
           <div className="mt-2 grid grid-cols-2 gap-2 text-[13px]">
             <div className="rounded-lg bg-rose-50 px-2.5 py-1.5 ring-1 ring-rose-200">
-              <p className="font-mono text-[10px] text-rose-700">YOUR LINE</p>
+              <p className="font-mono text-[10px] text-rose-700">WHAT YOU WROTE</p>
               <MathText text="t = \frac{20}{-10} = -2" mode="math" />
             </div>
             <div {...fx(on, 500, 'rounded-lg bg-emerald-50 px-2.5 py-1.5 ring-1 ring-emerald-200')}>
-              <p className="font-mono text-[10px] text-emerald-700">CORRECTED</p>
+              <p className="font-mono text-[10px] text-emerald-700">THE RIGHT WAY</p>
               <MathText text="t = -\frac{20}{2(-5)} = 2" mode="math" />
             </div>
           </div>
         </div>
         {/* Stage B: Faded Scaffolding, blanks fill in */}
         <div {...fx(on, 350, 'rounded-xl border border-slate-200 p-3')}>
-          <StageLabel letter="B" title="Faded Scaffolding" />
+          <StageLabel n={2} title="Fix it with help" sub="Fill in the blanks, checked as you go" />
           <p className="mt-2 flex flex-wrap items-center gap-1.5 text-[13px] text-slate-700">
             For h = −5t² + 30t, t = −b ÷ 2a =
             <Blank on={on} delay={900} value="−30" /> ÷ <Blank on={on} delay={1150} value="−10" /> =
@@ -574,8 +574,8 @@ function WorksheetScene({ on }: { on: boolean }) {
         </div>
         {/* Stage C: Independent Transfer */}
         <div {...fx(on, 600, 'rounded-xl border border-slate-200 p-3')}>
-          <StageLabel letter="C" title="Independent Transfer" />
-          <p className="mt-2 text-[13px] text-slate-700">A rocket follows h = −4.9t² + 49t. Find its peak.</p>
+          <StageLabel n={3} title="Try one on your own" sub="A new problem, with a checklist" />
+          <p className="mt-2 text-[13px] text-slate-700">Now you: a rocket follows h = −4.9t² + 49t. Find its peak.</p>
           <ul className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-[11.5px] text-slate-500">
             {['Used −b ÷ 2a', 'Height is positive', 'Units in metres'].map((c, i) => (
               <li key={c} className="flex items-center gap-1">
@@ -589,18 +589,21 @@ function WorksheetScene({ on }: { on: boolean }) {
         </div>
       </div>
       <div {...fx(on, 1800, 'mt-3 flex flex-wrap items-center gap-2 text-xs')}>
-        <span className="boson-badge boson-badge--accent">Then: warm-up → core → stretch</span>
-        <span className="boson-badge">PDF with answer key</span>
+        <span className="boson-badge boson-badge--accent">Then: extra practice, easy to hard</span>
+        <span className="boson-badge">Print it as a PDF</span>
       </div>
     </div>
   );
 }
 
-function StageLabel({ letter, title }: { letter: string; title: string }) {
+function StageLabel({ n, title, sub }: { n: number; title: string; sub: string }) {
   return (
-    <p className="flex items-center gap-2 text-xs font-semibold text-slate-800">
-      <span className="grid h-5 w-5 place-items-center rounded-md bg-indigo-600 font-mono text-[11px] text-white">{letter}</span>
-      {title}
+    <p className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+      <span className="inline-flex items-center gap-2 text-sm font-semibold text-slate-900">
+        <span className="grid h-5 w-5 place-items-center rounded-md bg-indigo-600 font-mono text-[11px] text-white">{n}</span>
+        {title}
+      </span>
+      <span className="text-xs text-slate-500">{sub}</span>
     </p>
   );
 }

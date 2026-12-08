@@ -34,6 +34,7 @@ import { MathText } from '@/components/MathText';
 import FeatureTour from '@/components/home/FeatureTour';
 import Reveal from '@/components/home/Reveal';
 import ScrollStatement from '@/components/home/ScrollStatement';
+import WhatAreQuarks from '@/components/home/WhatAreQuarks';
 
 /** Telemetry strip under the hero. Each figure is a fact about the product, not a metric. */
 const SPECS: [figure: string, label: string][] = [
@@ -229,6 +230,9 @@ export default function HomePage() {
           </div>
         ))}
       </dl>
+
+      {/* ── What are quarks? (first-timer explainer) ──────────────────────── */}
+      <WhatAreQuarks />
 
       {/* ── Statement ────────────────────────────────────────────────────── */}
       <section aria-label="What Quark does" className="py-6 sm:py-16">
