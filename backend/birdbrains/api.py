@@ -72,6 +72,7 @@ from .schemas import (
     SetPlanRequest,
     SetClassroomBetaRequest,
     SetLmsSchoolRequest,
+    MarkTestRequest,
     SetTesterRequest,
     UpdateProfileRequest,
     CourseEnum,
@@ -488,7 +489,35 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
         users = d.store.query_since("users", "createdAt", since)
         visits = d.store.query_since("visits", "at", since)
         clicks = d.store.query_since("clicks", "at", since)
-        return attr.summary(users, visits, days, clicks=clicks)
+        recent = sorted(users, key=lambda u: u.get("createdAt", ""), reverse=True)[:80]
+        emails = d.auth.emails_for_uids([u["uid"] for u in recent if u.get("uid")])
+        return attr.summary(users, visits, days, clicks=clicks, emails=emails)
+
+    @app.post("/internal/accounts/{uid}/test", dependencies=[Depends(require_growth_key)])
+    def mark_test_account(uid: str, body: MarkTestRequest):
+        """Mark (or unmark) an account as a test account: it leaves the growth counts.
+        It changes nothing the account itself can see."""
+        profile = d.store.get("users", uid)
+        if not profile:
+            raise HTTPException(404, "Unknown user")
+        if body.test:
+            profile["internal"] = True
+        else:
+            profile.pop("internal", None)
+        d.store.put("users", uid, profile)
+        return {"uid": uid, "test": attr.is_test_account(profile)}
+
+    @app.delete("/internal/accounts/{uid}", status_code=204, dependencies=[Depends(require_growth_key)])
+    def delete_test_account(uid: str):
+        """Delete a test account and all its data, the same way the account could delete
+        itself. Only accounts already marked as test accounts can be deleted here."""
+        profile = d.store.get("users", uid)
+        if not profile:
+            raise HTTPException(404, "Unknown user")
+        if not attr.is_test_account(profile):
+            raise HTTPException(409, "Mark it as a test account first")
+        delete_account(profile)
+        return Response(status_code=204)
 
     @app.post("/me/children", response_model=UserProfile)
     def link_child(body: LinkChildRequest, user: User):
@@ -655,7 +684,12 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
 
     @app.delete("/me", status_code=204)
     def delete_me(user: User):
-        if user["role"] == "student":
+        delete_account(user)
+        return Response(status_code=204)
+
+    def delete_account(user: dict) -> None:
+        """Remove an account and everything it owns (delete-my-data, and test accounts)."""
+        if user["role"] == "student" and user.get("studentId"):
             purge_student(user["studentId"])
         else:
             if user["role"] == "teacher":
@@ -671,7 +705,6 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
             cancel_billing(user)
             d.store.delete("users", user["uid"])
             d.auth.delete_user(user["uid"])
-        return Response(status_code=204)
 
     # -------------------------------------------------------------- submissions
     @app.post("/submissions", response_model=SubmissionIngestionPayload, status_code=201)

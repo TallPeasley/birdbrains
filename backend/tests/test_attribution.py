@@ -90,7 +90,7 @@ def test_dashboard_summary(client, growth):
     assert s["campaigns"][0]["campaign"] == "launch"
     assert s["daily"][-1]["signups"] == 2
     recent = s["recentSignups"]
-    assert len(recent) == 2 and all("name" not in r and "uid" not in r for r in recent)
+    assert len(recent) == 2 and {r["name"] for r in recent} == {"Ann", "Old"}  # owner-only view (growth key)
     assert client.get("/internal/attribution?days=0", headers=KEY).status_code == 422
 
 
@@ -152,3 +152,24 @@ def test_test_accounts_and_unbilled_plans_are_not_customers():
     assert s["totals"]["paid"] == 1
     assert s["totals"]["testAccountsExcluded"] == 2
     assert [u["paid"] for u in s["recentSignups"]].count(True) == 1
+
+
+def test_signups_show_people_and_test_accounts_can_be_marked_and_deleted(client, growth):
+    client.post("/me", json={"role": "parent", "name": "Real Parent"}, headers=auth("realp"))
+    stu = client.post("/me", json={"role": "student", "name": "Test Kid", "course": "MPM2D"}, headers=auth("kid")).json()
+    s = client.get("/internal/attribution", headers=KEY).json()
+    people = {u["uid"]: u for u in s["recentSignups"]}
+    assert people["realp"]["name"] == "Real Parent" and people["realp"]["email"] == "realp@dev.local"
+    assert s["totals"]["signups"] == 2
+
+    assert client.delete("/internal/accounts/kid", headers=KEY).status_code == 409  # not marked yet
+    assert client.post("/internal/accounts/kid/test", json={"test": True}).status_code == 401  # needs the key
+    assert client.post("/internal/accounts/kid/test", json={"test": True}, headers=KEY).json()["test"] is True
+    s = client.get("/internal/attribution", headers=KEY).json()
+    assert s["totals"]["signups"] == 1 and [u["uid"] for u in s["testAccounts"]] == ["kid"]
+
+    assert client.delete("/internal/accounts/kid", headers=KEY).status_code == 204
+    assert growth.store.get("users", "kid") is None
+    assert growth.store.get("linkcodes", stu["linkCode"]) is None
+    assert client.get("/internal/attribution", headers=KEY).json()["testAccounts"] == []
+    assert client.delete("/internal/accounts/kid", headers=KEY).status_code == 404

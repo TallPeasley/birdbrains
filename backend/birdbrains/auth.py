@@ -6,10 +6,14 @@ tests; the app refuses to start in that mode on Cloud Run.
 """
 from __future__ import annotations
 
+import logging
 import re
 from typing import Optional, Protocol
 
 from fastapi import HTTPException
+
+
+log = logging.getLogger(__name__)
 
 
 class Authenticator(Protocol):
@@ -24,6 +28,9 @@ class Authenticator(Protocol):
 
     def uid_for_email(self, email: str) -> Optional[str]:
         """The uid signed in with this email, or None (used by admin routes)."""
+
+    def emails_for_uids(self, uids: list[str]) -> dict[str, str]:
+        """uid -> sign-in email, for the owner's growth dashboard. Missing uids are left out."""
 
 
 class DevAuthenticator:
@@ -46,6 +53,9 @@ class DevAuthenticator:
         """Dev accounts have no emails: ``alex@anything`` is uid ``alex``."""
         m = self._UID.match("dev:" + email.split("@", 1)[0])
         return m.group(1) if m else None
+
+    def emails_for_uids(self, uids: list[str]) -> dict[str, str]:
+        return {u: f"{u}@dev.local" for u in uids}
 
 
 class FirebaseAuthenticator:
@@ -89,3 +99,15 @@ class FirebaseAuthenticator:
         except Exception:
             raise HTTPException(503, "Could not look up sign-in accounts. The API's service account needs "
                                      "roles/firebaseauth.admin: rerun backend/deploy.sh.")
+
+    def emails_for_uids(self, uids: list[str]) -> dict[str, str]:
+        from firebase_admin import auth
+
+        out: dict[str, str] = {}
+        try:
+            for i in range(0, len(uids), 100):
+                res = auth.get_users([auth.UidIdentifier(u) for u in uids[i:i + 100]], app=self._app)
+                out.update({r.uid: r.email for r in res.users if r.email})
+        except Exception:
+            log.exception("Could not look up sign-in emails for the growth dashboard")
+        return out

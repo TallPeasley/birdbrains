@@ -878,6 +878,13 @@ class CheckoutRequest(Api):
     plan: Literal["premium", "max"] = "premium"
 
 
+class MarkTestRequest(Api):
+    """Owner (growth key): mark an account as a test account, or clear the mark."""
+
+    model_config = ConfigDict(extra="forbid")
+    test: bool = True
+
+
 class SetTesterRequest(Api):
     """Admin: mark a testing account. Give the sign-in email or the uid."""
 
