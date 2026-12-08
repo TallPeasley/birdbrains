@@ -221,6 +221,11 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* ── Statement ────────────────────────────────────────────────────── */}
+      <section aria-label="What Quark does" className="py-6 sm:py-16">
+        <ScrollStatement lead="A red mark says an answer is wrong." accent="Quark shows why, and what to practise next." />
+      </section>
+
       {/* ── Specs ────────────────────────────────────────────────────────── */}
       <dl className="boson-cells m-0 grid-cols-3">
         {SPECS.map(([figure, label]) => (
@@ -233,11 +238,6 @@ export default function HomePage() {
 
       {/* ── What are quarks? (first-timer explainer) ──────────────────────── */}
       <WhatAreQuarks />
-
-      {/* ── Statement ────────────────────────────────────────────────────── */}
-      <section aria-label="What Quark does" className="py-6 sm:py-16">
-        <ScrollStatement lead="A red mark says an answer is wrong." accent="Quark shows why, and what to practise next." />
-      </section>
 
       {/* ── Feature tour (scroll-driven) ─────────────────────────────────── */}
       <section aria-labelledby="how-heading">
