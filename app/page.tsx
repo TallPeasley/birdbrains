@@ -7,19 +7,16 @@ import {
   Atom,
   BookOpen,
   Calculator,
-  Camera,
   Dna,
   FlaskConical,
   Globe,
   Landmark,
   CheckCircle2,
   ChevronDown,
-  FileText,
   GraduationCap,
   Lock,
   School,
   Plug,
-  ScanSearch,
   ShieldCheck,
   Sparkles,
   Users,
@@ -34,30 +31,15 @@ import PillarBadge from '@/components/PillarBadge';
 import SectionIndex from '@/components/boson/SectionIndex';
 import { useSession } from '@/lib/session';
 import { MathText } from '@/components/MathText';
+import FeatureTour from '@/components/home/FeatureTour';
+import Reveal from '@/components/home/Reveal';
+import ScrollStatement from '@/components/home/ScrollStatement';
 
 /** Telemetry strip under the hero. Each figure is a fact about the product, not a metric. */
 const SPECS: [figure: string, label: string][] = [
   ['06', 'Pillars in every diagnostic'],
   ['07', 'Subjects on the same six pillars'],
   ['03', 'Stages in each practice worksheet'],
-];
-
-const STEPS = [
-  {
-    icon: Camera,
-    title: 'Snap a photo',
-    body: 'Take a picture of a test, quiz or homework page, handwriting and all. Quark checks the photo is sharp before it goes anywhere.',
-  },
-  {
-    icon: ScanSearch,
-    title: 'See every step diagnosed',
-    body: 'Each line of working is read and checked. Mistakes are sorted into the six pillars, so a careless slip never looks like a real gap.',
-  },
-  {
-    icon: FileText,
-    title: 'Practise what matters',
-    body: 'A three-stage worksheet targets exactly the skills that went wrong, from a warm-up to test-style questions.',
-  },
 ];
 
 const AUDIENCES = [
@@ -192,21 +174,24 @@ export default function HomePage() {
       {/* ── Hero ─────────────────────────────────────────────────────────── */}
       <section className="grid items-center gap-10 pt-4 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-14 lg:pt-10">
         <div>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="hero-rise flex flex-wrap items-center gap-2">
             <span className="boson-badge boson-badge--accent">Your curriculum</span>
             <span className="boson-coord">MATH K–12 LIVE · SCIENCES NEXT</span>
           </div>
-          <h1 className="mt-5 max-w-2xl font-display text-4xl font-extrabold leading-[1.05] tracking-display text-slate-900 sm:text-[3.5rem]">
+          <h1
+            className="hero-rise mt-5 max-w-2xl font-display text-4xl font-extrabold leading-[1.05] tracking-display text-slate-900 sm:text-[3.5rem]"
+            style={{ ['--d' as string]: '80ms' }}
+          >
             See <em className="font-serif font-normal tracking-normal text-brand">why</em> an answer went wrong, not just
             that it did.
           </h1>
-          <p className="mt-5 max-w-xl text-lg text-slate-600">
+          <p className="hero-rise mt-5 max-w-xl text-lg text-slate-600" style={{ ['--d' as string]: '160ms' }}>
             Snap a photo of handwritten work. Quark traces every step, sorts each mistake into six pillars so a slip
             never looks like a real gap, and builds practice that targets exactly what to work on next. Pick your
             curriculum and grade: math is live from kindergarten to Grade 12, with sciences, English and history on the
             way.
           </p>
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+          <div className="hero-rise mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap" style={{ ['--d' as string]: '240ms' }}>
             <Link href="/how-it-works" className="btn btn-lg btn-primary">
               See how it works <ArrowRight className="h-5 w-5" aria-hidden />
             </Link>
@@ -220,7 +205,7 @@ export default function HomePage() {
               </Link>
             )}
           </div>
-          <ul className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm text-slate-500">
+          <ul className="hero-rise mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm text-slate-500" style={{ ['--d' as string]: '300ms' }}>
             {['Try it without an account', 'Works on any phone', 'Works with your curriculum'].map((t) => (
               <li key={t} className="inline-flex items-center gap-1.5">
                 <CheckCircle2 className="h-4 w-4 text-emerald-600" aria-hidden />
@@ -230,7 +215,9 @@ export default function HomePage() {
           </ul>
         </div>
 
-        <DiagnosisPreview />
+        <div className="hero-rise" style={{ ['--d' as string]: '220ms' }}>
+          <DiagnosisPreview />
+        </div>
       </section>
 
       {/* ── Specs ────────────────────────────────────────────────────────── */}
@@ -243,37 +230,44 @@ export default function HomePage() {
         ))}
       </dl>
 
-      {/* ── How it works ─────────────────────────────────────────────────── */}
+      {/* ── Statement ────────────────────────────────────────────────────── */}
+      <section aria-label="What Quark does" className="py-6 sm:py-16">
+        <ScrollStatement lead="A red mark says an answer is wrong." accent="Quark shows why, and what to practise next." />
+      </section>
+
+      {/* ── Feature tour (scroll-driven) ─────────────────────────────────── */}
       <section aria-labelledby="how-heading">
-        <SectionHeading id="how-heading" n={1} title="How it works" sub="Three steps from a marked test to a plan." />
-        <ol className="mt-8 grid gap-4 md:grid-cols-3">
-          {STEPS.map(({ icon: Icon, title, body }, i) => (
-            <li key={title} className="card relative p-6">
-              <span className="boson-coord absolute right-5 top-5">STEP {String(i + 1).padStart(2, '0')}</span>
-              <span className="grid h-12 w-12 place-items-center rounded-xl bg-indigo-600 text-white shadow-[0_6px_16px_-6px_rgba(79,70,229,0.65)]">
-                <Icon className="h-6 w-6" aria-hidden />
-              </span>
-              <h3 className="mt-5 font-display text-lg font-bold tracking-display text-slate-900">{title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-slate-600">{body}</p>
-            </li>
-          ))}
-        </ol>
-        <Link href="/how-it-works" className="btn btn-secondary mt-6">
-          Try it with a sample quiz <ArrowRight className="h-4 w-4" aria-hidden />
-        </Link>
+        <Reveal>
+          <SectionHeading
+            id="how-heading"
+            n={1}
+            title="How it works"
+            sub="From a photo of a marked test to a plan, in six steps. Scroll through a real diagnosis."
+          />
+        </Reveal>
+        <div className="mt-4 lg:mt-0">
+          <FeatureTour />
+        </div>
+        <Reveal className="mt-6 lg:mt-2">
+          <Link href="/how-it-works" className="btn btn-secondary">
+            Try it with a sample quiz <ArrowRight className="h-4 w-4" aria-hidden />
+          </Link>
+        </Reveal>
       </section>
 
       {/* ── Six pillars ──────────────────────────────────────────────────── */}
       <section aria-labelledby="pillars-heading">
-        <SectionHeading
+        <Reveal>
+          <SectionHeading
           id="pillars-heading"
           n={2}
           title="The 6-Pillar Diagnostic Framework"
           sub="Every mistake is sorted into one of six kinds, because each one is fixed a different way. Shown here for math; the sciences, English and history keep the same six, described for each subject."
         />
+        </Reveal>
         <div className="boson-cells mt-8 sm:grid-cols-2 lg:grid-cols-3">
           {PILLAR_ORDER.map((p, i) => (
-            <div key={p} className="p-5">
+            <Reveal key={p} className="p-5" delay={(i % 3) * 90}>
               <div className="flex items-center justify-between gap-2">
                 <PillarBadge pillar={p} />
                 <span className="boson-coord">PILLAR {String(i + 1).padStart(2, '0')}</span>
@@ -282,22 +276,24 @@ export default function HomePage() {
               <p className="mt-1.5 text-sm text-slate-600">
                 <MathText text={PILLARS[p].description} />
               </p>
-            </div>
+            </Reveal>
           ))}
         </div>
       </section>
 
       {/* ── Subjects ─────────────────────────────────────────────────────── */}
       <section aria-labelledby="subjects-heading">
-        <SectionHeading
+        <Reveal>
+          <SectionHeading
           id="subjects-heading"
           n={3}
           title="Subjects"
           sub="Math is graded today from kindergarten to Grade 12. The sciences are mapped grade by grade and are next, then English and history."
         />
+        </Reveal>
         <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {SUBJECTS.map(({ icon: Icon, name, status, body }) => (
-            <div key={name} className="card p-5">
+          {SUBJECTS.map(({ icon: Icon, name, status, body }, i) => (
+            <Reveal key={name} className="card p-5" delay={(i % 4) * 80}>
               <div className="flex items-center justify-between gap-2">
                 <span className="grid h-10 w-10 place-items-center rounded-lg bg-indigo-50 text-indigo-700 ring-1 ring-indigo-200">
                   <Icon className="h-5 w-5" aria-hidden />
@@ -306,17 +302,19 @@ export default function HomePage() {
               </div>
               <h3 className="mt-4 font-display text-lg font-bold tracking-display text-slate-900">{name}</h3>
               <p className="mt-1.5 text-sm text-slate-600">{body}</p>
-            </div>
+            </Reveal>
           ))}
         </div>
       </section>
 
       {/* ── Who it's for ─────────────────────────────────────────────────── */}
       <section aria-labelledby="who-heading">
-        <SectionHeading id="who-heading" n={4} title="Built for the whole team" sub="One photo, three views." />
+        <Reveal>
+          <SectionHeading id="who-heading" n={4} title="Built for the whole team" sub="One photo, three views." />
+        </Reveal>
         <div className="mt-8 grid gap-4 md:grid-cols-3">
-          {AUDIENCES.map(({ icon: Icon, who, points }) => (
-            <div key={who} className="card p-6">
+          {AUDIENCES.map(({ icon: Icon, who, points }, i) => (
+            <Reveal key={who} className="card p-6" delay={i * 90}>
               <div className="flex items-center gap-3">
                 <span className="grid h-10 w-10 place-items-center rounded-lg bg-indigo-50 text-indigo-700 ring-1 ring-indigo-200">
                   <Icon className="h-5 w-5" aria-hidden />
@@ -331,22 +329,24 @@ export default function HomePage() {
                   </li>
                 ))}
               </ul>
-            </div>
+            </Reveal>
           ))}
         </div>
       </section>
 
       {/* ── School systems ─────────────────────────────────────────────── */}
       <section aria-labelledby="lms-heading">
-        <SectionHeading
+        <Reveal>
+          <SectionHeading
           id="lms-heading"
           n={5}
           title="Works with your school's systems"
           sub="Teachers bring in the work students already hand in, instead of collecting photos twice. Canvas and Brightspace come with Premium; Google Classroom and class reports with Max."
         />
+        </Reveal>
         <div className="boson-cells mt-8 md:grid-cols-3">
-          {INTEGRATIONS.map(({ name, status, body }) => (
-            <div key={name} className="p-5 sm:p-6">
+          {INTEGRATIONS.map(({ name, status, body }, i) => (
+            <Reveal key={name} className="p-5 sm:p-6" delay={i * 90}>
               <div className="flex items-center justify-between gap-2">
                 <span className="flex items-center gap-2 font-display font-bold tracking-display text-slate-900">
                   <Plug className="h-4 w-4 text-indigo-600" aria-hidden />
@@ -355,7 +355,7 @@ export default function HomePage() {
                 <span className={`boson-badge ${status === 'Beta' ? 'boson-badge--accent' : ''}`}>{status}</span>
               </div>
               <p className="mt-3 text-sm leading-relaxed text-slate-600">{body}</p>
-            </div>
+            </Reveal>
           ))}
         </div>
         <p className="mt-4 max-w-2xl text-sm text-slate-500">
@@ -365,7 +365,7 @@ export default function HomePage() {
 
       {/* ── Plans + privacy ──────────────────────────────────────────────── */}
       <section className="grid gap-4 lg:grid-cols-2">
-        <div className="card flex flex-col p-6 sm:p-8">
+        <Reveal className="card flex flex-col p-6 sm:p-8">
           <SectionIndex n={6} />
           <h2 className="mt-2 font-display text-2xl font-extrabold tracking-display text-slate-900">Start free</h2>
           <p className="mt-2 text-slate-600">
@@ -378,8 +378,8 @@ export default function HomePage() {
               <Sparkles className="h-4 w-4" aria-hidden /> Compare plans
             </Link>
           </div>
-        </div>
-        <div className="card flex flex-col p-6 sm:p-8">
+        </Reveal>
+        <Reveal className="card flex flex-col p-6 sm:p-8" delay={90}>
           <SectionIndex n={7} />
           <h2 className="mt-2 flex items-center gap-2 font-display text-2xl font-extrabold tracking-display text-slate-900">
             <ShieldCheck className="h-6 w-6 text-emerald-600" aria-hidden /> Private by design
@@ -392,12 +392,13 @@ export default function HomePage() {
               </li>
             ))}
           </ul>
-        </div>
+        </Reveal>
       </section>
 
       {/* ── Get started ──────────────────────────────────────────────────── */}
       <section id="get-started" aria-labelledby="start-heading" className="scroll-mt-24">
-        <SectionHeading
+        <Reveal>
+          <SectionHeading
           id="start-heading"
           n={8}
           title="Get started"
@@ -407,6 +408,7 @@ export default function HomePage() {
               : 'See it working with sample work.'
           }
         />
+        </Reveal>
         <div className={`mt-8 grid items-start gap-6 ${IS_LIVE ? 'lg:grid-cols-2' : 'max-w-xl'}`}>
           <div className="card p-6">
             <h3 className="font-display text-lg font-bold tracking-display text-slate-900">Try it with sample work</h3>
@@ -426,7 +428,9 @@ export default function HomePage() {
       {/* schema.org data (organization, app, plans, these questions) for search engines; built into the static HTML. */}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(homeJsonLd(FAQ)).replace(/</g, '\\u003c') }} />
       <section aria-labelledby="faq-heading">
-        <SectionHeading id="faq-heading" n={9} title="Questions" />
+        <Reveal>
+          <SectionHeading id="faq-heading" n={9} title="Questions" />
+        </Reveal>
         <div className="mt-6 divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white">
           {FAQ.map(([q, a]) => (
             <details key={q} className="group p-5 [&_summary::-webkit-details-marker]:hidden">
@@ -441,7 +445,7 @@ export default function HomePage() {
       </section>
 
       {/* ── Closing CTA ──────────────────────────────────────────────────── */}
-      <section className="overflow-hidden rounded-2xl bg-indigo-700 px-6 py-12 text-center sm:px-12">
+      <Reveal as="section" className="overflow-hidden rounded-2xl bg-indigo-700 px-6 py-12 text-center sm:px-12">
         <h2 className="mx-auto max-w-2xl font-display text-3xl font-extrabold tracking-display text-white sm:text-4xl">
           Got a marked test in your bag? Find out what really went wrong.
         </h2>
@@ -454,7 +458,7 @@ export default function HomePage() {
             See plans
           </Link>
         </div>
-      </section>
+      </Reveal>
     </div>
   );
 }
