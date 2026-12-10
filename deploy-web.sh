@@ -3,17 +3,16 @@
 #
 #   ./deploy-web.sh [gcp-project-id]
 #
-# The API, Firestore and sign-in live in the GCP project (birdbrain-514606). The site is
-# published to every Firebase project in HOSTING_PROJECTS: boson-quark first (its custom domain
-# https://quark.study is the main address; https://boson-quark.web.app keeps working), then the
-# GCP project itself so the first address keeps working. Override with
-# HOSTING_PROJECTS="boson-quark" ./deploy-web.sh to skip one. quark.boson.systems and
+# Since 2026-12-09 the API (Cloud Run `quark-api`), Firestore, Storage, sign-in and the site all live in
+# boson-quark (custom domain https://quark.study; https://boson-quark.web.app keeps working). The site is
+# published to every Firebase project in HOSTING_PROJECTS (default: the project itself). The old project
+# birdbrain-514606 is a fallback only until ~2026-12-23; don't publish to it. quark.boson.systems and
 # www.quark.study are Firebase redirects to https://quark.study, set up in the console.
 # Before quark.study is connected in Firebase Hosting, run with
 # SITE_URL=https://boson-quark.web.app ./deploy-web.sh so Stripe and Classroom send people back
 # to an address that works.
 #
-# Run only from Maalik's PC (Aero Sites\bb-deploy-main, moved to origin/main first), after he types
+# Run only from Maalik's PC (Boson Sites\bb-deploy-main, moved to origin/main first), after he types
 # "go" in the deploy thread. Needs gcloud, node 20+ and npm, signed in as a project owner. It:
 #   1. reads the API URL from Cloud Run and the Firebase web config from Firebase,
 #   2. builds the static site with those values,
@@ -22,10 +21,10 @@
 # Safe to run again; each run is one new Hosting release (roll back in the console).
 set -euo pipefail
 
-PROJECT="${1:-birdbrain-514606}"
+PROJECT="${1:-boson-quark}"
 REGION="northamerica-northeast1"
-SERVICE="birdbrains-api"
-HOSTING_PROJECTS="${HOSTING_PROJECTS:-boson-quark $PROJECT}"
+SERVICE="${SERVICE:-quark-api}"
+HOSTING_PROJECTS="${HOSTING_PROJECTS:-$PROJECT}"
 SITE="${SITE_URL:-https://quark.study}"
 SITE="${SITE%/}"
 # Every address the site is served from may call the API.
@@ -53,9 +52,9 @@ cfg() { python3 -c "import json,sys; print(json.loads(sys.argv[1]).get(sys.argv[
 
 export NEXT_PUBLIC_API_URL="$API_URL"
 export NEXT_PUBLIC_FIREBASE_API_KEY="$(cfg apiKey)"
-# Domain named on Google's sign-in screen. FIREBASE_AUTH_DOMAIN=auth.quark.study once that subdomain is
-# connected to this project's Hosting (docs/DEPLOY.md, "Sign-in domain"); otherwise <project>.firebaseapp.com.
-export NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN="${FIREBASE_AUTH_DOMAIN:-$(cfg authDomain)}"
+# Domain named on Google's sign-in screen: auth.quark.study is connected to boson-quark's Hosting
+# (docs/DEPLOY.md, "Sign-in domain"). For another project, set FIREBASE_AUTH_DOMAIN=<project>.firebaseapp.com.
+export NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN="${FIREBASE_AUTH_DOMAIN:-$([ "$PROJECT" = boson-quark ] && echo auth.quark.study || cfg authDomain)}"
 export NEXT_PUBLIC_FIREBASE_PROJECT_ID="$(cfg projectId)"
 echo "   API: $NEXT_PUBLIC_API_URL"
 echo "   Firebase project: $NEXT_PUBLIC_FIREBASE_PROJECT_ID (sign-in domain $NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN)"
