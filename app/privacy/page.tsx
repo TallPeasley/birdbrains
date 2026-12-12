@@ -88,7 +88,11 @@ export default function PrivacyPage() {
             <Link href="/schools" className="btn-link">
               how school connections are kept safe
             </Link>
-            .
+            . Questions about cookies, your data or accessibility are answered in the{' '}
+            <Link href="/faq" className="btn-link">
+              FAQ
+            </Link>
+            , where you can also send us a message.
           </p>
         </Reveal>
       </InfoSection>

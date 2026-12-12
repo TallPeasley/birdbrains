@@ -14,6 +14,12 @@ export default function BosonFooter() {
         <span className="boson-foot__sep" aria-hidden>
           /
         </span>
+        <a href="/privacy">Privacy</a>
+        <a href="/faq">FAQ</a>
+        <a href="/faq#feedback">Feedback</a>
+        <span className="boson-foot__sep" aria-hidden>
+          /
+        </span>
         <a href={bosonUrl}>Boson overview</a>
         <span className="boson-foot__sep" aria-hidden>
           /
