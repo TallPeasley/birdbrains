@@ -1,6 +1,6 @@
 # Quark web (formerly BirdBrains)
 
-The app shows the name **Quark** to people. Internal names keep the old one on purpose: the GCP project `birdbrain-514606`, the `birdbrains-api` service, `birdbrains-*` secrets, the Python package `birdbrains`, Firestore collections and localStorage keys. The brand (name, logo, colours) comes from the Boson kit (`aero-kit/brands.json` on Maalik's PC, `node sync.mjs` writes `lib/boson/brands.ts`); app icons come from `node tools/make_pwa_icons.js`.
+The app shows the name **Quark** to people. Since 2026-12-09 everything runs in the GCP/Firebase project `boson-quark` and the API service is `quark-api` (the old project `birdbrain-514606` is a fallback until ~2026-12-23). Other internal names keep the old one on purpose: the `birdbrains-api` service account, `birdbrains-*` secrets, the Python package `birdbrains`, Firestore collections and localStorage keys. The brand (name, logo, colours) comes from the Boson kit (`aero-kit/brands.json` on Maalik's PC, `node sync.mjs` writes `lib/boson/brands.ts`); app icons come from `node tools/make_pwa_icons.js`.
 
 Next.js 15 (App Router) + React 19 + Tailwind CSS 3 frontend built from the BirdBrains UI/UX spec, plus a Python backend in [`backend/`](backend/README.md). Team roles, branch rules and the API contract: [`docs/TEAM.md`](docs/TEAM.md).
 

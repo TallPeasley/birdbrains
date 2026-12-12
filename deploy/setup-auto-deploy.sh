@@ -9,16 +9,18 @@
 #
 # What it does:
 #   1. enables Cloud Build, Artifact Registry, Cloud Run and Firebase Hosting APIs,
-#   2. creates the build service account `birdbrains-deployer` with only the roles a deploy needs,
-#   3. creates a Cloud Build trigger on the main branch of TallPeasley/birdbrains.
+#   2. creates the build service account `quark-deployer` with only the roles a deploy needs,
+#   3. creates the Cloud Build trigger `quark-main` on the main branch of TallPeasley/birdbrains
+#      (deploys Cloud Run `quark-api` and the boson-quark Hosting site, i.e. https://quark.study).
 # One click it cannot do for you: connect the GitHub repository to Cloud Build (it tells you).
 set -euo pipefail
 
-PROJECT="${1:-birdbrain-514606}"
+PROJECT="${1:-boson-quark}"
 REGION="northamerica-northeast1"
-SERVICE="birdbrains-api"
+SERVICE="${SERVICE:-quark-api}"
 RUNTIME_SA="birdbrains-api@${PROJECT}.iam.gserviceaccount.com"
-DEPLOYER="birdbrains-deployer@${PROJECT}.iam.gserviceaccount.com"
+DEPLOYER="quark-deployer@${PROJECT}.iam.gserviceaccount.com"
+TRIGGER="quark-main"
 OWNER="TallPeasley"; REPO="birdbrains"
 cd "$(dirname "$0")/.."
 
@@ -29,7 +31,7 @@ gcloud services enable cloudbuild.googleapis.com artifactregistry.googleapis.com
 
 echo "== Build service account (least privilege)"
 gcloud iam service-accounts describe "$DEPLOYER" >/dev/null 2>&1 || \
-  gcloud iam service-accounts create birdbrains-deployer --display-name="BirdBrains auto-deploy (Cloud Build)"
+  gcloud iam service-accounts create quark-deployer --display-name="Quark auto-deploy (Cloud Build)"
 # A new service account takes a few seconds to be visible to IAM; retry instead of failing.
 retry() { for i in 1 2 3 4 5 6 7 8; do "$@" >/dev/null 2>&1 && return 0; echo "   (waiting for the new account to propagate, try $i)"; sleep 8; done; "$@" >/dev/null; }
 for role in roles/run.admin roles/artifactregistry.writer roles/firebasehosting.admin \
@@ -37,8 +39,8 @@ for role in roles/run.admin roles/artifactregistry.writer roles/firebasehosting.
   retry gcloud projects add-iam-policy-binding "$PROJECT" --member="serviceAccount:$DEPLOYER" --role="$role" \
     --condition=None
 done
-# The site is also published to the boson-quark Firebase project (the main address).
-for role in roles/firebasehosting.admin roles/serviceusage.serviceUsageConsumer; do
+# Only when building in another project: the site is also published to boson-quark (the main address).
+[ "$PROJECT" = boson-quark ] || for role in roles/firebasehosting.admin roles/serviceusage.serviceUsageConsumer; do
   gcloud projects add-iam-policy-binding boson-quark --member="serviceAccount:$DEPLOYER" \
     --role="$role" --condition=None >/dev/null 2>&1 || \
     echo "   Could not give the build $role in boson-quark. Sign in as an owner of boson-quark and rerun." >&2
@@ -57,14 +59,15 @@ APP="$(curl -fsS -H "Authorization: Bearer $TOKEN" -H "x-goog-user-project: $PRO
 CONFIG="$(curl -fsS -H "Authorization: Bearer $TOKEN" -H "x-goog-user-project: $PROJECT" \
   "https://firebase.googleapis.com/v1beta1/$APP/config")"
 cfg() { python3 -c "import json,sys; print(json.loads(sys.argv[1]).get(sys.argv[2],''))" "$CONFIG" "$1"; }
-SUBS="_API_URL=$API_URL,_FIREBASE_API_KEY=$(cfg apiKey),_FIREBASE_AUTH_DOMAIN=${FIREBASE_AUTH_DOMAIN:-$(cfg authDomain)}"  # see deploy-web.sh
+AUTH_DOMAIN="${FIREBASE_AUTH_DOMAIN:-$([ "$PROJECT" = boson-quark ] && echo auth.quark.study || cfg authDomain)}"  # see deploy-web.sh
+SUBS="_SERVICE=$SERVICE,_API_URL=$API_URL,_FIREBASE_API_KEY=$(cfg apiKey),_FIREBASE_AUTH_DOMAIN=$AUTH_DOMAIN,_HOSTING_PROJECTS="
 
 echo "== Trigger on main"
 # Only changes to the API or the site deploy; docs-only merges do not.
 INCLUDED='backend/**,app/**,components/**,lib/**,types/**,mocks/**,package.json,package-lock.json,next.config.mjs,tailwind.config.ts,postcss.config.mjs,tsconfig.json,firebase.json,deploy/**'
-if gcloud builds triggers describe birdbrains-main >/dev/null 2>&1; then
-  echo "   trigger birdbrains-main already exists (delete it in the console to recreate)"
-elif ! gcloud builds triggers create github --name=birdbrains-main \
+if gcloud builds triggers describe "$TRIGGER" >/dev/null 2>&1; then
+  echo "   trigger $TRIGGER already exists (delete it in the console to recreate)"
+elif ! gcloud builds triggers create github --name="$TRIGGER" \
       --repo-owner="$OWNER" --repo-name="$REPO" --branch-pattern='^main$' \
       --build-config=deploy/cloudbuild.yaml --included-files="$INCLUDED" \
       --service-account="projects/$PROJECT/serviceAccounts/$DEPLOYER" --substitutions="$SUBS"; then
@@ -82,7 +85,7 @@ cat <<MSG
 
 Done. From now on, a merge to main that changes the API or the site is deployed automatically.
   Watch builds : https://console.cloud.google.com/cloud-build/builds?project=$PROJECT
-  Turn it off  : Cloud Build > Triggers > birdbrains-main > Disable
+  Turn it off  : Cloud Build > Triggers > $TRIGGER > Disable
   Roll back    : see docs/DEPLOY.md
-To test it now without a merge: gcloud builds triggers run birdbrains-main --branch=main
+To test it now without a merge: gcloud builds triggers run $TRIGGER --branch=main
 MSG

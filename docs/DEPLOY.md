@@ -1,29 +1,31 @@
 # Auto-deploy from `main`
 
-Merging to `main` makes the change live. No one shares a key with Claude; a Cloud Build trigger in `birdbrain-514606` does the work as its own service account (`birdbrains-deployer`).
+Merging to `main` makes the change live. No one shares a key with Claude; the Cloud Build trigger `quark-main` in `boson-quark` does the work as its own service account (`quark-deployer`).
+
+> **Since 2026-12-09** the API, Firestore, Storage, Firebase Auth and the site all live in `boson-quark`; the API is Cloud Run `quark-api` (https://quark-api-egtdaut36a-nn.a.run.app). `birdbrain-514606` is a fallback until ~2026-12-23 (its old trigger `birdbrains-main` publishes only to `birdbrain-514606.web.app`) and keeps the Google OAuth client. Sections below that name `birdbrain-514606` describe the setup before the move.
 
 ## What runs on every merge (`deploy/cloudbuild.yaml`)
 1. `test-backend`: backend pytest. A failure stops the build; nothing ships.
 2. `build-site`: `npm run build` (Next.js static export).
 3. `build-api-image` / `push-api-image`: container image to Artifact Registry (`cloud-run-source-deploy`).
-4. `deploy-api`: `gcloud run deploy --image` on `birdbrains-api` (northamerica-northeast1). Env vars and secrets on the service are kept.
+4. `deploy-api`: `gcloud run deploy --image` on `quark-api` (`_SERVICE`, northamerica-northeast1). Env vars and secrets on the service are kept.
 5. `health-check`: calls the API health URL; fails the build if it is not OK.
 6. `publish-site`: `deploy/hosting_deploy.py` uploads `out/` to Firebase Hosting (REST API, metadata-server token).
 
 The trigger only fires when files that matter change (`--included-files` in `deploy/setup-auto-deploy.sh`), so docs-only merges don't deploy.
 
 ## One-time setup
-1. Cloud Build console > Repositories > connect `TallPeasley/birdbrains` (browser click, GitHub approval).
-2. On Maalik's PC, in `Aero Sites\bb-deploy-main` moved to `origin/main`, after he types "go": `./deploy/setup-auto-deploy.sh`
+1. Cloud Build console (project `boson-quark`) > Triggers > Connect repository > GitHub (Cloud Build GitHub App) > `TallPeasley/birdbrains` (browser click, GitHub approval).
+2. On Maalik's PC, in `Boson Sites\bb-deploy-main` moved to `origin/main`, after he types "go": `./deploy/setup-auto-deploy.sh` (defaults to `boson-quark`)
    (deploys and deploy setup run only from the PC since 2026-11-19, never from Cloud Shell)
-3. Test: `gcloud builds triggers run birdbrains-main --branch=main`
+3. Test: `gcloud builds triggers run quark-main --branch=main --project=boson-quark`
 
 ## Rollback
-- API: Cloud Run > `birdbrains-api` > Revisions > send 100% traffic to the previous revision.
+- API: Cloud Run (boson-quark) > `quark-api` > Revisions > send 100% traffic to the previous revision.
 - Site: Firebase console > Hosting > release history > Rollback.
 
 ## Turn it off
-`gcloud builds triggers update github birdbrains-main --disabled` (or delete the trigger). Manual deploys (`backend/deploy.sh`, `deploy-web.sh`) still work.
+`gcloud builds triggers update github quark-main --disabled --project=boson-quark` (or delete the trigger). Manual deploys (`backend/deploy.sh`, `deploy-web.sh`) still work.
 
 ## Status
 Written and syntax-checked, but NOT yet run against real GCP/Firebase. Expect to fix a permission or flag on the first run.
