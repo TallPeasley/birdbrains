@@ -2,14 +2,14 @@
 // the page that linked here, the landing page, and which ad click ids were present
 // (never their values). See backend/birdbrains/attribution.py.
 //
-// Cookies are only written after the visitor allows them in the cookie banner:
+// quark_consent is written whichever button the visitor presses; the others only after "Allow":
 //   quark_consent  the choice itself ("granted" / "denied"), 1 year
 //   quark_vid      a random visitor id, for counting one visit a day, 1 year
 //   quark_ft       the first touch, 180 days, never overwritten
 //   quark_lt       the latest touch that carried a link tag or outside referrer, 180 days
 // Without consent the touch from this visit is kept in memory only, so an account made
-// in the same visit can still say which link it came from, and nothing is stored on
-// the device.
+// in the same visit can still say which link it came from, and nothing but the
+// quark_consent choice is stored on the device.
 //
 // Arriving on a tagged link (utm_source, utm_campaign or ?ref=, such as a partner's
 // quark.study/go/<name> link) also sends one anonymous click, with or without consent,

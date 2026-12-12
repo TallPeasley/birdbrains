@@ -18,7 +18,7 @@ export default function CookieChoice() {
     choice === 'granted'
       ? 'You allowed the visit cookie.'
       : choice === 'denied'
-        ? 'You chose “No thanks”. No visit cookies are kept.'
+        ? 'You chose “No thanks”. No visit cookies are kept, only one small cookie that remembers this choice.'
         : choice === null
           ? 'You have not chosen yet.'
           : 'Checking your choice…';

@@ -5,8 +5,9 @@ import { captureArrival, getConsent, setConsent } from '@/lib/attribution';
 
 /**
  * Records where this visit came from (lib/attribution.ts) and asks once whether Quark
- * may keep that in a cookie. Declining keeps nothing on the device. Sign-in and the
- * consent choice itself need no permission; only the attribution cookies do.
+ * may keep that in a cookie. Declining keeps only the small quark_consent cookie that
+ * remembers the answer, so we do not ask again. Sign-in and the consent choice itself
+ * need no permission; only the attribution cookies do.
  */
 export default function CookieConsent() {
   const [ask, setAsk] = useState(false);
@@ -31,7 +32,8 @@ export default function CookieConsent() {
     >
       <p className="text-sm text-slate-700">
         May Quark keep a cookie that remembers which link or invite brought you here? It helps us see which schools,
-        tutors and posts send people our way. It holds no name or email, and nothing is shared with advertisers.
+        tutors and posts send people our way. It holds no name or email, and nothing is shared with advertisers. If you say no, one small cookie remembers
+        that answer so we do not ask again.
       </p>
       <div className="mt-3 flex flex-wrap gap-2">
         <button type="button" onClick={() => choose('granted')} className="btn btn-primary">
