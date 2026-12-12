@@ -23,6 +23,7 @@ const COORDS: Record<string, string> = {
   '/reports': 'QK-05 / REPORTS',
   '/teacher': 'QK-06 / TEACHER',
   '/how-it-works': 'QK-07 / DEMO',
+  '/faq': 'QK-08 / FAQ',
 };
 
 /** Quark's own links and controls, inside the shared Boson shell header. */
@@ -62,6 +63,9 @@ export default function Navbar() {
           </Link>
           <Link href="/reports" aria-current={pathname === '/reports' ? 'page' : undefined}>
             Reports
+          </Link>
+          <Link href="/faq" aria-current={pathname === '/faq' ? 'page' : undefined}>
+            FAQ
           </Link>
           {(demo || isTeacher) && !(showDashboard && isTeacher) && (
             <Link href="/teacher" aria-current={pathname === '/teacher' ? 'page' : undefined}>
