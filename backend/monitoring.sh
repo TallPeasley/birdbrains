@@ -16,6 +16,11 @@ HOURLY_USD_ALERT="${HOURLY_USD_ALERT:-2}"   # model spend in one hour, per plan
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 warn() { echo "   WARNING: $1 (skipped; the other steps continue)"; }
+# Python 3 for the JSON check. On Windows "python3" is often a Microsoft Store stub, so try each name.
+PY="python3"
+for c in python3 python "py -3"; do
+  if $c -c 'import sys; sys.exit(0 if sys.version_info[0] == 3 else 1)' >/dev/null 2>&1; then PY="$c"; break; fi
+done
 
 gcloud config set project "$PROJECT" >/dev/null
 gcloud services enable monitoring.googleapis.com logging.googleapis.com >/dev/null
@@ -154,7 +159,7 @@ JSON
 if gcloud monitoring dashboards list --format='value(displayName)' 2>/dev/null | grep -qx "BirdBrains"; then
   echo "   dashboard already exists"
 else
-  python3 -m json.tool "$TMP/dashboard.json" >/dev/null && gcloud monitoring dashboards create --config-from-file="$TMP/dashboard.json" >/dev/null || warn "dashboard"
+  $PY -m json.tool "$TMP/dashboard.json" >/dev/null && gcloud monitoring dashboards create --config-from-file="$TMP/dashboard.json" >/dev/null || warn "dashboard"
 fi
 
 echo

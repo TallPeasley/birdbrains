@@ -47,16 +47,24 @@ done
 retry gcloud iam service-accounts add-iam-policy-binding "$RUNTIME_SA" --member="serviceAccount:$DEPLOYER" \
   --role=roles/iam.serviceAccountUser
 
+# Python 3 for small JSON reads. On Windows "python3" is often a Microsoft Store stub that does
+# nothing, so try each name and keep the first that really runs (Git Bash usually has only "py").
+PY=""
+for c in python3 python "py -3"; do
+  if $c -c 'import sys; sys.exit(0 if sys.version_info[0] == 3 else 1)' >/dev/null 2>&1; then PY="$c"; break; fi
+done
+[ -n "$PY" ] || { echo "Python 3 not found (tried python3, python, py -3). Install it or add it to PATH." >&2; exit 1; }
+
 echo "== Reading the public values the site is built with"
 API_URL="$(gcloud run services describe "$SERVICE" --region "$REGION" --format='value(status.url)')"
 TOKEN="$(gcloud auth print-access-token)"
 FB="https://firebase.googleapis.com/v1beta1/projects/$PROJECT/webApps"
 APP="$(curl -fsS -H "Authorization: Bearer $TOKEN" -H "x-goog-user-project: $PROJECT" "$FB" \
-  | python3 -c 'import json,sys; a=json.load(sys.stdin).get("apps",[]); print(a[0]["name"] if a else "")')"
+  | $PY -c 'import json,sys; a=json.load(sys.stdin).get("apps",[]); print(a[0]["name"] if a else "", end="")')"
 [ -n "$APP" ] || { echo "No Firebase web app found. Add one in the Firebase console, then rerun." >&2; exit 1; }
 CONFIG="$(curl -fsS -H "Authorization: Bearer $TOKEN" -H "x-goog-user-project: $PROJECT" \
   "https://firebase.googleapis.com/v1beta1/$APP/config")"
-cfg() { python3 -c "import json,sys; print(json.loads(sys.argv[1]).get(sys.argv[2],''))" "$CONFIG" "$1"; }
+cfg() { $PY -c "import json,sys; print(json.loads(sys.argv[1]).get(sys.argv[2],''), end='')" "$CONFIG" "$1"; }
 SUBS="_API_URL=$API_URL,_FIREBASE_API_KEY=$(cfg apiKey),_FIREBASE_AUTH_DOMAIN=${FIREBASE_AUTH_DOMAIN:-$(cfg authDomain)}"  # see deploy-web.sh
 
 echo "== Trigger on main"
