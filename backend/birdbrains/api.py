@@ -445,18 +445,21 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
 
     @app.post("/attribution/visit", status_code=204)
     def record_visit(body: VisitRequest):
-        """One anonymous visit a day per visitor who allowed cookies. No sign-in, no IP,
-        no user agent. A daily cap keeps a flood from filling the store."""
+        """One anonymous visit a day per visitor when cookies are allowed, or one
+        cookie-less visit per arrival when not. No sign-in, no IP, no user agent.
+        A daily cap keeps a flood from filling the store."""
         day = now_iso()[:10]
-        doc_id = f"{body.visitorId}:{day}"
-        if d.store.get("visits", doc_id):
+        doc_id = f"{body.visitorId}:{day}" if body.visitorId else f"anon_{uuid.uuid4().hex}"
+        if body.visitorId and d.store.get("visits", doc_id):
             return Response(status_code=204)
         if not d.store.add_to_counter("visitcounts", day, 1, limit=VISITS_PER_DAY_CAP):
             return Response(status_code=204)
         touch = body.touch.model_dump(mode="json", exclude_none=True)
         touch.pop("at", None)
-        d.store.put("visits", doc_id, touch | {"visitorId": body.visitorId, "at": now_iso(),
-                                               "channel": attr.channel(touch)})
+        extra = {"at": now_iso(), "channel": attr.channel(touch)}
+        if body.visitorId:
+            extra["visitorId"] = body.visitorId
+        d.store.put("visits", doc_id, touch | extra)
         return Response(status_code=204)
 
     @app.post("/attribution/click", status_code=204)

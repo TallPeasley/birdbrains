@@ -810,7 +810,7 @@ class AttributionPayload(Api):
 
 
 class VisitRequest(Api):
-    visitorId: str = Field(..., pattern=r"^v_[A-Za-z0-9]{16}$")
+    visitorId: Optional[str] = Field(None, pattern=r"^v_[A-Za-z0-9]{16}$")
     touch: TouchPoint
 
 

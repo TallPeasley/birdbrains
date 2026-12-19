@@ -60,9 +60,12 @@ def test_visits_are_anonymous_and_once_a_day(client, growth):
     for _ in range(3):
         assert client.post("/attribution/visit", json={"visitorId": "v_" + "a" * 16, "touch": touch}).status_code == 204
     client.post("/attribution/visit", json={"visitorId": "v_" + "b" * 16, "touch": {"referrerHost": "www.bing.com"}})
+    # Cookie-less anonymous visit (no visitorId): counted without storing a visitorId.
+    assert client.post("/attribution/visit", json={"touch": {"referrerHost": "kelseykomo.com", "landingPath": "/"}}).status_code == 204
     visits = growth.store.query_since("visits", "at", "2000-01-01")
-    assert len(visits) == 2 and {v["channel"] for v in visits} == {"Paid", "Organic search"}
+    assert len(visits) == 3 and {v["channel"] for v in visits} == {"Paid", "Organic search", "Referral link"}
     assert all("ip" not in v and "userAgent" not in v for v in visits)
+    assert sum("visitorId" not in v for v in visits) == 1
     assert client.post("/attribution/visit", json={"visitorId": "nope", "touch": {}}).status_code == 422
 
 

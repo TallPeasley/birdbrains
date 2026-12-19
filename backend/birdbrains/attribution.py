@@ -291,7 +291,7 @@ def summary(users: list[dict], visits: list[dict], days: int, now: Optional[date
             for u in sorted(test_accounts, key=lambda u: u.get("createdAt", ""), reverse=True)[:50]
         ],
         "notes": [
-            "Visits are counted only for visitors who allowed cookies, once per visitor per day.",
+            "Visits count every arrival (once per visitor per day when cookies are allowed, or anonymously without cookies).",
             "Clicks count every arrival on a tagged link (utm_source, utm_campaign or ref), with or "
             "without cookies, and cannot be joined up into a person; a reload counts again.",
             "Sign-ups are credited to their first touch; lastTouchSignups credits the latest one.",
