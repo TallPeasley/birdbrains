@@ -520,7 +520,7 @@ export default function TeacherDashboard() {
                 <h2 className="flex items-center gap-2 text-base font-semibold text-slate-900">
                   {p.name}
                   {p.id === 'google_classroom' && (
-                    <span className="rounded-full bg-indigo-50 px-2 py-0.5 text-[11px] font-semibold text-indigo-700 ring-1 ring-indigo-200">
+                    <span className="rounded-full bg-indigo-50 px-2 py-0.5 text-xs font-semibold text-indigo-700 ring-1 ring-indigo-200">
                       Beta
                     </span>
                   )}

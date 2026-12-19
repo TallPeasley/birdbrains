@@ -45,13 +45,13 @@ export default function FaqPage() {
 
       {FAQ.map((group, gi) => (
         <div key={group.id} id={group.id} className="scroll-mt-24">
-          <InfoSection id={`${group.id}-heading`} n={gi + 1} title={group.title} sub={group.sub}>
+          <InfoSection id={`${group.id}-heading`} title={group.title} sub={group.sub}>
             <div className="max-w-3xl divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white">
               {group.items.map((item) => (
                 <details key={item.q} className="group px-5 py-1 sm:px-6">
                   <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 font-display font-bold tracking-display text-slate-900 [&::-webkit-details-marker]:hidden">
                     {item.q}
-                    <ChevronDown className="h-5 w-5 shrink-0 text-slate-400 transition-transform group-open:rotate-180" aria-hidden />
+                    <ChevronDown className="h-5 w-5 shrink-0 text-slate-500 transition-transform group-open:rotate-180" aria-hidden />
                   </summary>
                   <div className="space-y-3 pb-5 text-sm leading-relaxed text-slate-600">
                     {item.a.map((p) => (
@@ -76,7 +76,6 @@ export default function FaqPage() {
       <div id="feedback" className="scroll-mt-24">
         <InfoSection
           id="feedback-heading"
-          n={FAQ.length + 1}
           title="Send feedback"
           sub="Questions, privacy requests, accessibility problems, wrong results or ideas."
         >

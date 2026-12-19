@@ -420,7 +420,7 @@ export function Player({ worksheet, sample }: { worksheet: WS_3STAGE_V1; sample:
                   </div>
                 )}
                 {phase === 'ask' && (
-                  <p className="mt-3 text-xs text-slate-400">
+                  <p className="mt-3 text-xs text-slate-500">
                     Type maths as plain text: x^2 for a power, sqrt(9) for a square root, 3/4 for a fraction. List two answers with a comma.
                   </p>
                 )}
@@ -494,7 +494,7 @@ export function Player({ worksheet, sample }: { worksheet: WS_3STAGE_V1; sample:
 function Stat({ label, short, icon, children }: { label: string; short?: string; icon: React.ReactNode; children: React.ReactNode }) {
   return (
     <div className="card p-3 lg:p-4">
-      <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+      <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500">
         {icon}
         <span className="truncate lg:hidden">{short ?? label}</span>
         <span className="hidden truncate lg:inline">{label}</span>

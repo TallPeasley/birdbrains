@@ -12,7 +12,7 @@ import { MathText } from '@/components/MathText';
 const CHECK_ICON: Record<CheckStatus, { icon: typeof Check; cls: string; label: string }> = {
   MET: { icon: Check, cls: 'bg-emerald-100 text-emerald-700', label: 'Met' },
   MISSED: { icon: X, cls: 'bg-rose-100 text-rose-700', label: 'Missed' },
-  NOT_TESTED: { icon: Minus, cls: 'bg-slate-100 text-slate-400', label: 'Did not come up' },
+  NOT_TESTED: { icon: Minus, cls: 'bg-slate-100 text-slate-600', label: 'Did not come up' },
 };
 
 /** All six pillars for one upload (or one question): status, checks met, and the 4 checks. */
@@ -48,7 +48,7 @@ export function PillarQuirks({
           <span className="text-emerald-700">
             {quirks} quirk{quirks === 1 ? '' : 's'}
           </span>
-          <span className="text-slate-400"> · </span>
+          <span className="text-slate-500"> · </span>
           <span className="text-rose-700">
             {antiquirks} antiquirk{antiquirks === 1 ? '' : 's'}
           </span>
@@ -69,16 +69,16 @@ function PillarCard({ p, isNew, own }: { p: PillarQuirk; isNew?: boolean; own: b
   return (
     <article className={`min-w-0 rounded-xl border p-3.5 ${style.card}`}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="font-semibold" style={{ color: pillar.color }}>
+        <h3 className="font-semibold" style={{ color: pillar.ink }}>
           {pillar.short}
         </h3>
         <span className="flex items-center gap-1.5">
           {isNew && (
-            <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold uppercase text-amber-800 ring-1 ring-amber-200">
+            <span className="rounded bg-amber-100 px-1.5 py-0.5 text-xs font-bold uppercase text-amber-800 ring-1 ring-amber-200">
               New!
             </span>
           )}
-          <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1 ${style.badge}`}>
+          <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold ring-1 ${style.badge}`}>
             {p.status === 'QUIRK' && <Star className="h-3 w-3 fill-emerald-500 text-emerald-600" aria-hidden />}
             {style.label}
           </span>
@@ -104,9 +104,9 @@ function PillarCard({ p, isNew, own }: { p: PillarQuirk; isNew?: boolean; own: b
                 <Icon className="h-3 w-3" aria-label={meta.label} />
               </span>
               <div className="min-w-0">
-                <p className={c.status === 'NOT_TESTED' ? 'text-slate-400' : 'font-medium text-slate-800'}>
+                <p className={c.status === 'NOT_TESTED' ? 'text-slate-500' : 'font-medium text-slate-800'}>
                   {checkName(c.checkId)}
-                  {c.questionLabel && <span className="ml-1 text-[11px] font-normal text-slate-500">· Q{c.questionLabel}</span>}
+                  {c.questionLabel && <span className="ml-1 text-xs font-normal text-slate-500">· Q{c.questionLabel}</span>}
                 </p>
                 {line && (
                   <p className="break-words text-xs text-slate-600">
@@ -131,7 +131,7 @@ export function PillarQuirkChips({ pillars, className = '' }: { pillars: PillarQ
       {shown.map((p) => (
         <li
           key={p.pillar}
-          className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1 ${STATUS_STYLE[p.status].badge}`}
+          className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold ring-1 ${STATUS_STYLE[p.status].badge}`}
           title={`${p.met} of ${p.tested} checks met`}
         >
           {p.status === 'QUIRK' && <Star className="h-2.5 w-2.5 fill-emerald-500 text-emerald-600" aria-hidden />}
@@ -155,7 +155,7 @@ export function QuirkTracker({ rows, own = true }: { rows: PillarTally[]; own?: 
         </div>
         <p className="text-sm font-semibold">
           <span className="text-emerald-700">{totalQ} quirks</span>
-          <span className="text-slate-400"> · </span>
+          <span className="text-slate-500"> · </span>
           <span className="text-rose-700">{totalA} antiquirks</span>
         </p>
       </div>
@@ -166,11 +166,11 @@ export function QuirkTracker({ rows, own = true }: { rows: PillarTally[]; own?: 
           return (
             <article key={r.pillar} className="rounded-xl border border-slate-200 bg-white p-3.5">
               <div className="flex items-center justify-between gap-2">
-                <h3 className="font-semibold" style={{ color: pillar.color }}>
+                <h3 className="font-semibold" style={{ color: pillar.ink }}>
                   {pillar.short}
                 </h3>
                 {r.lastStatus && (
-                  <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1 ${STATUS_STYLE[r.lastStatus].badge}`}>
+                  <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ring-1 ${STATUS_STYLE[r.lastStatus].badge}`}>
                     Last: {STATUS_STYLE[r.lastStatus].label}
                   </span>
                 )}
@@ -226,7 +226,7 @@ export function PillarTallySummary({ rows, name }: { rows: PillarTally[]; name?:
               </span>
               <span className="shrink-0 text-xs">
                 <span className="font-semibold text-emerald-700">★ {r.quirks} quirk{r.quirks === 1 ? '' : 's'}</span>
-                <span className="text-slate-400"> · </span>
+                <span className="text-slate-500"> · </span>
                 <span className="font-semibold text-rose-700">
                   {r.antiquirks} antiquirk{r.antiquirks === 1 ? '' : 's'}
                 </span>

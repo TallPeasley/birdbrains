@@ -43,7 +43,7 @@ export default function WhatAreQuarks() {
               <p className="font-display text-lg font-bold tracking-display text-slate-900">{PILLARS[p].short}</p>
               <p className="text-sm font-medium text-slate-700">{PLAIN[p].ask}</p>
               <p className="mt-1.5 text-sm text-slate-500">
-                <span className="text-slate-400">e.g.</span> {PLAIN[p].example} <KindTag kind={PLAIN[p].kind} />
+                <span className="text-slate-500">e.g.</span> {PLAIN[p].example} <KindTag kind={PLAIN[p].kind} />
               </p>
             </div>
           </Reveal>
@@ -77,7 +77,7 @@ function PillarIcon({ p }: { p: PillarCategory }) {
 function KindTag({ kind }: { kind: 'slip' | 'gap' }) {
   return (
     <span
-      className={`inline-block whitespace-nowrap rounded-sm px-1.5 py-[3px] align-[2px] font-mono text-[10.5px] font-semibold uppercase leading-none tracking-[0.06em] ${
+      className={`inline-block whitespace-nowrap rounded-sm px-1.5 py-[3px] align-[2px] font-mono text-xs font-semibold uppercase leading-none tracking-[0.06em] ${
         kind === 'gap' ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-800'
       }`}
     >

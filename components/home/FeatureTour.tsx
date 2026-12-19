@@ -176,7 +176,7 @@ export default function FeatureTour() {
           >
             <p className="boson-coord flex items-center gap-2 text-indigo-700">
               <span className="tour-chapter__dot hidden lg:inline-block" aria-hidden />
-              {String(i + 1).padStart(2, '0')} / {String(CHAPTERS.length).padStart(2, '0')} · {c.kicker.toUpperCase()}
+              {c.kicker}
             </p>
             <h3
               id={`tour-${c.key}`}
@@ -288,7 +288,7 @@ const HANDWRITING = ['h = −5t² + 20t + 1', 't = b ÷ 2a = 20 ÷ −10 = −2'
 function CaptureScene({ on }: { on: boolean }) {
   return (
     <div className="flex h-full flex-col">
-      <SceneHead icon={Camera} label="Photo check" tag="SAMPLE" />
+      <SceneHead icon={Camera} label="Photo check" tag="Sample" />
       <div className="relative mx-auto mt-5 flex w-full max-w-md flex-1 items-center">
         {/* The page being photographed */}
         <div {...fx(on, 0, 'tour-paper relative w-full overflow-hidden rounded-lg border border-slate-200 bg-[#fffdf7] p-5 shadow-md sm:p-6')}>
@@ -337,15 +337,15 @@ function CaptureScene({ on }: { on: boolean }) {
 
 const DIAG_STEPS: { line: string; ok: boolean; note?: string; pillar?: PillarCategory; kind?: 'slip' | 'gap' }[] = [
   { line: 't = \\frac{b}{2a} = \\frac{20}{-10} = -2', ok: false, pillar: 'PRC', kind: 'gap', note: 'The vertex is at −b ÷ 2a.' },
-  { line: 'h = -5(-2)^2 + 20(-2) + 1', ok: true, note: 'Correct from step 1' },
-  { line: 'h = -20 - 40 + 1 = -59', ok: true, note: 'Correct from step 1' },
+  { line: 'h = -5(-2)^2 + 20(-2) + 1', ok: true, note: 'Follows from the step 1 mistake' },
+  { line: 'h = -20 - 40 + 1 = -59', ok: true, note: 'Follows from the step 1 mistake' },
   { line: 'h_{\\text{max}} = -59 \\text{ m}', ok: false, pillar: 'TST', kind: 'slip', note: 'A height below the ground is a sign to check.' },
 ];
 
 function DiagnoseScene({ on }: { on: boolean }) {
   return (
     <div className="flex h-full flex-col">
-      <SceneHead icon={ScanSearch} label="Math · Quadratics" tag="SAMPLE" />
+      <SceneHead icon={ScanSearch} label="Math · Quadratics" tag="Sample" />
       <p {...fx(on, 0, 'mt-4 text-sm font-medium text-slate-800')}>A ball’s height is h = −5t² + 20t + 1 metres. Find its maximum height.</p>
       <ol className="mt-4 space-y-2">
         {DIAG_STEPS.map((s, i) => (
@@ -358,7 +358,7 @@ function DiagnoseScene({ on }: { on: boolean }) {
             )}
           >
             <div className="flex items-center gap-3">
-              <span className="font-mono text-xs text-slate-400">{i + 1}</span>
+              <span className="font-mono text-xs text-slate-500">{i + 1}</span>
               <span className="flex-1 text-sm text-slate-900">
                 <MathText text={s.line} mode="math" />
               </span>
@@ -394,7 +394,7 @@ function DiagnoseScene({ on }: { on: boolean }) {
 function KindTag({ kind }: { kind: 'slip' | 'gap' }) {
   return (
     <span
-      className={`whitespace-nowrap rounded-sm px-1.5 py-[3px] font-mono text-[10.5px] font-semibold uppercase leading-none tracking-[0.06em] ${
+      className={`whitespace-nowrap rounded-sm px-1.5 py-[3px] font-mono text-xs font-semibold uppercase leading-none tracking-[0.06em] ${
         kind === 'gap' ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-800'
       }`}
     >
@@ -430,13 +430,13 @@ function rowStatus(checks: [string, Status][]): 'QUIRK' | 'ANTIQUIRK' | 'NEUTRAL
 const CHECK_STYLE: Record<Status, { icon: typeof Check; cls: string }> = {
   MET: { icon: Check, cls: 'bg-emerald-100 text-emerald-700' },
   MISSED: { icon: X, cls: 'bg-rose-100 text-rose-700' },
-  NOT_TESTED: { icon: Minus, cls: 'bg-slate-100 text-slate-400' },
+  NOT_TESTED: { icon: Minus, cls: 'bg-slate-100 text-slate-600' },
 };
 
 function QuirksScene({ on }: { on: boolean }) {
   return (
     <div className="flex h-full flex-col">
-      <SceneHead icon={Sparkles} label="Quirks and antiquirks" tag="24 CHECKS" />
+      <SceneHead icon={Sparkles} label="Quirks and antiquirks" tag="24 checks" />
       <div className="mt-4 divide-y divide-slate-100 rounded-xl border border-slate-200 lg:mt-6">
         {QUIRK_ROWS.map(({ p, checks }, r) => {
           const status = rowStatus(checks);
@@ -457,7 +457,7 @@ function QuirksScene({ on }: { on: boolean }) {
                 {...fx(
                   on,
                   600 + r * 110,
-                  `rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1 ${
+                  `rounded-full px-2 py-0.5 text-xs font-semibold ring-1 ${
                     status === 'QUIRK'
                       ? 'bg-emerald-50 text-emerald-700 ring-emerald-200'
                       : status === 'ANTIQUIRK'
@@ -491,18 +491,18 @@ function QuirksScene({ on }: { on: boolean }) {
 function WorksheetScene({ on }: { on: boolean }) {
   return (
     <div className="flex h-full flex-col">
-      <SceneHead icon={Layers} label="Your practice worksheet · Finding the vertex" tag="SAMPLE" />
+      <SceneHead icon={Layers} label="Your practice worksheet · Finding the vertex" tag="Sample" />
       <div className="mt-4 flex flex-1 flex-col justify-center gap-2.5">
         {/* Stage A: Diagnostic Mirror */}
         <div {...fx(on, 100, 'rounded-xl border border-slate-200 p-3')}>
           <StageLabel n={1} title="See what went wrong" sub="Your line next to the right one" />
           <div className="mt-2 grid grid-cols-2 gap-2 text-[13px]">
             <div className="rounded-lg bg-rose-50 px-2.5 py-1.5 ring-1 ring-rose-200">
-              <p className="font-mono text-[10px] text-rose-700">WHAT YOU WROTE</p>
+              <p className="font-mono text-xs text-rose-700">What you wrote</p>
               <MathText text="t = \frac{20}{-10} = -2" mode="math" />
             </div>
             <div {...fx(on, 500, 'rounded-lg bg-emerald-50 px-2.5 py-1.5 ring-1 ring-emerald-200')}>
-              <p className="font-mono text-[10px] text-emerald-700">THE RIGHT WAY</p>
+              <p className="font-mono text-xs text-emerald-700">The right way</p>
               <MathText text="t = -\frac{20}{2(-5)} = 2" mode="math" />
             </div>
           </div>
@@ -520,7 +520,7 @@ function WorksheetScene({ on }: { on: boolean }) {
         <div {...fx(on, 600, 'rounded-xl border border-slate-200 p-3')}>
           <StageLabel n={3} title="Try one on your own" sub="A new problem, with a checklist" />
           <p className="mt-2 text-[13px] text-slate-700">Now you: a rocket follows h = −4.9t² + 49t. Find its peak.</p>
-          <ul className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-[11.5px] text-slate-500">
+          <ul className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-500">
             {['Used −b ÷ 2a', 'Height is positive', 'Units in metres'].map((c, i) => (
               <li key={c} className="flex items-center gap-1">
                 <span {...fx(on, 1600 + i * 150, 'tour-pop grid h-3.5 w-3.5 place-items-center rounded-sm bg-emerald-500 text-white')}>
@@ -544,7 +544,7 @@ function StageLabel({ n, title, sub }: { n: number; title: string; sub: string }
   return (
     <p className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
       <span className="inline-flex items-center gap-2 text-sm font-semibold text-slate-900">
-        <span className="grid h-5 w-5 place-items-center rounded-md bg-indigo-600 font-mono text-[11px] text-white">{n}</span>
+        <span className="grid h-5 w-5 place-items-center rounded-md bg-indigo-600 font-mono text-xs text-white">{n}</span>
         {title}
       </span>
       <span className="text-xs text-slate-500">{sub}</span>
@@ -571,11 +571,11 @@ const TEXTBOOK_HINTS = [
 function TextbookScene({ on }: { on: boolean }) {
   return (
     <div className="flex h-full flex-col">
-      <SceneHead icon={BookOpen} label="Textbook · Chapter 4, Linear systems" tag="MAX" />
+      <SceneHead icon={BookOpen} label="Textbook · Chapter 4, Linear systems" tag="Max" />
       <div className="mt-4 grid flex-1 gap-3 sm:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
         {/* The textbook page, with the problem picked out */}
         <div {...fx(on, 0, 'tour-paper relative self-start overflow-hidden rounded-lg border border-slate-200 bg-[#fbfaf6] p-3.5 shadow-sm')}>
-          <p className="font-mono text-[10px] text-slate-400">P. 212 · EXERCISES</p>
+          <p className="font-mono text-xs text-slate-500">Page 212, exercises</p>
           <div className="mt-2 space-y-2 font-serif text-[13px] text-slate-500">
             <p>3. Solve 3x + y = 7 and x − y = 1.</p>
             <p className="relative">
@@ -650,7 +650,7 @@ function PortalScene({ on }: { on: boolean }) {
               <span className={`boson-badge ${plan === 'Free' ? 'boson-badge--ok' : 'boson-badge--accent'}`}>{plan}</span>
             </div>
             <p className="mt-2 text-[13px] font-semibold leading-snug text-slate-900">{title}</p>
-            <p className="mt-0.5 text-[11.5px] leading-snug text-slate-500">{blurb}</p>
+            <p className="mt-0.5 text-xs leading-snug text-slate-500">{blurb}</p>
           </div>
         ))}
       </div>
@@ -680,11 +680,11 @@ const HEAT_CLS = ['bg-emerald-200', 'bg-emerald-100', 'bg-amber-200', 'bg-rose-3
 function ProgressScene({ on }: { on: boolean }) {
   return (
     <div className="flex h-full flex-col">
-      <SceneHead icon={Sparkles} label="Parent and teacher views" tag="SAMPLE" />
+      <SceneHead icon={Sparkles} label="Parent and teacher views" tag="Sample" />
       <div className="mt-5 grid flex-1 gap-3 sm:grid-cols-2">
         <div {...fx(on, 0, 'flex flex-col rounded-xl border border-slate-200 p-4')}>
           <p className="text-xs font-semibold text-slate-800">Achievement forecast · EQAO</p>
-          <p className="mt-0.5 text-[11px] text-slate-500">Likely result, from diagnostic history</p>
+          <p className="mt-0.5 text-xs text-slate-500">Likely result, from diagnostic history</p>
           <div className="mt-4 flex flex-1 items-end gap-2" style={{ minHeight: 110 }}>
             {FORECAST.map((b, i) => (
               <div key={b.label} className="flex h-full flex-1 flex-col items-center justify-end gap-1">
@@ -692,7 +692,7 @@ function ProgressScene({ on }: { on: boolean }) {
                   className={`tour-grow w-full rounded-t-md ${i === 2 ? 'bg-indigo-600' : 'bg-indigo-200'} ${on ? 'is-on' : ''}`}
                   style={{ height: `${b.h * 1.6}%`, ['--d' as string]: `${200 + i * 120}ms` }}
                 />
-                <span className="font-mono text-[10px] text-slate-500">{b.label.replace('Level ', 'L')}</span>
+                <span className="font-mono text-xs text-slate-500">{b.label.replace('Level ', 'L')}</span>
               </div>
             ))}
           </div>
@@ -702,11 +702,11 @@ function ProgressScene({ on }: { on: boolean }) {
         </div>
         <div {...fx(on, 200, 'flex flex-col rounded-xl border border-slate-200 p-4')}>
           <p className="text-xs font-semibold text-slate-800">Class patterns · six pillars</p>
-          <p className="mt-0.5 text-[11px] text-slate-500">Where the class is slipping</p>
+          <p className="mt-0.5 text-xs text-slate-500">Where the class is slipping</p>
           <div className="mt-3 grid grid-cols-[auto_repeat(6,minmax(0,1fr))] items-center gap-1">
             <span />
             {PILLAR_ORDER.map((p) => (
-              <span key={p} className="text-center font-mono text-[9px] text-slate-400">
+              <span key={p} className="text-center font-mono text-xs text-slate-500">
                 {p}
               </span>
             ))}
@@ -730,7 +730,7 @@ function ProgressScene({ on }: { on: boolean }) {
 function Row({ name, r, on }: { name: string; r: number; on: boolean }) {
   return (
     <>
-      <span className="pr-1 text-[10px] text-slate-500">{name.replace('Student ', '')}</span>
+      <span className="pr-1 text-xs text-slate-500">{name.replace('Student ', '')}</span>
       {HEAT[r].map((v, c) => (
         <span key={c} {...fx(on, 350 + (r + c) * 55, `tour-pop h-5 rounded-[4px] ${HEAT_CLS[v]} ${c === 2 ? 'ring-1 ring-rose-400/60' : ''}`)} />
       ))}

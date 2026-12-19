@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowRight, Loader2, School } from 'lucide-react';
 import { ApiError, api } from '@/lib/api';
@@ -11,11 +11,13 @@ import CurriculumPicker from '@/components/CurriculumPicker';
 import { DEFAULT_COURSE } from '@/lib/curricula';
 
 const input = 'w-full rounded-xl border border-slate-300 px-3 py-2 text-sm';
+const fieldLabel = 'mb-1 block text-sm font-medium text-slate-700';
 
 /** Real sign-in / create-account card, shown on the home page when a backend is configured. */
 export default function AccountCard() {
   const { ready, signedIn, profile, signIn, signInWithGoogle, signInWithMicrosoft, signUp, createProfile, signOut } = useSession();
   const { setRole } = useRole();
+  const uid = useId();
   const router = useRouter();
   const [mode, setMode] = useState<'signin' | 'signup'>('signin');
   const [email, setEmail] = useState('');
@@ -117,20 +119,29 @@ export default function AccountCard() {
       <p className="text-sm text-slate-500">
         {needsProfile ? 'Tell us who you are to finish.' : 'Students upload work. Parents follow along.'}
       </p>
-      <form className="mt-4 space-y-2" onSubmit={submit}>
+      <form className="mt-4 space-y-3" onSubmit={submit}>
         {!needsProfile && (
           <>
-            <input type="email" required placeholder="Email" autoComplete="email" value={email}
-              onChange={(e) => setEmail(e.target.value)} className={input} />
-            <input type="password" required minLength={6} placeholder="Password" value={password}
-              autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
-              onChange={(e) => setPassword(e.target.value)} className={input} />
+            <div>
+              <label htmlFor={`${uid}-email`} className={fieldLabel}>Email</label>
+              <input id={`${uid}-email`} type="email" required autoComplete="email" value={email}
+                onChange={(e) => setEmail(e.target.value)} className={input} />
+            </div>
+            <div>
+              <label htmlFor={`${uid}-password`} className={fieldLabel}>Password</label>
+              <input id={`${uid}-password`} type="password" required minLength={6} value={password}
+                autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
+                onChange={(e) => setPassword(e.target.value)} className={input} />
+            </div>
           </>
         )}
         {showProfileFields && (
           <>
-            <input required maxLength={80} placeholder="Your name" autoComplete="name" value={name}
-              onChange={(e) => setName(e.target.value)} className={input} />
+            <div>
+              <label htmlFor={`${uid}-name`} className={fieldLabel}>Your name</label>
+              <input id={`${uid}-name`} required maxLength={80} autoComplete="name" value={name}
+                onChange={(e) => setName(e.target.value)} className={input} />
+            </div>
             <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="I am a">
               {(['student', 'parent', 'teacher'] as const).map((r) => (
                 <button key={r} type="button" role="radio" aria-checked={role === r} onClick={() => setLocalRole(r)}
@@ -195,7 +206,11 @@ export default function AccountCard() {
           </div>
           {lmsMenu && (
             <div className="space-y-2 rounded-xl bg-slate-50 p-3 ring-1 ring-slate-200">
+              <label htmlFor={`${uid}-lms`} className={fieldLabel}>
+                Your school’s {lmsMenu === 'brightspace' ? 'Brightspace' : 'Canvas'} address
+              </label>
               <input
+                id={`${uid}-lms`}
                 type="url"
                 placeholder={lmsMenu === 'brightspace' ? 'https://school.brightspace.com' : 'https://school.instructure.com'}
                 value={lmsUrl}

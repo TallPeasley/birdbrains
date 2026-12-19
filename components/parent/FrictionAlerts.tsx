@@ -23,7 +23,7 @@ export default function FrictionAlerts({ alerts }: { alerts: ParentProjectionSum
               <li key={i} className="rounded-2xl border border-rose-200 bg-rose-50/40 p-4">
                 <div className="flex flex-wrap items-center gap-2">
                   <AlertTriangle className="h-4 w-4 text-rose-600" aria-hidden />
-                  <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1 ${meta.badge}`}>{meta.label}</span>
+                  <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ring-1 ${meta.badge}`}>{meta.label}</span>
                   <span className="text-sm font-medium text-slate-800">
                     <MathText text={a.topicContext} />
                   </span>

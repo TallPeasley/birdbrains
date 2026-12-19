@@ -40,7 +40,7 @@ export default function EqaoForecast({ summary }: { summary: ParentProjectionSum
               <div className="flex items-center justify-between text-sm">
                 <span className={isForecast ? 'font-semibold text-slate-900' : 'text-slate-600'}>
                   <MathText text={scale.labels[idx]} />
-                  {scale.descriptions && <span className="text-xs text-slate-400"> · {scale.descriptions[idx]}</span>}
+                  {scale.descriptions && <span className="text-xs text-slate-500"> · {scale.descriptions[idx]}</span>}
                 </span>
                 <MathNumber value={d.probability} suffix="%" className="text-slate-500" />
               </div>

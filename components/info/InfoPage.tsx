@@ -1,7 +1,6 @@
 import Link from 'next/link';
 import { ArrowRight, CheckCircle2 } from 'lucide-react';
 import type { ReactNode } from 'react';
-import SectionIndex from '@/components/boson/SectionIndex';
 import Reveal from '@/components/home/Reveal';
 import { EXPLORE } from '@/lib/exploreLinks';
 
@@ -29,12 +28,11 @@ export function InfoHero({ eyebrow, title, lede, children }: { eyebrow: string; 
   );
 }
 
-export function InfoSection({ id, n, title, sub, children }: { id: string; n: number; title: string; sub?: string; children: ReactNode }) {
+export function InfoSection({ id, title, sub, children }: { id: string; title: string; sub?: string; children: ReactNode }) {
   return (
     <section aria-labelledby={id}>
       <Reveal className="max-w-2xl">
-        <SectionIndex n={n} />
-        <h2 id={id} className="mt-2 font-display text-3xl font-extrabold tracking-display text-slate-900">
+        <h2 id={id} className="font-display text-3xl font-extrabold tracking-display text-slate-900">
           {title}
         </h2>
         {sub && <p className="mt-2 text-slate-600">{sub}</p>}
@@ -96,13 +94,12 @@ export function FeatureCard({
 }
 
 /** The grid of detail pages. `current` leaves out the page you are on. */
-export function ExploreGrid({ current, title = 'Explore Quark', n }: { current?: string; title?: string; n?: number }) {
+export function ExploreGrid({ current, title = 'Explore Quark' }: { current?: string; title?: string }) {
   const links = EXPLORE.filter((l) => l.href !== current);
   return (
     <section aria-labelledby="explore-heading">
       <Reveal className="max-w-2xl">
-        {n !== undefined && <SectionIndex n={n} />}
-        <h2 id="explore-heading" className="mt-2 font-display text-3xl font-extrabold tracking-display text-slate-900">
+        <h2 id="explore-heading" className="font-display text-3xl font-extrabold tracking-display text-slate-900">
           {title}
         </h2>
       </Reveal>

@@ -45,7 +45,7 @@ export default function SubjectsPage() {
         </Link>
       </InfoHero>
 
-      <InfoSection id="status-heading" n={1} title="What Quark covers" sub="Where each subject is today.">
+      <InfoSection id="status-heading" title="What Quark covers" sub="Where each subject is today.">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {SUBJECTS.map(({ icon: Icon, name, status, body, topics }, i) => (
             <Reveal key={name} delay={(i % 4) * 70} className="card flex flex-col p-5">
@@ -71,17 +71,16 @@ export default function SubjectsPage() {
 
       <InfoSection
         id="pillars-by-subject-heading"
-        n={2}
         title="The same six kinds of mistake, in every subject"
         sub="Each subject has its own list of named mistakes behind the six pillars. Here is one common mistake for each pillar, straight from those lists."
       >
         <div className="grid gap-4 lg:grid-cols-2">
           {SUBJECT_SAMPLES.map((s, i) => (
             <Reveal key={s.id} delay={(i % 2) * 90} className="card overflow-hidden">
-              <div className="flex items-center justify-between gap-2 border-b border-slate-200 px-5 py-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-5 py-4">
                 <h3 className="font-display text-lg font-bold tracking-display text-slate-900">{s.name}</h3>
                 <span className="flex items-center gap-2">
-                  <span className="boson-coord">{s.codeCount} NAMED MISTAKES</span>
+                  <span className="boson-coord">{s.codeCount} named mistakes</span>
                   <span className={`boson-badge ${s.live ? 'boson-badge--ok' : ''}`}>{s.live ? 'Graded' : 'Mapped'}</span>
                 </span>
               </div>
@@ -107,7 +106,6 @@ export default function SubjectsPage() {
 
       <InfoSection
         id="curricula-heading"
-        n={3}
         title="Your curriculum, your grade"
         sub="Choose one when you sign up. Ontario Grade 9 (MTH1W) and Grade 10 (MPM2D) math have been tested the longest. Forecasts use your curriculum's own scale, like EQAO levels in Ontario."
       >

@@ -490,7 +490,7 @@ export default function ReportsDashboard() {
                                 {mistakeName(st.topCode)}
                               </span>
                             ) : (
-                              <span className="text-xs text-slate-400">None</span>
+                              <span className="text-xs text-slate-500">None</span>
                             )}
                           </div>
                         </td>

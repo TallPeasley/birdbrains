@@ -243,7 +243,7 @@ export default function UploadHistory({ studentId }: { studentId?: string } = {}
                   Search uploads by topic or error code
                 </span>
                 <Search
-                  className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+                  className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500"
                   aria-hidden
                 />
                 <input
@@ -251,7 +251,7 @@ export default function UploadHistory({ studentId }: { studentId?: string } = {}
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search topic or mistake (e.g. rounding)"
-                  className="w-full rounded-lg border border-slate-200 bg-white py-1.5 pl-9 pr-3 text-sm text-slate-800 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+                  className="w-full rounded-lg border border-slate-200 bg-white py-1.5 pl-9 pr-3 text-sm text-slate-800 placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
                 />
               </label>
               {courses.length > 1 && (
@@ -379,16 +379,16 @@ function HistoryCard({
       <div className="flex items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-1.5">
           {g.course && (
-            <span className="rounded-md bg-slate-900 px-2 py-0.5 text-[11px] font-bold text-white">
+            <span className="rounded-md bg-slate-900 px-2 py-0.5 text-xs font-bold text-white">
               {g.course}
             </span>
           )}
           {isPaid(g.plan) ? (
-            <span className="inline-flex items-center gap-1 rounded-md bg-violet-50 px-2 py-0.5 text-[11px] font-semibold text-violet-700 ring-1 ring-violet-200">
+            <span className="inline-flex items-center gap-1 rounded-md bg-violet-50 px-2 py-0.5 text-xs font-semibold text-violet-700 ring-1 ring-violet-200">
               <Sparkles className="h-3 w-3" aria-hidden /> {PLAN_NAMES[normalizePlan(g.plan)]}
             </span>
           ) : (
-            <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600 ring-1 ring-slate-200">
+            <span className="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-600 ring-1 ring-slate-200">
               Free
             </span>
           )}
@@ -412,7 +412,7 @@ function HistoryCard({
           </span>
         </span>
         <ChevronRight
-          className={`mt-0.5 h-4 w-4 shrink-0 ${active ? "text-indigo-600" : "text-slate-400"}`}
+          className={`mt-0.5 h-4 w-4 shrink-0 ${active ? "text-indigo-600" : "text-slate-500"}`}
           aria-hidden
         />
       </div>
@@ -427,7 +427,7 @@ function HistoryCard({
               key={b!.pillar}
               className="rounded-lg border border-slate-100 bg-slate-50 p-1.5"
             >
-              <div className="mb-1 flex items-center justify-between text-[10px] font-semibold text-slate-600">
+              <div className="mb-1 flex items-center justify-between text-xs font-semibold text-slate-600">
                 <span className="truncate">{PILLARS[b!.pillar].short}</span>
                 <span className="latex-num">
                   {b!.earnedScore}/{b!.maxScore}
@@ -455,7 +455,7 @@ function HistoryCard({
             return (
               <span
                 key={`${e.misconceptionId}-${i}`}
-                className="inline-flex items-center gap-1 rounded-md bg-white px-2 py-0.5 text-[11px] font-bold text-slate-700 ring-1 ring-slate-200"
+                className="inline-flex items-center gap-1 rounded-md bg-white px-2 py-0.5 text-xs font-bold text-slate-700 ring-1 ring-slate-200"
               >
                 <span
                   className="h-1.5 w-1.5 rounded-full"
@@ -468,19 +468,19 @@ function HistoryCard({
             );
           })
         ) : (
-          <span className="rounded-md bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700 ring-1 ring-emerald-200">
+          <span className="rounded-md bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700 ring-1 ring-emerald-200">
             No mistakes
           </span>
         )}
         <PillarQuirkChips pillars={g.pillarQuirks} />
         {affect ? (
           <span
-            className={`rounded-md px-2 py-0.5 text-[11px] font-medium ring-1 ${affect.badge}`}
+            className={`rounded-md px-2 py-0.5 text-xs font-medium ring-1 ${affect.badge}`}
           >
             {affect.label}
           </span>
         ) : g.plan === "free" ? (
-          <span className="inline-flex items-center gap-1 rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-500 ring-1 ring-slate-200">
+          <span className="inline-flex items-center gap-1 rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600 ring-1 ring-slate-200">
             <Lock className="h-2.5 w-2.5" aria-hidden /> Mood on Premium
           </span>
         ) : null}
@@ -489,7 +489,7 @@ function HistoryCard({
       {status && (
         <div className="mt-3 border-t border-slate-100 pt-2.5">
           <span
-            className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1 ${status.tone}`}
+            className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold ring-1 ${status.tone}`}
           >
             <Clock className="h-3 w-3" aria-hidden /> {status.label}
           </span>

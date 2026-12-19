@@ -38,7 +38,7 @@ export default function PrivacyPage() {
         lede="Quark is built for students, so it collects as little as it can: an account, photos of schoolwork, and the results made from them. Here is what happens to a photo, step by step."
       />
 
-      <InfoSection id="journey-heading" n={1} title="What happens to a photo">
+      <InfoSection id="journey-heading" title="What happens to a photo">
         <ol className="boson-cells sm:grid-cols-2 lg:grid-cols-5">
           {PHOTO_JOURNEY.map(({ icon: Icon, title, body }, i) => (
             <Reveal as="li" key={title} delay={i * 80} className="p-5">
@@ -47,7 +47,7 @@ export default function PrivacyPage() {
                   <span className="grid h-10 w-10 place-items-center rounded-lg bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200">
                     <Icon className="h-5 w-5" aria-hidden />
                   </span>
-                  <span className="boson-coord">{String(i + 1).padStart(2, '0')}</span>
+                  <span className="boson-coord">Step {i + 1}</span>
                 </span>
                 <p className="mt-4 font-display font-bold tracking-display text-slate-900">{title}</p>
                 <p className="mt-1.5 text-sm text-slate-600">{body}</p>
@@ -57,7 +57,7 @@ export default function PrivacyPage() {
         </ol>
       </InfoSection>
 
-      <InfoSection id="control-heading" n={2} title="You stay in control">
+      <InfoSection id="control-heading" title="You stay in control">
         <div className="grid gap-4 lg:grid-cols-2">
           <Reveal className="card p-6">
             <p className="flex items-center gap-2 font-display text-lg font-bold tracking-display text-slate-900">

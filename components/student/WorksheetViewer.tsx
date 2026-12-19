@@ -86,7 +86,7 @@ export default function WorksheetViewer({ worksheet: given, steps }: { worksheet
                 active === s.key ? 'border-indigo-600' : 'border-transparent hover:border-slate-300'
               }`}
             >
-              <span className={`block text-xs font-bold ${active === s.key ? 'text-indigo-600' : 'text-slate-400'}`}>
+              <span className={`block text-xs font-bold ${active === s.key ? 'text-indigo-600' : 'text-slate-500'}`}>
                 Section {s.key}
               </span>
               <span className={`block break-words text-xs font-semibold sm:text-sm ${active === s.key ? 'text-slate-900' : 'text-slate-600'}`}>
@@ -334,7 +334,7 @@ function ScaffoldStep({ step }: { step: FadedScaffoldingStep }) {
         <p className="min-w-0 flex-1 break-words font-medium text-slate-900">
           {step.stepNumber === 1 ? 'Set up' : <MathText text={step.prompt} />}
         </p>
-        <span className={`ml-auto rounded-full px-2 py-0.5 text-[11px] font-semibold ${label.cls}`}>{label.text}</span>
+        <span className={`ml-auto rounded-full px-2 py-0.5 text-xs font-semibold ${label.cls}`}>{label.text}</span>
       </div>
 
       <div className="mt-3 sm:pl-8">
@@ -389,7 +389,7 @@ function ScaffoldStep({ step }: { step: FadedScaffoldingStep }) {
             />
             {free.trim() && (
               <p className="math rounded-lg bg-slate-50 px-3 py-2 text-sm text-slate-700 ring-1 ring-slate-200">
-                <span className="mr-2 font-sans text-xs font-medium text-slate-400">Preview:</span>
+                <span className="mr-2 font-sans text-xs font-medium text-slate-500">Preview:</span>
                 <MathText mode="math" text={free} />
               </p>
             )}
@@ -458,7 +458,7 @@ function IndependentTransfer({ worksheet }: { worksheet: WS_3STAGE_V1 }) {
     <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
       <div>
         <div className="flex items-center gap-2">
-          <span className="rounded-full bg-violet-100 px-2 py-0.5 text-[11px] font-semibold text-violet-700">
+          <span className="rounded-full bg-violet-100 px-2 py-0.5 text-xs font-semibold text-violet-700">
             Focus: {PILLARS[t.targetPillarFocus].short}
           </span>
         </div>
@@ -477,7 +477,7 @@ function IndependentTransfer({ worksheet }: { worksheet: WS_3STAGE_V1 }) {
         </label>
         {work.trim() && (
           <div className="math mt-2 space-y-1 rounded-xl bg-slate-50 p-3 text-sm text-slate-800 ring-1 ring-slate-200">
-            <p className="font-sans text-xs font-medium text-slate-400">LaTeX preview:</p>
+            <p className="font-sans text-xs font-medium text-slate-500">LaTeX preview:</p>
             {work.split('\n').map((line, idx) => (
               <p key={idx}>
                 <MathText mode="math" text={line} />
@@ -528,7 +528,7 @@ function IndependentTransfer({ worksheet }: { worksheet: WS_3STAGE_V1 }) {
                   onChange={() => setChecks(checks.map((c, j) => (j === i ? !c : c)))}
                   className="mt-0.5 h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
                 />
-                <span className={checks[i] ? 'text-slate-400 line-through' : ''}>
+                <span className={checks[i] ? 'text-slate-500 line-through' : ''}>
                   <MathText text={item} />
                 </span>
               </label>
@@ -643,7 +643,7 @@ function PracticeItem({ problem: p, gradingId }: { problem: PracticeProblem; gra
         <p className="min-w-0 flex-1 break-words text-slate-900">
           <MathText text={p.problemStatement} />
         </p>
-        <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1 ${d.cls}`}>{d.label}</span>
+        <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ring-1 ${d.cls}`}>{d.label}</span>
       </div>
       <div className="mt-2 sm:pl-8">
         <div className="flex flex-wrap items-center gap-2">

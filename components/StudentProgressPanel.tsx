@@ -86,7 +86,7 @@ export default function StudentProgressPanel({ report, showReportLink = true }: 
                   <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: PILLARS[m.pillar]?.color }} aria-hidden />
                   <span className="text-slate-800">{mistakeName(m.code, m.name)}</span>
                   {recurring.has(m.code) && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-800 ring-1 ring-amber-200">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-800 ring-1 ring-amber-200">
                       <Repeat className="h-3 w-3" aria-hidden /> keeps coming back
                     </span>
                   )}

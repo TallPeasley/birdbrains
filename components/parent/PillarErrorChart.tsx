@@ -43,7 +43,7 @@ export default function PillarErrorChart({ data }: { data: ParentProjectionSumma
           {top && (
             <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
               <MathNumber value={top.percentageOfTotalErrors} suffix="%" className="text-2xl font-bold text-slate-900" />
-              <span className="text-[11px] text-slate-500">{PILLARS[top.pillar].short}</span>
+              <span className="text-xs text-slate-500">{PILLARS[top.pillar].short}</span>
             </div>
           )}
         </div>

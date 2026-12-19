@@ -74,7 +74,7 @@ export default function SchoolsPage() {
         </Link>
       </InfoHero>
 
-      <InfoSection id="class-heading" n={1} title="Your class at a glance">
+      <InfoSection id="class-heading" title="Your class at a glance">
         <div className="grid gap-4 md:grid-cols-3">
           <FeatureCard
             icon={LayoutGrid}
@@ -101,19 +101,18 @@ export default function SchoolsPage() {
 
       <InfoSection
         id="lms-heading"
-        n={2}
         title="Works with your school’s systems"
         sub="Bring in the work students already hand in, instead of collecting photos twice."
       >
         <div className="grid gap-4 md:grid-cols-2">
           {INTEGRATIONS.map(({ name, status, plan, body, points }, i) => (
             <Reveal key={name} delay={(i % 2) * 90} className="card p-6">
-              <div className="flex items-center justify-between gap-2">
-                <span className="flex items-center gap-2 font-display text-lg font-bold tracking-display text-slate-900">
-                  <Plug className="h-4 w-4 text-indigo-600" aria-hidden />
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="flex min-w-0 items-center gap-2 font-display text-lg font-bold tracking-display text-slate-900">
+                  <Plug className="h-4 w-4 shrink-0 text-indigo-600" aria-hidden />
                   {name}
                 </span>
-                <span className="flex gap-1.5">
+                <span className="flex flex-wrap gap-1.5">
                   <span className={`boson-badge ${status === 'Beta' ? 'boson-badge--accent' : ''}`}>{status}</span>
                   {plan && <PlanTag plan={plan} />}
                 </span>
@@ -133,7 +132,6 @@ export default function SchoolsPage() {
 
       <InfoSection
         id="setup-heading"
-        n={3}
         title="Setting up Canvas or Brightspace"
         sub="Each school registers Quark on its own Canvas or Brightspace site. It takes your admin a few minutes, once."
       >
@@ -145,7 +143,7 @@ export default function SchoolsPage() {
                   <span className="grid h-10 w-10 place-items-center rounded-lg bg-indigo-50 text-indigo-700 ring-1 ring-indigo-200">
                     <Icon className="h-5 w-5" aria-hidden />
                   </span>
-                  <span className="boson-coord">STEP {String(i + 1).padStart(2, '0')}</span>
+                  <span className="boson-coord">Step {i + 1}</span>
                 </span>
                 <p className="mt-4 font-display text-lg font-bold tracking-display text-slate-900">{title}</p>
                 <p className="mt-1.5 text-sm text-slate-600">{body}</p>

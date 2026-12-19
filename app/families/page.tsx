@@ -46,7 +46,7 @@ export default function FamiliesPage() {
         </Link>
       </InfoHero>
 
-      <InfoSection id="portal-heading" n={1} title="The student portal" sub="It opens on today’s worksheet. Everything else is one tap away.">
+      <InfoSection id="portal-heading" title="The student portal" sub="It opens on today’s worksheet. Everything else is one tap away.">
         <div className="grid gap-4 md:grid-cols-3">
           <FeatureCard
             icon={Camera}
@@ -91,7 +91,6 @@ export default function FamiliesPage() {
 
       <InfoSection
         id="worksheet-heading"
-        n={2}
         title="A worksheet built from your mistakes"
         sub="Every upload with a mistake gets its own worksheet, made overnight. It always starts from your work, not a textbook’s."
       >
@@ -124,7 +123,7 @@ export default function FamiliesPage() {
         </div>
       </InfoSection>
 
-      <InfoSection id="parents-heading" n={3} title="For parents" sub="Follow along without needing to know the math yourself.">
+      <InfoSection id="parents-heading" title="For parents" sub="Follow along without needing to know the math yourself.">
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
           <FeatureCard
             icon={Link2}

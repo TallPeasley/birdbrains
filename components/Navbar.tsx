@@ -13,19 +13,6 @@ const OPTIONS: { value: Role; label: string; icon: typeof Users }[] = [
   { value: 'parent', label: 'Parent View', icon: Users },
 ];
 
-/** Monospace coordinate badge for each route, shown at the far right of the header. */
-const COORDS: Record<string, string> = {
-  '/': 'QK-00 / HOME',
-  '/student': 'QK-01 / STUDENT',
-  '/parent': 'QK-02 / PARENT',
-  '/plans': 'QK-03 / PLANS',
-  '/account': 'QK-04 / ACCOUNT',
-  '/reports': 'QK-05 / REPORTS',
-  '/teacher': 'QK-06 / TEACHER',
-  '/how-it-works': 'QK-07 / DEMO',
-  '/faq': 'QK-08 / FAQ',
-};
-
 /** Quark's own links and controls, inside the shared Boson shell header. */
 export default function Navbar() {
   const { role, setRole } = useRole();
@@ -47,7 +34,6 @@ export default function Navbar() {
       brand="birdbrains"
       home="/"
       stack
-      coord={COORDS[pathname] ?? 'QK-00'}
       nav={
         <>
           {showDashboard && (

@@ -929,7 +929,7 @@ function FileRow({ item, onRemove }: { item: QueuedFile; onRemove: () => void })
               <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-100">
                 <div className={`h-full rounded-full ${tier!.bar}`} style={{ width: `${q.sharpnessScore}%` }} />
               </div>
-              <span className="w-24 text-right text-[11px] tabular-nums text-slate-500">
+              <span className="w-24 text-right text-xs tabular-nums text-slate-500">
                 sharpness {q.sharpnessScore}/100
               </span>
             </div>
@@ -944,7 +944,7 @@ function FileRow({ item, onRemove }: { item: QueuedFile; onRemove: () => void })
         ))}
       <button
         onClick={onRemove}
-        className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-rose-600"
+        className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-rose-600"
         aria-label={`Remove ${item.file.name}`}
       >
         <Trash2 className="h-4 w-4" />
@@ -1000,12 +1000,12 @@ function BatchView({
             <li key={s.step} className="flex items-center gap-3">
               <span
                 className={`grid h-8 w-8 shrink-0 place-items-center rounded-full text-xs font-semibold ${
-                  i < at ? 'bg-emerald-500 text-white' : i === at ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-400'
+                  i < at ? 'bg-emerald-500 text-white' : i === at ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-600'
                 }`}
               >
                 {i < at ? <CheckCircle2 className="h-4 w-4" /> : i === at ? <Loader2 className="h-4 w-4 animate-spin" /> : i + 1}
               </span>
-              <span className={`text-sm ${i <= at ? 'font-semibold text-slate-900' : 'text-slate-400'}`}>{s.label}</span>
+              <span className={`text-sm ${i <= at ? 'font-semibold text-slate-900' : 'text-slate-500'}`}>{s.label}</span>
             </li>
           ))}
         </ol>
@@ -1232,7 +1232,7 @@ function PipelineView({
                       ? 'bg-rose-500 text-white'
                       : active
                         ? 'bg-indigo-600 text-white'
-                        : 'bg-slate-100 text-slate-400'
+                        : 'bg-slate-100 text-slate-600'
                 }`}
               >
                 {complete ? (
@@ -1248,7 +1248,7 @@ function PipelineView({
               <div className="min-w-0">
                 <p
                   className={`text-sm ${
-                    complete || active || failed ? 'font-semibold text-slate-900' : 'text-slate-400'
+                    complete || active || failed ? 'font-semibold text-slate-900' : 'text-slate-500'
                   }`}
                 >
                   {p.label}

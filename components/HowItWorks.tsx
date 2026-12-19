@@ -5,7 +5,6 @@ import Link from 'next/link';
 import { ArrowDown, ArrowRight, Camera, FileText, GraduationCap, ScanSearch, Sparkles, Users } from 'lucide-react';
 import { StudentDemo } from '@/components/student/StudentDashboard';
 import { ParentDemo } from '@/components/parent/ParentDashboard';
-import SectionIndex from '@/components/boson/SectionIndex';
 import { demoPersonas } from '@/lib/mockData';
 import { IS_LIVE } from '@/lib/api';
 import { PLANS, PLAN_NAMES } from '@/lib/plans';
@@ -44,7 +43,7 @@ export default function HowItWorks() {
                 <Icon className="h-5 w-5" aria-hidden />
               </span>
               <span>
-                <span className="boson-coord block">STEP {String(i + 1).padStart(2, '0')}</span>
+                <span className="boson-coord block">Step {i + 1}</span>
                 <span className="mt-1 block font-semibold text-slate-900">{title}</span>
                 <span className="block text-sm text-slate-600">{body}</span>
               </span>
@@ -54,9 +53,9 @@ export default function HowItWorks() {
       </header>
 
       {/* Plan switch: sticks under the header so it stays in reach while scrolling both views. */}
-      <div className="sticky top-[57px] z-20 -mx-4 border-y border-line bg-white/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8 max-[719px]:top-[110px]">
+      <div className="sticky top-[57px] z-20 -mx-4 border-y border-line bg-white/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8 max-[719px]:top-[101px]">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <nav className="flex gap-2 text-sm" aria-label="Jump to">
+          <nav className="flex flex-wrap gap-2 text-sm" aria-label="Jump to">
             <a href="#student-demo" className="btn btn-sm btn-secondary">
               <GraduationCap className="h-4 w-4" aria-hidden /> Student view
             </a>
@@ -64,9 +63,9 @@ export default function HowItWorks() {
               <Users className="h-4 w-4" aria-hidden /> Parent view
             </a>
           </nav>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <span className="text-sm font-medium text-slate-600">Show plan:</span>
-            <div role="radiogroup" aria-label="Plan" className="inline-flex rounded-xl border-2 border-slate-200 bg-slate-50 p-1">
+            <div role="radiogroup" aria-label="Plan" className="inline-flex flex-wrap rounded-xl border-2 border-slate-200 bg-slate-50 p-1">
               {PLANS.map((t) => (
                 <button
                   key={t}
@@ -87,7 +86,6 @@ export default function HowItWorks() {
 
       <DemoSection
         id="student-demo"
-        n={1}
         icon={GraduationCap}
         title={`The student view · ${demoPersonas.student.name}`}
         sub="Every step of the quiz, checked. Mistakes are tagged by pillar, explained in plain words, and turned into practice."
@@ -101,7 +99,6 @@ export default function HowItWorks() {
 
       <DemoSection
         id="parent-demo"
-        n={2}
         icon={Users}
         title={`The parent view · ${demoPersonas.parent.name}`}
         sub="Progress over time, which strands are solid, where the mistakes come from, and an achievement forecast."
@@ -133,14 +130,12 @@ export default function HowItWorks() {
 
 function DemoSection({
   id,
-  n,
   icon: Icon,
   title,
   sub,
   children,
 }: {
   id: string;
-  n: number;
   icon: typeof Users;
   title: string;
   sub: string;
@@ -149,8 +144,7 @@ function DemoSection({
   return (
     <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-40">
       <div className="max-w-3xl">
-        <SectionIndex n={n} code="DEMO" />
-        <h2 id={`${id}-title`} className="mt-2 flex items-center gap-2 font-display text-2xl font-extrabold tracking-display text-slate-900 sm:text-3xl">
+        <h2 id={`${id}-title`} className="flex items-center gap-2 font-display text-2xl font-extrabold tracking-display text-slate-900 sm:text-3xl">
           <Icon className="h-6 w-6 text-indigo-600" aria-hidden /> {title}
         </h2>
         <p className="mt-2 text-slate-600">{sub}</p>

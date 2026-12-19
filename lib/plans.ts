@@ -65,6 +65,8 @@ export interface FeatureInfo {
   name: string;
   category: FeatureCategory;
   description: string;
+  /** On the plan but not available yet (keep in step with app/schools/page.tsx). */
+  comingSoon?: boolean;
 }
 
 /** In the order the Plans page lists them. */
@@ -75,7 +77,7 @@ export const FEATURES: FeatureInfo[] = [
   { id: 'stage1_transcription', plan: 'free', category: 'AI Diagnostics', name: 'Handwriting to math transcription',
     description: 'Every handwritten step is read and written out as clean math.' },
   { id: 'error_diagnosis', plan: 'free', category: 'AI Diagnostics', name: 'Error diagnosis with official codes',
-    description: 'Mistakes are sorted into Conceptual, Procedural, Factual and Test-taking, each with a named code.' },
+    description: 'Mistakes are sorted into six pillars (Concepts, Strategy, Procedure, Calculation, Communication and Test habits), each with a named code.' },
   { id: 'error_trace', plan: 'free', category: 'AI Diagnostics', name: 'Step-by-step error trace',
     description: 'Shows the exact line where things went wrong, in plain, blame-free language.' },
   { id: 'carry_forward', plan: 'free', category: 'AI Diagnostics', name: 'Carry-forward protection',
@@ -120,7 +122,7 @@ export const FEATURES: FeatureInfo[] = [
   { id: 'chrome_extension', plan: 'premium', category: 'Uploads & Ingestion', name: 'Chrome extension quick-capture',
     description: 'Capture a digital assignment from the browser in one click.' },
   { id: 'lms_integration', plan: 'premium', category: 'Parent & School', name: 'Canvas, Brightspace and Teams for Education',
-    description: 'Connect your school’s learning system.' },
+    description: 'Connect your school’s learning system.', comingSoon: true },
   // ----------------------------------------------------------------- Max
   { id: 'textbook_assist', plan: 'max', category: 'Uploads & Ingestion', name: 'Textbook pages and PDF booklets',
     description: 'Upload textbook pages for step-by-step hints that don’t give the answer away.' },

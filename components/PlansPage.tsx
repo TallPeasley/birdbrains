@@ -57,7 +57,7 @@ const HIGHLIGHTS: Record<PlanTier, string[]> = {
   free: [
     '10 uploads per student each month',
     'Handwriting read into clean math, with the exact line of each mistake',
-    'Error codes across Conceptual, Procedural, Factual and Test-taking',
+    'Every mistake sorted into six pillars: Concepts, Strategy, Procedure, Calculation, Communication and Test habits',
     '3-stage practice worksheets online, nightly and as PDFs',
     'Parent dashboard with linked student accounts',
   ],
@@ -66,7 +66,8 @@ const HIGHLIGHTS: Record<PlanTier, string[]> = {
     'Deep diagnosis of why each mistake happened',
     'Mood signals from handwriting, with practice that adapts to them',
     'Mastery charts and EQAO level forecast',
-    'Slides, bulk uploads (25 files), Chrome extension, Canvas & Brightspace',
+    'Slides, bulk uploads (25 files) and Chrome extension',
+    'Canvas and Brightspace (coming soon)',
   ],
   max: [
     'Everything in Premium',
@@ -78,7 +79,7 @@ const HIGHLIGHTS: Record<PlanTier, string[]> = {
 
 export default function PlansPage() {
   const { role } = useRole();
-  const { live, demo, profile, activeStudentId, getToken } = useSession();
+  const { live, demo, ready, signedIn, profile, activeStudentId, getToken } = useSession();
   const [usage, setUsage] = useState<ApiUsage | null>(null);
   const [loading, setLoading] = useState(false);
   const [demoTier, setDemoTier] = useState<PlanTier>('free');
@@ -119,8 +120,22 @@ export default function PlansPage() {
   // What the student gets (their own or a parent's plan) vs. what this account pays for.
   const currentPlan = normalizePlan(effectiveUsage?.plan ?? profile?.plan ?? demoTier);
   const ownPlan = normalizePlan(live ? profile?.plan : demoTier);
+  // Nobody has a plan (or a dashboard) until they have an account.
+  const hasAccount = !live || !!profile;
 
   function action(plan: PlanTier) {
+    if (!hasAccount && plan === 'free') {
+      // While sign-in is still being checked, don't offer a sign-up to someone who has an account.
+      return ready ? (
+        <Link href="/#get-started" className="btn btn-primary w-full">
+          {signedIn ? 'Finish setting up' : 'Start free'}
+        </Link>
+      ) : (
+        <span className="inline-flex w-full items-center justify-center rounded-xl border border-slate-200 bg-slate-50 py-2.5 text-sm font-semibold text-slate-700">
+          Included on every account
+        </span>
+      );
+    }
     if (plan === currentPlan) {
       return (
         <div className="space-y-3">
@@ -170,10 +185,12 @@ export default function PlansPage() {
             students they import.
           </p>
         </div>
-        <Link href={`/${role}`} className="btn btn-secondary">
-          <ArrowLeft className="h-4 w-4" aria-hidden />
-          Back to dashboard
-        </Link>
+        {hasAccount && (
+          <Link href={`/${role}`} className="btn btn-secondary">
+            <ArrowLeft className="h-4 w-4" aria-hidden />
+            Back to dashboard
+          </Link>
+        )}
       </header>
 
       {live && <UpgradeReturnNotice />}
@@ -220,7 +237,7 @@ export default function PlansPage() {
             aria-labelledby={`${plan}-plan-heading`}
           >
             <div>
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 id={`${plan}-plan-heading`} className="text-lg font-semibold text-slate-900">
                   {PLAN_NAMES[plan]}
                 </h2>
@@ -275,7 +292,7 @@ export default function PlansPage() {
                   <th
                     key={plan}
                     scope="col"
-                    className={`w-24 px-2 py-3 text-center font-semibold ${plan === currentPlan ? 'text-indigo-700' : ''}`}
+                    className={`w-24 px-2 py-3 text-center font-semibold ${hasAccount && plan === currentPlan ? 'text-indigo-700' : ''}`}
                   >
                     {PLAN_NAMES[plan]}
                   </th>
@@ -301,6 +318,8 @@ export default function PlansPage() {
                         <td key={plan} className="px-2 py-3 text-center">
                           {f.id === 'upload_cap' ? (
                             <span className="text-xs font-medium text-slate-600">{plan === 'free' ? '10 / month' : 'Unlimited'}</span>
+                          ) : f.comingSoon && hasFeature(plan, f.id) ? (
+                            <span className="text-xs font-medium text-slate-600">Coming soon</span>
                           ) : hasFeature(plan, f.id) ? (
                             <Check
                               className={`mx-auto h-4 w-4 ${CHECK_COLOR[plan]}`}

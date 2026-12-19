@@ -6,6 +6,11 @@
 @layer base {
   body {
     @apply bg-slate-50 text-slate-900 antialiased;
+    overflow-wrap: break-word;
+  }
+  /* Small phones and large text sizes: let grid items shrink and wrap instead of widening the page. */
+  .grid > * {
+    min-width: 0;
   }
   :focus-visible {
     @apply outline-none ring-2 ring-indigo-500 ring-offset-2;
@@ -16,7 +21,7 @@
   /* Buttons. One look everywhere so the thing to press is obvious:
      primary = solid indigo with a lift, secondary = white with a firm border, link = underlined indigo text. */
   .btn {
-    @apply inline-flex min-h-[44px] select-none items-center justify-center gap-2 whitespace-nowrap rounded-xl px-5 text-sm font-semibold
+    @apply inline-flex min-h-[44px] select-none items-center justify-center gap-2 rounded-xl px-5 text-center text-sm font-semibold sm:whitespace-nowrap
       transition duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2
       active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60;
   }
@@ -40,13 +45,19 @@
     @apply bg-white text-indigo-800 shadow-[0_6px_16px_-6px_rgba(0,0,0,0.5)] hover:bg-indigo-50;
   }
   .btn-link {
-    @apply inline-flex items-center gap-1.5 font-semibold text-indigo-700 underline decoration-indigo-300 decoration-2 underline-offset-4
+    @apply inline-flex max-w-full items-center gap-1.5 font-semibold text-indigo-700 underline [overflow-wrap:anywhere] decoration-indigo-300 decoration-2 underline-offset-4
       hover:text-indigo-900 hover:decoration-indigo-600;
   }
   /* KaTeX output (fractions). Slightly larger than body text so fractions stay readable. */
   .bb-katex .katex {
     font-size: 1.08em;
     white-space: nowrap;
+  }
+  /* On phones a long equation may break between terms (KaTeX keeps each term whole). */
+  @media (max-width: 639px) {
+    .bb-katex .katex {
+      white-space: normal;
+    }
   }
   .card {
     @apply rounded-2xl border border-slate-200 bg-white shadow-sm;

@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { Download, Share, SquarePlus, X } from 'lucide-react';
 import { useRole } from '@/lib/roleContext';
+import { useSession } from '@/lib/session';
 
 /** Chrome/Edge/Samsung's install event (not in the TS DOM types yet). */
 interface BeforeInstallPromptEvent extends Event {
@@ -40,9 +41,11 @@ function recentlyDismissed() {
  * - opens Upload Work when the app is launched from the "Upload work" home-screen shortcut,
  * - shows an "Install Quark" strip: a one-tap button on Android/Chrome, and the
  *   Share > Add to Home Screen steps on iPhone/iPad (Apple has no install button for sites).
+ *   It waits until someone is signed in, so a first visit opens on the page itself.
  */
 export default function PwaSetup() {
   const { openCapture } = useRole();
+  const { profile } = useSession();
   const [promptEvent, setPromptEvent] = useState<BeforeInstallPromptEvent | null>(null);
   const [showIos, setShowIos] = useState(false);
 
@@ -88,7 +91,7 @@ export default function PwaSetup() {
     setShowIos(false);
   };
 
-  if (!promptEvent && !showIos) return null;
+  if (!profile || (!promptEvent && !showIos)) return null;
 
   return (
     <div className="border-b border-indigo-100 bg-indigo-50">
@@ -124,7 +127,7 @@ export default function PwaSetup() {
         <button
           onClick={dismiss}
           aria-label="Not now"
-          className="shrink-0 rounded-lg p-1.5 text-slate-400 hover:bg-white hover:text-slate-700"
+          className="shrink-0 rounded-lg p-1.5 text-slate-500 hover:bg-white hover:text-slate-700"
         >
           <X className="h-4 w-4" />
         </button>

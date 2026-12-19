@@ -30,9 +30,6 @@ export default function BosonFooter() {
             {o.name}
           </a>
         ))}
-        <span className="boson-coord ml-auto" aria-hidden>
-          SYS-00 · BOSON.SUITE
-        </span>
       </div>
     </footer>
   );

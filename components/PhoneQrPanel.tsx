@@ -115,7 +115,7 @@ export default function PhoneQrPanel({
             dangerouslySetInnerHTML={{ __html: svg }}
           />
         ) : error ? null : (
-          <Loader2 className="h-6 w-6 animate-spin text-slate-400" aria-hidden />
+          <Loader2 className="h-6 w-6 animate-spin text-slate-500" aria-hidden />
         )}
         {(ended || error) && (
           <button type="button" onClick={renew} className="btn btn-sm btn-secondary absolute">

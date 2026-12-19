@@ -171,7 +171,7 @@ export default function MyStudents({
                       </>
                     )}
                   </span>
-                  <ChevronDown className={`h-4 w-4 text-slate-400 transition-transform ${isOpen ? 'rotate-180' : ''}`} aria-hidden />
+                  <ChevronDown className={`h-4 w-4 text-slate-500 transition-transform ${isOpen ? 'rotate-180' : ''}`} aria-hidden />
                 </button>
                 {isOpen && (
                   <div className="space-y-4 border-t border-slate-100 bg-slate-50/60 p-4">

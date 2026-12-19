@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { captureArrival, getConsent, setConsent } from '@/lib/attribution';
 
 /**
@@ -28,20 +29,24 @@ export default function CookieConsent() {
       role="dialog"
       aria-live="polite"
       aria-label="Cookie choice"
-      className="fixed inset-x-3 bottom-3 z-50 mx-auto max-w-xl rounded-2xl border border-slate-200 bg-white p-4 shadow-lg sm:p-5"
+      className="fixed inset-x-0 bottom-0 z-50 border-t border-slate-200 bg-white shadow-[0_-8px_24px_-16px_rgba(15,23,42,0.35)]"
     >
-      <p className="text-sm text-slate-700">
-        May Quark keep a cookie that remembers which link or invite brought you here? It helps us see which schools,
-        tutors and posts send people our way. It holds no name or email, and nothing is shared with advertisers. If you say no, one small cookie remembers
-        that answer so we do not ask again.
-      </p>
-      <div className="mt-3 flex flex-wrap gap-2">
-        <button type="button" onClick={() => choose('granted')} className="btn btn-primary">
-          Allow
-        </button>
-        <button type="button" onClick={() => choose('denied')} className="btn btn-secondary">
-          No thanks
-        </button>
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-2.5 sm:px-6 lg:px-8">
+        <p className="min-w-0 flex-1 basis-72 text-sm leading-snug text-slate-700">
+          May Quark keep a cookie that remembers which link or invite brought you here? No name or email, and nothing is
+          shared with advertisers.{' '}
+          <Link href="/faq#privacy" className="font-medium text-indigo-700 underline underline-offset-2">
+            Details
+          </Link>
+        </p>
+        <div className="flex flex-wrap gap-2">
+          <button type="button" onClick={() => choose('granted')} className="btn btn-sm btn-primary min-h-[44px]">
+            Allow
+          </button>
+          <button type="button" onClick={() => choose('denied')} className="btn btn-sm btn-secondary min-h-[44px]">
+            No thanks
+          </button>
+        </div>
       </div>
     </div>
   );

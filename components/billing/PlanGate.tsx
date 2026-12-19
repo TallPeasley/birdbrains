@@ -11,7 +11,7 @@ export function PlanBadge({ feature, className = '' }: { feature: Feature; class
   if (plan === 'free') return null;
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold ${
         plan === 'max' ? 'bg-violet-100 text-violet-800' : 'bg-indigo-100 text-indigo-800'
       } ${className}`}
     >

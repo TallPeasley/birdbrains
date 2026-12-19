@@ -14,7 +14,6 @@ import { IS_LIVE } from '@/lib/api';
 import { homeJsonLd } from '@/lib/seo';
 import AccountCard from '@/components/AccountCard';
 import PillarBadge from '@/components/PillarBadge';
-import SectionIndex from '@/components/boson/SectionIndex';
 import { useSession } from '@/lib/session';
 import { MathText } from '@/components/MathText';
 import FeatureTour from '@/components/home/FeatureTour';
@@ -63,7 +62,7 @@ export default function HomePage() {
         <div>
           <div className="hero-rise flex flex-wrap items-center gap-2" style={{ ['--d' as string]: '850ms' }}>
             <span className="boson-badge boson-badge--accent">Your curriculum</span>
-            <span className="boson-coord">MATH K–12 LIVE · SCIENCES NEXT</span>
+            <span className="boson-coord">Math live for K–12, sciences next</span>
           </div>
           <p className="hero-rise mt-5 max-w-xl text-lg text-slate-600" style={{ ['--d' as string]: '900ms' }}>
             Snap a photo of handwritten work. Quark traces every step, sorts each mistake into six pillars so a slip
@@ -108,7 +107,6 @@ export default function HomePage() {
         <Reveal>
           <SectionHeading
             id="how-heading"
-            n={1}
             title="How it works"
             sub="From a photo of a marked test to a plan. Scroll through a real diagnosis, then everything else Quark does with it."
           />
@@ -128,7 +126,6 @@ export default function HomePage() {
         <Reveal>
           <SectionHeading
           id="pillars-heading"
-          n={2}
           title="The 6-Pillar Diagnostic Framework"
           sub="Every mistake is sorted into one of six kinds, because each one is fixed a different way. Shown here for math; the sciences, English and history keep the same six, described for each subject."
         />
@@ -136,10 +133,7 @@ export default function HomePage() {
         <div className="boson-cells mt-8 sm:grid-cols-2 lg:grid-cols-3">
           {PILLAR_ORDER.map((p, i) => (
             <Reveal key={p} className="p-5" delay={(i % 3) * 90}>
-              <div className="flex items-center justify-between gap-2">
-                <PillarBadge pillar={p} />
-                <span className="boson-coord">PILLAR {String(i + 1).padStart(2, '0')}</span>
-              </div>
+              <PillarBadge pillar={p} />
               <p className="mt-4 font-display font-bold tracking-display text-slate-900">{PILLARS[p].label}</p>
               <p className="mt-1.5 text-sm text-slate-600">
                 <MathText text={PILLARS[p].description} />
@@ -150,14 +144,13 @@ export default function HomePage() {
       </section>
 
       {/* ── Explore: the detail pages ───────────────────────────────────── */}
-      <ExploreGrid n={3} title="Explore Quark" />
+      <ExploreGrid title="Explore Quark" />
 
       {/* ── Get started ──────────────────────────────────────────────────── */}
       <section id="get-started" aria-labelledby="start-heading" className="scroll-mt-24">
         <Reveal>
           <SectionHeading
           id="start-heading"
-          n={4}
           title="Get started"
           sub={
             IS_LIVE
@@ -186,14 +179,14 @@ export default function HomePage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(homeJsonLd(FAQ)).replace(/</g, '\\u003c') }} />
       <section aria-labelledby="faq-heading">
         <Reveal>
-          <SectionHeading id="faq-heading" n={5} title="Questions" />
+          <SectionHeading id="faq-heading" title="Questions" />
         </Reveal>
         <div className="mt-6 divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white">
           {FAQ.map(([q, a]) => (
             <details key={q} className="group p-5 [&_summary::-webkit-details-marker]:hidden">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-slate-900">
                 {q}
-                <ChevronDown className="h-5 w-5 shrink-0 text-slate-400 transition group-open:rotate-180" aria-hidden />
+                <ChevronDown className="h-5 w-5 shrink-0 text-slate-500 transition group-open:rotate-180" aria-hidden />
               </summary>
               <p className="mt-3 text-sm leading-relaxed text-slate-600">{a}</p>
             </details>
@@ -220,11 +213,10 @@ export default function HomePage() {
   );
 }
 
-function SectionHeading({ id, n, title, sub }: { id: string; n: number; title: string; sub?: string }) {
+function SectionHeading({ id, title, sub }: { id: string; title: string; sub?: string }) {
   return (
     <div className="max-w-2xl">
-      <SectionIndex n={n} />
-      <h2 id={id} className="mt-2 font-display text-3xl font-extrabold tracking-display text-slate-900">
+      <h2 id={id} className="font-display text-3xl font-extrabold tracking-display text-slate-900">
         {title}
       </h2>
       {sub && <p className="mt-2 text-slate-600">{sub}</p>}
@@ -264,8 +256,8 @@ const PREVIEW_SAMPLES: PreviewSample[] = [
     question: 'A ball’s height is h = −5t² + 20t + 1 metres. Find its maximum height.',
     steps: [
       { line: 't = \\frac{b}{2a} = \\frac{20}{-10} = -2', ok: false, pillar: 'PRC', kind: 'gap', note: 'The vertex is at −b ÷ 2a. The minus sign is part of the formula.' },
-      { line: 'h = -5(-2)^2 + 20(-2) + 1', ok: true, carried: 'Correct from step 1' },
-      { line: 'h = -20 - 40 + 1 = -59', ok: true, carried: 'Correct from step 1' },
+      { line: 'h = -5(-2)^2 + 20(-2) + 1', ok: true, carried: 'Follows from the step 1 mistake' },
+      { line: 'h = -20 - 40 + 1 = -59', ok: true, carried: 'Follows from the step 1 mistake' },
       { line: 'h_{\\text{max}} = -59 \\text{ m}', ok: false, pillar: 'TST', kind: 'slip', note: 'A height below the ground is a sign to go back and check.' },
     ],
     next: 'finding the vertex, then checking it makes sense. 6 questions in 3 stages.',
@@ -294,7 +286,7 @@ const PREVIEW_SAMPLES: PreviewSample[] = [
       { line: 'a = (25 − 5) ÷ 4 = 5 m/s²', ok: true },
       { line: 'd = v₂ × t', ok: false, pillar: 'CON', kind: 'gap', note: 'The speed changes, so v × t with the final speed overshoots. Use d = v₁t + ½at².' },
       { line: 'd = 25 × 4 = 1000 m', ok: false, pillar: 'FAC', kind: 'slip', note: '25 × 4 is 100.' },
-      { line: 'The car travels 1000 m.', ok: true, carried: 'Correct from step 3' },
+      { line: 'The car travels 1000 m.', ok: true, carried: 'Follows from the step 3 mistake' },
     ],
     next: 'the motion equations and when to use each. 6 questions in 3 stages.',
   },
@@ -418,7 +410,7 @@ function PreviewPanel({ sample, index, active }: { sample: PreviewSample; index:
         active ? 'opacity-100' : 'pointer-events-none invisible opacity-0'
       }`}
     >
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="eyebrow">
           {sample.subject} · {sample.topic}
         </span>
@@ -438,7 +430,7 @@ function PreviewPanel({ sample, index, active }: { sample: PreviewSample; index:
             className={`rounded-xl border px-3 py-2 ${s.ok ? 'border-slate-200' : 'border-rose-200 bg-rose-50/60'}`}
           >
             <div className="flex items-center gap-3">
-              <span className="font-mono text-xs text-slate-400">{i + 1}</span>
+              <span className="font-mono text-xs text-slate-500">{i + 1}</span>
               <span className="flex-1 text-sm text-slate-900">
                 {sample.math ? <MathText text={s.line} mode="math" /> : s.line}
               </span>
@@ -453,7 +445,7 @@ function PreviewPanel({ sample, index, active }: { sample: PreviewSample; index:
               <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 pl-6 text-xs">
                 <PillarBadge pillar={s.pillar} />
                 <span
-                  className={`rounded-sm px-1.5 py-[3px] font-mono text-[10.5px] font-semibold uppercase leading-none tracking-[0.06em] ${
+                  className={`rounded-sm px-1.5 py-[3px] font-mono text-xs font-semibold uppercase leading-none tracking-[0.06em] ${
                     s.kind === 'gap' ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-800'
                   }`}
                 >

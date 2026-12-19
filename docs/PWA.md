@@ -11,6 +11,7 @@ app store step; the App Store / Play Store wrapper (Capacitor) is planned after 
   Apple has no install button for websites: tap **Share**, then **Add to Home Screen**.
 - **Desktop Chrome/Edge:** install icon in the address bar, or the strip's Install button.
 
+The strip waits until someone is signed in, so a first visit opens on the page itself.
 Dismissing the strip hides it for 14 days on that device. It never shows inside the installed app.
 Long-pressing the installed icon on Android offers **Upload work** and **Parent dashboard** shortcuts.
 

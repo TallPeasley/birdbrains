@@ -520,7 +520,7 @@ function PortalHub({
               : `${historyCount} upload${historyCount === 1 ? '' : 's'}${lastUpload ? ` · latest: ${lastUpload}` : ''}`}
           </span>
         </span>
-        {historyCount > 0 && <ChevronRight className="h-5 w-5 shrink-0 text-slate-400" aria-hidden />}
+        {historyCount > 0 && <ChevronRight className="h-5 w-5 shrink-0 text-slate-500" aria-hidden />}
       </button>
 
       {/* Row 3: the three ways to send work */}
