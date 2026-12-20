@@ -15,21 +15,22 @@ const PATH = LINES.map((words, row) => {
   }).join('');
 }).join('');
 
-/** A notebook with its wire along the top. The cover turns over the wire to the back, and the page under it is already written on. */
+/** A notebook with its wire along the top. Page 1 is the cover with the subject on it. It turns over the wire to the back, name and all, and page 2 says what Quark looks for. */
 export default function Notebook({ name, looksFor }: { name: string; looksFor: string }) {
   return (
     <>
       <span className="qs-binders__label">
-        <svg className="qs-binders__scribble" viewBox="0 0 250 24" preserveAspectRatio="xMinYMid slice" fill="none" aria-hidden="true">
-          <path d={PATH} stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-        <span className="qs-binders__name">{name}</span>
-        <span className="qs-binders__topic"><span className="qs-binders__verb">Looks for </span>{looksFor}</span>
+        <span className="qs-binders__scribble" aria-hidden="true">
+          <svg viewBox="0 0 250 24" preserveAspectRatio="xMinYMin slice" fill="none">
+            <path d={PATH} stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </span>
+        <span className="sr-only">{name}. </span>
+        <span className="qs-binders__topic"><span>Looks for </span><b>{looksFor}</b></span>
       </span>
       <span className="qs-binders__cover" aria-hidden="true">
         <span className="qs-binders__plate">
           <span className="qs-binders__name">{name}</span>
-          <span className="qs-binders__topic">{looksFor}</span>
         </span>
       </span>
     </>

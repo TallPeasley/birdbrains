@@ -13,7 +13,7 @@ import type { Samples } from './home/types';
 
 export { LEVELS, type LevelId, type Sample } from './home/types';
 
-export type HomeSubject = { id: string; name: string; live?: boolean; /** What Quark mainly checks for. Short: it has to fit on the cover. */ looksFor: string; covers: string; levels: Samples };
+export type HomeSubject = { id: string; name: string; live?: boolean; /** What Quark mainly checks for. Short: it has to fit on page 2 of the notebook. */ looksFor: string; covers: string; levels: Samples };
 
 export const HOME_SUBJECTS: HomeSubject[] = [
   { id: 'math', name: 'Math', live: true, levels: math, looksFor: 'signs and steps', covers: 'Number sense, fractions and ratios, algebra, geometry, functions, statistics and calculus' },
