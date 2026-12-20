@@ -21,11 +21,13 @@ const EASE = 'cubic-bezier(.3,.85,.25,1)';
  * the sign-up form. Grade and area are not asked here: the upload page asks before a student's first upload.
  */
 export default function AccountCard({ signUp: signingUp = false }: { signUp?: boolean }) {
-  const { ready, signedIn, profile, signIn, signInWithGoogle, signInWithMicrosoft, signUp, createProfile, signOut } = useSession();
+  const { ready, signedIn, profile, signIn, resetPassword, signInWithGoogle, signInWithMicrosoft, signUp, createProfile, signOut } = useSession();
   const { setRole } = useRole();
   const uid = useId();
   const router = useRouter();
   const [open, setOpen] = useState(false);
+  // Forgot password, inside the log-in form: asking for the email, then saying it was sent.
+  const [reset, setReset] = useState<'off' | 'ask' | 'sent'>('off');
   // Read once: the buttons only show after the sign-in check, so the server's copy never uses it.
   const [known] = useState(() => typeof document !== 'undefined' && hadAccount());
   const box = useRef<HTMLDivElement>(null);
@@ -166,6 +168,60 @@ export default function AccountCard({ signUp: signingUp = false }: { signUp?: bo
     logInButton.current?.focus({ preventScroll: true });
   };
 
+  const showReset = (next: 'off' | 'ask') => {
+    flushSync(() => { setReset(next); setError(''); });
+    emailInput.current?.focus({ preventScroll: true });
+  };
+  const sendReset = (e: React.FormEvent) => {
+    e.preventDefault();
+    void run(async () => {
+      await resetPassword(email.trim());
+      setReset('sent');
+    });
+  };
+
+  const emailField = (
+    <div>
+      <label htmlFor={`${uid}-email`} className={fieldLabel}>Email</label>
+      <input ref={emailInput} id={`${uid}-email`} type="email" required autoComplete="email" value={email}
+        onChange={(e) => setEmail(e.target.value)} className={input} />
+    </div>
+  );
+  const problem = error && <p role="alert" className="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700">{error}</p>;
+
+  const resetForm = (
+    <>
+      <div className="flex items-baseline justify-between gap-4">
+        <h2 className="text-lg font-semibold text-slate-900">{reset === 'sent' ? 'Check your email' : 'Reset your password'}</h2>
+        <button type="button" onClick={() => showReset('off')} className="btn-link text-sm">Back to log in</button>
+      </div>
+      <div role="status">
+        {reset === 'sent' && (
+          <p className="mt-3">
+            If <strong className="break-words">{email.trim()}</strong> has a Quark password, a link to set a new one is on its way. Check your spam folder too.
+          </p>
+        )}
+      </div>
+      {reset === 'sent' ? (
+        <>
+          {problem && <div className="mt-3">{problem}</div>}
+          <button type="button" onClick={() => showReset('ask')} className="btn btn-secondary mt-4 w-full">Send it again or change the email</button>
+        </>
+      ) : (
+        <form className="mt-1 space-y-3" onSubmit={sendReset}>
+          <p className="text-sm text-slate-500">We’ll email you a link to set a new one.</p>
+          {emailField}
+          {problem}
+          <button disabled={busy} className="btn btn-primary w-full">
+            {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
+            Email me a link
+          </button>
+        </form>
+      )}
+      <p className="mt-4 text-sm text-slate-500">Joined with Google, Microsoft or your school? You don’t have a Quark password. Go back and use that button.</p>
+    </>
+  );
+
   const form = (
     <>
       <div className="flex items-baseline justify-between gap-4">
@@ -203,20 +259,19 @@ export default function AccountCard({ signUp: signingUp = false }: { signUp?: bo
         )}
         {!needsProfile && (
           <>
-            <div>
-              <label htmlFor={`${uid}-email`} className={fieldLabel}>Email</label>
-              <input ref={emailInput} id={`${uid}-email`} type="email" required autoComplete="email" value={email}
-                onChange={(e) => setEmail(e.target.value)} className={input} />
-            </div>
+            {emailField}
             <div>
               <label htmlFor={`${uid}-password`} className={fieldLabel}>Password</label>
               <input id={`${uid}-password`} type="password" required minLength={6} value={password}
                 autoComplete={signingUp ? 'new-password' : 'current-password'}
                 onChange={(e) => setPassword(e.target.value)} className={input} />
+              {!signingUp && (
+                <button type="button" onClick={() => showReset('ask')} className="btn-link mt-2 text-sm">Forgot password?</button>
+              )}
             </div>
           </>
         )}
-        {error && <p role="alert" className="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700">{error}</p>}
+        {problem}
         <button disabled={busy}
           className="w-full btn btn-primary">
           {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
@@ -321,7 +376,7 @@ export default function AccountCard({ signUp: signingUp = false }: { signUp?: bo
         </div>
         {open && (
           <div ref={panel} className="qs-entry__form">
-            {form}
+            {reset === 'off' ? form : resetForm}
             <span ref={ink} className="qs-entry__ink" data-known={known || undefined} aria-hidden="true"><span>Log in</span></span>
           </div>
         )}

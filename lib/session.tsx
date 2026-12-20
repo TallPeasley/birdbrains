@@ -47,6 +47,8 @@ interface SessionValue {
   activeStudentId: string | null;
   setActiveStudentId: (id: string) => void;
   signIn: (email: string, password: string) => Promise<void>;
+  /** Email a link to set a new password. Resolves the same way whether or not the address has an account. */
+  resetPassword: (email: string) => Promise<void>;
   signInWithGoogle: () => Promise<void>;
   signInWithMicrosoft: () => Promise<void>;
   signInWithSsoToken: (token: string) => Promise<void>;
@@ -84,6 +86,7 @@ function friendlyAuthError(err: unknown): Error {
   if (/email-already-in-use/.test(code)) return new Error('An account with that email already exists. Log in instead.');
   if (/weak-password/.test(code)) return new Error('Choose a password with at least 6 characters.');
   if (/invalid-email/.test(code)) return new Error('That email address does not look right.');
+  if (/network-request-failed/.test(code)) return new Error('Could not connect. Check your internet and try again.');
   if (/too-many-requests/.test(code)) return new Error('Too many attempts. Wait a minute and try again.');
   return err instanceof Error ? err : new Error('Sign-in failed.');
 }
@@ -212,6 +215,22 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
           setSignedIn(true);
         }
         await loadProfile();
+      },
+      resetPassword: async (email) => {
+        if (DEV_AUTH) return;
+        const { auth, instance } = await firebaseAuth();
+        const codeOf = (e: unknown) => (e as { code?: string }).code ?? '';
+        // Firebase's own page takes the new password, then offers a button back to the log-in form.
+        await auth.sendPasswordResetEmail(instance, email, { url: `${window.location.origin}/dashboard#log-in` })
+          // The button needs this domain on Firebase's authorized list. The email matters more than the button.
+          .catch((e) => {
+            if (/continue-uri/.test(codeOf(e))) return auth.sendPasswordResetEmail(instance, email);
+            throw e;
+          })
+          .catch((e) => {
+            // Never tell a stranger which addresses have accounts.
+            if (!/user-not-found/.test(codeOf(e))) throw friendlyAuthError(e);
+          });
       },
       signInWithGoogle: async () => {
         if (DEV_AUTH) devSignIn('google_sso_user');
