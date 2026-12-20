@@ -16,9 +16,9 @@ export default function CookieConsent() {
   useEffect(() => {
     captureArrival();
     if (getConsent() !== null) return;
-    // On a phone the question would cover the main button at the top of the home page, so it waits for the first scroll.
+    // On a phone or a short laptop screen the question would cover the main button at the top of the home page, so it waits for the first scroll.
     // Nothing is kept until it is answered, so waiting is safe.
-    if (window.location.pathname !== '/' || window.innerWidth >= 768) {
+    if (window.location.pathname !== '/' || (window.innerWidth >= 768 && window.innerHeight >= 900)) {
       setAsk(true);
       return;
     }

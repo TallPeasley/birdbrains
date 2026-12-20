@@ -66,7 +66,7 @@
 /* Red pencil ring round one line of working */
 .qs-ring { position: relative; display: inline-block; }
 .qs-ring > svg { position: absolute; left: -.7em; top: -.3em; width: calc(100% + 1.4em); height: calc(100% + .6em); overflow: visible; pointer-events: none; color: var(--red); }
-.qs-hand-xl .qs-ring > svg { left: -.24em; width: calc(100% + .48em); top: -.08em; height: calc(100% + .16em); }
+:is(.qs-hand-xl, .qs-hand-mid) .qs-ring > svg { left: -.24em; width: calc(100% + .48em); top: -.08em; height: calc(100% + .16em); }
 .qs-ring[data-draw='true'] > svg { animation: qs-draw .42s cubic-bezier(.2,.8,.2,1) both; }
 @keyframes qs-draw { from { clip-path: inset(-20% 110% -20% -10%); } to { clip-path: inset(-20% -10% -20% -10%); } }
 
@@ -92,14 +92,31 @@
 @media (max-width: 26rem) { .qs-header__bar { gap: .6rem; } .qs-header .qs-btn { padding-inline: .7rem; font-size: 1rem; } } @media (max-width: 23rem) { .qs-brand svg { display: none; } }
 
 /* Opening pad */
-.qs-hero { transition: background-color .35s; display: flex; flex-direction: column; min-height: min(calc(100svh - 5rem), 58rem); padding-block: 1.25rem clamp(6rem, 9vw, 7rem); overflow: clip; }
-.qs-subjects { display: flex; flex-wrap: wrap; gap: 0 clamp(.9rem, 2vw, 1.75rem); margin-bottom: 1rem; }
-.qs-subjects button { font-weight: 600; font-size: 1.0625rem; padding: .6rem 0; min-height: 2.75rem; color: var(--ink-2); cursor: pointer; }
-.qs-subjects button[aria-pressed='true'] { color: var(--ink); text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: .4em; }
+.qs-hero { transition: background-color .35s; display: flex; flex-direction: column; min-height: min(calc(100svh - 5rem), 58rem); overflow: clip; }
+.qs-hero__pad { flex: 1; display: flex; flex-direction: column; padding-block: 1.1rem clamp(3rem, 5vw, 4.5rem); transition: background-color .35s; }
+/* The binders. Click one and the page below changes to that subject; the open one runs into the pad. */
+.qs-binders-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .2rem 2rem; padding-block: .9rem .8rem; }
+.qs-binders-title { font-weight: 800; font-size: clamp(min(1.15rem, 5vw), 3vw, 2.25rem); line-height: 1.05; letter-spacing: -.03em; }
+.qs-binders { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.qs-binders button { display: flex; flex-direction: column; justify-content: space-between; gap: .1rem; min-width: 0; text-align: left; padding: .55rem .5rem .55rem 1.25rem; background: var(--paper); border-bottom: 2px solid var(--ink); cursor: pointer; line-height: 1.25; }
+.qs-binders__name { font-weight: 800; font-size: 1.125rem; letter-spacing: -.015em; text-underline-offset: .2em; text-decoration-thickness: 3px; }
+.qs-binders__status { font-size: 1rem; }
+.qs-binders button:hover .qs-binders__name, .qs-binders button[aria-pressed='true'] .qs-binders__name { text-decoration-line: underline; }
+.qs-binders button:focus-visible { outline-offset: -5px; }
+@media (max-width: 63.99rem) { .qs-binders button:nth-child(3n + 2), .qs-binders button:nth-child(3n) { padding-left: .75rem; } }
+@media (min-width: 64rem) {
+  .qs-binders { display: flex; }
+  .qs-binders button { flex: 1 1 0; height: 6.75rem; padding: .8rem 1.1rem; transition: flex-grow .35s cubic-bezier(.2,.8,.2,1); }
+  .qs-binders button:first-child { padding-left: max(clamp(1.25rem, 5vw, 4.5rem), calc((100vw - 84rem) / 2 + 4.5rem)); flex-grow: 1.45; }
+  .qs-binders__name { font-size: clamp(1.2rem, 1.7vw, 1.5rem); }
+  .qs-binders button[aria-pressed='true'] { flex-grow: 2.2; border-bottom-color: var(--paper); }
+  .qs-binders button[aria-pressed='true'] .qs-binders__name { font-size: clamp(2.3rem, 3.6vw, 3.25rem); line-height: 1; letter-spacing: -.04em; text-decoration: none; }
+}
 .qs-sheets { display: grid; }
 .qs-sheets > * { grid-area: 1 / 1; min-width: 0; }
 .qs-sheets > [aria-hidden='true'] { visibility: hidden; }
-.qs-working { font-size: clamp(min(1.25rem, 8vw), 1rem + 1.75vw, 2.6rem); margin-top: .75rem; }
+.qs-working { font-size: clamp(min(1.2rem, 8vw), .95rem + 1.3vw, 2.1rem); margin-top: .5rem; }
+.qs-hero .qs-h1 { font-size: clamp(min(2.5rem, 12vw), 6vw, 5rem); }
 .qs-working li { display: flex; flex-wrap: wrap; align-items: center; gap: .1rem 2.2rem; padding: .14em .75em .14em .75em; }
 .qs-working li.is-wrong { padding-block: .42em; }
 .qs-arrow { width: clamp(3.5rem, 9vw, 8.5rem); height: 1.6rem; color: var(--red); flex: none; }
@@ -115,7 +132,6 @@
 @keyframes qs-show { to { opacity: 1; clip-path: none; transform: none; } }
 
 @media (min-width: 64rem) { .qs-working li { flex-wrap: nowrap; } .qs-working .qs-ring { flex: none; } .qs-working .qs-note { margin-block: -1em; white-space: nowrap; } }
-@media (max-width: 47.99rem) { .qs-subjects { display: grid; grid-template-columns: repeat(auto-fill, minmax(5.25rem, 1fr)); } .qs-subjects button { text-align: left; padding-block: .3rem; } }
 
 /* Page heads for the inner pages */
 .qs-head { padding-block: clamp(3.5rem, 8vw, 7rem) clamp(3rem, 6vw, 5rem); border-bottom: 2px solid var(--ink); }
@@ -130,12 +146,11 @@
 .qs-find button:not(:disabled):hover { background: #fff; }
 .qs-find button[data-state='ok'] { color: var(--ink-2); }
 .qs-hand-xl { font-size: clamp(2.5rem, 6vw, 5rem); line-height: 1.1; }
+.qs-hand-mid .qs-ring { margin-left: .35em; }
+.qs-grades :is(th, td) { padding: .6rem .6rem .6rem 0; } .qs-grades :is(th, td):last-child { padding-right: 0; text-align: right; }
+@media (max-width: 23rem) { .qs-grades :is(tbody, thead) { font-size: .9rem; } }
+.qs-hand-mid { font-size: clamp(1.6rem, 3vw, 2.6rem); line-height: 1.5; }
 .qs-find, .qs-hand-lg { font-size: clamp(1.35rem, 2.5vw, 2.1rem); }
-
-/* Six papers, side by side */
-.qs-papers { display: grid; }
-.qs-papers > * { background: var(--paper); padding: 1.5rem clamp(1.25rem, 5vw, 4.5rem); }
-@media (min-width: 64rem) { .qs-papers { grid-template-columns: 2.2fr repeat(5, 1fr); } .qs-papers > * { min-height: 23rem; padding: 1.75rem 1.25rem; display: flex; flex-direction: column; } .qs-papers > :first-child { padding-left: max(1.25rem, calc((100vw - 84rem) / 2 + 4.5rem)); } .qs-papers > * > :last-child { margin-top: auto; } }
 
 /* Questions that fold open */
 .qs-fold summary { display: flex; justify-content: space-between; align-items: baseline; gap: 1.5rem; cursor: pointer; list-style: none; font-weight: 700; font-size: 1.25rem; line-height: 1.35; padding-block: .25rem; }

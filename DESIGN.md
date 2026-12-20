@@ -171,14 +171,14 @@ Each paper has a fill and two grid lines: one for the 120px blocks and a finer o
 
 Papers have two jobs.
 
-1. **One per subject.** This applies in the home hero, the six-paper strip on Home, and the Subjects page.
+1. **One per subject.** This applies to the binders on Home and everything that changes with them, and to the Subjects page.
 2. **One per page.** The page colour fills the header, the page head and any tinted section. The map is `PAPER` in `components/site/SiteShell.tsx`. A page that is not in the map is blue.
 
-Sections on Home borrow the colour of the page they link to or talk about. The worksheet section is yellow for Families. The pattern section is green for Schools, and links to Families too. The questions section is pink. A page colour says nothing about a subject. Families is not "the physics page".
+On Home, every tinted section down to the grades table takes the colour of the open binder. The questions section keeps the pink of the Questions page, and the closing section is blue.
 
 In code the papers are named by subject, through `data-paper`. `data-paper="physics"` on Families just means yellow.
 
-On Home the header follows the subject on show in the hero.
+On Home the header follows the open binder.
 
 ### Named Rules
 
@@ -198,7 +198,7 @@ Hanken Grotesk is the print. It is heavy and tight in headings, and plain in tex
 Both fonts are open licence and self-hosted in `public/fonts`. Hanken Grotesk is a variable font covering weights 400 to 800. Kalam is 400 only. Pages make no request to a font service.
 
 ### Hierarchy
-- **Display** (800, clamp(min(2.75rem, 12.5vw), 7.4vw, 6rem), 0.95): Page titles and a few big section headings. Class `qs-h1`.
+- **Display** (800, clamp(min(2.75rem, 12.5vw), 7.4vw, 6rem), 0.95): Page titles and a few big section headings. Class `qs-h1`. The Home title stops at 5rem so the binders, the sample and the button share the first screen.
 - **Headline** (800, clamp(min(2.1rem, 10vw), 4.6vw, 3.75rem), 1): Section headings. Class `qs-h2`.
 - **Title** (800, clamp(min(1.3rem, 8vw), 2vw, 1.6rem), 1.2): Row and sheet headings. Class `qs-h3`.
 - **Lede** (450, clamp(1.15rem, 1.7vw, 1.4rem), 1.5): The short text under a heading. At most 38rem wide. Class `qs-lede`.
@@ -222,11 +222,11 @@ Content sits in a wrap up to 84rem wide. The side gutter is clamp(1.25rem, 5vw, 
 - **Split.** From 64rem, a heading sits on the left and content on the right, in a 5 to 7 ratio. The even split is half and half. Below 64rem it is one column.
 - **Page head.** Inner pages open with a title, a lede and up to three actions on squared paper, closed by a 2px ink line. How it works has a shorter head, with the lede beside the title.
 - **Closing pad.** Inner pages end on squared paper with one heading, one button and up to two links.
-- **Six-paper strip.** From 64rem the strip is one row. Math takes 2.2 parts and each other subject takes 1. Below that the papers stack.
+- **Binders.** At the top of Home, under one line of instruction. From 64rem they are one row: the open binder takes 2.2 parts, shows its name at up to 3.25rem and runs into the pad below with no rule between them. Below 64rem they are a grid of three by two and the open one is underlined.
 
 The main breakpoint is 64rem. The header folds into a menu and the hero arrow disappears below it. Smaller changes happen at 48rem, 26rem and 23rem. Tailwind's `sm` (640px) and `md` (768px) handle small grids.
 
-On phones the hero puts the button above the supporting text. The subject names become a grid.
+On phones the hero puts the button above the supporting text.
 
 ### Named Rules
 
@@ -253,7 +253,7 @@ The cycle is skipped when:
 - The visitor has asked for reduced motion.
 - The page is already scrolled more than 40px.
 
-Picking a subject name ends the cycle and shows that subject. The cycle never repeats on its own. The headline is in the page for screen readers from the start. If the script never runs, CSS shows the headline after 9 seconds. With JavaScript turned off it shows at once.
+Clicking a binder ends the cycle, opens that binder and changes the examples on the rest of the page. Each exercise starts fresh. The content is in `lib/homeSubjects.ts`. Subjects that are not graded yet say so next to their samples. The cycle never repeats on its own. The headline is in the page for screen readers from the start. If the script never runs, CSS shows the headline after 9 seconds. With JavaScript turned off it shows at once.
 
 Other motion:
 - Ring draw: 0.42s, cubic-bezier(.2, .8, .2, 1).
@@ -269,7 +269,7 @@ Paper has square corners. Sheets, bands and the forms inside sheets have no radi
 
 Rules do most of the structure. A 2px ink line opens a list, closes a page head and frames a button. A 1px edge line separates rows.
 
-Hand-drawn shapes are inline SVG with 2.5 to 3.5 wide round-ended strokes: the ring, the arrow and the tally marks. The ring stretches to fit its line and keeps an even stroke.
+Hand-drawn shapes are inline SVG with 2.5 to 3.5 wide round-ended strokes: the ring and the arrow. The ring stretches to fit its line and keeps an even stroke.
 
 **Pictures.** No photos or other raster images ship in the content of the public pages. Squared paper is CSS. Marks and the logo are SVG. The link preview picture is generated at build time from `app/opengraph-image.tsx` (1200 by 630). Browser and home screen icons are small PNG files in `public/icons`.
 
@@ -298,7 +298,7 @@ A white sheet for a sample, a worksheet, a table or a form (`qs-sheet`). Square 
 "Real gap" has a highlighter stroke behind it (`qs-mark`). "Slip" has a 2px dotted underline (`qs-slip`). The word is always there, so colour is never the only signal.
 
 ### Subject picker
-A row of plain words. The selected one is ink with a 3px underline. The rest are soft ink in the hero. The Subjects page uses the same look as real tabs with arrow keys. Picking a subject changes the paper.
+On the Subjects page, a row of plain words used as real tabs with arrow keys. The selected one is ink with a 3px underline. Picking a subject changes the paper.
 
 ### Find the mistake
 Four handwritten lines, each a button at least 3rem tall. Hover turns the line white. The right pick gets the red ring and a red note. A wrong pick gets a calm ink reply and no red.
