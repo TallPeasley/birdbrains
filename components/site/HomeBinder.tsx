@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import Link from 'next/link';
 import { HOME_SUBJECTS as SUBJECTS, LEVELS, type HomeSubject, type LevelId } from '@/lib/homeSubjects';
 import FindTheStep from './FindTheStep';
@@ -14,6 +14,8 @@ export type Kinds = Record<string, { count: number; rows: { name: string; ask: s
 
 const BEAT_MS = 900;
 const SEEN = 'qs-intro-seen';
+/** How long the old examples take to fade before the new ones replace them. Same as .qs-inside in site.css. */
+const FADE_MS = 140;
 
 /**
  * The binders at the top of the home page, and everything that changes with them. On a first visit
@@ -24,6 +26,7 @@ export default function HomeBinder({ kinds }: { kinds: Kinds }) {
   const [index, setIndex] = useState(0);
   const [phase, setPhase] = useState<'intro' | 'done'>('intro');
   const [level, setLevel] = useState<LevelId>('g9');
+  const [dir, setDir] = useState<'left' | 'right'>('left');
   const [picked, setPicked] = useState(false);
 
   useEffect(() => {
@@ -55,8 +58,19 @@ export default function HomeBinder({ kinds }: { kinds: Kinds }) {
   }, [phase]);
 
   // The rest of the page waits for the intro to end, so it doesn't flicker underneath.
-  const subject = SUBJECTS[phase === 'done' ? index : 0];
-  const levelName = LEVELS.find((l) => l.id === level)!.name;
+  const target = phase === 'done' ? index : 0;
+  const subject = SUBJECTS[target];
+  const levelIndex = LEVELS.findIndex((l) => l.id === level);
+  // What the rest of the page shows. It runs a moment behind the choice, so the old text can fade out first.
+  const [shown, setShown] = useState({ target, level });
+  const leaving = shown.target !== target || shown.level !== level;
+  useEffect(() => {
+    if (!leaving) return;
+    const wait = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : FADE_MS;
+    const timer = window.setTimeout(() => setShown({ target, level }), wait);
+    return () => window.clearTimeout(timer);
+  }, [leaving, target, level]);
+  const levelName = LEVELS[levelIndex].name;
 
   return (
     <>
@@ -70,7 +84,7 @@ export default function HomeBinder({ kinds }: { kinds: Kinds }) {
           {SUBJECTS.map((s, i) => (
             <button key={s.id} type="button" data-paper={s.id} aria-pressed={i === index} onClick={() => { setPhase('done'); setIndex(i); setPicked(true); }}>
               <span className="qs-binders__name">{s.name}</span>
-              <span className="qs-binders__topic">{s.levels[level].sheet.topic}</span>
+              <span key={level} className="qs-binders__topic">{s.levels[level].sheet.topic}</span>
             </button>
           ))}
         </div>
@@ -79,22 +93,25 @@ export default function HomeBinder({ kinds }: { kinds: Kinds }) {
           <div className="qs-wrap flex flex-1 flex-col">
             <div className="qs-levels" role="group" aria-labelledby="levels-label">
               <span id="levels-label" className="font-semibold">Grade level</span>
-              <div>
+              <div style={{ '--from': `${levelIndex * 25}%`, '--to': `${(LEVELS.length - 1 - levelIndex) * 25}%` } as CSSProperties}>
                 {LEVELS.map((l) => (
-                  <button key={l.id} type="button" aria-pressed={l.id === level} onClick={() => { if (phase === 'intro') { setIndex(0); setPhase('done'); } setLevel(l.id); setPicked(true); }}>{l.name}</button>
+                  <button key={l.id} type="button" aria-pressed={l.id === level} onClick={() => { if (phase === 'intro') { setIndex(0); setPhase('done'); } setDir(LEVELS.indexOf(l) > levelIndex ? 'right' : 'left'); setLevel(l.id); setPicked(true); }}>{l.name}</button>
                 ))}
+                {/* The dark half: the same labels in white, uncovered only where the highlight is. */}
+                <div className="qs-levels__on" data-dir={dir} aria-hidden>{LEVELS.map((l) => <span key={l.id}>{l.name}</span>)}</div>
               </div>
             </div>
             <div className="qs-sheets">
-              {SUBJECTS.map(({ id, levels: { [level]: { hero } } }, i) => (
-                <div key={id} aria-hidden={i !== index}>
+              {/* Every sheet stays in place, so one can fade into the next and the headline below never moves. */}
+              {SUBJECTS.flatMap(({ id, levels }, i) => LEVELS.map((l) => ({ key: id + l.id, hero: levels[l.id].hero, on: i === index && l.id === level }))).map(({ key, hero, on }) => (
+                <div key={key} aria-hidden={!on}>
                   <p className="font-semibold"><Hand>{hero.question}</Hand> <span className="font-normal">Sample work.</span></p>
                   <ol className="qs-working qs-hand">
                     {hero.lines.map((line, n) => (
                       <li key={line} className={n === hero.wrong ? 'is-wrong' : undefined}>
                         {n === hero.wrong ? (
                           <>
-                            <Ring draw={i === index}><Hand>{line}</Hand></Ring>
+                            <Ring draw={on}><Hand>{line}</Hand></Ring>
                             <Arrow />
                             <span className="qs-note"><span className="sr-only">Mistake: </span>{hero.note[0]}<br />{hero.note[1]}</span>
                           </>
@@ -115,13 +132,17 @@ export default function HomeBinder({ kinds }: { kinds: Kinds }) {
           </div>
         </div>
       </section>
-      <Inside key={subject.id + level} s={subject} level={level} levelName={levelName} kinds={kinds[subject.id]} />
+      <div className="qs-inside" data-leaving={leaving}>
+        <Inside s={SUBJECTS[shown.target]} level={shown.level} paper={subject.id} kinds={kinds[SUBJECTS[shown.target].id]} />
+      </div>
     </>
   );
 }
 
-/** What's inside the chosen binder. Remounts when the subject or grade level changes, so every exercise starts fresh. */
-function Inside({ s, level, levelName, kinds }: { s: HomeSubject; level: LevelId; levelName: string; kinds: Kinds[string] }) {
+/** What's inside the chosen binder. The exercises are keyed by subject and grade level, so each starts fresh. `paper` changes at once; the words follow. */
+function Inside({ s, level, paper, kinds }: { s: HomeSubject; level: LevelId; paper: string; kinds: Kinds[string] }) {
+  const id = s.id + level;
+  const levelName = LEVELS.find((l) => l.id === level)!.name;
   const sample = s.levels[level];
   const lower = s.name === 'English' ? s.name : s.name.toLowerCase();
   const lostTo = sample.tests.map(([, , kind]) => kind);
@@ -130,7 +151,7 @@ function Inside({ s, level, levelName, kinds }: { s: HomeSubject; level: LevelId
 
   return (
     <>
-      <section className="qs-section border-t-2 border-[color:var(--ink)]" data-paper={s.id} aria-labelledby="inside-heading">
+      <section className="qs-section border-t-2 border-[color:var(--ink)]" data-paper={paper} aria-labelledby="inside-heading">
         <div className="qs-wrap qs-split">
           <h2 id="inside-heading" className="qs-h2">Inside the {lower} binder</h2>
           <div>
@@ -156,10 +177,10 @@ function Inside({ s, level, levelName, kinds }: { s: HomeSubject; level: LevelId
         </div>
       </section>
 
-      <section className="qs-section qs-pad" data-paper={s.id} aria-labelledby="find-heading">
+      <section className="qs-section qs-pad" data-paper={paper} aria-labelledby="find-heading">
         <div className="qs-wrap qs-split qs-split--even">
           <h2 id="find-heading" className="qs-h1">Can you find it first?</h2>
-          <FindTheStep {...sample.find} />
+          <FindTheStep key={id} {...sample.find} />
         </div>
       </section>
 
@@ -177,7 +198,7 @@ function Inside({ s, level, levelName, kinds }: { s: HomeSubject; level: LevelId
         </dl>
       </Section>
 
-      <section className="qs-section" data-paper={s.id} aria-labelledby="sheet-heading">
+      <section className="qs-section" data-paper={paper} aria-labelledby="sheet-heading">
         <div className="qs-wrap qs-split qs-split--even">
           <div>
             <h2 id="sheet-heading" className="qs-h2">Then it writes a worksheet from your mistake.</h2>
@@ -185,15 +206,15 @@ function Inside({ s, level, levelName, kinds }: { s: HomeSubject; level: LevelId
             {s.live && <p className="qs-body mt-4">Extra practice runs from easy to hard, online or as a PDF.</p>}
             <p className="mt-6"><Link href="/families" className="qs-link py-1">What students and parents get</Link></p>
           </div>
-          <WorksheetTry {...sample.sheet} wrote={sample.hero.lines[sample.hero.wrong]} />
+          <WorksheetTry key={id} {...sample.sheet} wrote={sample.hero.lines[sample.hero.wrong]} />
         </div>
       </section>
 
       <Section id="hints-heading" title="Stuck on homework? Hints, not answers." sub={s.live ? 'Send up to 10 textbook pages. Quark finds each problem and gives one hint at a time, so you try every step before seeing the next. Textbook help comes with Max.' : 'One hint at a time, so you try every step before seeing the next.'} split>
-        <HintLadder {...sample.hints} />
+        <HintLadder key={id} {...sample.hints} />
       </Section>
 
-      <section className="qs-section" data-paper={s.id} aria-labelledby="pattern-heading">
+      <section className="qs-section" data-paper={paper} aria-labelledby="pattern-heading">
         <div className="qs-wrap qs-split qs-split--even">
           <div>
             <h2 id="pattern-heading" className="qs-h2">One test is a mark. Five tests are a pattern.</h2>

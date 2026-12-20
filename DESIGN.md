@@ -223,7 +223,7 @@ Content sits in a wrap up to 84rem wide. The side gutter is clamp(1.25rem, 5vw, 
 - **Page head.** Inner pages open with a title, a lede and up to three actions on squared paper, closed by a 2px ink line. How it works has a shorter head, with the lede beside the title.
 - **Closing pad.** Inner pages end on squared paper with one heading, one button and up to two links.
 - **Binders.** At the top of Home, under one line of instruction. From 64rem they are one row: the open binder takes 2.2 parts, shows its name at up to 3.25rem and runs into the pad below with no rule between them. Under each name is the topic of its sample at the chosen grade level. Below 64rem they are a grid of three by two, names only, and the open one is underlined.
-- **Grade level.** Four joined squares (K–3, 4–6, 7–8, 9–12) at the top of the pad; the chosen one is filled with ink. It changes the question and every example on the page, and it stays put when the binder changes. From 64rem it sits on the question’s line, at the right edge.
+- **Grade level.** Four joined squares (K–3, 4–6, 7–8, 9–12) at the top of the pad; the chosen one is filled with ink. It changes the question and every example on the page, and it stays put when the binder changes. From 64rem it sits on the question’s line, at the right edge. The ink highlight slides to the new level and stretches on the way. The old working fades out before the new one fades in, the paper colour fades across, and the headline and button stay where they are. With reduced motion everything changes at once.
 
 The main breakpoint is 64rem. The header folds into a menu and the hero arrow disappears below it. Smaller changes happen at 48rem, 26rem and 23rem. Tailwind's `sm` (640px) and `md` (768px) handle small grids.
 
