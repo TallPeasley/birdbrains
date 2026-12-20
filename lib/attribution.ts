@@ -124,16 +124,15 @@ function visitorId(): string {
   return id;
 }
 
-function sendVisit(withCookieId: boolean) {
+/** Count one visit. Only for visitors who allowed cookies, and never when the browser asks not to be tracked. */
+function sendVisit() {
   if (!memoryTouch || !IS_LIVE || visitSent) return;
   const nav = navigator as Navigator & { globalPrivacyControl?: boolean };
   const win = window as Window & { doNotTrack?: string };
   if (navigator.doNotTrack === '1' || win.doNotTrack === '1' || nav.globalPrivacyControl === true) return;
   if ((document.visibilityState as string) === 'prerender') return;
   visitSent = true;
-  void api
-    .recordVisit({ ...(withCookieId ? { visitorId: visitorId() } : {}), touch: memoryTouch })
-    .catch(() => undefined);
+  void api.recordVisit({ visitorId: visitorId(), touch: memoryTouch }).catch(() => undefined);
 }
 
 /** Save the touch in cookies (consent given) and count one visit for today. */
@@ -141,7 +140,7 @@ function persist() {
   if (!memoryTouch) return;
   if (!readCookie(FIRST)) writeCookie(FIRST, JSON.stringify(memoryTouch), TOUCH_MAX_AGE);
   if (hasSignal(memoryTouch) || !readCookie(LAST)) writeCookie(LAST, JSON.stringify(memoryTouch), TOUCH_MAX_AGE);
-  if (IS_LIVE) sendVisit(true);
+  if (IS_LIVE) sendVisit();
   else visitorId();
 }
 
@@ -154,7 +153,6 @@ export function captureArrival() {
     void api.recordClick({ touch: t, consented: getConsent() === 'granted' }).catch(() => undefined);
   }
   if (getConsent() === 'granted') persist();
-  else sendVisit(false);
 }
 
 export function setConsent(choice: 'granted' | 'denied') {
