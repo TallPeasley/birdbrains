@@ -2,7 +2,7 @@ import { FOLLOWS, type Samples } from './types';
 
 export const biology: Samples = {
   k3: {
-    hero: { question: 'What does a plant need to grow?', lines: ['Plants need water.', 'Plants need light.', 'Plants eat soil.', 'So I give it more soil.'], wrong: 2, note: ['Plants make their own food.', 'A real gap: how plants eat.'] },
+    hero: { question: 'What does a plant need to grow?', lines: ['Plants need water.', 'Plants need light.', 'Plants eat soil.', 'So I give it more soil.'], wrong: 2, note: ['Plants make their own food.', 'Soil gives water and minerals.'] },
     slip: ['A spider has', '6 legs', 'Spiders have 8. Insects have 6.'],
     gap: ['A whale is a', 'fish', 'It breathes air and feeds milk to its babies. It’s a mammal.'],
     find: {
@@ -27,7 +27,7 @@ export const biology: Samples = {
     tests: [['Living things', 71, 'Concepts'], ['Plants', 68, 'Concepts'], ['Animal groups', 76, 'Concepts'], ['Five senses', 90, 'Communication'], ['Seasons', 82, 'Communication']],
   },
   g4: {
-    hero: { question: 'All the frogs leave a pond. What happens to the insects?', lines: ['Frogs eat insects.', 'Herons eat frogs.', 'With no frogs, insects can’t eat.', 'So there are fewer insects.'], wrong: 2, note: ['Frogs eat them, not feed them.', 'A real gap: food chains.'] },
+    hero: { question: 'All the frogs leave a pond. What happens to the insects?', lines: ['Frogs eat insects.', 'Herons eat frogs.', 'With no frogs, insects can’t eat.', 'So there are fewer insects.'], wrong: 2, note: ['Frogs eat them, not feed them.', 'Fewer frogs means more insects.'] },
     slip: ['The heart pumps', 'air', 'The heart pumps blood. The lungs move air.'],
     gap: ['Bacteria are', 'all bad', 'Most do you no harm, and some help you digest food.'],
     find: {
@@ -52,7 +52,7 @@ export const biology: Samples = {
     tests: [['Food chains', 66, 'Concepts'], ['Habitats', 75, 'Concepts'], ['Human body', 84, 'Communication'], ['Plants', 79, 'Procedure'], ['Biodiversity', 70, 'Concepts']],
   },
   g7: {
-    hero: { question: 'A cell looks 40 mm wide at 400 times magnification. How wide is it really?', lines: ['real size = image ÷ magnification', 'real size = 40 ÷ 400', 'real size = 10 mm', 'The cell is 10 mm wide.'], wrong: 2, note: ['40 ÷ 400 is 0.1 mm.', 'A slip. You had the method.'] },
+    hero: { question: 'A cell looks 40 mm wide at 400 times magnification. How wide is it really?', lines: ['real size = image ÷ magnification', 'real size = 40 ÷ 400', 'real size = 10 mm', 'The cell is 10 mm wide.'], wrong: 2, note: ['40 ÷ 400 is 0.1 mm.', 'Right method. Check the decimal.'] },
     slip: ['Leaves are green from', 'chlorine', 'It’s chlorophyll. Chlorine is for pools.'],
     gap: ['Bigger animals have', 'bigger cells', 'They have more cells, and most are about the same size.'],
     find: {
@@ -77,7 +77,7 @@ export const biology: Samples = {
     tests: [['Cells', 73, 'Concepts'], ['Microscope lab', 69, 'Calculation'], ['Ecosystems', 78, 'Concepts'], ['Body systems', 82, 'Communication'], ['Fair tests', 67, 'Strategy']],
   },
   g9: {
-    hero: { question: 'Why does a red blood cell shrink in salt water?', lines: ['Salt water has more solute than the cell.', 'Water crosses by osmosis.', 'Water moves into the cell.', 'So the cell shrinks.'], wrong: 2, note: ['Water moves out, not in.', 'A real gap: direction.'] },
+    hero: { question: 'Why does a red blood cell shrink in salt water?', lines: ['Salt water has more solute than the cell.', 'Water crosses by osmosis.', 'Water moves into the cell.', 'So the cell shrinks.'], wrong: 2, note: ['Water moves out, not in.', 'It goes toward the salt.'] },
     slip: ['Body cells have', '23 chromosomes', 'It’s 23 pairs, so 46 in most human body cells.'],
     gap: ['Plants make oxygen, so they', 'never use it', 'Plants respire too, day and night.'],
     find: {

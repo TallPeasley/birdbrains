@@ -16,8 +16,8 @@ import type { StrandMastery } from '@/types/birdBrains';
 import { buildTrajectoryRows } from '@/lib/projections';
 import { MathNumber } from '@/components/MathText';
 
-const STRAND_COLORS = ['#4f46e5', '#0ea5e9', '#8b5cf6', '#14b8a6'];
-const LATEX_FONT = "'KaTeX_Main', 'Latin Modern Math', 'Computer Modern', 'STIX Two Math', 'Cambria Math', 'Times New Roman', Georgia, serif";
+const STRAND_COLORS = ['#1f4e8c', '#b4500f', '#2f7a3d', '#8a3b6b'];
+const LATEX_FONT = 'inherit';
 
 export default function MasteryChart({ strands, tag }: { strands: StrandMastery[]; tag?: ReactNode }) {
   const rows = buildTrajectoryRows(strands);

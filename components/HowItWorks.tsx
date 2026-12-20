@@ -197,7 +197,7 @@ function DemoSection({ id, ref, on, title, sub, next, onNext, children }: {
       </div>
       {/* The app itself, framed as a screen. Edge to edge on phones so it gets a phone's full width. */}
       <div className="mt-6 sm:mx-auto sm:max-w-[84rem] sm:px-[clamp(1.25rem,5vw,4.5rem)]">
-        <div ref={frame} className={`border-y-2 border-[color:var(--ink)] overflow-x-auto bg-slate-50 px-4 py-5 sm:rounded-lg sm:border-2 sm:p-6 ${APP_TYPE}`}>
+        <div ref={frame} className={`qs-demo border-y-2 border-[color:var(--ink)] overflow-x-auto bg-slate-50 px-4 py-5 sm:rounded-lg sm:border-2 sm:p-6 ${APP_TYPE}`}>
           {children}
         </div>
       </div>

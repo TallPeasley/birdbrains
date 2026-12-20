@@ -81,13 +81,13 @@ function ScoreRing({ value, max, pct }: { value: number; max: number; pct: numbe
   return (
     <div className="relative h-36 w-36">
       <svg viewBox="0 0 120 120" className="h-full w-full -rotate-90">
-        <circle cx="60" cy="60" r={r} fill="none" stroke="#e2e8f0" strokeWidth="10" />
+        <circle cx="60" cy="60" r={r} fill="none" stroke="#d3dce8" strokeWidth="10" />
         <circle
           cx="60"
           cy="60"
           r={r}
           fill="none"
-          stroke="#4f46e5"
+          stroke="#14233f"
           strokeWidth="10"
           strokeLinecap="round"
           strokeDasharray={c}

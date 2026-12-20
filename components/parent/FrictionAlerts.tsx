@@ -32,7 +32,7 @@ export default function FrictionAlerts({ alerts, tag }: { alerts: ParentProjecti
                     <MathText text={a.topicContext} />
                   </span>
                   <time className="ml-auto text-xs text-slate-500" dateTime={a.detectedDate}>
-                    <MathText text={formattedDate} />
+                    {formattedDate}
                   </time>
                 </div>
                 <div className="mt-3 flex gap-3 rounded-xl bg-white p-3 ring-1 ring-slate-200">

@@ -168,7 +168,7 @@ function View({ s, usage, sample = false }: { s: ParentProjectionSummary; usage:
         </div>
         {sample ? <span className="boson-badge boson-badge--accent">Sample data</span> : <ParentUploadButton />}
         <span className="rounded-full bg-white px-3 py-1 text-xs font-medium text-slate-600 ring-1 ring-slate-200">
-          {s.studentName} · <MathText text={courseGradeLabel(s.course) || s.course} />
+          {s.studentName} · {courseGradeLabel(s.course) || s.course}
         </span>
       </header>
 

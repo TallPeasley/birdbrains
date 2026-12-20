@@ -45,12 +45,10 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
   );
 }
 
-function SiteHeader() {
+/** The phone menu: closes on a new page and on Escape. */
+export function useSiteMenu() {
   const pathname = usePathname();
-  const { profile } = useSession();
-  const { role } = useRole();
   const [open, setOpen] = useState(false);
-  const inApp = !IS_LIVE || Boolean(profile);
 
   useEffect(() => setOpen(false), [pathname]);
   useEffect(() => {
@@ -63,6 +61,15 @@ function SiteHeader() {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [open]);
+  return { open, setOpen };
+}
+
+function SiteHeader() {
+  const pathname = usePathname();
+  const { open, setOpen } = useSiteMenu();
+  const { profile } = useSession();
+  const { role } = useRole();
+  const inApp = !IS_LIVE || Boolean(profile);
 
   return (
     <header className="qs-header no-print">
@@ -95,7 +102,7 @@ function SiteHeader() {
   );
 }
 
-function SiteFooter() {
+export function SiteFooter() {
   const others = bosonSwitcher('birdbrains', BRAND_STAGE, BOSON_URLS).filter((i) => !i.current);
   const bosonUrl = BOSON_URLS.boson || bosonBrand('boson', BRAND_STAGE).url || '/';
   return (

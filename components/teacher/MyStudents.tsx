@@ -115,7 +115,7 @@ export default function MyStudents({
             maxLength={12}
             minLength={6}
             required
-            className="w-40 rounded-xl border border-slate-300 px-3 py-2 font-mono text-sm uppercase"
+            className="w-56 rounded-xl border border-slate-300 px-3 py-2 font-mono text-sm uppercase"
           />
           <button disabled={busy || !live} className="btn btn-primary btn-sm disabled:opacity-60">
             {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <UserPlus className="h-4 w-4" aria-hidden />}

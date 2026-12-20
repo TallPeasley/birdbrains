@@ -126,9 +126,9 @@ The public site looks like neat homework on squared paper. The working is handwr
 
 Colour comes from the paper, not from decoration. Each page has one paper colour. White carries the long text. Lists are ruled rows, like lines on a page. Samples sit on loose white sheets.
 
-**Scope.** This system covers the eight public pages: Home, How it works, Subjects, Families, Schools, Plans, Privacy and Questions. It also covers the 404 page and the cookie question. The styles live in `app/site.css`, scoped to `.qs` and `.qs-cookie`. Shared parts live in `components/site/`.
+**Scope.** This system covers the whole site. The eight public pages are: Home, How it works, Subjects, Families, Schools, Plans, Privacy and Questions. It also covers the 404 page and the cookie question. Signed-in pages (`app/(app)`, class `.qs-app`) share the header, footer, colours and type. The styles live in `app/site.css`, scoped to `.qs`, `.qs-app` and `.qs-cookie`. Shared parts live in `components/site/`.
 
-**Not in scope.** Signed-in pages under `app/(app)` still use the older Boson look from `app/globals.css` and `app/boson.css`. They follow later. Do not mix the two looks. The sample student and parent screens on How it works are the real app, so they keep the older look inside a 2px ink frame.
+**Signed-in pages.** White sheets on coloured paper: blue for students and shared pages, yellow for parents, green for teachers, matching the public page written for each. Tailwind’s slate and indigo are remapped to ink and blue paper in `tailwind.config.ts`, and the shared Boson tokens are set in `app/globals.css`, so older components follow. Labels are not uppercase and are not pills. The student home opens on today’s worksheet, drawn as a sheet of squared paper with its title in handwriting. The six kinds of mistake have their own colours in `lib/pillars.ts`.
 
 **Key Characteristics:**
 - Squared paper in six colours, behind headlines and working.
@@ -222,7 +222,7 @@ Content sits in a wrap up to 84rem wide. The side gutter is clamp(1.25rem, 5vw, 
 - **Split.** From 64rem, a heading sits on the left and content on the right, in a 5 to 7 ratio. The even split is half and half. Below 64rem it is one column.
 - **Page head.** Inner pages open with a title, a lede and up to three actions on squared paper, closed by a 2px ink line. How it works has a shorter head, with the lede beside the title.
 - **Closing pad.** Inner pages end on squared paper with one heading, one button and up to two links.
-- **Binders.** At the top of Home, under one line of instruction. Each is drawn as a ring binder: a 2px ink outline, a darker spine with a finger hole, a white label with the subject, and the edges of the pages on the right. From 64rem they stand in one row on the ink line. The open binder is taller and wider, shows its name at up to 2.9rem, and its cover runs into the pad below with no rule between them. The others rise slightly on hover. Under each name is the topic of its sample at the chosen grade level (only on the open one from 64rem to 80rem). Below 64rem they are a grid of three by two, names only, and the open one has an ink label.
+- **Binders.** At the top of Home, under one line of instruction. Each is drawn as a ring binder: a 2px ink outline, a darker spine with a finger hole, a white label with the subject, and the edges of the pages on the right. From 64rem they stand in one row on the ink line. The open binder is taller and wider, shows its name at up to 2.9rem, and its cover runs into the pad below with no rule between them. On hover a closed binder tips off the shelf and its pages fan out. Pressing pushes it in. Opening springs it up while the cover swings back off the label. With reduced motion none of this moves. Under each name is the topic of its sample at the chosen grade level (only on the open one from 64rem to 80rem). Below 64rem they are a grid of three by two, names only, and the open one has an ink label.
 - **Grade level.** Four joined squares (K–3, 4–6, 7–8, 9–12) at the top of the pad; the chosen one is filled with ink. It changes the question and every example on the page, and it stays put when the binder changes. From 64rem it sits on the question’s line, at the right edge. The ink highlight slides to the new level and stretches on the way. The old working fades out before the new one fades in, the paper colour fades across, and the headline and button stay where they are. With reduced motion everything changes at once.
 
 The main breakpoint is 64rem. The header folds into a menu and the hero arrow disappears below it. Smaller changes happen at 48rem, 26rem and 23rem. Tailwind's `sm` (640px) and `md` (768px) handle small grids.
@@ -294,7 +294,7 @@ The default way to list things (`qs-rows`). A 2px ink line on top, then a 1px ed
 A white sheet for a sample, a worksheet, a table or a form (`qs-sheet`). Square corners, the loose sheet shadow, and clamp(1.25rem, 3vw, 2.5rem) padding. Place it on a paper colour, not on white. Samples are labelled as samples.
 
 ### Red pencil ring (signature)
-`Ring` in `components/site/Hand.tsx` circles one mistake. In the hero, an arrow points to a two-line red note: what went wrong, then whether it was a slip or a real gap. Below 64rem the arrow goes and the note drops under the line. A hidden "Mistake:" label tells screen readers what the ring means.
+`Ring` in `components/site/Hand.tsx` circles one mistake. In the hero, an arrow points to a two-line red note: what went wrong, then the fix or the idea behind it, in words that fit that one problem (no stock phrase). Below 64rem the arrow goes and the note drops under the line. A hidden "Mistake:" label tells screen readers what the ring means.
 
 ### Real gap and Slip
 "Real gap" has a highlighter stroke behind it (`qs-mark`). "Slip" has a 2px dotted underline (`qs-slip`). The word is always there, so colour is never the only signal.

@@ -1,19 +1,10 @@
-import AppFonts from '@/components/AppFonts';
-import Navbar from '@/components/Navbar';
-import TesterBar from '@/components/TesterBar';
-import BosonFooter from '@/components/boson/BosonFooter';
+import type { Viewport } from 'next';
+import AppShell from '@/components/AppShell';
 
-/** Signed-in screens: unchanged Boson shell. */
+/** Matches the paper colour, so a phone's browser bar blends into the page. */
+export const viewport: Viewport = { themeColor: '#e2edfa' };
+
+/** Signed-in screens. Same look as the public pages. */
 export default function AppLayout({ children }: { children: React.ReactNode }) {
-  return (
-    <>
-      <AppFonts />
-      <Navbar />
-      <TesterBar />
-      <main id="main" className="mx-auto max-w-7xl px-4 pb-28 pt-6 sm:px-6 lg:px-8">
-        {children}
-      </main>
-      <BosonFooter />
-    </>
-  );
+  return <AppShell>{children}</AppShell>;
 }

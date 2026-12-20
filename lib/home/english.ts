@@ -3,7 +3,7 @@ import type { Samples } from './types';
 /** English is grammar, paragraphs and essays. */
 export const english: Samples = {
   k3: {
-    hero: { question: 'Write about your pet.', lines: ['My dog is named Max.', 'He likes to run.', 'max ate my sock', 'It was funny.'], wrong: 2, note: ['Add a capital M and a period.', 'A slip. Line 1 was right.'] },
+    hero: { question: 'Write about your pet.', lines: ['My dog is named Max.', 'He likes to run.', 'max ate my sock', 'It was funny.'], wrong: 2, note: ['Add a capital M and a period.', 'You did both on line 1.'] },
     slip: ['Yesterday I', 'goed home', 'The past of go is went.'],
     gap: ['I like pizza', 'because I like it', 'Give a reason. What do you like about it?'],
     find: {
@@ -28,7 +28,7 @@ export const english: Samples = {
     tests: [['Spelling', 84, 'Procedure'], ['Sentences', 70, 'Procedure'], ['My weekend', 75, 'Communication'], ['Reading', 82, 'Concepts'], ['Capitals', 68, 'Procedure']],
   },
   g4: {
-    hero: { question: 'Write a paragraph: should your class get a pet?', lines: ['Our class should get a hamster.', 'Hamsters are small and quiet.', 'We can clean there cage on Fridays.', 'It would teach us to care for others.'], wrong: 2, note: ['The cage is theirs: their cage.', 'A slip: there and their.'] },
+    hero: { question: 'Write a paragraph: should your class get a pet?', lines: ['Our class should get a hamster.', 'Hamsters are small and quiet.', 'We can clean there cage on Fridays.', 'It would teach us to care for others.'], wrong: 2, note: ['The cage is theirs: their cage.', 'There means a place.'] },
     slip: ['The dogs', 'barks all night', 'Dogs bark. The verb has to match.'],
     gap: ['It’s about a boy, so', 'that’s the theme', 'That’s the topic. The theme is what the story says about it.'],
     find: {
@@ -53,7 +53,7 @@ export const english: Samples = {
     tests: [['Opinion writing', 72, 'Communication'], ['Homophones', 66, 'Procedure'], ['Novel chapter', 81, 'Concepts'], ['Commas', 70, 'Procedure'], ['Short story', 77, 'Strategy']],
   },
   g7: {
-    hero: { question: 'Write a paragraph: should phones be banned in class?', lines: ['Phones should stay in lockers.', 'They pull attention from the lesson.', 'One phone buzzes, everyone looks.', 'Without them, students can focus.'], wrong: 2, note: ['Two sentences, only a comma.', 'A real gap: comma splices.'] },
+    hero: { question: 'Write a paragraph: should phones be banned in class?', lines: ['Phones should stay in lockers.', 'They pull attention from the lesson.', 'One phone buzzes, everyone looks.', 'Without them, students can focus.'], wrong: 2, note: ['Two sentences, only a comma.', 'Try “and” after the comma.'] },
     slip: ['The dog wagged', 'it’s tail', 'It’s means it is. Here you need its.'],
     gap: ['The metaphor is there', 'to sound good', 'Say what it makes the reader see or feel.'],
     find: {
@@ -78,7 +78,7 @@ export const english: Samples = {
     tests: [['Paragraphs', 69, 'Procedure'], ['Metaphors', 74, 'Concepts'], ['Grammar quiz', 65, 'Procedure'], ['Novel study', 80, 'Communication'], ['Speech', 83, 'Strategy']],
   },
   g9: {
-    hero: { question: 'Essay: is Macbeth to blame for his own fall?', lines: ['Macbeth chooses his own fall.', 'The witches never tell him to kill.', 'He has “vaulting ambition”.', 'So he is to blame, not fate.'], wrong: 2, note: ['What does this quote show?', 'A real gap: explaining evidence.'] },
+    hero: { question: 'Essay: is Macbeth to blame for his own fall?', lines: ['Macbeth chooses his own fall.', 'The witches never tell him to kill.', 'He has “vaulting ambition”.', 'So he is to blame, not fate.'], wrong: 2, note: ['What does this quote show?', 'Explain it before moving on.'] },
     slip: ['Each of the essays', 'are graded', 'Each means one at a time, so it’s is graded.'],
     gap: ['The quote says it, so', 'it’s proven', 'A quote needs a sentence that explains how it helps your point.'],
     find: {

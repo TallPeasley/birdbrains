@@ -3,9 +3,19 @@
 @tailwind components;
 @tailwind utilities;
 
+/* The shared Boson tokens, set to this site's ink, paper and typeface. */
+:root, :root[data-boson-brand] {
+  --boson-font-display: 'Hanken Grotesk', ui-sans-serif, system-ui, sans-serif;
+  --boson-font-body: 'Hanken Grotesk', ui-sans-serif, system-ui, sans-serif;
+  --boson-font-mono: 'Hanken Grotesk', ui-sans-serif, system-ui, sans-serif;
+  --boson-primary: #14233f; --boson-tertiary: #14233f; --boson-primary-rgb: 20 35 63; --boson-tertiary-rgb: 20 35 63;
+  --boson-ink: #14233f; --boson-ink-2: #43506a; --boson-ink-3: #54617a; --boson-line: #d3dce8; --boson-line-strong: #b0bdce;
+}
+
 @layer base {
   body {
     @apply bg-slate-50 text-slate-900 antialiased;
+    font-family: var(--boson-font-body);
     overflow-wrap: break-word;
   }
   /* Small phones and large text sizes: let grid items shrink and wrap instead of widening the page. */
@@ -19,27 +29,27 @@
 
 @layer components {
   /* Buttons. One look everywhere so the thing to press is obvious:
-     primary = solid indigo with a lift, secondary = white with a firm border, link = underlined indigo text. */
+     primary = solid ink, secondary = white with an ink border, link = underlined ink text. */
   .btn {
-    @apply inline-flex min-h-[44px] select-none items-center justify-center gap-2 rounded-xl px-5 text-center text-sm font-semibold sm:whitespace-nowrap
+    @apply inline-flex min-h-[44px] select-none items-center justify-center gap-2 rounded-xl px-5 text-center text-base font-bold sm:whitespace-nowrap
       transition duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2
       active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60;
   }
   .btn-sm {
-    @apply min-h-[36px] rounded-lg px-3.5 text-xs;
+    @apply min-h-[44px] rounded-lg px-3.5 text-sm;
   }
   .btn-lg {
     @apply min-h-[52px] rounded-xl px-7 text-base;
   }
   .btn-primary {
-    @apply bg-indigo-600 text-white shadow-[0_6px_16px_-6px_rgba(79,70,229,0.65)] ring-1 ring-inset ring-indigo-700/40
-      hover:bg-indigo-700 hover:shadow-[0_8px_20px_-6px_rgba(67,56,202,0.7)] disabled:hover:bg-indigo-600;
+    @apply border-2 border-slate-900 bg-slate-900 text-white 
+      hover:border-slate-700 hover:bg-slate-700 disabled:hover:bg-slate-900;
   }
   .btn-secondary {
-    @apply border-2 border-slate-300 bg-white text-slate-900 shadow-sm hover:border-indigo-500 hover:bg-indigo-50 hover:text-indigo-800;
+    @apply border-2 border-slate-900 bg-white text-slate-900 hover:bg-slate-900 hover:text-white;
   }
   .btn-dark {
-    @apply bg-slate-900 text-white shadow-[0_6px_16px_-6px_rgba(15,23,42,0.6)] hover:bg-slate-800;
+    @apply bg-slate-900 text-white hover:bg-slate-800;
   }
   .btn-on-dark {
     @apply bg-white text-indigo-800 shadow-[0_6px_16px_-6px_rgba(0,0,0,0.5)] hover:bg-indigo-50;
@@ -60,10 +70,10 @@
     }
   }
   .card {
-    @apply rounded-2xl border border-slate-200 bg-white shadow-sm;
+    @apply rounded border border-slate-300 bg-white;
   }
   .eyebrow {
-    @apply text-xs font-semibold uppercase tracking-wider text-slate-500;
+    @apply text-base font-semibold text-slate-600;
   }
   .math,
   .latex-math {
@@ -71,7 +81,7 @@
     @apply break-words text-[1.03em] leading-relaxed [overflow-wrap:anywhere];
   }
   .latex-num {
-    font-family: 'KaTeX_Main', 'Latin Modern Math', 'Computer Modern', 'STIX Two Math', 'Cambria Math', 'Times New Roman', Georgia, serif;
+    font-family: inherit;
     font-style: normal;
     font-variant-numeric: lining-nums tabular-nums;
   }

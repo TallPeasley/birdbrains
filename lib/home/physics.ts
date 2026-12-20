@@ -2,7 +2,7 @@ import { FOLLOWS, type Samples } from './types';
 
 export const physics: Samples = {
   k3: {
-    hero: { question: 'Why does a rolling ball stop on grass?', lines: ['I push the ball and it rolls.', 'The ball gets tired.', 'So it slows down.', 'Then it stops.'], wrong: 1, note: ['The grass rubs on it.', 'A real gap: friction.'] },
+    hero: { question: 'Why does a rolling ball stop on grass?', lines: ['I push the ball and it rolls.', 'The ball gets tired.', 'So it slows down.', 'Then it stops.'], wrong: 1, note: ['The grass rubs on it.', 'That rub is called friction.'] },
     slip: ['To open a drawer you', 'push', 'You pull a drawer open.'],
     gap: ['Heavy things', 'always sink', 'A big log floats and a small stone sinks. Weight isn’t the whole story.'],
     find: {
@@ -27,7 +27,7 @@ export const physics: Samples = {
     tests: [['Pushes and pulls', 78, 'Concepts'], ['Magnets', 83, 'Procedure'], ['Light, shadow', 70, 'Concepts'], ['Sound', 80, 'Communication'], ['Sink or float', 67, 'Concepts']],
   },
   g4: {
-    hero: { question: 'One wire joins a battery to a bulb. Will the bulb light?', lines: ['The battery has energy.', 'The wire goes to the bulb.', 'One wire is enough.', 'So the bulb lights up.'], wrong: 2, note: ['It needs a path back too.', 'A real gap: closed circuits.'] },
+    hero: { question: 'One wire joins a battery to a bulb. Will the bulb light?', lines: ['The battery has energy.', 'The wire goes to the bulb.', 'One wire is enough.', 'So the bulb lights up.'], wrong: 2, note: ['It needs a path back too.', 'A circuit is a full loop.'] },
     slip: ['A seesaw is a', 'pulley', 'A seesaw is a lever. It turns on a pivot.'],
     gap: ['A blanket', 'makes heat', 'It keeps in the heat your body makes.'],
     find: {
@@ -52,7 +52,7 @@ export const physics: Samples = {
     tests: [['Circuits', 66, 'Concepts'], ['Light', 79, 'Concepts'], ['Sound', 81, 'Communication'], ['Machines', 72, 'Strategy'], ['Forces', 74, 'Concepts']],
   },
   g7: {
-    hero: { question: 'Ana bikes 12 km in 1 hour, then 6 km in 2 hours. What is her average speed?', lines: ['12 ÷ 1 = 12 km/h', '6 ÷ 2 = 3 km/h', '(12 + 3) ÷ 2', '= 7.5 km/h'], wrong: 2, note: ['Use the total km and total hours.', 'A real gap: average speed.'] },
+    hero: { question: 'Ana bikes 12 km in 1 hour, then 6 km in 2 hours. What is her average speed?', lines: ['12 ÷ 1 = 12 km/h', '6 ÷ 2 = 3 km/h', '(12 + 3) ÷ 2', '= 7.5 km/h'], wrong: 2, note: ['Use the total km and total hours.', '18 km ÷ 3 h = 6 km/h.'] },
     slip: ['150 m ÷ 30 s =', '50 m/s', '150 ÷ 30 is 5.'],
     gap: ['Mass and weight', 'are the same', 'Mass is how much matter there is. Weight is gravity’s pull on it.'],
     find: {
@@ -77,7 +77,7 @@ export const physics: Samples = {
     tests: [['Speed', 68, 'Strategy'], ['Forces', 74, 'Concepts'], ['Heat', 71, 'Concepts'], ['Work, energy', 65, 'Concepts'], ['Levers', 79, 'Calculation']],
   },
   g9: {
-    hero: { question: 'A car speeds up from 5 m/s to 25 m/s in 4 s. How far does it go?', lines: ['a = (25 − 5) ÷ 4 = 5 m/s^2', 'd = final speed × time', 'd = 25 × 4', 'd = 100 m'], wrong: 1, note: ['The speed was changing.', 'A real gap: which equation fits.'] },
+    hero: { question: 'A car speeds up from 5 m/s to 25 m/s in 4 s. How far does it go?', lines: ['a = (25 − 5) ÷ 4 = 5 m/s^2', 'd = final speed × time', 'd = 25 × 4', 'd = 100 m'], wrong: 1, note: ['The speed was changing.', 'Use the average: 15 m/s.'] },
     slip: ['72 km/h =', '25 m/s', '72 ÷ 3.6 is 20.'],
     gap: ['Steady speed, so', 'net force > 0', 'At a steady speed in a straight line the forces balance. Net force is zero.'],
     find: {

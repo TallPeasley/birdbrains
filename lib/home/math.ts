@@ -2,7 +2,7 @@ import { COPIED, FOLLOWS, type Samples } from './types';
 
 export const math: Samples = {
   k3: {
-    hero: { question: 'Add 37 and 25.', lines: ['37 + 25', '30 + 20 = 50', '7 + 5 = 12', '50 + 2 = 52'], wrong: 3, note: ['12 is 1 ten and 2 ones.', 'A real gap: regrouping.'] },
+    hero: { question: 'Add 37 and 25.', lines: ['37 + 25', '30 + 20 = 50', '7 + 5 = 12', '50 + 2 = 52'], wrong: 3, note: ['12 is 1 ten and 2 ones.', 'Carry the ten: 50 + 12 = 62.'] },
     slip: ['6 + 7 =', '12', '6 + 7 is 13.'],
     gap: ['52 − 38 =', '26', 'You can’t flip 2 − 8 into 8 − 2. Trade a ten first. The answer is 14.'],
     find: {
@@ -27,7 +27,7 @@ export const math: Samples = {
     tests: [['Adding to 100', 72, 'Concepts'], ['Subtracting', 65, 'Concepts'], ['Telling time', 84, 'Procedure'], ['Shapes', 90, 'Communication'], ['Money', 78, 'Concepts']],
   },
   g4: {
-    hero: { question: 'Add 2/3 and 1/4.', lines: ['2/3 + 1/4', 'Use twelfths: 12 ÷ 3 = 4', '2/3 = 2/12', '2/12 + 3/12 = 5/12'], wrong: 2, note: ['Multiply the top by 4 too.', 'A real gap: equal fractions.'] },
+    hero: { question: 'Add 2/3 and 1/4.', lines: ['2/3 + 1/4', 'Use twelfths: 12 ÷ 3 = 4', '2/3 = 2/12', '2/12 + 3/12 = 5/12'], wrong: 2, note: ['Multiply the top by 4 too.', 'So 2/3 = 8/12.'] },
     slip: ['9 × 6 =', '56', '9 × 6 is 54.'],
     gap: ['0.35 >', '0.4', '0.4 is 40 hundredths, so it’s bigger than 0.35.'],
     find: {
@@ -52,7 +52,7 @@ export const math: Samples = {
     tests: [['Fractions', 64, 'Concepts'], ['Long division', 71, 'Procedure'], ['Area, perimeter', 69, 'Concepts'], ['Decimals', 75, 'Concepts'], ['Graphs', 88, 'Communication']],
   },
   g7: {
-    hero: { question: 'An $80 jacket is 25% off, then 13% tax is added. What do you pay?', lines: ['25% of 80 = 20', '80 − 20 = 60', '13% of 80 = 10.40', '60 + 10.40 = $70.40'], wrong: 2, note: ['Tax goes on the sale price.', 'A real gap: percent of what?'] },
+    hero: { question: 'An $80 jacket is 25% off, then 13% tax is added. What do you pay?', lines: ['25% of 80 = 20', '80 − 20 = 60', '13% of 80 = 10.40', '60 + 10.40 = $70.40'], wrong: 2, note: ['Tax goes on the sale price.', '13% of 60 is 7.80.'] },
     slip: ['15% of 60 =', '8', '10% is 6 and 5% is 3, so it’s 9.'],
     gap: ['2 : 3 =', '4 : 5', 'Adding 2 to both sides changes the ratio. Multiply both instead: 4 : 6.'],
     find: {
@@ -77,7 +77,7 @@ export const math: Samples = {
     tests: [['Integers', 83, 'Calculation'], ['Ratios', 67, 'Concepts'], ['Percents', 70, 'Concepts'], ['Equations', 74, 'Procedure'], ['Circles', 78, 'Strategy']],
   },
   g9: {
-    hero: { question: 'Write y = 2x^2 + 12x + 5 in vertex form.', lines: ['y = 2x^2 + 12x + 5', 'y = 2(x^2 + 6x) + 5', 'y = 2(x^2 + 6x + 9 − 9) + 5', 'y = 2(x + 3)^2 − 9 + 5', 'y = 2(x + 3)^2 − 4'], wrong: 3, note: ['−9 × 2 = −18.', 'A slip. You had the method.'] },
+    hero: { question: 'Write y = 2x^2 + 12x + 5 in vertex form.', lines: ['y = 2x^2 + 12x + 5', 'y = 2(x^2 + 6x) + 5', 'y = 2(x^2 + 6x + 9 − 9) + 5', 'y = 2(x + 3)^2 − 9 + 5', 'y = 2(x + 3)^2 − 4'], wrong: 3, note: ['−9 × 2 = −18.', 'The −9 was inside the bracket.'] },
     slip: ['7 × 8 =', '54', '7 × 8 is 56.'],
     gap: ['1/2 + 1/3 =', '2/5', 'You can’t add the bottoms. The answer is 5/6.'],
     find: {

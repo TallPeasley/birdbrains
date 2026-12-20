@@ -2,7 +2,7 @@ import { COPIED, FOLLOWS, type Samples } from './types';
 
 export const chemistry: Samples = {
   k3: {
-    hero: { question: 'Is sand a solid or a liquid? Say how you know.', lines: ['Sand pours out of a cup.', 'Water pours too.', 'So sand is a liquid.', 'It just isn’t wet.'], wrong: 2, note: ['Each grain keeps its shape.', 'A real gap: solids can pour.'] },
+    hero: { question: 'Is sand a solid or a liquid? Say how you know.', lines: ['Sand pours out of a cup.', 'Water pours too.', 'So sand is a liquid.', 'It just isn’t wet.'], wrong: 2, note: ['Each grain keeps its shape.', 'Solids can pour too.'] },
     slip: ['Ice is a', 'liquid', 'Ice is frozen water. It’s a solid.'],
     gap: ['The sugar in the water', 'is gone', 'It’s still there, in bits too small to see. The water tastes sweet.'],
     find: {
@@ -27,7 +27,7 @@ export const chemistry: Samples = {
     tests: [['Materials', 86, 'Communication'], ['Solids, liquids', 70, 'Concepts'], ['Melting', 75, 'Concepts'], ['Water cycle', 72, 'Concepts'], ['Mixing', 81, 'Communication']],
   },
   g4: {
-    hero: { question: 'Salt is stirred into water. How can you get it back?', lines: ['Salt and water make a mixture.', 'The salt dissolves.', 'A paper filter will catch it.', 'So I filter the salt out.'], wrong: 2, note: ['Dissolved salt slips through.', 'A real gap: dissolving.'] },
+    hero: { question: 'Salt is stirred into water. How can you get it back?', lines: ['Salt and water make a mixture.', 'The salt dissolves.', 'A paper filter will catch it.', 'So I filter the salt out.'], wrong: 2, note: ['Dissolved salt slips through.', 'Boil off the water instead.'] },
     slip: ['Water boils at', '10 °C', 'It’s 100 °C. A zero went missing.'],
     gap: ['Melting and dissolving', 'are the same', 'Melting takes heat. Dissolving takes something to spread into, like water.'],
     find: {
@@ -52,7 +52,7 @@ export const chemistry: Samples = {
     tests: [['States of matter', 82, 'Procedure'], ['Mixtures', 68, 'Concepts'], ['Dissolving lab', 71, 'Communication'], ['Kinds of change', 66, 'Concepts'], ['Properties', 85, 'Strategy']],
   },
   g7: {
-    hero: { question: 'A block has a mass of 30 g and a volume of 40 cm^3. Will it float in water?', lines: ['density = mass ÷ volume', 'density = 40 ÷ 30', 'density = 1.33 g/cm^3', 'More than 1, so it sinks.'], wrong: 1, note: ['Mass goes first: 30 ÷ 40.', 'A slip. Your rule was right.'] },
+    hero: { question: 'A block has a mass of 30 g and a volume of 40 cm^3. Will it float in water?', lines: ['density = mass ÷ volume', 'density = 40 ÷ 30', 'density = 1.33 g/cm^3', 'More than 1, so it sinks.'], wrong: 1, note: ['Mass goes first: 30 ÷ 40.', 'Your rule was right.'] },
     slip: ['2.5 L =', '250 mL', 'One litre is 1000 mL, so it’s 2500 mL.'],
     gap: ['Heated particles', 'get bigger', 'They stay the same size. They move faster and spread out.'],
     find: {
@@ -77,7 +77,7 @@ export const chemistry: Samples = {
     tests: [['Particle theory', 69, 'Concepts'], ['Pure substances', 77, 'Concepts'], ['Density', 73, 'Calculation'], ['Solutions', 70, 'Concepts'], ['Lab report', 80, 'Communication']],
   },
   g9: {
-    hero: { question: 'How many grams of water form when 4 g of hydrogen burns?', lines: ['2H_2 + O_2 → 2H_2O', 'H_2: 4 g ÷ 2 g/mol = 2 mol', 'H_2O: 2 mol × ½ = 1 mol', '1 mol × 18 g/mol = 18 g'], wrong: 2, note: ['2 to 2 means 1 to 1.', 'A real gap: mole ratios.'] },
+    hero: { question: 'How many grams of water form when 4 g of hydrogen burns?', lines: ['2H_2 + O_2 → 2H_2O', 'H_2: 4 g ÷ 2 g/mol = 2 mol', 'H_2O: 2 mol × ½ = 1 mol', '1 mol × 18 g/mol = 18 g'], wrong: 2, note: ['2 to 2 means 1 to 1.', 'So 2 mol in, 2 mol out.'] },
     slip: ['H_2O = 1 + 16 =', '17 g/mol', 'There are two hydrogens, so it’s 18.'],
     gap: ['H_2 + O_2 →', 'H_2O_2', 'To balance water, change the numbers in front, never the formula.'],
     find: {

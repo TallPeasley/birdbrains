@@ -3,7 +3,7 @@ import { FOLLOWS, type Samples } from './types';
 /** History is written answers: paragraphs and essays, marked for evidence, explanation and grammar. */
 export const history: Samples = {
   k3: {
-    hero: { question: 'Write about how your family came to live here.', lines: ['Nana came to Canada in 1968.', 'Then she get a job in a bakery.', 'She saved up for a house.', 'We still live near it.'], wrong: 1, note: ['It already happened: she got.', 'A slip: past tense.'] },
+    hero: { question: 'Write about how your family came to live here.', lines: ['Nana came to Canada in 1968.', 'Then she get a job in a bakery.', 'She saved up for a house.', 'We still live near it.'], wrong: 1, note: ['It already happened: she got.', 'Came and saved were right.'] },
     slip: ['Long ago people', 'rided horses', 'The past of ride is rode.'],
     gap: ['It’s in a story, so', 'it happened', 'Some stories are made up. Ask how the writer knows.'],
     find: {
@@ -28,7 +28,7 @@ export const history: Samples = {
     tests: [['My family', 80, 'Procedure'], ['Long ago, now', 74, 'Concepts'], ['My community', 88, 'Communication'], ['Maps', 77, 'Strategy'], ['Writing: Nana', 72, 'Procedure']],
   },
   g4: {
-    hero: { question: 'Write a paragraph: why did people settle beside rivers?', lines: ['People settled by rivers for good reasons.', 'Rivers gave them water and fish.', 'Rivers are nice to look at.', 'They could also travel by canoe.'], wrong: 2, note: ['Does this help your point?', 'A real gap: choosing evidence.'] },
+    hero: { question: 'Write a paragraph: why did people settle beside rivers?', lines: ['People settled by rivers for good reasons.', 'Rivers gave them water and fish.', 'Rivers are nice to look at.', 'They could also travel by canoe.'], wrong: 2, note: ['Does this help your point?', 'Say what people needed.'] },
     slip: ['The settlers', 'was cold', 'More than one settler, so it’s were cold.'],
     gap: ['Europeans', 'discovered Canada', 'Indigenous peoples had already lived here for thousands of years.'],
     find: {
@@ -53,7 +53,7 @@ export const history: Samples = {
     tests: [['Early societies', 81, 'Concepts'], ['New France', 73, 'Communication'], ['Fur trade', 68, 'Communication'], ['Government', 76, 'Concepts'], ['Project', 70, 'Communication']],
   },
   g7: {
-    hero: { question: 'Write a paragraph: what led to Confederation in 1867?', lines: ['Britain wanted to spend less on defence.', 'The colonies feared an American attack.', 'People also wanted a railway.', 'So joining together made sense.'], wrong: 2, note: ['How did that lead to joining?', 'A real gap: explaining a cause.'] },
+    hero: { question: 'Write a paragraph: what led to Confederation in 1867?', lines: ['Britain wanted to spend less on defence.', 'The colonies feared an American attack.', 'People also wanted a railway.', 'So joining together made sense.'], wrong: 2, note: ['How did that lead to joining?', 'Connect the railway to union.'] },
     slip: ['Confederation was in', '1876', 'It was 1867. Two digits got swapped.'],
     gap: ['It came first, so', 'it was the cause', 'Coming first isn’t enough. Show how one led to the other.'],
     find: {
@@ -78,7 +78,7 @@ export const history: Samples = {
     tests: [['New France', 78, 'Strategy'], ['Confederation', 69, 'Communication'], ['War of 1812', 82, 'Procedure'], ['Red River', 71, 'Communication'], ['Source analysis', 66, 'Concepts']],
   },
   g9: {
-    hero: { question: 'Essay: was Vimy Ridge a turning point for Canada?', lines: ['Vimy changed how Canadians saw themselves.', 'All four divisions fought together there.', 'Many soldiers were at the battle.', 'This shows a new national identity.'], wrong: 2, note: ['How does this prove your claim?', 'A real gap: using evidence.'] },
+    hero: { question: 'Essay: was Vimy Ridge a turning point for Canada?', lines: ['Vimy changed how Canadians saw themselves.', 'All four divisions fought together there.', 'Many soldiers were at the battle.', 'This shows a new national identity.'], wrong: 2, note: ['How does this prove your claim?', 'Numbers don’t show identity.'] },
     slip: ['Canada entered WWII in', '1938', 'Canada declared war in September 1939.'],
     gap: ['The source is old, so', 'it’s true', 'Ask who made it, when and why.'],
     find: {

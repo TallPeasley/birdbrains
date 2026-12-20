@@ -335,7 +335,7 @@ export default function ReportsDashboard() {
                     <XAxis dataKey="date" tick={{ fontSize: 12 }} />
                     <YAxis domain={[0, 100]} tick={{ fontSize: 12 }} unit="%" />
                     <Tooltip />
-                    <Line type="monotone" dataKey="masteryPct" name="Mastery %" stroke="#4f46e5" strokeWidth={2.5} dot={{ r: 4 }} />
+                    <Line type="monotone" dataKey="masteryPct" name="Mastery %" stroke="#14233f" strokeWidth={2.5} dot={{ r: 4 }} />
                   </LineChart>
                 </ResponsiveContainer>
               </div>
@@ -374,7 +374,7 @@ export default function ReportsDashboard() {
                       <XAxis dataKey="date" tick={{ fontSize: 12 }} />
                       <YAxis domain={[-1, 1]} tick={{ fontSize: 12 }} />
                       <Tooltip />
-                      <Line type="monotone" dataKey="valence" name="Valence" stroke="#059669" strokeWidth={2} dot={{ r: 3 }} />
+                      <Line type="monotone" dataKey="valence" name="Valence" stroke="#2f7a3d" strokeWidth={2} dot={{ r: 3 }} />
                     </LineChart>
                   </ResponsiveContainer>
                 </div>

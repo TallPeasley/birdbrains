@@ -195,7 +195,7 @@ function DiagnosticMirror({ worksheet, steps }: { worksheet: WS_3STAGE_V1; steps
               <div className="math mt-2 space-y-1 break-words text-base text-slate-800 sm:text-lg [overflow-wrap:anywhere]">
                 {item.annotatedCorrection.split('=>').map((line, j, all) => (
                   <p key={j}>
-                    {j > 0 && <span className="latex-op mr-2 text-emerald-600">⇒</span>}
+                    {j > 0 && <span className="latex-op mr-2 text-emerald-700">⇒</span>}
                     {j === all.length - 1 && item.correctPart ? (
                       <Marked text={line.trim()} part={item.correctPart} tone="ok" />
                     ) : (

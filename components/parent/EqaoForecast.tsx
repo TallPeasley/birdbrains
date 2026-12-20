@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import type { EQAOLevel, ParentProjectionSummary } from '@/types/birdBrains';
 import { eqaoDistribution } from '@/lib/projections';
-import { MathNumber, MathText } from '@/components/MathText';
+import { MathNumber } from '@/components/MathText';
 import { FORECAST_NOTE, forecastScale, isOntarioCourse } from '@/lib/curricula';
 
 /**
@@ -28,7 +28,7 @@ export default function EqaoForecast({ summary, tag }: { summary: ParentProjecti
 
       <div className="mt-4 flex items-baseline gap-2">
         <span className="text-3xl font-bold text-slate-900 sm:text-4xl">
-          <MathText text={scale.labels[idxOf(summary.overallEqaoForecast)]} />
+          {scale.labels[idxOf(summary.overallEqaoForecast)]}
         </span>
         <span className="text-sm font-medium text-slate-500">
           <MathNumber value={summary.eqaoForecastConfidence} suffix="%" /> likely
@@ -43,7 +43,7 @@ export default function EqaoForecast({ summary, tag }: { summary: ParentProjecti
             <li key={d.level}>
               <div className="flex items-center justify-between text-sm">
                 <span className={isForecast ? 'font-semibold text-slate-900' : 'text-slate-600'}>
-                  <MathText text={scale.labels[idx]} />
+                  {scale.labels[idx]}
                   {scale.descriptions && <span className="text-xs text-slate-500"> · {scale.descriptions[idx]}</span>}
                 </span>
                 <MathNumber value={d.probability} suffix="%" className="text-slate-500" />
