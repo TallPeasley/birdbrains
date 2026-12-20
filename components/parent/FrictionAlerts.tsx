@@ -1,12 +1,16 @@
+import type { ReactNode } from 'react';
 import { AlertTriangle, MessageCircleHeart } from 'lucide-react';
 import type { ParentProjectionSummary } from '@/types/birdBrains';
 import { AFFECT_META } from '@/lib/pillars';
 import { MathText } from '@/components/MathText';
 
-export default function FrictionAlerts({ alerts }: { alerts: ParentProjectionSummary['cognitiveFrictionAlerts'] }) {
+export default function FrictionAlerts({ alerts, tag }: { alerts: ParentProjectionSummary['cognitiveFrictionAlerts']; tag?: ReactNode }) {
   return (
     <section className="card min-w-0 p-4 sm:p-6">
-      <h2 className="text-lg font-semibold text-slate-900">Frustration & anxiety signals</h2>
+      <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
+        <h2 className="text-lg font-semibold text-slate-900">Frustration & anxiety signals</h2>
+        {tag}
+      </div>
       <p className="text-sm text-slate-500">Moments where the work got hard, with something you can try at home.</p>
       {alerts.length === 0 ? (
         <p className="mt-4 text-sm text-slate-500">No friction detected recently.</p>

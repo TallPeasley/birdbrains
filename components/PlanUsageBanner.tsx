@@ -1,5 +1,6 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { Lock, Sparkles } from 'lucide-react';
 import type { ApiUsage, PlanTier } from '@/types/birdBrains';
@@ -44,16 +45,19 @@ export function PlanBadge({ plan: raw }: { plan: PlanTier }) {
 export function UploadsLeftMeter({
   usage,
   compact = false,
+  tag,
 }: {
   usage: ApiUsage;
   compact?: boolean;
+  /** Shown instead of the plan name on the sample screens. */
+  tag?: ReactNode;
 }) {
   const plan = normalizePlan(usage.plan);
   if (plan !== 'free' || usage.monthlyLimit === null || usage.remaining === null) {
     return (
       <div className="card flex flex-wrap items-center justify-between gap-3 p-4">
-        <div className="flex items-center gap-2.5">
-          <PlanBadge plan={plan} />
+        <div className="flex flex-wrap items-center gap-2.5">
+          {tag ?? <PlanBadge plan={plan} />}
           <p className="text-sm font-medium text-slate-800">
             Unlimited uploads this month ·{' '}
             <span className="text-slate-500">

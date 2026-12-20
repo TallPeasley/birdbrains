@@ -27,8 +27,6 @@ import { firstTimeQuirks, tallyFromGradings } from '@/lib/quirks';
 import MakeWorksheetButton, { MAKEABLE } from '@/components/student/MakeWorksheetButton';
 import { LoadError, Loading, NoWorkNotice, useDashboardGate } from '@/components/DashboardStates';
 import {
-  DEMO_FREE_USAGE,
-  DEMO_MAX_USAGE,
   DEMO_PRO_USAGE,
   LockedProCard,
   UploadsLeftMeter,
@@ -39,9 +37,9 @@ import { demoPersonas, gradingOutput, worksheet as demoWorksheet } from '@/lib/m
 import { useSession } from '@/lib/session';
 import { hasFeature } from '@/lib/plans';
 import { UPLOAD_MODE_FEATURE, UPLOAD_MODE_ORDER, UPLOAD_MODES, type UploadMode } from '@/lib/uploadModes';
-import { PlanBadge as FeatureBadge } from '@/components/billing/PlanGate';
+import { FeatureTag, PlanBadge as FeatureBadge } from '@/components/billing/PlanGate';
 import { BatchHistoryItem, demoBatch } from '@/components/student/BatchResult';
-import type { ApiBatch, ApiUsage, PlanTier, PillarCategory, PillarTally, Stage2GradingAndAffectOutput, WS_3STAGE_V1 } from '@/types/birdBrains';
+import type { ApiBatch, ApiUsage, PillarCategory, PillarTally, Stage2GradingAndAffectOutput, WS_3STAGE_V1 } from '@/types/birdBrains';
 
 const WORKSHEET_NOTES: Record<string, string> = {
   WORKSHEET_QUEUED: 'Your practice worksheet is ready to be made. Make it now, or it will be waiting for you tomorrow morning.',
@@ -678,24 +676,20 @@ function formatWhen(iso?: string): string {
 
 /**
  * The sample student (Alex) on the How it works page. Pure mock data, no session or API calls,
- * so it behaves the same on every build. The plan switch shows what Free and the paid plans each include.
+ * so it behaves the same on every build. Everything is open; paid items carry a "Premium feature" tag.
  */
-export function StudentDemo({ plan }: { plan: PlanTier }) {
-  const free = plan === 'free';
-  const grading: Stage2GradingAndAffectOutput = free
-    ? { ...gradingOutput, plan: 'free', affectState: null, scaffoldingMode: null }
-    : { ...gradingOutput, plan };
+export function StudentDemo() {
   return (
     <View
       name={demoPersonas.student.name}
       own
       sample
-      grading={grading}
+      grading={gradingOutput}
       worksheet={demoWorksheet}
       worksheetNote=""
       worksheetProOnly={false}
-      usage={free ? DEMO_FREE_USAGE : plan === 'max' ? DEMO_MAX_USAGE : DEMO_PRO_USAGE}
-      quirkRows={tallyFromGradings([grading])}
+      usage={DEMO_PRO_USAGE}
+      quirkRows={tallyFromGradings([gradingOutput])}
     />
   );
 }
@@ -784,7 +778,7 @@ function View({
         </div>
       )}
 
-      {usage && <UploadsLeftMeter usage={usage} compact />}
+      {usage && <UploadsLeftMeter usage={usage} compact tag={sample ? <FeatureTag feature="unlimited_uploads" /> : undefined} />}
 
       <PillarQuirks
         pillars={grading.pillarQuirks}
@@ -792,7 +786,7 @@ function View({
         newPillars={newQuirks}
         own={own}
       />
-      <AffectCard grading={grading} />
+      <AffectCard grading={grading} tag={sample && <FeatureTag feature="affect_telemetry" />} />
       <PillarCards pillars={grading.pillarBreakdowns} />
       <StepDiagnostics grading={grading} />
       {quirkRows && <QuirkTracker rows={quirkRows} own={own} />}

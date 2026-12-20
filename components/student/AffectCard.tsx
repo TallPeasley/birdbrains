@@ -1,10 +1,11 @@
+import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { Flame, HeartHandshake, Lock, Sparkles, Sprout } from 'lucide-react';
 import type { Stage2GradingAndAffectOutput } from '@/types/birdBrains';
 import { AFFECT_META } from '@/lib/pillars';
 import { MathNumber, MathText } from '@/components/MathText';
 
-export default function AffectCard({ grading }: { grading: Stage2GradingAndAffectOutput }) {
+export default function AffectCard({ grading, tag }: { grading: Stage2GradingAndAffectOutput; tag?: ReactNode }) {
   // affectState is null on the Free plan: show the locked Premium mood & friction callout.
   const affect = grading.affectState ? AFFECT_META[grading.affectState] : null;
   const pct = Math.round((grading.totalScore / grading.maxPossibleScore) * 100);
@@ -32,8 +33,11 @@ export default function AffectCard({ grading }: { grading: Stage2GradingAndAffec
           {affect && highFriction && (
             <div className={`mt-5 flex gap-3 rounded-xl p-3 text-sm ring-1 ${affect.badge}`} role="status">
               <HeartHandshake className="mt-0.5 h-5 w-5 shrink-0" aria-hidden />
-              <div>
-                <p className="font-semibold">Friction level: {affect.label}</p>
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
+                  <p className="font-semibold">Friction level: {affect.label}</p>
+                  {tag}
+                </div>
                 <p className="opacity-90">
                   This one felt tough, and that&apos;s okay. The worksheet below starts with steps already filled in so
                   you can rebuild confidence before going solo.

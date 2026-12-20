@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { Lock } from 'lucide-react';
+import { Lock, Sparkles } from 'lucide-react';
 import { FEATURES, PLAN_NAMES, hasFeature, requiredPlan, type Feature } from '@/lib/plans';
 
 /** A small "Premium" / "Max" pill for a locked control or heading. */
@@ -17,6 +17,23 @@ export function PlanBadge({ feature, className = '' }: { feature: Feature; class
     >
       <Lock className="h-3 w-3" aria-hidden />
       {PLAN_NAMES[plan]}
+    </span>
+  );
+}
+
+/** "Premium feature" / "Max feature", on an item that is open to see. Used on the sample screens. */
+export function FeatureTag({ feature }: { feature: Feature }) {
+  const plan = requiredPlan(feature);
+  if (plan === 'free') return null;
+  return (
+    <span
+      data-feature-tag
+      className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md px-2.5 py-1 text-sm font-semibold text-white ${
+        plan === 'max' ? 'bg-violet-700' : 'bg-indigo-700'
+      }`}
+    >
+      <Sparkles className="h-3.5 w-3.5" aria-hidden />
+      {PLAN_NAMES[plan]} feature
     </span>
   );
 }
