@@ -17,23 +17,25 @@ const EASE = 'cubic-bezier(.3,.85,.25,1)';
 
 /**
  * The way into an account, on the dashboard door, the sign-up page and the home page when a backend is configured.
- * It starts as two buttons. Log in grows into the log-in form in place; Sign up goes to /signup, where `signUp` shows
- * the sign-up form. Grade and area are not asked here: the upload page asks before a student's first upload.
+ * It starts as two buttons. The one you press slides down to become the button of its form, and the fields fade in
+ * above it. `signUp` (the /signup page) starts on the sign-up form. Grade and area are not asked here: the upload page asks before a student's first upload.
  */
-export default function AccountCard({ signUp: signingUp = false }: { signUp?: boolean }) {
-  const { ready, signedIn, profile, signIn, resetPassword, signInWithGoogle, signInWithMicrosoft, signUp, createProfile, signOut } = useSession();
+export default function AccountCard({ signUp = false }: { signUp?: boolean }) {
+  const { ready, signedIn, profile, signIn, resetPassword, signInWithGoogle, signInWithMicrosoft, signUp: createAccount, createProfile, signOut } = useSession();
   const { setRole } = useRole();
   const uid = useId();
   const router = useRouter();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState<'login' | 'signup' | null>(null);
+  const signingUp = signUp || open === 'signup';
   // Forgot password, inside the log-in form: asking for the email, then saying it was sent.
   const [reset, setReset] = useState<'off' | 'ask' | 'sent'>('off');
   // Read once: the buttons only show after the sign-in check, so the server's copy never uses it.
   const [known] = useState(() => typeof document !== 'undefined' && hadAccount());
   const box = useRef<HTMLDivElement>(null);
   const panel = useRef<HTMLDivElement>(null);
-  const ink = useRef<HTMLSpanElement>(null);
-  const logInButton = useRef<HTMLButtonElement>(null);
+  const choice = useRef<HTMLDivElement>(null);
+  const ghost = useRef<HTMLSpanElement>(null);
+  const moving = useRef<Animation[]>([]);
   const emailInput = useRef<HTMLInputElement>(null);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -47,7 +49,7 @@ export default function AccountCard({ signUp: signingUp = false }: { signUp?: bo
   // A browser that has had an account gets Log in as the filled button, any other gets Sign up.
   // /dashboard#log-in opens straight on the form.
   useEffect(() => {
-    if (window.location.hash === '#log-in') setOpen(true);
+    if (window.location.hash === '#log-in') setOpen('login');
   }, []);
 
   // Coming back from a school LMS sign-in that did not finish (/?ssoError=canvas).
@@ -58,7 +60,7 @@ export default function AccountCard({ signUp: signingUp = false }: { signUp?: bo
     params.delete('ssoError');
     const rest = params.toString();
     window.history.replaceState({}, '', window.location.pathname + (rest ? `?${rest}` : ''));
-    setOpen(true);
+    setOpen('login');
     setError(`Signing in with ${failed === 'brightspace' ? 'Brightspace' : failed === 'canvas' ? 'Canvas' : 'your school'} did not finish. Please try again.`);
   }, []);
 
@@ -127,45 +129,85 @@ export default function AccountCard({ signUp: signingUp = false }: { signUp?: bo
     const details = { role, name: name.trim() };
     void run(async () => {
       if (needsProfile) await createProfile(details);
-      else if (signingUp) await signUp(email.trim(), password, details);
+      else if (signingUp) await createAccount(email.trim(), password, details);
       else await signIn(email.trim(), password);
     });
   };
 
-  /** Grow the Log in button into the form, or shrink the form back into it. */
-  const morph = (opening: boolean, from: number) => {
-    const b = box.current!.getBoundingClientRect();
-    const r = logInButton.current!.getBoundingClientRect();
-    const height = panel.current!.offsetHeight;
-    const button = `inset(${r.top - b.top}px ${b.right - r.right}px ${height - (r.bottom - b.top)}px ${r.left - b.left}px round 8px)`;
-    const timing: KeyframeAnimationOptions = { duration: opening ? 460 : 340, easing: EASE, direction: opening ? 'normal' : 'reverse', fill: 'both' };
-    const small = opening ? from : logInButton.current!.offsetParent!.clientHeight;
-    const runs = [
-      box.current!.animate([{ height: `${small}px`, overflow: 'clip' }, { height: `${height}px`, overflow: 'clip' }], timing),
-      panel.current!.animate([{ clipPath: button }, { clipPath: 'inset(0px 0px 0px 0px round 0px)' }], timing),
-      // The button's outline travels with the edge of the form, and its face clears to show the form.
-      ink.current!.animate([
-        { left: `${r.left - b.left}px`, top: `${r.top - b.top}px`, width: `${r.width}px`, height: `${r.height}px` },
-        { left: '0px', top: '0px', width: `${b.width}px`, height: `${height}px` },
-      ], timing),
-      ink.current!.animate([{ opacity: 1 }, { opacity: 1, offset: 0.7 }, { opacity: 0 }], { ...timing, easing: 'linear' }),
-      ink.current!.firstElementChild!.animate([{ opacity: 1 }, { opacity: 1, offset: 0.1 }, { opacity: 0, offset: 0.5 }, { opacity: 0 }], { ...timing, easing: 'linear' }),
-    ];
-    return Promise.all(runs.map((a) => a.finished)).then(() => runs, () => runs);
-  };
   const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  const showLogIn = () => {
-    const from = box.current!.offsetHeight;
-    flushSync(() => setOpen(true));
-    emailInput.current?.focus({ preventScroll: true });
-    if (!calm()) void morph(true, from).then((runs) => runs.forEach((a) => a.cancel()));
+  const submitButton = () => panel.current!.querySelector<HTMLElement>('[data-submit]')!;
+  const choiceButton = (which: 'login' | 'signup') => choice.current!.querySelector<HTMLElement>(`[data-choice=${which}]`)!;
+  /** Where a button sits in the card and how it looks, so the stand-in can travel from one to another. */
+  const look = (el: HTMLElement): Keyframe => {
+    const b = box.current!.getBoundingClientRect();
+    const r = el.getBoundingClientRect();
+    const s = getComputedStyle(el);
+    return {
+      left: `${r.left - b.left}px`, top: `${r.top - b.top}px`, width: `${r.width}px`, height: `${r.height}px`,
+      backgroundColor: s.backgroundColor, color: s.color, borderColor: s.borderTopColor, borderRadius: s.borderTopLeftRadius, fontSize: s.fontSize,
+    };
   };
-  const hideLogIn = async () => {
-    const runs = calm() ? [] : await morph(false, 0);
-    flushSync(() => { setOpen(false); setError(''); setLmsMenu(null); });
-    runs.forEach((a) => a.cancel());
-    logInButton.current?.focus({ preventScroll: true });
+  const stopMoving = () => { moving.current.forEach((a) => a.cancel()); moving.current = []; };
+  const move = (el: Element, frames: Keyframe[], timing: KeyframeAnimationOptions) => {
+    const a = el.animate(frames, { easing: EASE, fill: 'backwards', ...timing });
+    moving.current.push(a);
+    return a;
+  };
+  /** The card changes height; a stand-in button slides between the two places while the real ones stay hidden. */
+  const glide = (from: Keyframe, to: HTMLElement, fromHeight: number, duration: number) => {
+    ghost.current!.textContent = to.textContent;
+    move(box.current!, [{ height: `${fromHeight}px`, overflow: 'clip' }, { height: `${box.current!.offsetHeight}px`, overflow: 'clip' }], { duration });
+    const end = look(to);
+    // The colours change at once, as a press. Spread over the whole slide, white to ink goes through a grey you can't read.
+    const paint = ({ backgroundColor, color, borderColor }: Keyframe): Keyframe => ({ backgroundColor, color, borderColor });
+    move(ghost.current!, [{ ...from, ...paint(end), opacity: 1 }, { ...end, opacity: 1 }], { duration });
+    move(ghost.current!, [paint(from), paint(end)], { duration: 70 });
+    move(to, [{ opacity: 0 }, { opacity: 0 }], { duration });
+  };
+  /** The parts of the form appear from the top down, after the button has gone past them. */
+  const fadeIn = (wait: number) => {
+    const parts = [...panel.current!.children].flatMap((el) => (el.tagName === 'FORM' ? [...el.children] : [el]));
+    parts.filter((el) => !el.matches('[data-submit]')).forEach((el, i) =>
+      move(el, [{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 240, delay: wait + i * 30 }));
+  };
+  const focusForm = (which: 'login' | 'signup') => {
+    if (which === 'login') emailInput.current?.focus({ preventScroll: true });
+    else panel.current?.querySelector<HTMLElement>('form button')?.focus({ preventScroll: true });
+  };
+
+  const openForm = (which: 'login' | 'signup') => {
+    stopMoving();
+    const from = look(choiceButton(which));
+    const height = box.current!.offsetHeight;
+    flushSync(() => { setOpen(which); setError(''); });
+    focusForm(which);
+    if (calm()) return;
+    glide(from, submitButton(), height, 440);
+    fadeIn(215);
+  };
+  /** From one form to the other, by the link under it. */
+  const swapForm = (which: 'login' | 'signup') => {
+    stopMoving();
+    const from = look(submitButton());
+    const height = box.current!.offsetHeight;
+    flushSync(() => { setOpen(which); setError(''); setLmsMenu(null); });
+    focusForm(which);
+    if (calm()) return;
+    glide(from, submitButton(), height, 340);
+    fadeIn(60);
+  };
+  const closeForm = () => {
+    if (!open) return;
+    stopMoving();
+    const which = open;
+    const from = look(submitButton());
+    const height = box.current!.offsetHeight;
+    flushSync(() => { setOpen(null); setError(''); setLmsMenu(null); });
+    const button = choiceButton(which);
+    button.focus({ preventScroll: true });
+    if (calm()) return;
+    glide(from, button, height, 340);
+    move(choiceButton(which === 'login' ? 'signup' : 'login'), [{ opacity: 0 }, { opacity: 1 }], { duration: 200, delay: 160 });
   };
 
   const showReset = (next: 'off' | 'ask') => {
@@ -228,8 +270,8 @@ export default function AccountCard({ signUp: signingUp = false }: { signUp?: bo
         <h2 className="text-lg font-semibold text-slate-900">
           {needsProfile ? 'Finish setting up' : signingUp ? 'Create your account' : 'Log in'}
         </h2>
-        {!needsProfile && !signingUp && (
-          <button type="button" onClick={() => void hideLogIn()} className="btn-link text-sm">Back</button>
+        {!needsProfile && !signUp && (
+          <button type="button" onClick={closeForm} className="btn-link text-sm">Back</button>
         )}
       </div>
       {showProfileFields && (
@@ -272,7 +314,7 @@ export default function AccountCard({ signUp: signingUp = false }: { signUp?: bo
           </>
         )}
         {problem}
-        <button disabled={busy}
+        <button disabled={busy} data-submit
           className="w-full btn btn-primary">
           {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
           {needsProfile ? 'Finish' : signingUp ? 'Sign up' : 'Log in'}
@@ -359,27 +401,36 @@ export default function AccountCard({ signUp: signingUp = false }: { signUp?: bo
           Use a different account
         </button>
       ) : signingUp ? (
-        <p className="mt-4">Already have an account? <Link href="/dashboard#log-in" className="qs-link">Log in</Link></p>
+        <p className="mt-4">Already have an account?{' '}
+          {signUp
+            ? <Link href="/dashboard#log-in" className="qs-link">Log in</Link>
+            : <button type="button" onClick={() => swapForm('login')} className="qs-link">Log in</button>}
+        </p>
       ) : (
-        <p className="mt-4">New to Quark? <Link href="/signup" className="qs-link">Sign up</Link></p>
+        <p className="mt-4">New to Quark? <button type="button" onClick={() => swapForm('signup')} className="qs-link">Sign up</button></p>
       )}
     </>
   );
 
-  if (showProfileFields) return <div className="card p-6">{form}</div>;
+  if (signUp || needsProfile) return <div className="card p-6">{form}</div>;
   return (
     <div className="card p-6">
-      <div ref={box} className="qs-entry" data-open={open || undefined}>
-        <div className="qs-entry__choice" inert={open}>
-          <button ref={logInButton} type="button" onClick={showLogIn} className={`btn ${known ? 'btn-primary' : 'btn-secondary'}`}>Log in</button>
-          <Link href="/signup" className={`btn ${known ? 'btn-secondary' : 'btn-primary'}`}>Sign up</Link>
-        </div>
-        {open && (
-          <div ref={panel} className="qs-entry__form">
-            {reset === 'off' ? form : resetForm}
-            <span ref={ink} className="qs-entry__ink" data-known={known || undefined} aria-hidden="true"><span>Log in</span></span>
+      <div ref={box} className="qs-entry">
+        {open ? (
+          <div ref={panel}>{reset === 'off' ? form : resetForm}</div>
+        ) : (
+          <div ref={choice} className="qs-entry__choice">
+            <button type="button" data-choice="login" onClick={() => openForm('login')} className={`btn ${known ? 'btn-primary' : 'btn-secondary'}`}>Log in</button>
+            {/* A real link, so it can be opened in a new tab; a plain click opens the form here. */}
+            <Link href="/signup" data-choice="signup" className={`btn ${known ? 'btn-secondary' : 'btn-primary'}`}
+              onClick={(e) => {
+                if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+                e.preventDefault();
+                openForm('signup');
+              }}>Sign up</Link>
           </div>
         )}
+        <span ref={ghost} className="qs-entry__ghost" aria-hidden="true" />
       </div>
     </div>
   );
