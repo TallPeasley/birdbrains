@@ -1,0 +1,64 @@
+# Product
+
+<!-- impeccable:product-schema 1 -->
+
+## Platform
+
+web
+
+## Users
+
+Primary (confirmed by Maalik, 2026-12-19): parents and students together.
+
+- **Students** (K-12) with a marked test, quiz or homework page who want to know which step went wrong and what to practise.
+- **Parents** who want a clear picture of where their child is struggling and what to do next.
+
+Secondary: teachers who want class-wide patterns and to import work students already hand in.
+
+## Product Purpose
+
+Quark reads a photo of handwritten schoolwork, checks every step, sorts each mistake into one of six pillars, and builds a three-stage practice worksheet aimed at what went wrong. Success means the student understands the mistake, not just the right answer.
+
+## Positioning
+
+Shows why an answer went wrong, not just that it did: it reads the handwritten steps, finds where the working broke, and separates a slip from a real gap. (Confirmed by Maalik, 2026-12-19.)
+
+## Operating Context
+
+- Starts from a phone photo, a QR hand-off from a computer, or a file upload.
+- Students share a link code; parents enter it to follow along.
+- Google Classroom import is in beta. Canvas and Brightspace are marked coming soon on the site.
+- The How it works page is an interactive sample that needs no account and saves nothing.
+
+## Capabilities and Constraints
+
+- Math is graded from kindergarten to Grade 12. Sciences, English and history are mapped but not graded yet; never present them as live.
+- Six pillars: Concepts, Strategy & Setup, Procedure, Calculation & Recall, Communication, Test Habits. Pipeline codes: CON, STR, PRC, FAC, COM, TST.
+- Next.js 15 static export, React 19, Tailwind CSS 3, Python API.
+- `app/boson.css` is generated from the shared Boson kit; shared-shell changes belong in the kit.
+- Results are automatic and can be wrong; the site says so.
+- **Open:** the site sells Premium ($15/month) and Max ($29/month), while Maalik's notes say Pro at $10/month. Confirm before writing new pricing copy.
+
+## Brand Commitments
+
+- Name: Quark, "Quark by Boson". The older name BirdBrains stays only in internal identifiers.
+- Canadian spelling (practise as a verb, metres).
+- Public pages have their own look (see DESIGN.md); signed-in pages still share the Boson typefaces and shell with Boson, Axiomatics and Planck.
+
+## Evidence on Hand
+
+- Interactive sample quiz (student and parent views) on `/how-it-works`.
+- Worked sample diagnoses in the home page preview.
+- No testimonials, usage numbers, school logos or outcome data are on file. Do not invent any.
+
+## Product Principles
+
+1. Explain the mistake before offering practice.
+2. Never let a slip look like a real gap.
+3. Say plainly what is live and what is still coming.
+4. Let people try it before asking for an account.
+5. Collect as little about a child as possible, and say what is kept.
+
+## Accessibility & Inclusion
+
+Target: WCAG 2.1 level AA (stated in `lib/faq.ts`; no formal audit yet). Known gap: rendered math is not read out well by screen readers.

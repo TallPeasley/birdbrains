@@ -3,9 +3,24 @@
 @tailwind components;
 @tailwind utilities;
 
+/* The shared Boson tokens, set to this site's ink, paper and typeface. */
+:root, :root[data-boson-brand] {
+  --boson-font-display: 'Hanken Grotesk', ui-sans-serif, system-ui, sans-serif;
+  --boson-font-body: 'Hanken Grotesk', ui-sans-serif, system-ui, sans-serif;
+  --boson-font-mono: 'Hanken Grotesk', ui-sans-serif, system-ui, sans-serif;
+  --boson-primary: #14233f; --boson-tertiary: #14233f; --boson-primary-rgb: 20 35 63; --boson-tertiary-rgb: 20 35 63;
+  --boson-ink: #14233f; --boson-ink-2: #43506a; --boson-ink-3: #54617a; --boson-line: #d3dce8; --boson-line-strong: #b0bdce;
+}
+
 @layer base {
   body {
     @apply bg-slate-50 text-slate-900 antialiased;
+    font-family: var(--boson-font-body);
+    overflow-wrap: break-word;
+  }
+  /* Small phones and large text sizes: let grid items shrink and wrap instead of widening the page. */
+  .grid > * {
+    min-width: 0;
   }
   :focus-visible {
     @apply outline-none ring-2 ring-indigo-500 ring-offset-2;
@@ -14,33 +29,33 @@
 
 @layer components {
   /* Buttons. One look everywhere so the thing to press is obvious:
-     primary = solid indigo with a lift, secondary = white with a firm border, link = underlined indigo text. */
+     primary = solid ink, secondary = white with an ink border, link = underlined ink text. */
   .btn {
-    @apply inline-flex min-h-[44px] select-none items-center justify-center gap-2 whitespace-nowrap rounded-xl px-5 text-sm font-semibold
+    @apply inline-flex min-h-[44px] select-none items-center justify-center gap-2 rounded-xl px-5 text-center text-base font-bold sm:whitespace-nowrap
       transition duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2
       active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60;
   }
   .btn-sm {
-    @apply min-h-[36px] rounded-lg px-3.5 text-xs;
+    @apply min-h-[44px] rounded-lg px-3.5 text-sm;
   }
   .btn-lg {
     @apply min-h-[52px] rounded-xl px-7 text-base;
   }
   .btn-primary {
-    @apply bg-indigo-600 text-white shadow-[0_6px_16px_-6px_rgba(79,70,229,0.65)] ring-1 ring-inset ring-indigo-700/40
-      hover:bg-indigo-700 hover:shadow-[0_8px_20px_-6px_rgba(67,56,202,0.7)] disabled:hover:bg-indigo-600;
+    @apply border-2 border-slate-900 bg-slate-900 text-white 
+      hover:border-slate-700 hover:bg-slate-700 disabled:hover:bg-slate-900;
   }
   .btn-secondary {
-    @apply border-2 border-slate-300 bg-white text-slate-900 shadow-sm hover:border-indigo-500 hover:bg-indigo-50 hover:text-indigo-800;
+    @apply border-2 border-slate-900 bg-white text-slate-900 hover:bg-slate-900 hover:text-white;
   }
   .btn-dark {
-    @apply bg-slate-900 text-white shadow-[0_6px_16px_-6px_rgba(15,23,42,0.6)] hover:bg-slate-800;
+    @apply bg-slate-900 text-white hover:bg-slate-800;
   }
   .btn-on-dark {
     @apply bg-white text-indigo-800 shadow-[0_6px_16px_-6px_rgba(0,0,0,0.5)] hover:bg-indigo-50;
   }
   .btn-link {
-    @apply inline-flex items-center gap-1.5 font-semibold text-indigo-700 underline decoration-indigo-300 decoration-2 underline-offset-4
+    @apply inline-flex max-w-full items-center gap-1.5 font-semibold text-indigo-700 underline [overflow-wrap:anywhere] decoration-indigo-300 decoration-2 underline-offset-4
       hover:text-indigo-900 hover:decoration-indigo-600;
   }
   /* KaTeX output (fractions). Slightly larger than body text so fractions stay readable. */
@@ -48,11 +63,17 @@
     font-size: 1.08em;
     white-space: nowrap;
   }
+  /* On phones a long equation may break between terms (KaTeX keeps each term whole). */
+  @media (max-width: 639px) {
+    .bb-katex .katex {
+      white-space: normal;
+    }
+  }
   .card {
-    @apply rounded-2xl border border-slate-200 bg-white shadow-sm;
+    @apply rounded border border-slate-300 bg-white;
   }
   .eyebrow {
-    @apply text-xs font-semibold uppercase tracking-wider text-slate-500;
+    @apply text-base font-semibold text-slate-600;
   }
   .math,
   .latex-math {
@@ -60,7 +81,7 @@
     @apply break-words text-[1.03em] leading-relaxed [overflow-wrap:anywhere];
   }
   .latex-num {
-    font-family: 'KaTeX_Main', 'Latin Modern Math', 'Computer Modern', 'STIX Two Math', 'Cambria Math', 'Times New Roman', Georgia, serif;
+    font-family: inherit;
     font-style: normal;
     font-variant-numeric: lining-nums tabular-nums;
   }
@@ -167,69 +188,6 @@
     pointer-events: none;
   }
 }
-
-/* ── Home page motion (components/home) ──────────────────────────────────
-   Everything here is transform/opacity only, so it stays on the compositor.
-   prefers-reduced-motion turns every effect into its finished, still state. */
-
-/* Hero: a short rise on load. */
-@keyframes bb-rise { from { opacity: 0; transform: translate3d(0, 18px, 0); } to { opacity: 1; transform: none; } }
-.hero-rise { animation: bb-rise .8s cubic-bezier(.2,.7,.2,1) both; animation-delay: var(--d, 0ms); }
-
-/* Blocks that fade up the first time they scroll into view (Reveal.tsx). */
-.reveal { transition: opacity .8s cubic-bezier(.2,.7,.2,1), transform .9s cubic-bezier(.2,.7,.2,1); transition-delay: var(--d, 0ms); }
-.reveal[data-reveal="pending"] { opacity: 0; transform: translate3d(0, 32px, 0); }
-
-/* Statement whose words light up with scroll (ScrollStatement.tsx). */
-.scroll-statement__word {
-  opacity: calc(0.16 + 0.84 * clamp(0, var(--p, 1) * (var(--n) + 3) - var(--i), 1));
-  transition: opacity .15s linear;
-}
-
-/* Feature tour pieces (FeatureTour.tsx). */
-.tour-fx { transition: opacity .6s cubic-bezier(.2,.7,.2,1), transform .7s cubic-bezier(.2,.7,.2,1); transition-delay: var(--d, 0ms); }
-.tour-fx:not(.is-on) { opacity: 0; transform: translate3d(0, 14px, 0); transition-delay: 0ms; transition-duration: .25s; }
-.tour-pop:not(.is-on) { transform: scale(.4); }
-.tour-drop:not(.is-on) { transform: translate3d(0, -28px, 0) rotate(-4deg); }
-.tour-paper:not(.is-on) { transform: translate3d(0, 24px, 0) rotate(-3deg) scale(.96); }
-.tour-mask { transform-origin: left center; }
-.tour-mask:not(.is-on) { opacity: 1; transform: scaleX(0); }
-.tour-sheet.is-on { transform: rotate(var(--r, 0deg)); }
-.tour-sheet:not(.is-on) { transform: translate3d(0, 40px, 0) rotate(0deg); }
-.tour-bar { width: var(--w); }
-.tour-grow { transform-origin: bottom; transform: scaleY(0); transition: transform .9s cubic-bezier(.2,.7,.2,1); transition-delay: var(--d, 0ms); }
-.tour-grow.is-on { transform: scaleY(1); }
-
-.tour-scan { opacity: 0; background: linear-gradient(to bottom, rgba(99,102,241,0), rgba(99,102,241,.18) 70%, rgba(99,102,241,.7)); border-bottom: 2px solid rgb(99,102,241); }
-.tour-scan.is-on { animation: bb-scan 1.4s cubic-bezier(.45,0,.25,1) .35s both; }
-@keyframes bb-scan { 0% { opacity: 0; transform: translateY(-100%); } 15% { opacity: 1; } 85% { opacity: 1; } 100% { opacity: 0; transform: translateY(calc(var(--scan-h, 260px))); } }
-
-/* Desktop stage layers cross-fade with a slight scale, like a product page. */
-.tour-layer { opacity: 0; transform: scale(.97); transition: opacity .5s ease, transform .6s cubic-bezier(.2,.7,.2,1); pointer-events: none; }
-.tour-layer.is-on { opacity: 1; transform: none; pointer-events: auto; }
-
-/* Chapter text dims when it is not the one on stage (desktop only). */
-@media (min-width: 1024px) {
-  .tour-chapter { opacity: .3; transition: opacity .5s ease; }
-  .tour-chapter.is-active { opacity: 1; }
-  .tour-chapter__dot { width: 7px; height: 7px; border-radius: 999px; background: rgb(99,102,241); margin-left: -2.75rem; margin-right: calc(2.75rem - 7px - .5rem); box-shadow: 0 0 0 4px #f8fafc; transform: scale(.6); transition: transform .4s; }
-  .tour-chapter.is-active .tour-chapter__dot { transform: scale(1.2); }
-  .tour-rail__fill { height: calc(var(--tour-p, 0) * 100%); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .hero-rise, .tour-scan.is-on { animation: none; }
-  .reveal, .tour-fx, .tour-grow, .tour-layer, .tour-chapter, .scroll-statement__word { transition: none; }
-  .reveal[data-reveal="pending"] { opacity: 1; transform: none; }
-  .tour-fx:not(.is-on), .tour-pop:not(.is-on), .tour-drop:not(.is-on), .tour-paper:not(.is-on), .tour-sheet:not(.is-on), .tour-mask:not(.is-on) { opacity: 1; transform: none; }
-  .tour-grow { transform: none; }
-  .tour-layer { transform: none; }
-  .scroll-statement__word { opacity: 1; }
-}
-.tour-grow-x { transform-origin: left; transform: scaleX(0); transition: transform 1s cubic-bezier(.2,.7,.2,1); transition-delay: var(--d, 0ms); }
-.tour-grow-x.is-on { transform: scaleX(1); }
-@media (prefers-reduced-motion: reduce) { .tour-grow-x { transform: none; transition: none; } }
-
 /* Inside hairline cell grids the cell itself stays put (so no grey gaps show); its contents rise in. */
 .boson-cells > .reveal[data-reveal="pending"] { opacity: 1; transform: none; }
 .boson-cells > .reveal > * { transition: opacity .8s cubic-bezier(.2,.7,.2,1), transform .9s cubic-bezier(.2,.7,.2,1); transition-delay: var(--d, 0ms); }

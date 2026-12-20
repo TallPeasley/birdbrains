@@ -30,9 +30,10 @@ FEATURES: dict[str, str] = {
     "worksheets": "free",  # 3-stage remedial worksheets (online practice)
     "nightly_worksheets": "free",
     "worksheet_pdf": "free",
+    "mastery_charts": "free",
     # Premium
     "unlimited_uploads": "premium",
-    "mastery_forecast": "premium",  # mastery charts and EQAO level forecast
+    "mastery_forecast": "premium",  # EQAO level forecast
     "deep_diagnosis": "premium",  # Stage 2 on the Pro thinking model
     "affect_telemetry": "premium",
     "adaptive_scaffolding": "premium",  # tiers 5-7: de-escalation, speed bump, progressive fade

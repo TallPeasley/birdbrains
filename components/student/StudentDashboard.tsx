@@ -4,12 +4,10 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
   ArrowLeft,
-  BookOpen,
   CalendarClock,
   Camera,
   ChevronRight,
   History,
-  Layers,
   Presentation,
   RefreshCw,
   Smartphone,
@@ -27,8 +25,6 @@ import { firstTimeQuirks, tallyFromGradings } from '@/lib/quirks';
 import MakeWorksheetButton, { MAKEABLE } from '@/components/student/MakeWorksheetButton';
 import { LoadError, Loading, NoWorkNotice, useDashboardGate } from '@/components/DashboardStates';
 import {
-  DEMO_FREE_USAGE,
-  DEMO_MAX_USAGE,
   DEMO_PRO_USAGE,
   LockedProCard,
   UploadsLeftMeter,
@@ -38,10 +34,10 @@ import { preparePhoto } from '@/lib/photoPrep';
 import { demoPersonas, gradingOutput, worksheet as demoWorksheet } from '@/lib/mockData';
 import { useSession } from '@/lib/session';
 import { hasFeature } from '@/lib/plans';
-import { UPLOAD_MODE_FEATURE, UPLOAD_MODE_ORDER, UPLOAD_MODES, type UploadMode } from '@/lib/uploadModes';
-import { PlanBadge as FeatureBadge } from '@/components/billing/PlanGate';
+import { UPLOAD_MODE_FEATURE, UPLOAD_MODE_ORDER, UPLOAD_MODES } from '@/lib/uploadModes';
+import { TierTag } from '@/components/billing/PlanGate';
 import { BatchHistoryItem, demoBatch } from '@/components/student/BatchResult';
-import type { ApiBatch, ApiUsage, PlanTier, PillarCategory, PillarTally, Stage2GradingAndAffectOutput, WS_3STAGE_V1 } from '@/types/birdBrains';
+import type { ApiBatch, ApiUsage, PillarCategory, PillarTally, Stage2GradingAndAffectOutput, WS_3STAGE_V1 } from '@/types/birdBrains';
 
 const WORKSHEET_NOTES: Record<string, string> = {
   WORKSHEET_QUEUED: 'Your practice worksheet is ready to be made. Make it now, or it will be waiting for you tomorrow morning.',
@@ -300,7 +296,10 @@ export default function StudentDashboard() {
           <section className="card flex flex-wrap items-start gap-3 p-6">
             <CalendarClock className="mt-0.5 h-5 w-5 shrink-0 text-indigo-600" aria-hidden />
             <div className="min-w-0 flex-1">
-              <h2 className="font-semibold text-slate-900">Practice worksheet</h2>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="font-semibold text-slate-900">Practice worksheet</h2>
+                <TierTag feature="worksheets" />
+              </div>
               <p className="mt-1 text-sm text-slate-600">{sheet.note}</p>
             </div>
             {sheet.canMake && (
@@ -426,11 +425,6 @@ interface HubWorksheet {
   line: string;
 }
 
-const MODE_ICONS: Record<UploadMode, typeof Camera> = {
-  WORKSHEET_PHOTO: Camera,
-  SLIDES_DECK: Presentation,
-  TEXTBOOK_ASSIST: BookOpen,
-};
 
 /**
  * The student portal's home: today's worksheet, the upload history, and the three ways
@@ -466,14 +460,9 @@ function PortalHub({
   const first = name.split(' ')[0];
   const noWorksheet = worksheet.state === 'none';
   return (
-    <div className="space-y-5">
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p className="eyebrow">Student portal</p>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-            {first ? `Hi ${first}, what are we working on?` : 'What are we working on?'}
-          </h1>
-        </div>
+    <div className="space-y-6">
+      <header className="flex flex-wrap items-end justify-between gap-4 pb-2">
+        <h1>{first ? `Hi ${first}, what are we working on?` : 'What are we working on?'}</h1>
         {limitReached && (
           <Link href="/plans" className="btn btn-primary">
             <Sparkles className="h-4 w-4" aria-hidden /> Upgrade for more uploads
@@ -481,74 +470,55 @@ function PortalHub({
         )}
       </header>
 
-      {usage && <UploadsLeftMeter usage={usage} compact />}
-
-      {/* Row 1: today's worksheet and online practice */}
-      <button
-        type="button"
-        onClick={onWorksheet}
-        disabled={noWorksheet}
-        className="group flex w-full items-center gap-4 rounded-2xl bg-indigo-600 px-5 py-5 text-left text-white shadow-[0_10px_30px_-12px_rgba(79,70,229,0.7)] transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-indigo-300 disabled:shadow-none sm:px-6 sm:py-6"
-      >
-        <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-white/15">
-          <Layers className="h-6 w-6" aria-hidden />
+      <button type="button" onClick={onWorksheet} disabled={noWorksheet} className="qs-today qs-pad">
+        <span className="flex flex-wrap items-center justify-between gap-2">
+          <span className="font-bold">Today’s worksheet</span>
+          <TierTag feature="worksheets" />
         </span>
-        <span className="min-w-0 flex-1">
-          <span className="block font-display text-lg font-bold leading-snug sm:text-xl">
-            View Today’s Worksheet / Online Practice Portal
-          </span>
-          <span className="mt-1 block text-sm text-indigo-100">{worksheet.line}</span>
-        </span>
-        {!noWorksheet && <ChevronRight className="h-6 w-6 shrink-0 transition group-hover:translate-x-0.5" aria-hidden />}
+        <span className={worksheet.state === 'ready' ? 'qs-today__title qs-hand' : 'qs-today__note'}>{worksheet.line}</span>
+        {!noWorksheet && <span className="btn btn-primary">{worksheet.state === 'ready' ? 'Start the worksheet' : 'Open'}</span>}
       </button>
 
-      {/* Row 2: upload history */}
+      <section aria-labelledby="send-work">
+        <h2 id="send-work" className="mb-3 text-xl">Send new work</h2>
+        <div className="qs-ways">
+          {UPLOAD_MODE_ORDER.map((m) => {
+            const cfg = UPLOAD_MODES[m];
+            const soon = live && !cfg.liveReady;
+            const locked = !hasFeature(plan, UPLOAD_MODE_FEATURE[m]);
+            return (
+              <button key={m} type="button" onClick={() => openCaptureMode(m)}>
+                <strong>{cfg.title}</strong>
+                <span className="text-base text-slate-600">{cfg.blurb}</span>
+                <span className="flex flex-wrap items-center gap-2">
+                  <TierTag feature={UPLOAD_MODE_FEATURE[m]} locked={locked} />
+                  {soon && <span className="boson-badge">Coming soon</span>}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
       <button
         type="button"
         onClick={onHistory}
         disabled={historyCount === 0}
-        className="group flex w-full items-center gap-4 rounded-2xl border border-slate-200 bg-white px-5 py-4 text-left transition hover:border-indigo-300 hover:bg-indigo-50/40 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:border-slate-200 disabled:hover:bg-white"
+        className="group card flex w-full items-center gap-4 px-6 py-4 text-left transition hover:border-slate-900 disabled:cursor-not-allowed"
       >
-        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-indigo-50 text-indigo-700 ring-1 ring-indigo-200">
-          <History className="h-5 w-5" aria-hidden />
-        </span>
         <span className="min-w-0 flex-1">
-          <span className="block font-semibold text-slate-900">Upload History</span>
-          <span className="block truncate text-sm text-slate-500">
+          <span className="block text-lg font-extrabold text-slate-900 group-enabled:group-hover:underline">Past uploads</span>
+          <span className="block text-base text-slate-600">
             {historyCount === 0
               ? 'Nothing graded yet.'
-              : `${historyCount} upload${historyCount === 1 ? '' : 's'}${lastUpload ? ` · latest: ${lastUpload}` : ''}`}
+              : `${historyCount} upload${historyCount === 1 ? '' : 's'}${lastUpload ? `. Latest: ${lastUpload}` : ''}`}
           </span>
         </span>
-        {historyCount > 0 && <ChevronRight className="h-5 w-5 shrink-0 text-slate-400" aria-hidden />}
+        <TierTag feature="upload_history" />
+        {historyCount > 0 && <ChevronRight className="h-5 w-5 shrink-0" aria-hidden />}
       </button>
 
-      {/* Row 3: the three ways to send work */}
-      <div className="grid gap-3 sm:grid-cols-3">
-        {UPLOAD_MODE_ORDER.map((m) => {
-          const cfg = UPLOAD_MODES[m];
-          const Icon = MODE_ICONS[m];
-          const soon = live && !cfg.liveReady;
-          const locked = !hasFeature(plan, UPLOAD_MODE_FEATURE[m]);
-          return (
-            <button
-              key={m}
-              type="button"
-              onClick={() => openCaptureMode(m)}
-              className="card flex h-full flex-col items-start gap-3 p-5 text-left transition hover:border-indigo-300 hover:shadow-md"
-            >
-              <span className="flex w-full items-center justify-between gap-2">
-                <span className="grid h-10 w-10 place-items-center rounded-lg bg-indigo-50 text-indigo-700 ring-1 ring-indigo-200">
-                  <Icon className="h-5 w-5" aria-hidden />
-                </span>
-                {soon ? <span className="boson-badge">Coming soon</span> : locked && <FeatureBadge feature={UPLOAD_MODE_FEATURE[m]} />}
-              </span>
-              <span className="font-display font-bold tracking-display text-slate-900">{cfg.title}</span>
-              <span className="text-sm text-slate-600">{cfg.blurb}</span>
-            </button>
-          );
-        })}
-      </div>
+      {usage && <UploadsLeftMeter usage={usage} compact />}
 
       {empty}
     </div>
@@ -564,7 +534,7 @@ function BatchList({ batches }: { batches: ApiBatch[] }) {
         <h2 id="batches-title" className="flex items-center gap-2 font-semibold text-slate-900">
           <Presentation className="h-5 w-5 text-indigo-600" aria-hidden /> Slides &amp; textbook
         </h2>
-        <span className="text-sm text-slate-500">{batches.length}</span>
+        <TierTag feature="slides_upload" />
       </div>
       <ul className="mt-3 space-y-2">
         {batches.map((b) => (
@@ -625,7 +595,7 @@ function UploadHistory({
         <h2 id="history-title" className="flex items-center gap-2 font-semibold text-slate-900">
           <History className="h-5 w-5 text-indigo-600" aria-hidden /> Your uploads
         </h2>
-        <span className="text-sm text-slate-500">{history.length} graded</span>
+        <TierTag feature="upload_history" />
       </div>
       <ul className="mt-3 grid gap-2 sm:grid-cols-2">
         {shown.map((g) => {
@@ -678,24 +648,20 @@ function formatWhen(iso?: string): string {
 
 /**
  * The sample student (Alex) on the How it works page. Pure mock data, no session or API calls,
- * so it behaves the same on every build. The plan switch shows what Free and the paid plans each include.
+ * so it behaves the same on every build. Everything is open; every panel carries its plan.
  */
-export function StudentDemo({ plan }: { plan: PlanTier }) {
-  const free = plan === 'free';
-  const grading: Stage2GradingAndAffectOutput = free
-    ? { ...gradingOutput, plan: 'free', affectState: null, scaffoldingMode: null }
-    : { ...gradingOutput, plan };
+export function StudentDemo() {
   return (
     <View
       name={demoPersonas.student.name}
       own
       sample
-      grading={grading}
+      grading={gradingOutput}
       worksheet={demoWorksheet}
       worksheetNote=""
       worksheetProOnly={false}
-      usage={free ? DEMO_FREE_USAGE : plan === 'max' ? DEMO_MAX_USAGE : DEMO_PRO_USAGE}
-      quirkRows={tallyFromGradings([grading])}
+      usage={DEMO_PRO_USAGE}
+      quirkRows={tallyFromGradings([gradingOutput])}
     />
   );
 }
@@ -770,8 +736,8 @@ function View({
       {/* The practice worksheet, up top so nobody has to scroll past the diagnostic to find it. */}
       {!sample && (worksheet || onWorksheetMade) && (
         <div className="card flex flex-wrap items-center justify-between gap-3 p-4">
-          <p className="flex items-center gap-2 text-sm font-medium text-slate-700">
-            <Layers className="h-4 w-4 text-indigo-600" aria-hidden />
+          <p className="flex flex-wrap items-center gap-2 text-sm font-medium text-slate-700">
+            <TierTag feature="worksheets" />
             {worksheet ? 'Your practice worksheet for this upload is ready.' : 'Practice what went wrong on this upload.'}
           </p>
           {worksheet ? (
@@ -813,8 +779,11 @@ function View({
       ) : (
         <section className="card flex items-start gap-3 p-6">
           <CalendarClock className="mt-0.5 h-5 w-5 shrink-0 text-indigo-600" aria-hidden />
-          <div>
-            <h2 className="font-semibold text-slate-900">Practice worksheet</h2>
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="font-semibold text-slate-900">Practice worksheet</h2>
+              <TierTag feature="worksheets" />
+            </div>
             <p className="mt-1 text-sm text-slate-600">{worksheetNote}</p>
           </div>
         </section>

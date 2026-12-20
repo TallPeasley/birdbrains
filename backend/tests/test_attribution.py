@@ -64,6 +64,9 @@ def test_visits_are_anonymous_and_once_a_day(client, growth):
     assert len(visits) == 2 and {v["channel"] for v in visits} == {"Paid", "Organic search"}
     assert all("ip" not in v and "userAgent" not in v for v in visits)
     assert client.post("/attribution/visit", json={"visitorId": "nope", "touch": {}}).status_code == 422
+    # No visitor id means no consent, so the visit is refused and nothing is stored.
+    assert client.post("/attribution/visit", json={"touch": {"landingPath": "/"}}).status_code == 422
+    assert len(growth.store.query_since("visits", "at", "2000-01-01")) == 2
 
 
 def test_dashboard_needs_the_growth_key(client, deps):

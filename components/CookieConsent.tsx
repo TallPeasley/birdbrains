@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { captureArrival, getConsent, setConsent } from '@/lib/attribution';
 
 /**
@@ -14,7 +15,21 @@ export default function CookieConsent() {
 
   useEffect(() => {
     captureArrival();
-    setAsk(getConsent() === null);
+    if (getConsent() !== null) return;
+    // On a phone or a short laptop screen the question would cover the main button at the top of the home page, so it waits for the first scroll.
+    // Nothing is kept until it is answered, so waiting is safe.
+    if (window.location.pathname !== '/' || (window.innerWidth >= 768 && window.innerHeight >= 900)) {
+      setAsk(true);
+      return;
+    }
+    const onScroll = () => {
+      if (window.scrollY < 120) return;
+      window.removeEventListener('scroll', onScroll);
+      setAsk(true);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+    return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
   if (!ask) return null;
@@ -28,20 +43,24 @@ export default function CookieConsent() {
       role="dialog"
       aria-live="polite"
       aria-label="Cookie choice"
-      className="fixed inset-x-3 bottom-3 z-50 mx-auto max-w-xl rounded-2xl border border-slate-200 bg-white p-4 shadow-lg sm:p-5"
+      className="qs-cookie no-print"
     >
-      <p className="text-sm text-slate-700">
-        May Quark keep a cookie that remembers which link or invite brought you here? It helps us see which schools,
-        tutors and posts send people our way. It holds no name or email, and nothing is shared with advertisers. If you say no, one small cookie remembers
-        that answer so we do not ask again.
-      </p>
-      <div className="mt-3 flex flex-wrap gap-2">
-        <button type="button" onClick={() => choose('granted')} className="btn btn-primary">
-          Allow
-        </button>
-        <button type="button" onClick={() => choose('denied')} className="btn btn-secondary">
-          No thanks
-        </button>
+      <div className="qs-wrap qs-cookie__in">
+        <p>
+          May Quark keep a cookie that remembers which link or invite brought you here? No name or email, and nothing is
+          shared with advertisers.{' '}
+          <Link href="/faq#privacy" className="qs-link">
+            Details
+          </Link>
+        </p>
+        <div className="flex flex-wrap gap-2">
+          <button type="button" onClick={() => choose('granted')} className="qs-btn">
+            Allow
+          </button>
+          <button type="button" onClick={() => choose('denied')} className="qs-btn qs-btn--line">
+            No thanks
+          </button>
+        </div>
       </div>
     </div>
   );

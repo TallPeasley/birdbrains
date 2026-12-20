@@ -1,10 +1,11 @@
 'use client';
 
 import Link from 'next/link';
-import { Lock, Sparkles } from 'lucide-react';
+import { Sparkles } from 'lucide-react';
 import type { ApiUsage, PlanTier } from '@/types/birdBrains';
 import { PLAN_NAMES, normalizePlan } from '@/lib/plans';
 import { MathNumber, MathText } from '@/components/MathText';
+import { TierTag } from '@/components/billing/PlanGate';
 
 export const DEMO_FREE_USAGE: ApiUsage = {
   studentId: 'stu_alexmercer99',
@@ -26,21 +27,6 @@ export const DEMO_PRO_USAGE: ApiUsage = {
 
 export const DEMO_MAX_USAGE: ApiUsage = { ...DEMO_PRO_USAGE, plan: 'max' };
 
-export function PlanBadge({ plan: raw }: { plan: PlanTier }) {
-  const plan = normalizePlan(raw);
-  const tone = {
-    free: 'bg-slate-100 text-slate-700 ring-slate-200',
-    premium: 'bg-indigo-50 text-indigo-700 ring-indigo-200',
-    max: 'bg-violet-50 text-violet-700 ring-violet-200',
-  }[plan];
-  return (
-    <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ${tone}`}>
-      {plan !== 'free' && <Sparkles className="h-3 w-3" aria-hidden />}
-      {PLAN_NAMES[plan]}
-    </span>
-  );
-}
-
 export function UploadsLeftMeter({
   usage,
   compact = false,
@@ -52,8 +38,8 @@ export function UploadsLeftMeter({
   if (plan !== 'free' || usage.monthlyLimit === null || usage.remaining === null) {
     return (
       <div className="card flex flex-wrap items-center justify-between gap-3 p-4">
-        <div className="flex items-center gap-2.5">
-          <PlanBadge plan={plan} />
+        <div className="flex flex-wrap items-center gap-2.5">
+          <TierTag tier={plan} />
           <p className="text-sm font-medium text-slate-800">
             Unlimited uploads this month ·{' '}
             <span className="text-slate-500">
@@ -84,7 +70,7 @@ export function UploadsLeftMeter({
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
-          <PlanBadge plan="free" />
+          <TierTag tier="free" />
           <p className="text-sm font-semibold text-slate-900">
             <MathNumber value={exhausted ? 0 : remaining} /> of <MathNumber value={limit} /> uploads left this month
           </p>
@@ -117,8 +103,8 @@ export function UploadsLeftMeter({
           <MathText
             text={
               exhausted
-                ? 'You have reached the Free monthly upload limit. Premium gives unlimited uploads, deep diagnosis, mood insights and mastery charts.'
-                : 'Free includes 10 uploads per calendar month. Premium adds unlimited uploads, deep diagnosis, mood & friction insights and mastery charts.'
+                ? 'You have reached the Free monthly upload limit. Premium gives unlimited uploads, deep diagnosis, mood insights and level forecasts.'
+                : 'Free includes 10 uploads per calendar month. Premium adds unlimited uploads, deep diagnosis, mood & friction insights and level forecasts.'
             }
           />
         </p>
@@ -144,9 +130,7 @@ export function LockedProCard({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1 rounded-full bg-indigo-100 px-2.5 py-0.5 text-xs font-semibold text-indigo-800">
-              <Lock className="h-3 w-3" aria-hidden /> {PLAN_NAMES[plan]} feature
-            </span>
+            <TierTag tier={plan} locked />
           </div>
           <h2 className="mt-2 text-lg font-semibold text-slate-900">
             <MathText text={title} />

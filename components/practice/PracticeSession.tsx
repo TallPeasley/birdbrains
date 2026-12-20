@@ -14,6 +14,7 @@ import { BLANK, isWordy, renderKatex } from '@/lib/katexMath';
 import { expectedBlanks, sameAnswer } from '@/lib/answerCheck';
 import { api, ApiError } from '@/lib/api';
 import { useSession } from '@/lib/session';
+import { TierTag } from '@/components/billing/PlanGate';
 import { worksheet as sampleWorksheet } from '@/lib/mockData';
 
 export interface PracticeQuestion {
@@ -146,9 +147,9 @@ export default function PracticeSession() {
   if (load.kind === 'loading') return <Notice text="Loading your practice…" />;
   if (load.kind === 'signin')
     return (
-      <Notice text="Sign in to practise this worksheet.">
-        <a href="/account" className="btn btn-primary mt-4">
-          Sign in
+      <Notice text="Log in to practise this worksheet.">
+        <a href="/dashboard" className="btn btn-primary mt-4">
+          Log in
         </a>
       </Notice>
     );
@@ -262,7 +263,10 @@ export function Player({ worksheet, sample }: { worksheet: WS_3STAGE_V1; sample:
     <div className="mx-auto max-w-5xl">
       <header className="mb-4 flex flex-wrap items-end justify-between gap-2">
         <div className="min-w-0">
-          <p className="eyebrow">{sample ? 'Sample practice' : 'Practice'}</p>
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="eyebrow">{sample ? 'Sample practice' : 'Practice'}</p>
+            <TierTag feature="worksheets" />
+          </div>
           <h1 className="mt-1 text-xl font-semibold text-slate-900 sm:text-2xl">
             <MathText text={worksheet.title} />
           </h1>
@@ -420,7 +424,7 @@ export function Player({ worksheet, sample }: { worksheet: WS_3STAGE_V1; sample:
                   </div>
                 )}
                 {phase === 'ask' && (
-                  <p className="mt-3 text-xs text-slate-400">
+                  <p className="mt-3 text-xs text-slate-500">
                     Type maths as plain text: x^2 for a power, sqrt(9) for a square root, 3/4 for a fraction. List two answers with a comma.
                   </p>
                 )}
@@ -494,7 +498,7 @@ export function Player({ worksheet, sample }: { worksheet: WS_3STAGE_V1; sample:
 function Stat({ label, short, icon, children }: { label: string; short?: string; icon: React.ReactNode; children: React.ReactNode }) {
   return (
     <div className="card p-3 lg:p-4">
-      <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+      <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500">
         {icon}
         <span className="truncate lg:hidden">{short ?? label}</span>
         <span className="hidden truncate lg:inline">{label}</span>

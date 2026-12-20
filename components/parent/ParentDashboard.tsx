@@ -9,8 +9,6 @@ import MasteryChart from '@/components/parent/MasteryChart';
 import PillarErrorChart from '@/components/parent/PillarErrorChart';
 import { LoadError, Loading, NoWorkNotice, useDashboardGate } from '@/components/DashboardStates';
 import {
-  DEMO_FREE_USAGE,
-  DEMO_MAX_USAGE,
   DEMO_PRO_USAGE,
   LockedProCard,
   UploadsLeftMeter,
@@ -19,8 +17,8 @@ import { api, ApiError } from '@/lib/api';
 import { parentSummary as demoSummary } from '@/lib/mockData';
 import { useSession } from '@/lib/session';
 import { hasFeature } from '@/lib/plans';
-import { UpgradePrompt } from '@/components/billing/PlanGate';
-import type { ApiUsage, ParentProjectionSummary, PlanTier } from '@/types/birdBrains';
+import { TierTag, UpgradePrompt } from '@/components/billing/PlanGate';
+import type { ApiUsage, ParentProjectionSummary } from '@/types/birdBrains';
 import { MathText } from '@/components/MathText';
 import { courseGradeLabel, courseSubjectLabel } from '@/lib/curricula';
 import StudentProgressPanel from '@/components/StudentProgressPanel';
@@ -142,15 +140,9 @@ function ChildPicker({
   );
 }
 
-/** The sample parent (Jordan) on the How it works page: pure mock data, no session or API calls. */
-export function ParentDemo({ plan }: { plan: PlanTier }) {
-  return (
-    <View
-      s={demoSummary}
-      usage={plan === 'free' ? DEMO_FREE_USAGE : plan === 'max' ? DEMO_MAX_USAGE : DEMO_PRO_USAGE}
-      sample
-    />
-  );
+/** The sample parent (Jordan) on the How it works page: pure mock data, no session or API calls. Every panel carries its plan. */
+export function ParentDemo() {
+  return <View s={demoSummary} usage={DEMO_PRO_USAGE} sample />;
 }
 
 function ParentUploadButton() {
@@ -176,7 +168,7 @@ function View({ s, usage, sample = false }: { s: ParentProjectionSummary; usage:
         </div>
         {sample ? <span className="boson-badge boson-badge--accent">Sample data</span> : <ParentUploadButton />}
         <span className="rounded-full bg-white px-3 py-1 text-xs font-medium text-slate-600 ring-1 ring-slate-200">
-          {s.studentName} · <MathText text={courseGradeLabel(s.course) || s.course} />
+          {s.studentName} · {courseGradeLabel(s.course) || s.course}
         </span>
       </header>
 
@@ -188,11 +180,11 @@ function View({ s, usage, sample = false }: { s: ParentProjectionSummary; usage:
           description="Premium detects moments where the work got frustrating or rushed and suggests concrete ways to help at home."
         />
       ) : (
-        <FrictionAlerts alerts={s.cognitiveFrictionAlerts} />
+        <FrictionAlerts alerts={s.cognitiveFrictionAlerts} tag={<TierTag feature="parent_friction_alerts" />} />
       )}
-      <MasteryChart strands={s.strandMasteries} />
+      <MasteryChart strands={s.strandMasteries} tag={<TierTag feature="mastery_charts" />} />
       <div className="grid gap-6 lg:grid-cols-2">
-        {hasFeature(plan, 'mastery_forecast') ? <EqaoForecast summary={s} /> : <UpgradePrompt feature="mastery_forecast" />}
+        {hasFeature(plan, 'mastery_forecast') ? <EqaoForecast summary={s} tag={<TierTag feature="mastery_forecast" />} /> : <UpgradePrompt feature="mastery_forecast" />}
         <PillarErrorChart data={s.pillarErrorDistribution} />
       </div>
     </div>

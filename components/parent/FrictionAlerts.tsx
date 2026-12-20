@@ -1,12 +1,16 @@
+import type { ReactNode } from 'react';
 import { AlertTriangle, MessageCircleHeart } from 'lucide-react';
 import type { ParentProjectionSummary } from '@/types/birdBrains';
 import { AFFECT_META } from '@/lib/pillars';
 import { MathText } from '@/components/MathText';
 
-export default function FrictionAlerts({ alerts }: { alerts: ParentProjectionSummary['cognitiveFrictionAlerts'] }) {
+export default function FrictionAlerts({ alerts, tag }: { alerts: ParentProjectionSummary['cognitiveFrictionAlerts']; tag?: ReactNode }) {
   return (
     <section className="card min-w-0 p-4 sm:p-6">
-      <h2 className="text-lg font-semibold text-slate-900">Frustration & anxiety signals</h2>
+      <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
+        <h2 className="text-lg font-semibold text-slate-900">Frustration & anxiety signals</h2>
+        {tag}
+      </div>
       <p className="text-sm text-slate-500">Moments where the work got hard, with something you can try at home.</p>
       {alerts.length === 0 ? (
         <p className="mt-4 text-sm text-slate-500">No friction detected recently.</p>
@@ -23,12 +27,12 @@ export default function FrictionAlerts({ alerts }: { alerts: ParentProjectionSum
               <li key={i} className="rounded-2xl border border-rose-200 bg-rose-50/40 p-4">
                 <div className="flex flex-wrap items-center gap-2">
                   <AlertTriangle className="h-4 w-4 text-rose-600" aria-hidden />
-                  <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1 ${meta.badge}`}>{meta.label}</span>
+                  <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ring-1 ${meta.badge}`}>{meta.label}</span>
                   <span className="text-sm font-medium text-slate-800">
                     <MathText text={a.topicContext} />
                   </span>
                   <time className="ml-auto text-xs text-slate-500" dateTime={a.detectedDate}>
-                    <MathText text={formattedDate} />
+                    {formattedDate}
                   </time>
                 </div>
                 <div className="mt-3 flex gap-3 rounded-xl bg-white p-3 ring-1 ring-slate-200">

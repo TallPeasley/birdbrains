@@ -129,9 +129,10 @@ plan (the site mirrors it in `lib/plans.ts`); routes call `plan_gate`, which ans
 `PREMIUM_ONLY` or `MAX_ONLY`. A student acts on the best plan among themselves, linked
 parents and the teacher who imported them. Accounts stored as `pro` are Premium.
 
-- Free: 10 uploads a month, Stage 1 + error codes, worksheets (online, nightly, PDF), parent dashboard.
-- Premium: unlimited uploads, deep diagnosis, mood/affect and scaffolding tiers 1-7, mastery
-  charts and forecast, parent friction alerts, slides and bulk uploads (`/submissions/batch`
+- Free: 10 uploads a month, Stage 1 + error codes, worksheets (online, nightly, PDF), parent dashboard,
+  mastery charts.
+- Premium: unlimited uploads, deep diagnosis, mood/affect and scaffolding tiers 1-7, level
+  forecast, parent friction alerts, slides and bulk uploads (`/submissions/batch`
   `SLIDES_DECK`), the Chrome extension (`POST /uploads`), Canvas / Brightspace / Microsoft LMS.
 - Max: textbook assist (`TEXTBOOK_ASSIST`), Google Classroom, teacher class reports.
 

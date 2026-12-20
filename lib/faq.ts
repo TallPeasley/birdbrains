@@ -46,7 +46,7 @@ export const FAQ: FaqGroup[] = [
         a: [
           'Quark has no ads, no advertising trackers and no third-party analytics. The first time you visit, a notice asks whether Quark may keep a cookie that remembers which link or invite brought you here.',
           'If you choose “Allow”, Quark keeps first-party cookies: where you came from (for up to 180 days) and a random visitor id (for up to a year), and counts one anonymous visit a day. They hold no name or email. If you choose “No thanks”, Quark keeps one small cookie that only remembers that choice, for up to a year, so we do not ask again.',
-          'If you arrive on a tagged link, such as a partner’s or an article’s link to Quark, that arrival is counted either way with only the link’s tags, the linking website and the page opened: no cookie, visitor id or IP address. Staying signed in uses your browser’s own storage, which the site needs to work.',
+          'If you arrive on a tagged link, such as a partner’s or an article’s link to Quark, that arrival is counted either way with only the link’s tags, the linking website and the page opened: no cookie, visitor id or IP address. Staying signed in uses your browser’s own storage, which the site needs to work. Once you sign in, one more small cookie remembers for up to a year that this browser has had an account, so the Dashboard button can put “Log in” first. It doesn’t say who you are, and deleting your account removes it.',
         ],
       },
       {

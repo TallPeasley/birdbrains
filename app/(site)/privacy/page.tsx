@@ -1,0 +1,82 @@
+import Link from 'next/link';
+import SamplePhotoPrivacy from '@/components/site/SamplePhotoPrivacy';
+import { NextStep, PageHead, Section, pageMeta } from '@/components/site/Page';
+
+export const metadata = pageMeta(
+  '/privacy',
+  'Privacy and safety',
+  'What happens to a photo you send Quark: names masked, location data stripped, kept in Canada, deleted after 90 days, and deletable at any time.',
+);
+
+/**
+ * Plain-language summary of how Quark handles student work. Every line here must match
+ * docs/legal/privacy-policy.md and what is deployed; the full policy is still a draft.
+ */
+const PHOTO_JOURNEY: [title: string, body: string][] = [
+  ['Location data stripped', 'Location, camera and other hidden details are removed from every photo as it arrives.'],
+  ['Names masked', 'Names, emails and phone numbers written on the page are blurred before the photo is saved or read.'],
+  ['A code, not a name', 'The page is read under a random student code, never a name.'],
+  ['Kept in Canada', 'Photos, results and the analysis are stored and processed in Canada (Montréal).'],
+  ['Deleted after 90 days', 'Photos are deleted automatically 90 days after upload. Results and progress stay so you can see change over time.'],
+];
+
+const PROMISES = [
+  'No ads, and no advertising profiles.',
+  'We do not sell personal information.',
+  'Photos open only for the signed-in student and their linked parent.',
+  'Information is encrypted in transit and at rest.',
+  'Each family’s and each school’s records are kept separate.',
+];
+
+export default function PrivacyPage() {
+  return (
+    <>
+      <PageHead
+        title="Private by design."
+        lede="Quark is built for students, so it collects as little as it can: an account, photos of schoolwork, and the results made from them. Here is what happens to a photo, step by step."
+      />
+
+      <Section id="sample-heading" title="The math gets read. The name doesn’t." tint>
+        <SamplePhotoPrivacy />
+      </Section>
+
+      <Section id="journey-heading" title="What happens to a photo" split>
+        <ol className="qs-rows">
+          {PHOTO_JOURNEY.map(([title, body], i) => (
+            <li key={title} className="grid grid-cols-[2.5rem_1fr] gap-x-4 sm:grid-cols-[4rem_1fr]">
+              <span className="qs-h2 font-extrabold" aria-hidden>{i + 1}</span>
+              <div>
+                <h3 className="qs-h3">{title}</h3>
+                <p className="qs-body mt-1">{body}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </Section>
+
+      <Section id="control-heading" title="You stay in control" tint>
+        <div className="grid gap-x-20 gap-y-12 lg:grid-cols-2">
+          <div>
+            <h3 className="qs-h3">Delete everything, any time</h3>
+            <p className="qs-lede mt-3">
+              “Delete my data” in Settings removes a student’s photos, results, progress, worksheets and account. A linked parent can do this for their child.
+            </p>
+          </div>
+          <div>
+            <h3 className="qs-h3">Our promises</h3>
+            <ul className="mt-3 list-disc space-y-2 pl-5">
+              {PROMISES.map((p) => <li key={p}>{p}</li>)}
+            </ul>
+          </div>
+        </div>
+        <p className="qs-body mt-14">
+          Results are made automatically and can be wrong. Teachers using Quark with their school’s systems can read{' '}
+          <Link href="/schools" className="qs-link">how school connections are kept safe</Link>. Questions about cookies, your data or accessibility are answered in the{' '}
+          <Link href="/faq" className="qs-link">FAQ</Link>, where you can also send us a message.
+        </p>
+      </Section>
+
+      <NextStep title="Try it without sending a photo." links={[['/faq#privacy', 'Privacy questions'], ['/families', 'For students and parents']]} />
+    </>
+  );
+}

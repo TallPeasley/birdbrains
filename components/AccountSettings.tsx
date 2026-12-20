@@ -23,6 +23,7 @@ import {
 import { demoPersonas, parentSummary as demoParentSummary } from '@/lib/mockData';
 import { api, ApiError } from '@/lib/api';
 import { useRole } from '@/lib/roleContext';
+import { forgetAccount } from '@/lib/attribution';
 import { useSession } from '@/lib/session';
 import { Loading, SignInNotice } from '@/components/DashboardStates';
 import UploadHistory from '@/components/account/UploadHistory';
@@ -30,7 +31,7 @@ import CourseSetting from '@/components/account/CourseSetting';
 import InviteLink from '@/components/account/InviteLink';
 import { courseGradeLabel } from '@/lib/curricula';
 import { ManageBillingButton, UpgradeReturnNotice } from '@/components/billing/Billing';
-import { PlanBadge } from '@/components/PlanUsageBanner';
+import { TierTag } from '@/components/billing/PlanGate';
 import { PLAN_NAMES, normalizePlan } from '@/lib/plans';
 import { FEEDBACK_URL } from '@/lib/feedback';
 import type { ApiClass, ApiUsage, UserProfile } from '@/types/birdBrains';
@@ -343,6 +344,7 @@ export default function AccountSettings() {
       if (deleteTarget === 'me') {
         await api.deleteMe(token);
         await signOut();
+        forgetAccount();
         router.push('/');
       } else {
         await api.deleteStudentData(token, deleteTarget);
@@ -438,7 +440,7 @@ export default function AccountSettings() {
 
           {isStudent && (
             <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 sm:col-span-2">
-              <dt className="text-xs font-semibold uppercase tracking-wider text-slate-500">Course</dt>
+              <dt className="text-xs font-semibold uppercase tracking-wider text-slate-500">Grade and area</dt>
               <dd className="mt-1">
                 <CourseSetting course={activeProfile.course ?? null} name={activeProfile.name} live={live} />
               </dd>
@@ -458,7 +460,7 @@ export default function AccountSettings() {
               Plan &amp; monthly uploads
             </h2>
           </div>
-          <PlanBadge plan={effectivePlan} />
+          <TierTag tier={effectivePlan} />
         </div>
 
         {usageLoading ? (
@@ -499,7 +501,7 @@ export default function AccountSettings() {
                   />
                 </div>
                 <p className="mt-2 text-xs text-slate-500">
-                  Allowance resets at the start of next month. Premium adds unlimited uploads, deep diagnosis, mood insights and mastery charts.
+                  Allowance resets at the start of next month. Premium adds unlimited uploads, deep diagnosis, mood insights and level forecasts.
                 </p>
               </>
             ) : (
@@ -925,10 +927,10 @@ export default function AccountSettings() {
       </section>
 
       {/* Sign out */}
-      <section className="card flex flex-wrap items-center justify-between gap-3 p-5 sm:p-6" aria-label="Sign out">
+      <section className="card flex flex-wrap items-center justify-between gap-3 p-5 sm:p-6" aria-label="Log out">
         <div>
           <h2 className="text-base font-semibold text-slate-900">
-            {live ? 'Sign out of Quark' : 'Exit demo mode'}
+            {live ? 'Log out of Quark' : 'Exit demo mode'}
           </h2>
           <p className="text-sm text-slate-500">
             {live
@@ -947,7 +949,7 @@ export default function AccountSettings() {
           ) : (
             <LogOut className="h-4 w-4" aria-hidden />
           )}
-          Sign out
+          Log out
         </button>
       </section>
     </div>

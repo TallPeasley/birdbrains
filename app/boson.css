@@ -14,7 +14,7 @@
   --boson-ink: #0F172A;
   --boson-ink-2: #334155;
   --boson-ink-3: #64748B;
-  --boson-ink-4: #94A3B8;
+  --boson-ink-4: #64748B;            /* #94A3B8 was 2.5:1 on white; text needs 4.5:1 */
 
   --boson-ok: #047857;
   --boson-ok-soft: #ECFDF5;
@@ -136,7 +136,7 @@ boson-global-header > [slot] { display: none; }
   height: 32px; padding: 0 8px 0 6px; margin: 0;
   background: var(--boson-canvas); color: var(--boson-ink-2);
   border: 1px solid var(--boson-line); border-radius: var(--boson-radius);
-  font: 600 10px/1 var(--boson-font-mono); letter-spacing: 0.1em; text-transform: uppercase;
+  font: 600 12px/1 var(--boson-font-mono); letter-spacing: 0.06em; text-transform: uppercase;
   cursor: pointer; transition: border-color .12s, background-color .12s;
 }
 .boson-switcher__pill .boson-logo { width: 20px; height: 20px; }
@@ -156,7 +156,7 @@ boson-global-header > [slot] { display: none; }
 .boson-switcher__head {
   display: flex; justify-content: space-between; align-items: center; gap: 8px;
   margin: 0; padding: 10px 12px; border-bottom: 1px solid var(--boson-line);
-  font: 500 10px/1 var(--boson-font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--boson-ink-3);
+  font: 500 12px/1 var(--boson-font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--boson-ink-3);
 }
 .boson-switcher__item {
   position: relative; display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; column-gap: 12px; align-items: center;
@@ -169,9 +169,9 @@ boson-global-header > [slot] { display: none; }
 .boson-switcher__item .boson-logo { width: 36px; height: 36px; padding: 5px; border: 1px solid var(--boson-line); border-radius: var(--boson-radius); background: var(--boson-surface); }
 .boson-switcher__name { display: block; font: 800 15px/1.15 var(--boson-font-display); letter-spacing: var(--boson-tracking-display); }
 .boson-switcher__role { display: block; margin-top: 2px; font-size: 12px; line-height: 1.35; color: var(--boson-ink-3); }
-.boson-switcher__meta { display: grid; justify-items: end; gap: 4px; font: 500 10px/1 var(--boson-font-mono); color: var(--boson-ink-3); white-space: nowrap; }
+.boson-switcher__meta { display: grid; justify-items: end; gap: 4px; font: 500 12px/1 var(--boson-font-mono); color: var(--boson-ink-3); white-space: nowrap; }
 .boson-switcher__here { padding: 3px 5px; border-radius: var(--boson-radius-xs); background: var(--boson-accent-soft); color: var(--boson-accent-ink); border: 1px solid var(--boson-accent-line); letter-spacing: 0.08em; text-transform: uppercase; }
-.boson-switcher__foot { display: flex; align-items: center; gap: 8px; margin: 0; padding: 9px 12px; border-top: 1px solid var(--boson-line); background: var(--boson-canvas); font: 500 10px/1.3 var(--boson-font-mono); color: var(--boson-ink-3); border-radius: 0 0 var(--boson-radius) var(--boson-radius); text-decoration: none; transition: background-color .12s, color .12s; }
+.boson-switcher__foot { display: flex; align-items: center; gap: 8px; margin: 0; padding: 9px 12px; border-top: 1px solid var(--boson-line); background: var(--boson-canvas); font: 500 12px/1.3 var(--boson-font-mono); color: var(--boson-ink-3); border-radius: 0 0 var(--boson-radius) var(--boson-radius); text-decoration: none; transition: background-color .12s, color .12s; }
 a.boson-switcher__foot:hover, a.boson-switcher__foot:focus-visible { background: var(--boson-surface); color: var(--boson-ink); }
 .boson-switcher__foot-go { margin-left: auto; color: var(--boson-accent-ink); font-weight: 600; }
 .boson-switcher__foot .boson-logo { width: 16px; height: 16px; }
@@ -179,7 +179,7 @@ a.boson-switcher__foot:hover, a.boson-switcher__foot:focus-visible { background:
 .boson-lockup { display: inline-flex; align-items: center; gap: 9px; padding: 0 16px; color: var(--boson-ink); text-decoration: none; white-space: nowrap; }
 .boson-lockup .boson-logo { width: 30px; height: 30px; }
 .boson-lockup__name { font: 800 18px/1 var(--boson-font-display); letter-spacing: var(--boson-tracking-display); }
-.boson-lockup__by { font: 500 10px/1 var(--boson-font-mono); color: var(--boson-ink-3); padding-top: 4px; }
+.boson-lockup__by { font: 500 12px/1 var(--boson-font-body); color: var(--boson-ink-3); padding-top: 4px; }
 
 .boson-header__nav { display: flex; align-items: stretch; flex: 1 1 auto; min-width: 0; padding: 0 8px; }
 .boson-header__nav a {
@@ -193,7 +193,7 @@ a.boson-switcher__foot:hover, a.boson-switcher__foot:focus-visible { background:
 .boson-header__actions { display: flex; align-items: center; gap: 8px; margin-left: auto; padding: 0 12px; }
 .boson-header__coord {
   display: none; align-items: center; padding: 0 12px; border-left: 1px solid var(--boson-line);
-  font: 500 10px/1 var(--boson-font-mono); letter-spacing: 0.08em; color: var(--boson-ink-4); white-space: nowrap;
+  font: 500 12px/1 var(--boson-font-mono); letter-spacing: 0.08em; color: var(--boson-ink-4); white-space: nowrap;
 }
 @media (min-width: 1024px) { .boson-header__coord { display: flex; } }
 
@@ -202,8 +202,9 @@ a.boson-switcher__foot:hover, a.boson-switcher__foot:focus-visible { background:
   .boson-switcher { padding: 0 8px; }
   .boson-switcher__label { display: none; }
   .boson-lockup { padding: 0 10px; flex: 1 1 auto; min-height: var(--boson-header-h); }
-  .boson-header--stack .boson-header__nav,
-  .boson-header--stack .boson-header__actions { flex: 1 1 100%; order: 3; margin: 0; padding: 6px 8px; min-height: 44px; border-top: 1px solid var(--boson-line); justify-content: space-between; }
+  /* Actions (Sign in, view switch) stay on the logo row; only the links drop below it. */
+  .boson-header--stack .boson-header__actions { order: 2; margin: 0 0 0 auto; padding: 6px 10px; }
+  .boson-header--stack .boson-header__nav { flex: 1 1 100%; order: 3; margin: 0; padding: 6px 8px; min-height: 44px; border-top: 1px solid var(--boson-line); }
 }
 @media (max-width: 719px) {
   /* Five links don't fit a phone: let the row scroll sideways instead of widening the page. */
@@ -219,13 +220,13 @@ a.boson-switcher__foot:hover, a.boson-switcher__foot:focus-visible { background:
 .boson-mono { font-family: var(--boson-font-mono); }
 
 /* [SYS-01] section index + mono eyebrow label */
-.boson-index { font: 500 11px/1 var(--boson-font-mono); letter-spacing: 0.06em; color: var(--boson-accent-ink); white-space: nowrap; }
-.boson-eyebrow { font: 500 11px/1.2 var(--boson-font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--boson-ink-3); }
-.boson-coord { font: 500 10px/1 var(--boson-font-mono); letter-spacing: 0.08em; color: var(--boson-ink-4); white-space: nowrap; }
+.boson-index { font: 500 12px/1 var(--boson-font-mono); letter-spacing: 0.06em; color: var(--boson-accent-ink); white-space: nowrap; }
+.boson-eyebrow { font: 500 12px/1.2 var(--boson-font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--boson-ink-3); }
+.boson-coord { font: 500 12px/1.3 var(--boson-font-body); color: var(--boson-ink-4); }
 
 .boson-badge {
   display: inline-flex; align-items: center; gap: 4px; padding: 3px 6px;
-  font: 600 10.5px/1.2 var(--boson-font-mono); letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap;
+  font: 600 12px/1.2 var(--boson-font-mono); letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap;
   color: var(--boson-ink-2); background: var(--boson-surface);
   border: 1px solid var(--boson-line); border-radius: var(--boson-radius-xs);
 }
@@ -237,7 +238,7 @@ a.boson-switcher__foot:hover, a.boson-switcher__foot:focus-visible { background:
 
 .boson-kbd {
   display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 5px;
-  font: 500 11px/1 var(--boson-font-mono); color: var(--boson-ink-2); background: var(--boson-surface);
+  font: 500 12px/1 var(--boson-font-mono); color: var(--boson-ink-2); background: var(--boson-surface);
   border: 1px solid var(--boson-line-strong); border-bottom-width: 2px; border-radius: var(--boson-radius-sm);
 }
 
@@ -273,7 +274,7 @@ a.boson-switcher__foot:hover, a.boson-switcher__foot:focus-visible { background:
 /* Isometric plate: frames a Series B logo as a drawing, with mono annotations in the corners. */
 .boson-plate { position: relative; display: grid; place-items: center; aspect-ratio: 1; border: 1px solid var(--boson-line); border-radius: var(--boson-radius); overflow: hidden; }
 .boson-plate .boson-logo { width: 58%; height: 58%; }
-.boson-plate__tag { position: absolute; font: 500 9.5px/1 var(--boson-font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--boson-ink-4); z-index: 3; }
+.boson-plate__tag { position: absolute; font: 500 12px/1 var(--boson-font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--boson-ink-4); z-index: 3; }
 .boson-plate__tag--tl { top: 8px; left: 8px; } .boson-plate__tag--tr { top: 8px; right: 8px; }
 .boson-plate__tag--bl { bottom: 8px; left: 8px; } .boson-plate__tag--br { bottom: 8px; right: 8px; }
 
@@ -353,7 +354,7 @@ a.boson-switcher__foot:hover, a.boson-switcher__foot:focus-visible { background:
 /* Ecosystem footer strip. */
 .boson-foot {
   display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px;
-  font: 500 10.5px/1.4 var(--boson-font-mono); letter-spacing: 0.04em; color: var(--boson-ink-3);
+  font: 500 12px/1.4 var(--boson-font-body); color: var(--boson-ink-3);
 }
 .boson-foot .boson-logo { width: 18px; height: 18px; }
 .boson-foot a { color: var(--boson-ink-2); text-decoration: none; }

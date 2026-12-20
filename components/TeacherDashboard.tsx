@@ -19,7 +19,7 @@ import {
 import { api, ApiError } from '@/lib/api';
 import { useSession } from '@/lib/session';
 import { hasFeature } from '@/lib/plans';
-import { PlanBadge as FeatureBadge } from '@/components/billing/PlanGate';
+import { TierTag } from '@/components/billing/PlanGate';
 import { Loading, SignInNotice } from '@/components/DashboardStates';
 import MyStudents from '@/components/teacher/MyStudents';
 import ClassroomBetaSignup from '@/components/ClassroomBetaSignup';
@@ -517,19 +517,17 @@ export default function TeacherDashboard() {
           <div key={p.id} className="card flex flex-col justify-between gap-4 p-5">
             <div>
               <div className="flex items-center justify-between gap-2">
-                <h2 className="flex items-center gap-2 text-base font-semibold text-slate-900">
+                <h2 className="flex flex-wrap items-center gap-2 text-base font-semibold text-slate-900">
                   {p.name}
                   {p.id === 'google_classroom' && (
-                    <span className="rounded-full bg-indigo-50 px-2 py-0.5 text-[11px] font-semibold text-indigo-700 ring-1 ring-indigo-200">
+                    <span className="rounded-full bg-indigo-50 px-2 py-0.5 text-xs font-semibold text-indigo-700 ring-1 ring-indigo-200">
                       Beta
                     </span>
                   )}
-                  {!canUse(p.id) && (
-                    <FeatureBadge feature={p.id === 'google_classroom' ? 'google_classroom' : 'lms_integration'} />
-                  )}
+                  <TierTag feature={p.id === 'google_classroom' ? 'google_classroom' : 'lms_integration'} locked={!canUse(p.id)} />
                 </h2>
                 <span
-                  className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                  className={`shrink-0 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                     p.connected
                       ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200'
                       : p.configured
@@ -623,6 +621,7 @@ export default function TeacherDashboard() {
         <div className="flex items-center justify-between gap-2">
           <div>
             <h2 className="text-lg font-semibold text-slate-900">Import Assignments & Sync Grades</h2>
+            <TierTag feature="lms_integration" locked={!isPro} className="my-2" />
             <p className="text-xs text-slate-500">Pull student photo submissions from your connected LMS, grade with Quark, and push scores back.</p>
           </div>
           {connectedProviders.length > 0 && (

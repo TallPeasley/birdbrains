@@ -211,8 +211,9 @@ def test_student_progress_report(client, family):
     assert rep["errorCodes"] == [{"code": "PRC_SIGN_OR_FACTOR_DROPPED", "name": "Sign or Factor Dropped", "pillar": "PRC",
                                   "count": 2, "students": 1, "lastSeen": rep["lastUploadAt"]}]
     assert rep["recurringCodes"] == ["PRC_SIGN_OR_FACTOR_DROPPED"]
-    # Free: the error history, but mastery charts (and mood) are Premium
-    assert rep["timeline"] == [] and rep["masteryByStrand"] == [] and rep["averageMastery"] is None
+    # Free: the error history and mastery charts; mood is Premium
+    assert len(rep["timeline"]) == 2 and rep["masteryByStrand"] and rep["averageMastery"] is not None
+    assert all(p["valence"] is None for p in rep["timeline"])
     assert {p["pillar"]: p["percentageOfTotalErrors"] for p in rep["pillarErrorDistribution"]}["PRC"] == 100
     assert client.get(f"/students/{sid}/progress", headers=auth("stranger")).status_code == 404
 

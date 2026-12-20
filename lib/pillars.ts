@@ -2,43 +2,50 @@ import type { AffectState, EQAOLevel, PillarCategory } from '@/types/birdBrains'
 
 export const PILLARS: Record<
   PillarCategory,
-  { label: string; short: string; description: string; color: string }
+  /** `color` is for swatches, icons and chart fills; `ink` is the darker shade for text (4.5:1 or better on white). */
+  { label: string; short: string; description: string; color: string; ink: string }
 > = {
   CON: {
     label: 'Concepts',
     short: 'Concepts',
     description: 'Understanding the mathematical ideas themselves and why methods work.',
-    color: '#6366f1',
+    color: '#3a6fb0',
+    ink: '#1f4e8c',
   },
   STR: {
     label: 'Strategy & Setup',
     short: 'Strategy',
     description: 'Picking a method that fits and turning the question into the right equation.',
-    color: '#14b8a6',
+    color: '#2f9488',
+    ink: '#17655c',
   },
   PRC: {
     label: 'Procedure',
     short: 'Procedure',
     description: 'Carrying out the steps of a method in the right order, without dropping any.',
-    color: '#8b5cf6',
+    color: '#b92c19',
+    ink: '#a02614',
   },
   FAC: {
     label: 'Calculation & Recall',
     short: 'Calculation',
     description: 'Doing the arithmetic accurately and recalling facts, units and formulas.',
-    color: '#0ea5e9',
+    color: '#4a9a4f',
+    ink: '#2c6b33',
   },
   COM: {
     label: 'Communication',
     short: 'Communication',
     description: 'Answering what was asked, with units, reasons and work that can be followed.',
-    color: '#f59e0b',
+    color: '#e0a100',
+    ink: '#805300',
   },
   TST: {
     label: 'Test Habits',
     short: 'Test habits',
     description: 'Finishing questions, avoiding trap answers and checking that answers make sense.',
     color: '#64748b',
+    ink: '#475569',
   },
 };
 

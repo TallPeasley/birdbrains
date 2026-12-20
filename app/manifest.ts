@@ -15,7 +15,7 @@ export default function manifest(): MetadataRoute.Manifest {
     display: 'standalone',
     orientation: 'portrait',
     background_color: '#FAFAFA', // --boson-canvas, the page background (iPhone/Android splash)
-    theme_color: '#3730A3', // same as viewport.themeColor in app/layout.tsx
+    theme_color: '#e2edfa', // same as viewport.themeColor in app/layout.tsx
     categories: ['education'],
     icons: [
       { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },

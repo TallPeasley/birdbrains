@@ -34,7 +34,7 @@ import { MathText } from '@/components/MathText';
 import { acceptsFile, UPLOAD_MODE_FEATURE, UPLOAD_MODE_ORDER, UPLOAD_MODES, type UploadMode } from '@/lib/uploadModes';
 import { hasFeature } from '@/lib/plans';
 import { useStudentPlan } from '@/lib/useStudentPlan';
-import { PlanBadge as FeatureBadge, UpgradePrompt } from '@/components/billing/PlanGate';
+import { TierTag, UpgradePrompt } from '@/components/billing/PlanGate';
 import type {
   ApiBatch,
   ApiPhoneUpload,
@@ -584,6 +584,7 @@ export default function CaptureModal({ initialMode }: { initialMode?: UploadMode
               {!captureContext && <ModeIcon className="h-5 w-5 text-indigo-600" aria-hidden />}
               {captureContext ? 'Upload your work' : cfg.title}
             </h1>
+            <TierTag feature={UPLOAD_MODE_FEATURE[mode]} locked={modeLocked} className="my-2" />
             {captureContext ? (
               <p className="text-sm text-slate-600">
                 For{' '}
@@ -643,7 +644,7 @@ export default function CaptureModal({ initialMode }: { initialMode?: UploadMode
                   <span className="inline-flex items-center gap-1">
                     {UPLOAD_MODES[m].tab}
                     {!hasFeature(studentPlan, UPLOAD_MODE_FEATURE[m]) && (
-                      <FeatureBadge feature={UPLOAD_MODE_FEATURE[m]} className="hidden sm:inline-flex" />
+                      <TierTag feature={UPLOAD_MODE_FEATURE[m]} locked className="hidden sm:inline-flex" />
                     )}
                   </span>
                 </button>
@@ -818,7 +819,7 @@ export default function CaptureModal({ initialMode }: { initialMode?: UploadMode
               {live && !targetStudentId
                 ? profile
                   ? 'Link a student on the parent dashboard before uploading.'
-                  : 'Sign in on the home page before uploading.'
+                  : 'Log in with the Dashboard button before uploading.'
                 : !modeAvailable
                   ? 'Coming soon on your account.'
                   : modeLocked
@@ -929,7 +930,7 @@ function FileRow({ item, onRemove }: { item: QueuedFile; onRemove: () => void })
               <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-100">
                 <div className={`h-full rounded-full ${tier!.bar}`} style={{ width: `${q.sharpnessScore}%` }} />
               </div>
-              <span className="w-24 text-right text-[11px] tabular-nums text-slate-500">
+              <span className="w-24 text-right text-xs tabular-nums text-slate-500">
                 sharpness {q.sharpnessScore}/100
               </span>
             </div>
@@ -944,7 +945,7 @@ function FileRow({ item, onRemove }: { item: QueuedFile; onRemove: () => void })
         ))}
       <button
         onClick={onRemove}
-        className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-rose-600"
+        className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-rose-600"
         aria-label={`Remove ${item.file.name}`}
       >
         <Trash2 className="h-4 w-4" />
@@ -1000,12 +1001,12 @@ function BatchView({
             <li key={s.step} className="flex items-center gap-3">
               <span
                 className={`grid h-8 w-8 shrink-0 place-items-center rounded-full text-xs font-semibold ${
-                  i < at ? 'bg-emerald-500 text-white' : i === at ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-400'
+                  i < at ? 'bg-emerald-500 text-white' : i === at ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-600'
                 }`}
               >
                 {i < at ? <CheckCircle2 className="h-4 w-4" /> : i === at ? <Loader2 className="h-4 w-4 animate-spin" /> : i + 1}
               </span>
-              <span className={`text-sm ${i <= at ? 'font-semibold text-slate-900' : 'text-slate-400'}`}>{s.label}</span>
+              <span className={`text-sm ${i <= at ? 'font-semibold text-slate-900' : 'text-slate-500'}`}>{s.label}</span>
             </li>
           ))}
         </ol>
@@ -1232,7 +1233,7 @@ function PipelineView({
                       ? 'bg-rose-500 text-white'
                       : active
                         ? 'bg-indigo-600 text-white'
-                        : 'bg-slate-100 text-slate-400'
+                        : 'bg-slate-100 text-slate-600'
                 }`}
               >
                 {complete ? (
@@ -1248,7 +1249,7 @@ function PipelineView({
               <div className="min-w-0">
                 <p
                   className={`text-sm ${
-                    complete || active || failed ? 'font-semibold text-slate-900' : 'text-slate-400'
+                    complete || active || failed ? 'font-semibold text-slate-900' : 'text-slate-500'
                   }`}
                 >
                   {p.label}

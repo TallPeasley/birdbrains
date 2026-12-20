@@ -52,7 +52,7 @@ function PracticeRow({ problem }: { problem: ApiPracticeProblem }) {
         <p className="min-w-0 flex-1 text-sm text-slate-900">
           <MathText text={problem.prompt} />
         </p>
-        <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium ring-1 ${d.cls}`}>{d.label}</span>
+        <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ring-1 ${d.cls}`}>{d.label}</span>
       </div>
       <div className="mt-2 flex flex-wrap gap-2 pl-5">
         <button type="button" onClick={() => setHint((v) => !v)} aria-expanded={hint} className="btn btn-sm btn-secondary">
@@ -140,7 +140,7 @@ export function BatchHistoryItem({ batch }: { batch: ApiBatch }) {
             {ready ? formatDay(batch.uploadedAt) : batch.status === 'FAILED' ? 'could not be read' : 'in progress'}
           </span>
         </span>
-        {ready && <ChevronDown className={`h-4 w-4 shrink-0 text-slate-400 transition ${open ? 'rotate-180' : ''}`} aria-hidden />}
+        {ready && <ChevronDown className={`h-4 w-4 shrink-0 text-slate-500 transition ${open ? 'rotate-180' : ''}`} aria-hidden />}
       </button>
       {open && (
         <div className="border-t border-slate-100 p-3">

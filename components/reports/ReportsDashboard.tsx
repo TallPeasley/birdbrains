@@ -6,8 +6,6 @@ import {
   AlertTriangle,
   ArrowLeft,
   BarChart3,
-  Crown,
-  Lock,
   Sparkles,
   TrendingUp,
   Users,
@@ -29,7 +27,7 @@ import { PILLARS } from '@/lib/pillars';
 import { mistakeName } from '@/lib/errorCodes';
 import type { CohortReport, PlanTier, ProgressReport } from '@/types/birdBrains';
 import { PLANS, PLAN_NAMES, hasFeature } from '@/lib/plans';
-import { UpgradePrompt } from '@/components/billing/PlanGate';
+import { TierTag } from '@/components/billing/PlanGate';
 
 const DEMO_PROGRESS: ProgressReport = {
   studentId: 'stu_zvd02PynvXEK',
@@ -140,8 +138,8 @@ export default function ReportsDashboard() {
     if (!live) {
       setProgress(
         demoPlan === 'free'
-          ? // the API leaves mastery charts and mood out on Free
-            { ...DEMO_PROGRESS, plan: 'free', timeline: [], masteryByStrand: [], averageMastery: null }
+          ? // the API leaves mood out on Free
+            { ...DEMO_PROGRESS, plan: 'free', timeline: DEMO_PROGRESS.timeline.map((p) => ({ ...p, valence: null })) }
           : { ...DEMO_PROGRESS, plan: demoPlan },
       );
       setCohort(hasFeature(demoPlan, 'teacher_reports') ? DEMO_COHORT : null);
@@ -292,21 +290,30 @@ export default function ReportsDashboard() {
             {/* KPI Row */}
             <div className="grid gap-4 sm:grid-cols-3">
               <div className="card p-5">
-                <p className="eyebrow">Student</p>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="eyebrow">Student</p>
+                  <TierTag feature="parent_dashboard" />
+                </div>
                 <p className="mt-1 text-lg font-bold text-slate-900">{progress.studentName}</p>
-                <p className="text-xs text-slate-500">{progress.course} · {PLAN_NAMES[progress.plan] ?? progress.plan} plan</p>
+                <p className="text-xs text-slate-500">{progress.course && `${progress.course} · `}{PLAN_NAMES[progress.plan] ?? progress.plan} plan</p>
               </div>
               <div className="card p-5">
-                <p className="eyebrow">Average Mastery</p>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="eyebrow">Average Mastery</p>
+                  <TierTag feature="mastery_charts" />
+                </div>
                 <p className="mt-1 text-2xl font-bold text-indigo-700">
-                  {hasFeature(progress.plan, 'mastery_forecast') && progress.averageMastery !== null
+                  {progress.averageMastery !== null
                     ? `${Math.round(progress.averageMastery * 100)}%`
                     : '—'}
                 </p>
                 <p className="text-xs text-slate-500">{progress.uploads} graded uploads</p>
               </div>
               <div className="card p-5">
-                <p className="eyebrow">Mistakes that keep coming back</p>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="eyebrow">Mistakes that keep coming back</p>
+                  <TierTag feature="error_diagnosis" />
+                </div>
                 <div className="mt-2 flex flex-wrap gap-1.5">
                   {progress.recurringCodes.length === 0 ? (
                     <span className="text-xs text-slate-500">None yet</span>
@@ -321,12 +328,12 @@ export default function ReportsDashboard() {
               </div>
             </div>
 
-            {/* Mastery over time chart (Premium) */}
-            {!hasFeature(progress.plan, 'mastery_forecast') ? (
-              <UpgradePrompt feature="mastery_forecast" />
-            ) : (
+            {/* Mastery over time chart */}
             <section className="card p-5 sm:p-6">
-              <h2 className="text-base font-bold text-slate-900">Mastery Over Time</h2>
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <h2 className="text-base font-bold text-slate-900">Mastery Over Time</h2>
+                <TierTag feature="mastery_charts" />
+              </div>
               <p className="text-xs text-slate-500">EWMA mastery progression across graded submissions</p>
               <div className="mt-4 h-64 w-full">
                 <ResponsiveContainer width="100%" height="100%">
@@ -335,21 +342,20 @@ export default function ReportsDashboard() {
                     <XAxis dataKey="date" tick={{ fontSize: 12 }} />
                     <YAxis domain={[0, 100]} tick={{ fontSize: 12 }} unit="%" />
                     <Tooltip />
-                    <Line type="monotone" dataKey="masteryPct" name="Mastery %" stroke="#4f46e5" strokeWidth={2.5} dot={{ r: 4 }} />
+                    <Line type="monotone" dataKey="masteryPct" name="Mastery %" stroke="#14233f" strokeWidth={2.5} dot={{ r: 4 }} />
                   </LineChart>
                 </ResponsiveContainer>
               </div>
             </section>
-            )}
 
             {/* Mood trend (Premium) or Locked card (Free) */}
             {!hasFeature(progress.plan, 'affect_telemetry') ? (
               <section className="card border-amber-200 bg-amber-50/50 p-5">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="flex items-start gap-3">
-                    <Lock className="mt-0.5 h-5 w-5 text-amber-700" aria-hidden />
                     <div>
-                      <h3 className="text-sm font-bold text-slate-900">Mood &amp; Valence Trend (Premium)</h3>
+                      <TierTag feature="affect_telemetry" locked className="mb-2" />
+                      <h3 className="text-sm font-bold text-slate-900">Mood &amp; Confidence Trend</h3>
                       <p className="text-xs text-slate-600">
                         Track confidence and frustration trends across assignments with Quark Premium.
                       </p>
@@ -365,7 +371,10 @@ export default function ReportsDashboard() {
               </section>
             ) : (
               <section className="card p-5 sm:p-6">
+                <div className="flex flex-wrap items-start justify-between gap-2">
                 <h2 className="text-base font-bold text-slate-900">Mood &amp; Confidence Trend</h2>
+                <TierTag feature="affect_telemetry" />
+              </div>
                 <p className="text-xs text-slate-500">Estimated emotional valence (-1 frustrated to +1 confident)</p>
                 <div className="mt-4 h-48 w-full">
                   <ResponsiveContainer width="100%" height="100%">
@@ -374,7 +383,7 @@ export default function ReportsDashboard() {
                       <XAxis dataKey="date" tick={{ fontSize: 12 }} />
                       <YAxis domain={[-1, 1]} tick={{ fontSize: 12 }} />
                       <Tooltip />
-                      <Line type="monotone" dataKey="valence" name="Valence" stroke="#059669" strokeWidth={2} dot={{ r: 3 }} />
+                      <Line type="monotone" dataKey="valence" name="Valence" stroke="#2f7a3d" strokeWidth={2} dot={{ r: 3 }} />
                     </LineChart>
                   </ResponsiveContainer>
                 </div>
@@ -384,12 +393,10 @@ export default function ReportsDashboard() {
             {/* Strand mastery & error codes */}
             <div className="grid gap-6 lg:grid-cols-2">
               <section className="card p-5">
+                <div className="flex flex-wrap items-start justify-between gap-2">
                 <h2 className="text-base font-bold text-slate-900">Mastery by Strand</h2>
-                {!hasFeature(progress.plan, 'mastery_forecast') && (
-                  <div className="mt-3">
-                    <UpgradePrompt feature="mastery_forecast" compact />
-                  </div>
-                )}
+                <TierTag feature="mastery_charts" />
+              </div>
                 <ul className="mt-4 space-y-3">
                   {progress.masteryByStrand.map((s) => (
                     <li key={s.strandName}>
@@ -406,7 +413,10 @@ export default function ReportsDashboard() {
               </section>
 
               <section className="card p-5">
+                <div className="flex flex-wrap items-start justify-between gap-2">
                 <h2 className="text-base font-bold text-slate-900">Mistakes by kind</h2>
+                <TierTag feature="error_diagnosis" />
+              </div>
                 <ul className="mt-3 divide-y divide-slate-100 text-sm">
                   {progress.errorCodes.map((ec) => (
                     <li key={ec.code} className="flex items-center justify-between py-2.5">
@@ -433,9 +443,7 @@ export default function ReportsDashboard() {
           <section className="card border-amber-200 bg-gradient-to-br from-amber-50/70 to-white p-6 sm:p-8">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="space-y-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-900">
-                  <Crown className="h-3.5 w-3.5" aria-hidden /> Max Teacher Feature
-                </span>
+                <TierTag feature="teacher_reports" locked />
                 <h2 className="text-xl font-bold text-slate-900">Upgrade to Max for Class Reports</h2>
                 <p className="max-w-xl text-sm text-slate-600">
                   See which students need attention, track class-wide strand mastery, and spot common misconceptions across your cohort.
@@ -453,7 +461,10 @@ export default function ReportsDashboard() {
           <div className="space-y-6">
             <div className="card overflow-hidden">
               <div className="border-b border-slate-200 p-5">
+                <div className="flex flex-wrap items-start justify-between gap-2">
                 <h2 className="text-base font-bold text-slate-900">Students Needing Attention &amp; Cohort Roster</h2>
+                <TierTag feature="teacher_reports" />
+              </div>
                 <p className="text-xs text-slate-500">
                   {cohort.uploads} total graded uploads across {cohort.students.length} students
                 </p>
@@ -490,7 +501,7 @@ export default function ReportsDashboard() {
                                 {mistakeName(st.topCode)}
                               </span>
                             ) : (
-                              <span className="text-xs text-slate-400">None</span>
+                              <span className="text-xs text-slate-500">None</span>
                             )}
                           </div>
                         </td>
@@ -514,7 +525,10 @@ export default function ReportsDashboard() {
 
             <div className="grid gap-6 lg:grid-cols-2">
               <section className="card p-5">
+                <div className="flex flex-wrap items-start justify-between gap-2">
                 <h2 className="text-base font-bold text-slate-900">Class Mastery by Strand</h2>
+                <TierTag feature="teacher_reports" />
+              </div>
                 <ul className="mt-4 space-y-3">
                   {cohort.masteryByStrand.map((s) => (
                     <li key={s.strandName}>
@@ -531,7 +545,10 @@ export default function ReportsDashboard() {
               </section>
 
               <section className="card p-5">
+                <div className="flex flex-wrap items-start justify-between gap-2">
                 <h2 className="text-base font-bold text-slate-900">Most Common Class Errors</h2>
+                <TierTag feature="teacher_reports" />
+              </div>
                 <ul className="mt-3 divide-y divide-slate-100">
                   {cohort.errorCodes.map((ec) => (
                     <li key={ec.code} className="flex items-center justify-between py-2.5 text-xs">

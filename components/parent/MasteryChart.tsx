@@ -1,5 +1,6 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import {
   CartesianGrid,
   Legend,
@@ -15,10 +16,10 @@ import type { StrandMastery } from '@/types/birdBrains';
 import { buildTrajectoryRows } from '@/lib/projections';
 import { MathNumber } from '@/components/MathText';
 
-const STRAND_COLORS = ['#4f46e5', '#0ea5e9', '#8b5cf6', '#14b8a6'];
-const LATEX_FONT = "'KaTeX_Main', 'Latin Modern Math', 'Computer Modern', 'STIX Two Math', 'Cambria Math', 'Times New Roman', Georgia, serif";
+const STRAND_COLORS = ['#1f4e8c', '#b4500f', '#2f7a3d', '#8a3b6b'];
+const LATEX_FONT = 'inherit';
 
-export default function MasteryChart({ strands }: { strands: StrandMastery[] }) {
+export default function MasteryChart({ strands, tag }: { strands: StrandMastery[]; tag?: ReactNode }) {
   const rows = buildTrajectoryRows(strands);
   const lastActual = strands
     .map((s) => s.historicalTrajectory.at(-1)?.weekLabel)
@@ -27,15 +28,14 @@ export default function MasteryChart({ strands }: { strands: StrandMastery[] }) 
 
   return (
     <section className="card min-w-0 p-4 sm:p-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h2 className="text-lg font-semibold text-slate-900">Mastery over time</h2>
-          <p className="text-sm text-slate-500">
-            Weekly scores by strand, smoothed with an exponentially weighted moving average. Dashed lines project the
-            next two weeks.
-          </p>
-        </div>
+      <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
+        <h2 className="text-lg font-semibold text-slate-900">Mastery over time</h2>
+        {tag}
       </div>
+      <p className="text-sm text-slate-500">
+        Weekly scores by strand, smoothed with an exponentially weighted moving average. Dashed lines project the
+        next two weeks.
+      </p>
 
       <div className="mt-4 grid gap-3 sm:grid-cols-3">
         {strands.map((s, i) => {

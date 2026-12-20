@@ -22,6 +22,7 @@ import { PILLARS } from '@/lib/pillars';
 import { mistakeName } from '@/lib/errorCodes';
 import { errorCodeHelp, errorCodePillar } from '@/components/student/errorCodeHelp';
 import { PillarQuirkChips } from '@/components/student/Quirks';
+import { TierTag } from '@/components/billing/PlanGate';
 import { MathNumber, MathText } from '@/components/MathText';
 
 const KEY_STEP_BADGE: Record<
@@ -87,6 +88,7 @@ export default function StepDiagnostics({ grading }: { grading: Stage2GradingAnd
                 We check every step, then put your final answer back into the question to see if it works.
               </p>
             </div>
+            <TierTag feature="error_trace" />
           </div>
 
           {questions.length > 1 && (
@@ -227,11 +229,11 @@ function QuestionCard({
         </div>
         <span className="latex-math rounded-lg bg-slate-100 px-2.5 py-1 text-sm font-bold text-slate-800">
           <MathNumber value={q.totalScore} />
-          <span className="font-medium text-slate-400">
+          <span className="font-medium text-slate-500">
             {' / '}
             <MathNumber value={q.maxPossibleScore} />
           </span>
-          <span className="ml-2 inline-flex align-middle text-slate-400">
+          <span className="ml-2 inline-flex align-middle text-slate-500">
             {open ? <ChevronUp className="h-4 w-4" aria-hidden /> : <ChevronDown className="h-4 w-4" aria-hidden />}
             <span className="sr-only">{open ? 'Hide' : 'Show'} question {q.questionNumber}</span>
           </span>
@@ -255,7 +257,7 @@ function QuestionCard({
       {/* Verbatim problem statement */}
       {q.problemStatement && (
         <div className="mt-3 rounded-xl border border-slate-200 bg-slate-50/80 px-3.5 py-2.5 text-sm text-slate-800">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+          <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
             Original question
           </p>
           <p className="mt-1 font-medium text-slate-900">
@@ -295,7 +297,7 @@ function QuestionCard({
             </p>
             <div className="grid gap-2 sm:grid-cols-2">
               <div className="rounded-lg bg-white/80 px-2.5 py-1.5 ring-1 ring-slate-200/80">
-                <span className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                <span className="block text-xs font-semibold uppercase tracking-wider text-slate-500">
                   Your conclusion
                 </span>
                 <span className="mt-0.5 block text-sm text-slate-900">
@@ -303,7 +305,7 @@ function QuestionCard({
                 </span>
               </div>
               <div className="rounded-lg bg-white/80 px-2.5 py-1.5 ring-1 ring-slate-200/80">
-                <span className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                <span className="block text-xs font-semibold uppercase tracking-wider text-slate-500">
                   Answer key
                 </span>
                 <span className="mt-0.5 block text-sm font-semibold text-slate-900">
@@ -401,12 +403,12 @@ function QuestionCard({
                             Key step <MathNumber value={check.keyStepNumber} />
                           </span>
                           <span
-                            className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${meta.badgeClass}`}
+                            className={`rounded-full px-2 py-0.5 text-xs font-semibold ${meta.badgeClass}`}
                           >
                             {meta.label}
                           </span>
                           {check.matchedStudentSteps.length > 0 && (
-                            <span className="text-[11px] font-medium text-slate-500">
+                            <span className="text-xs font-medium text-slate-500">
                               Your step{check.matchedStudentSteps.length > 1 ? 's' : ''}{' '}
                               <MathText text={check.matchedStudentSteps.join(', ')} />
                             </span>
@@ -441,7 +443,7 @@ function QuestionCard({
                   Answer key
                 </h3>
                 {q.answerKey.methodUsed && (
-                  <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-700">
+                  <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-700">
                     Method: {q.answerKey.methodUsed}
                   </span>
                 )}
@@ -452,7 +454,7 @@ function QuestionCard({
                     key={step.stepNumber}
                     className="flex items-start gap-2.5 rounded-lg bg-slate-50/80 px-2.5 py-2 text-xs"
                   >
-                    <span className="latex-num mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-indigo-100 text-[11px] font-bold text-indigo-700">
+                    <span className="latex-num mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-indigo-100 text-xs font-bold text-indigo-700">
                       {step.stepNumber}
                     </span>
                     <div className="min-w-0 flex-1">
@@ -519,20 +521,20 @@ function StepTimeline({ steps, keyPrefix }: { steps: StepDiagnostic[]; keyPrefix
                   <MathText mode="math" text={s.studentInput} />
                 </span>
                 {s.isCarryForwardProtected ? (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-800">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800">
                     <ShieldCheck className="h-3.5 w-3.5" aria-hidden /> No marks lost
                   </span>
                 ) : s.isCorrect ? (
-                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700">
+                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700">
                     <CheckCircle2 className="h-3.5 w-3.5" aria-hidden /> Correct
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-rose-100 px-2 py-0.5 text-[11px] font-semibold text-rose-700">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-rose-100 px-2 py-0.5 text-xs font-semibold text-rose-700">
                     <AlertCircle className="h-3.5 w-3.5" aria-hidden /> Mistake here
                   </span>
                 )}
                 {stepPillar && (
-                  <span className="ml-auto inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-500">
+                  <span className="ml-auto inline-flex items-center gap-1.5 text-xs font-medium text-slate-500">
                     <span
                       className="h-2 w-2 rounded-full"
                       style={{ backgroundColor: stepPillar.color }}
@@ -597,9 +599,9 @@ function MisconceptionList({
             >
               <div className="flex flex-wrap items-center gap-2">
                 <p className="break-words text-sm font-semibold text-slate-900">{mistakeName(code)}</p>
-                <span className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${sev.cls}`}>{sev.label}</span>
+                <span className={`rounded px-1.5 py-0.5 text-xs font-bold ${sev.cls}`}>{sev.label}</span>
                 {pillar && (
-                  <span className="text-[11px] font-medium" style={{ color: pillarColor }}>
+                  <span className="text-xs font-medium" style={{ color: pillar.ink }}>
                     {pillar.short}
                   </span>
                 )}
@@ -638,7 +640,10 @@ function LegacyStepDiagnostics({ grading }: { grading: Stage2GradingAndAffectOut
     <section className="card p-4 sm:p-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold text-slate-900">Your work, step by step</h2>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+            <h2 className="text-lg font-semibold text-slate-900">Your work, step by step</h2>
+            <TierTag feature="error_trace" />
+          </div>
           <p className="text-sm text-slate-500">
             Each line of your work, checked on its own and against what came before.
           </p>

@@ -1,18 +1,12 @@
 'use client';
 
-import { Fragment, useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, Check, Loader2, Minus } from 'lucide-react';
+import { Check, Loader2, Minus } from 'lucide-react';
 import { api } from '@/lib/api';
 import { useRole } from '@/lib/roleContext';
 import { useSession } from '@/lib/session';
-import {
-  DEMO_FREE_USAGE,
-  DEMO_MAX_USAGE,
-  DEMO_PRO_USAGE,
-  PlanBadge,
-  UploadsLeftMeter,
-} from '@/components/PlanUsageBanner';
+import { DEMO_FREE_USAGE, DEMO_MAX_USAGE, DEMO_PRO_USAGE, UploadsLeftMeter } from '@/components/PlanUsageBanner';
 import type { ApiUsage, PlanTier } from '@/types/birdBrains';
 import {
   FEATURES,
@@ -23,50 +17,44 @@ import {
   normalizePlan,
   planRank,
   type FeatureCategory,
+  type FeatureInfo,
 } from '@/lib/plans';
 import { formatPrice, ManageBillingButton, UpgradeButton, UpgradeReturnNotice, useBillingPrice } from '@/components/billing/Billing';
+import { NextStep, PageHead } from '@/components/site/Page';
+import PlanSwitch from '@/components/site/PlanSwitch';
 
-const CATEGORIES: FeatureCategory[] = [
-  'Uploads & Ingestion',
-  'AI Diagnostics',
-  'Affect & Scaffolding',
-  'Worksheets & Practice',
-  'Parent & School',
+/** Feature groups in table order, with the plain name shown for each. */
+const CATEGORIES: [FeatureCategory, string][] = [
+  ['Uploads & Ingestion', 'Uploads'],
+  ['AI Diagnostics', 'Diagnosis'],
+  ['Affect & Scaffolding', 'Mood and support'],
+  ['Worksheets & Practice', 'Worksheets and practice'],
+  ['Parent & School', 'Parents and schools'],
 ];
 
 const SUMMARY: Record<PlanTier, string> = {
   free: 'Step-by-step diagnosis, error codes and practice worksheets for every student and parent.',
-  premium: 'Everything in Free with no upload cap, deeper diagnosis, mood-aware practice and mastery forecasts.',
+  premium: 'Everything in Free with no upload cap, deeper diagnosis, mood-aware practice and level forecasts.',
   max: 'Everything in Premium, plus textbook help, Google Classroom sync and whole-class reports.',
 };
 
-const CARD_STYLE: Record<PlanTier, string> = {
-  free: '',
-  premium: 'border-indigo-300 bg-gradient-to-b from-indigo-50/50 via-white to-white ring-1 ring-indigo-200',
-  max: 'border-violet-300 bg-gradient-to-b from-violet-50/50 via-white to-white ring-1 ring-violet-200',
-};
-
-const CHECK_COLOR: Record<PlanTier, string> = {
-  free: 'text-emerald-600',
-  premium: 'text-indigo-600',
-  max: 'text-violet-600',
-};
-
-/** The few features each card calls out (the table below lists all of them). */
+/** The few features each column calls out (the table below lists all of them). */
 const HIGHLIGHTS: Record<PlanTier, string[]> = {
   free: [
     '10 uploads per student each month',
     'Handwriting read into clean math, with the exact line of each mistake',
-    'Error codes across Conceptual, Procedural, Factual and Test-taking',
+    'Every mistake sorted into six pillars: Concepts, Strategy, Procedure, Calculation, Communication and Test habits',
     '3-stage practice worksheets online, nightly and as PDFs',
     'Parent dashboard with linked student accounts',
+    'Mastery charts for every strand',
   ],
   premium: [
     'Unlimited uploads',
     'Deep diagnosis of why each mistake happened',
     'Mood signals from handwriting, with practice that adapts to them',
-    'Mastery charts and EQAO level forecast',
-    'Slides, bulk uploads (25 files), Chrome extension, Canvas & Brightspace',
+    'EQAO level forecast',
+    'Slides, bulk uploads (25 files) and Chrome extension',
+    'Canvas and Brightspace (coming soon)',
   ],
   max: [
     'Everything in Premium',
@@ -78,7 +66,7 @@ const HIGHLIGHTS: Record<PlanTier, string[]> = {
 
 export default function PlansPage() {
   const { role } = useRole();
-  const { live, demo, profile, activeStudentId, getToken } = useSession();
+  const { live, demo, ready, signedIn, profile, activeStudentId, getToken } = useSession();
   const [usage, setUsage] = useState<ApiUsage | null>(null);
   const [loading, setLoading] = useState(false);
   const [demoTier, setDemoTier] = useState<PlanTier>('free');
@@ -119,206 +107,190 @@ export default function PlansPage() {
   // What the student gets (their own or a parent's plan) vs. what this account pays for.
   const currentPlan = normalizePlan(effectiveUsage?.plan ?? profile?.plan ?? demoTier);
   const ownPlan = normalizePlan(live ? profile?.plan : demoTier);
+  // Nobody has a plan (or a dashboard) until they have an account.
+  const hasAccount = !live || !!profile;
 
   function action(plan: PlanTier) {
+    if (!hasAccount && plan === 'free') {
+      // While sign-in is still being checked, don't offer a sign-up to someone who has an account.
+      return ready ? (
+        <Link href="/signup" className="qs-btn w-full">
+          {signedIn ? 'Finish setting up' : 'Start free'}
+        </Link>
+      ) : (
+        <PlanNote>Included on every account</PlanNote>
+      );
+    }
     if (plan === currentPlan) {
       return (
         <div className="space-y-3">
-          <span className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-emerald-50 py-2.5 text-sm font-semibold text-emerald-800 ring-1 ring-emerald-200">
-            <Check className="h-4 w-4" aria-hidden /> {ownPlan === plan ? 'Your plan' : 'Covered by a linked account'}
-          </span>
+          <PlanNote>
+            <Check className="h-5 w-5 shrink-0" strokeWidth={3} aria-hidden /> {ownPlan === plan ? 'Your plan' : 'Covered by a linked account'}
+          </PlanNote>
           {plan !== 'free' && live && profile?.hasBilling && <ManageBillingButton />}
         </div>
       );
     }
     if (plan === 'free') {
-      return (
-        <span className="inline-flex w-full items-center justify-center rounded-xl border border-slate-200 bg-slate-50 py-2.5 text-sm font-semibold text-slate-700">
-          {planRank(currentPlan) > 0 ? 'Included in your plan' : 'Included on every account'}
-        </span>
-      );
+      return <PlanNote>{planRank(currentPlan) > 0 ? 'Included in your plan' : 'Included on every account'}</PlanNote>;
     }
     if (planRank(plan) < planRank(currentPlan) && ownPlan !== currentPlan) {
-      return (
-        <span className="inline-flex w-full items-center justify-center rounded-xl border border-slate-200 bg-slate-50 py-2.5 text-sm font-semibold text-slate-700">
-          Included in your plan
-        </span>
-      );
+      return <PlanNote>Included in your plan</PlanNote>;
     }
     if (canBuy) return <UpgradeButton plan={plan} />;
     if (live && profile?.tester) {
-      return <p className="text-center text-xs text-slate-500">Testing account: switch plans from the tester bar.</p>;
+      return <p>Testing account: switch plans from the tester bar.</p>;
     }
     if (!live || !profile) {
       return (
-        <Link href="/account" className="btn btn-primary w-full">
+        <Link href="/signup" className="qs-btn w-full">
           Sign up to get {PLAN_NAMES[plan]}
         </Link>
       );
     }
-    return <p className="text-center text-xs text-slate-500">Online upgrades are opening soon.</p>;
+    return <p>Online upgrades are opening soon.</p>;
   }
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6">
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p className="eyebrow">Plans &amp; monthly usage</p>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Free, Premium and Max</h1>
-          <p className="mt-1 max-w-2xl text-sm text-slate-600">
-            Every account starts on Free. A parent&apos;s plan covers every linked child, and a teacher&apos;s covers the
-            students they import.
-          </p>
-        </div>
-        <Link href={`/${role}`} className="btn btn-secondary">
-          <ArrowLeft className="h-4 w-4" aria-hidden />
-          Back to dashboard
-        </Link>
-      </header>
+    <>
+      <PageHead
+        title="Free, Premium and Max"
+        lede="Every account starts on Free. A parent’s plan covers every linked child, and a teacher’s covers the students they import."
+      >
+        {hasAccount && <Link href={`/${role}`} className="qs-link py-2">Back to dashboard</Link>}
+      </PageHead>
 
-      {live && <UpgradeReturnNotice />}
+      <section className="pb-16 pt-10 sm:pb-24 sm:pt-14" aria-label="Plans and prices">
+        <div className="qs-wrap">
+          {live && <div className="qs-forms mb-8 empty:hidden"><UpgradeReturnNotice /></div>}
 
-      {demo && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50/70 px-4 py-3 text-xs text-amber-900">
-          <span>
-            <strong>Demo preview:</strong> switch between sample plans to see how the page responds.
-          </span>
-          <div className="inline-flex rounded-xl bg-white p-1 ring-1 ring-amber-200" role="radiogroup" aria-label="Preview plan">
-            {PLANS.map((tier) => (
-              <button
-                key={tier}
-                type="button"
-                role="radio"
-                aria-checked={demoTier === tier}
-                onClick={() => setDemoTier(tier)}
-                className={`rounded-lg px-2.5 py-1 text-xs font-semibold ${
-                  demoTier === tier ? 'bg-indigo-600 text-white' : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                {PLAN_NAMES[tier]}
-              </button>
-            ))}
+          {demo && (
+            <div className="mb-10 flex flex-wrap items-center justify-between gap-x-8 gap-y-3">
+              <p><strong>Demo preview:</strong> switch between sample plans to see how the page responds.</p>
+              <PlanSwitch name="preview-plan" label="Preview plan" value={demoTier} onChange={setDemoTier} />
+            </div>
+          )}
+
+          {/* One ruled sheet, a column per plan. The rows line up across columns on wide screens. */}
+          <div className="border-y-2 border-[color:var(--ink)] lg:grid lg:grid-cols-3 lg:grid-rows-[repeat(4,auto)]">
+            {PLANS.map((plan) => {
+              const [amount, ...per] = (plan === 'free' ? '$0 / month' : formatPrice(billingPrice, plan)).split(' ');
+              return (
+                <section
+                  key={plan}
+                  aria-labelledby={`${plan}-plan-heading`}
+                  className="border-t-2 border-[color:var(--ink)] py-8 first:border-t-0 lg:row-span-4 lg:grid lg:grid-rows-subgrid lg:gap-y-6 lg:border-l lg:border-t-0 lg:border-[color:var(--edge)] lg:px-8 lg:first:border-l-0 lg:first:pl-0 lg:last:pr-0"
+                >
+                  <div>
+                    <div className="flex flex-wrap items-baseline justify-between gap-x-4">
+                      <h2 id={`${plan}-plan-heading`} className="qs-h3">{PLAN_NAMES[plan]}</h2>
+                    </div>
+                    <p className="mt-3 flex flex-wrap items-baseline gap-x-3">
+                      <span className="qs-h1 font-extrabold tabular-nums">{amount}</span> <span className="font-semibold">{per.join(' ')}</span>
+                    </p>
+                  </div>
+                  <div className="mt-5 lg:mt-0">
+                    <p className="font-bold">{PLAN_TAGLINES[plan]}</p>
+                    <p className="mt-1 max-w-[34rem]">{SUMMARY[plan]}</p>
+                  </div>
+                  <div className="qs-forms mt-6 max-w-[26rem] lg:mt-0 [&_.text-xs]:!leading-normal">{action(plan)}</div>
+                  <ul className="mt-6 border-t border-[color:var(--edge)] lg:mt-0">
+                    {HIGHLIGHTS[plan].map((line) => (
+                      <li key={line} className="border-b border-[color:var(--edge)] py-3 last:border-b-0 last:pb-0">{line}</li>
+                    ))}
+                  </ul>
+                </section>
+              );
+            })}
           </div>
         </div>
-      )}
+      </section>
 
-      {loading ? (
-        <div className="card flex items-center gap-2 p-5 text-sm text-slate-500" role="status">
-          <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
-          Loading your plan and monthly upload count…
-        </div>
-      ) : (
-        effectiveUsage && <UploadsLeftMeter usage={effectiveUsage} />
-      )}
-
-      {/* Plan cards */}
-      <div className="grid gap-5 lg:grid-cols-3">
-        {PLANS.map((plan) => (
-          <section
-            key={plan}
-            className={`card flex flex-col justify-between p-5 sm:p-6 ${CARD_STYLE[plan]}`}
-            aria-labelledby={`${plan}-plan-heading`}
-          >
-            <div>
-              <div className="flex items-center justify-between gap-2">
-                <h2 id={`${plan}-plan-heading`} className="text-lg font-semibold text-slate-900">
-                  {PLAN_NAMES[plan]}
-                </h2>
-                {plan === 'premium' ? (
-                  <span className="rounded-full bg-indigo-600 px-2.5 py-0.5 text-xs font-semibold text-white">Most popular</span>
-                ) : (
-                  <PlanBadge plan={plan} />
-                )}
-              </div>
-              <p className="mt-4 text-2xl font-bold text-slate-900">
-                {plan === 'free' ? (
-                  <>
-                    $0 <span className="text-sm font-normal text-slate-500">/ month</span>
-                  </>
-                ) : (
-                  formatPrice(billingPrice, plan)
-                )}
+      {(loading || effectiveUsage) && (
+        <section className="qs-tint py-12 sm:py-16" aria-labelledby="usage-heading">
+          <div className="qs-wrap">
+            <h2 id="usage-heading" className="qs-h3 mb-5">This month’s uploads{demo ? ' (sample)' : ''}</h2>
+            {loading ? (
+              <p className="flex items-center gap-3" role="status">
+                <Loader2 className="h-5 w-5 animate-spin" aria-hidden />
+                Loading your plan and monthly upload count…
               </p>
-              <p className="text-sm font-medium text-slate-700">{PLAN_TAGLINES[plan]}</p>
-              <p className="mt-2 text-sm text-slate-600">{SUMMARY[plan]}</p>
-              <ul className="mt-5 space-y-2.5 text-sm text-slate-700">
-                {HIGHLIGHTS[plan].map((line) => (
-                  <li key={line} className="flex items-start gap-2">
-                    <Check className={`mt-0.5 h-4 w-4 shrink-0 ${CHECK_COLOR[plan]}`} aria-hidden />
-                    <span>{line}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div className="mt-6 border-t border-slate-200 pt-4">{action(plan)}</div>
-          </section>
-        ))}
-      </div>
+            ) : (
+              effectiveUsage && (
+                /* The shared meter with its badge as plain words and its bar in ink. */
+                <div className="qs-forms [&_.bg-indigo-600]:bg-[color:var(--ink)] [&_.card]:p-5 [&_.text-xs]:!leading-normal [&_span.rounded-full]:!bg-transparent [&_span.rounded-full]:!px-0 [&_span.rounded-full]:!font-bold [&_span.rounded-full]:!text-[color:var(--ink)] [&_span.rounded-full]:!ring-0">
+                  <UploadsLeftMeter usage={effectiveUsage} />
+                </div>
+              )
+            )}
+          </div>
+        </section>
+      )}
 
-      {/* Full comparison */}
-      <section className="card overflow-hidden" aria-labelledby="compare-heading">
-        <div className="border-b border-slate-200 p-4 sm:p-6">
-          <h2 id="compare-heading" className="text-lg font-semibold text-slate-900">
-            Compare every feature
-          </h2>
-          <p className="mt-1 text-sm text-slate-500">Older diagnostics keep the features of the plan they were graded under.</p>
-        </div>
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[36rem] text-sm">
+      <section className="qs-section" aria-labelledby="compare-heading">
+        <div className="qs-wrap">
+          <h2 id="compare-heading" className="qs-h2">Compare every feature</h2>
+          <p className="qs-lede mt-5">Older diagnostics keep the features of the plan they were graded under.</p>
+
+          {/* On phones each feature's name takes the full width with its three answers below, under a header that stays
+              in view. Changing a table's display drops its meaning for screen readers, so the roles are written out. */}
+          <table role="table" className="mt-10 block w-full sm:table sm:table-fixed">
             <caption className="sr-only">Features included in Free, Premium and Max</caption>
-            <thead>
-              <tr className="border-b border-slate-200 bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
-                <th scope="col" className="px-4 py-3 font-semibold sm:px-6">
-                  Feature
-                </th>
+            <thead role="rowgroup" className="sticky top-0 z-10 block bg-white sm:table-header-group">
+              <tr role="row" className="grid grid-cols-3 border-b-2 border-[color:var(--ink)] sm:table-row sm:border-0">
+                <th role="columnheader" scope="col" className="sr-only text-left align-bottom sm:not-sr-only sm:!py-3 sm:shadow-[inset_0_-2px_0_var(--ink)] sm:font-bold">Feature</th>
                 {PLANS.map((plan) => (
-                  <th
-                    key={plan}
-                    scope="col"
-                    className={`w-24 px-2 py-3 text-center font-semibold ${plan === currentPlan ? 'text-indigo-700' : ''}`}
-                  >
+                  <th key={plan} role="columnheader" scope="col" className="py-3 text-left align-bottom font-bold leading-tight sm:w-[7.5rem] sm:text-center sm:shadow-[inset_0_-2px_0_var(--ink)] lg:w-[10rem]">
                     {PLAN_NAMES[plan]}
+                    {hasAccount && plan === currentPlan && <span className="block text-base font-medium">Your plan</span>}
                   </th>
                 ))}
               </tr>
             </thead>
-            <tbody>
-              {CATEGORIES.map((category) => (
-                <Fragment key={category}>
-                  <tr className="border-b border-slate-200 bg-slate-50/60">
-                    <th colSpan={4} scope="colgroup" className="px-4 py-2 text-left text-xs font-semibold text-slate-700 sm:px-6">
-                      {category}
+            {CATEGORIES.map(([category, label]) => (
+              <tbody key={category} role="rowgroup" className="block sm:table-row-group">
+                <tr role="row" className="block sm:table-row">
+                  <th role="rowheader" colSpan={4} scope="rowgroup" className="qs-h3 block border-b border-[color:var(--edge)] pb-3 pt-10 text-left font-extrabold sm:table-cell">{label}</th>
+                </tr>
+                {/* 'unlimited_uploads' is shown by the allowance row */}
+                {FEATURES.filter((f) => f.category === category && f.id !== 'unlimited_uploads').map((f) => (
+                  <tr key={f.id} role="row" className="grid grid-cols-3 border-b border-[color:var(--edge)] py-4 sm:table-row sm:py-0">
+                    <th role="rowheader" scope="row" className="col-span-3 text-left font-normal sm:border-b sm:border-[color:var(--edge)] sm:py-4 sm:pr-8">
+                      <span className="block font-bold leading-snug">{f.name}</span>
+                      <span className="qs-soft mt-1 block max-w-[42rem] text-[1.0625rem] leading-normal">{f.description}</span>
                     </th>
+                    {PLANS.map((plan) => (
+                      <td key={plan} role="cell" className="pt-3 text-left text-base font-semibold sm:border-b sm:border-[color:var(--edge)] sm:py-4 sm:text-center">
+                        <Answer feature={f} plan={plan} />
+                      </td>
+                    ))}
                   </tr>
-                  {/* 'unlimited_uploads' is shown by the allowance row */}
-                  {FEATURES.filter((f) => f.category === category && f.id !== 'unlimited_uploads').map((f) => (
-                    <tr key={f.id} className="border-b border-slate-100 last:border-0">
-                      <th scope="row" className="px-4 py-3 text-left font-normal sm:px-6">
-                        <span className="block font-semibold text-slate-900">{f.name}</span>
-                        <span className="mt-0.5 block text-xs text-slate-500">{f.description}</span>
-                      </th>
-                      {PLANS.map((plan) => (
-                        <td key={plan} className="px-2 py-3 text-center">
-                          {f.id === 'upload_cap' ? (
-                            <span className="text-xs font-medium text-slate-600">{plan === 'free' ? '10 / month' : 'Unlimited'}</span>
-                          ) : hasFeature(plan, f.id) ? (
-                            <Check
-                              className={`mx-auto h-4 w-4 ${CHECK_COLOR[plan]}`}
-                              aria-label={`Included in ${PLAN_NAMES[plan]}`}
-                            />
-                          ) : (
-                            <Minus className="mx-auto h-4 w-4 text-slate-300" aria-label={`Not in ${PLAN_NAMES[plan]}`} />
-                          )}
-                        </td>
-                      ))}
-                    </tr>
-                  ))}
-                </Fragment>
-              ))}
-            </tbody>
+                ))}
+              </tbody>
+            ))}
           </table>
         </div>
       </section>
-    </div>
+
+      <NextStep title="See it before you pick a plan." links={[['/families', 'For families'], ['/schools', 'For schools']]} />
+    </>
+  );
+}
+
+/** Where a button would go, when there is nothing to press. */
+function PlanNote({ children }: { children: ReactNode }) {
+  return <p className="flex min-h-[3.25rem] items-center gap-2 font-bold">{children}</p>;
+}
+
+function Answer({ feature, plan }: { feature: FeatureInfo; plan: PlanTier }) {
+  if (feature.id === 'upload_cap') return <>{plan === 'free' ? '10 / month' : 'Unlimited'}</>;
+  const included = hasFeature(plan, feature.id);
+  if (included && feature.comingSoon) return <>Coming soon</>;
+  const Icon = included ? Check : Minus;
+  return (
+    <>
+      <Icon className={`inline h-6 w-6 ${included ? '' : 'qs-soft'}`} strokeWidth={included ? 3 : 2} aria-hidden />
+      <span className="sr-only">{included ? 'Included' : 'Not included'}</span>
+    </>
   );
 }

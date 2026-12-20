@@ -1,6 +1,7 @@
+import type { ReactNode } from 'react';
 import type { EQAOLevel, ParentProjectionSummary } from '@/types/birdBrains';
 import { eqaoDistribution } from '@/lib/projections';
-import { MathNumber, MathText } from '@/components/MathText';
+import { MathNumber } from '@/components/MathText';
 import { FORECAST_NOTE, forecastScale, isOntarioCourse } from '@/lib/curricula';
 
 /**
@@ -10,21 +11,24 @@ import { FORECAST_NOTE, forecastScale, isOntarioCourse } from '@/lib/curricula';
  * scores, or plain score ranges. The backend's four bands (below 60%, 60-69, 70-79,
  * 80+) are the same everywhere; only the names change (see curricula.json).
  */
-export default function EqaoForecast({ summary }: { summary: ParentProjectionSummary }) {
+export default function EqaoForecast({ summary, tag }: { summary: ParentProjectionSummary; tag?: ReactNode }) {
   const scale = forecastScale(summary.course);
   const ontario = isOntarioCourse(summary.course);
   const idxOf = (level: EQAOLevel) => Number(level.split('_')[1]) - 1;
   const dist = eqaoDistribution(summary.overallEqaoForecast, summary.eqaoForecastConfidence);
   return (
     <section className="card min-w-0 p-4 sm:p-6">
-      <h2 className="text-lg font-semibold text-slate-900">
-        {ontario ? 'EQAO achievement forecast' : `Achievement forecast · ${scale.name}`}
-      </h2>
+      <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
+        <h2 className="text-lg font-semibold text-slate-900">
+          {ontario ? 'EQAO achievement forecast' : `Achievement forecast · ${scale.name}`}
+        </h2>
+        {tag}
+      </div>
       <p className="text-sm text-slate-500">Likely result, based on diagnostic history.</p>
 
       <div className="mt-4 flex items-baseline gap-2">
         <span className="text-3xl font-bold text-slate-900 sm:text-4xl">
-          <MathText text={scale.labels[idxOf(summary.overallEqaoForecast)]} />
+          {scale.labels[idxOf(summary.overallEqaoForecast)]}
         </span>
         <span className="text-sm font-medium text-slate-500">
           <MathNumber value={summary.eqaoForecastConfidence} suffix="%" /> likely
@@ -39,8 +43,8 @@ export default function EqaoForecast({ summary }: { summary: ParentProjectionSum
             <li key={d.level}>
               <div className="flex items-center justify-between text-sm">
                 <span className={isForecast ? 'font-semibold text-slate-900' : 'text-slate-600'}>
-                  <MathText text={scale.labels[idx]} />
-                  {scale.descriptions && <span className="text-xs text-slate-400"> · {scale.descriptions[idx]}</span>}
+                  {scale.labels[idx]}
+                  {scale.descriptions && <span className="text-xs text-slate-500"> · {scale.descriptions[idx]}</span>}
                 </span>
                 <MathNumber value={d.probability} suffix="%" className="text-slate-500" />
               </div>

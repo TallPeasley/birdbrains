@@ -12,8 +12,14 @@ const config: Config = {
         mono: ['var(--boson-font-mono)', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
         serif: ['var(--boson-font-serif)', 'Georgia', 'serif'],
       },
+      // Everyday text is a step larger than Tailwind's, and corners are tighter: paper and controls, no pills.
+      fontSize: { xs: ['0.875rem', '1.25rem'], sm: ['0.9688rem', '1.45rem'] },
+      borderRadius: { md: '.25rem', lg: '.375rem', xl: '.5rem', '2xl': '.5rem', '3xl': '.5rem' },
       letterSpacing: { display: '-0.03em' },
       colors: {
+        // Ink and blue paper in place of Tailwind's slate and indigo, so every screen shares the site's colours.
+        slate: { 50: '#f5f8fc', 100: '#eaf0f7', 200: '#d3dce8', 300: '#b0bdce', 400: '#7f8ca2', 500: '#54617a', 600: '#43506a', 700: '#334160', 800: '#223253', 900: '#14233f', 950: '#0c1629' },
+        indigo: { 50: '#eef4fc', 100: '#e2edfa', 200: '#c3d8f0', 300: '#a9c7ea', 400: '#6f97c8', 500: '#2f5a94', 600: '#14233f', 700: '#14233f', 800: '#14233f', 900: '#0f1b31', 950: '#0c1629' },
         canvas: 'var(--boson-canvas)',
         line: { DEFAULT: 'var(--boson-line)', strong: 'var(--boson-line-strong)' },
         brand: {

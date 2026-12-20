@@ -2,20 +2,32 @@
 
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { Lock } from 'lucide-react';
+import { Lock, LockOpen } from 'lucide-react';
 import { FEATURES, PLAN_NAMES, hasFeature, requiredPlan, type Feature } from '@/lib/plans';
+import type { PlanTier } from '@/types/birdBrains';
 
-/** A small "Premium" / "Max" pill for a locked control or heading. */
-export function PlanBadge({ feature, className = '' }: { feature: Feature; className?: string }) {
-  const plan = requiredPlan(feature);
-  if (plan === 'free') return null;
+/**
+ * The padlock and plan name every panel carries: an open padlock when the panel is open to you,
+ * a closed one on a dashed tag when it needs that plan.
+ */
+export function TierTag({
+  feature,
+  tier,
+  locked = false,
+  className = '',
+}: {
+  /** Names the plan through lib/plans.ts. Pass `tier` instead when no single feature fits. */
+  feature?: Feature;
+  tier?: PlanTier;
+  locked?: boolean;
+  className?: string;
+}) {
+  const plan = tier ?? (feature ? requiredPlan(feature) : 'free');
+  const Icon = locked ? Lock : LockOpen;
   return (
-    <span
-      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ${
-        plan === 'max' ? 'bg-violet-100 text-violet-800' : 'bg-indigo-100 text-indigo-800'
-      } ${className}`}
-    >
-      <Lock className="h-3 w-3" aria-hidden />
+    <span data-feature-tag data-tier={plan} data-locked={locked} className={`qs-tier ${className}`}>
+      <Icon className="h-4 w-4" strokeWidth={2.5} aria-hidden />
+      <span className="sr-only">{locked ? 'Locked, ' : 'Unlocked, '}</span>
       {PLAN_NAMES[plan]}
     </span>
   );
@@ -28,7 +40,7 @@ export function UpgradePrompt({ feature, compact = false }: { feature: Feature; 
   if (compact) {
     return (
       <p className="flex flex-wrap items-center gap-2 text-sm text-slate-600">
-        <PlanBadge feature={feature} />
+        <TierTag feature={feature} locked />
         <span>{info?.name ?? 'This feature'} is on {PLAN_NAMES[plan]}.</span>
         <Link href="/plans" className="font-semibold text-indigo-700 hover:underline">
           See plans
@@ -39,7 +51,7 @@ export function UpgradePrompt({ feature, compact = false }: { feature: Feature; 
   return (
     <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-4 text-sm">
       <div className="flex items-center gap-2">
-        <PlanBadge feature={feature} />
+        <TierTag feature={feature} locked />
         <p className="font-semibold text-slate-900">{info?.name ?? 'This feature'}</p>
       </div>
       {info && <p className="mt-1 text-slate-600">{info.description}</p>}
