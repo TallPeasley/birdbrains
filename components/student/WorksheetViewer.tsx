@@ -6,6 +6,7 @@ import { useRole } from '@/lib/roleContext';
 import type { FadedScaffoldingStep, PracticeProblem, StepDiagnostic, WS_3STAGE_V1 } from '@/types/birdBrains';
 import { PILLARS } from '@/lib/pillars';
 import { MathNumber, MathText } from '@/components/MathText';
+import { TierTag } from '@/components/billing/PlanGate';
 import { renderKatex } from '@/lib/katexMath';
 import { api, ApiError } from '@/lib/api';
 import { useSession } from '@/lib/session';
@@ -60,7 +61,10 @@ export default function WorksheetViewer({ worksheet: given, steps }: { worksheet
   return (
     <section className="card overflow-hidden">
       <div className="border-b border-slate-200 p-4 pb-0 sm:p-6 sm:pb-0">
-        <p className="eyebrow">Your remedial worksheet</p>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="eyebrow">Your practice worksheet</p>
+          <TierTag feature="worksheets" />
+        </div>
         <h2 className="mt-1 text-xl font-semibold text-slate-900">
           <MathText text={worksheet.title} />
         </h2>

@@ -83,6 +83,7 @@ export default function HomeBinder({ kinds }: { kinds: Kinds }) {
         <div className="qs-wrap qs-binders" role="group" aria-labelledby="binders-label" aria-describedby="binders-help">
           {SUBJECTS.map((s, i) => (
             <button key={s.id} type="button" data-paper={s.id} aria-pressed={i === index} onClick={() => { setPhase('done'); setIndex(i); setPicked(true); }}>
+              <span className="qs-binders__cover" data-name={s.name} aria-hidden="true" />
               <span className="qs-binders__label">
                 <span className="qs-binders__name">{s.name}</span>
                 <span key={level} className="qs-binders__topic">{s.levels[level].sheet.topic}</span>

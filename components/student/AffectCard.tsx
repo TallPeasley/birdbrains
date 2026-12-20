@@ -1,11 +1,11 @@
-import type { ReactNode } from 'react';
 import Link from 'next/link';
-import { Flame, HeartHandshake, Lock, Sparkles, Sprout } from 'lucide-react';
+import { Flame, HeartHandshake, Sparkles, Sprout } from 'lucide-react';
 import type { Stage2GradingAndAffectOutput } from '@/types/birdBrains';
 import { AFFECT_META } from '@/lib/pillars';
 import { MathNumber, MathText } from '@/components/MathText';
+import { TierTag } from '@/components/billing/PlanGate';
 
-export default function AffectCard({ grading, tag }: { grading: Stage2GradingAndAffectOutput; tag?: ReactNode }) {
+export default function AffectCard({ grading }: { grading: Stage2GradingAndAffectOutput }) {
   // affectState is null on the Free plan: show the locked Premium mood & friction callout.
   const affect = grading.affectState ? AFFECT_META[grading.affectState] : null;
   const pct = Math.round((grading.totalScore / grading.maxPossibleScore) * 100);
@@ -15,7 +15,8 @@ export default function AffectCard({ grading, tag }: { grading: Stage2GradingAnd
     <section className="card overflow-hidden">
       <div className="grid gap-0 md:grid-cols-[1fr_auto]">
         <div className="p-6">
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <TierTag feature="error_diagnosis" />
             <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700 ring-1 ring-indigo-200">
               <Flame className="h-3.5 w-3.5" aria-hidden /> High Effort Detected
             </span>
@@ -36,7 +37,7 @@ export default function AffectCard({ grading, tag }: { grading: Stage2GradingAnd
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
                   <p className="font-semibold">Friction level: {affect.label}</p>
-                  {tag}
+                  <TierTag feature="affect_telemetry" />
                 </div>
                 <p className="opacity-90">
                   This one felt tough, and that&apos;s okay. The worksheet below starts with steps already filled in so
@@ -49,9 +50,9 @@ export default function AffectCard({ grading, tag }: { grading: Stage2GradingAnd
           {!affect && (
             <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-indigo-200 bg-indigo-50/50 p-3.5 text-sm">
               <div className="min-w-0 flex-1">
-                <p className="flex items-center gap-1.5 font-semibold text-slate-900">
-                  <Lock className="h-3.5 w-3.5 text-indigo-600" aria-hidden />
-                  Mood &amp; friction insights (Premium)
+                <p className="flex flex-wrap items-center gap-2 font-semibold text-slate-900">
+                  <TierTag feature="affect_telemetry" locked />
+                  Mood &amp; friction insights
                 </p>
                 <p className="mt-0.5 text-xs text-slate-600">
                   Premium spots when a problem feels frustrating or rushed and adjusts practice steps to match.

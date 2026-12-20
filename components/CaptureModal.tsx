@@ -34,7 +34,7 @@ import { MathText } from '@/components/MathText';
 import { acceptsFile, UPLOAD_MODE_FEATURE, UPLOAD_MODE_ORDER, UPLOAD_MODES, type UploadMode } from '@/lib/uploadModes';
 import { hasFeature } from '@/lib/plans';
 import { useStudentPlan } from '@/lib/useStudentPlan';
-import { PlanBadge as FeatureBadge, UpgradePrompt } from '@/components/billing/PlanGate';
+import { TierTag, UpgradePrompt } from '@/components/billing/PlanGate';
 import type {
   ApiBatch,
   ApiPhoneUpload,
@@ -584,6 +584,7 @@ export default function CaptureModal({ initialMode }: { initialMode?: UploadMode
               {!captureContext && <ModeIcon className="h-5 w-5 text-indigo-600" aria-hidden />}
               {captureContext ? 'Upload your work' : cfg.title}
             </h1>
+            <TierTag feature={UPLOAD_MODE_FEATURE[mode]} locked={modeLocked} className="my-2" />
             {captureContext ? (
               <p className="text-sm text-slate-600">
                 For{' '}
@@ -643,7 +644,7 @@ export default function CaptureModal({ initialMode }: { initialMode?: UploadMode
                   <span className="inline-flex items-center gap-1">
                     {UPLOAD_MODES[m].tab}
                     {!hasFeature(studentPlan, UPLOAD_MODE_FEATURE[m]) && (
-                      <FeatureBadge feature={UPLOAD_MODE_FEATURE[m]} className="hidden sm:inline-flex" />
+                      <TierTag feature={UPLOAD_MODE_FEATURE[m]} locked className="hidden sm:inline-flex" />
                     )}
                   </span>
                 </button>

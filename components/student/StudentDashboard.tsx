@@ -8,7 +8,6 @@ import {
   Camera,
   ChevronRight,
   History,
-  Layers,
   Presentation,
   RefreshCw,
   Smartphone,
@@ -35,8 +34,8 @@ import { preparePhoto } from '@/lib/photoPrep';
 import { demoPersonas, gradingOutput, worksheet as demoWorksheet } from '@/lib/mockData';
 import { useSession } from '@/lib/session';
 import { hasFeature } from '@/lib/plans';
-import { UPLOAD_MODE_FEATURE, UPLOAD_MODE_ORDER, UPLOAD_MODES, type UploadMode } from '@/lib/uploadModes';
-import { FeatureTag, PlanBadge as FeatureBadge } from '@/components/billing/PlanGate';
+import { UPLOAD_MODE_FEATURE, UPLOAD_MODE_ORDER, UPLOAD_MODES } from '@/lib/uploadModes';
+import { TierTag } from '@/components/billing/PlanGate';
 import { BatchHistoryItem, demoBatch } from '@/components/student/BatchResult';
 import type { ApiBatch, ApiUsage, PillarCategory, PillarTally, Stage2GradingAndAffectOutput, WS_3STAGE_V1 } from '@/types/birdBrains';
 
@@ -297,7 +296,10 @@ export default function StudentDashboard() {
           <section className="card flex flex-wrap items-start gap-3 p-6">
             <CalendarClock className="mt-0.5 h-5 w-5 shrink-0 text-indigo-600" aria-hidden />
             <div className="min-w-0 flex-1">
-              <h2 className="font-semibold text-slate-900">Practice worksheet</h2>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="font-semibold text-slate-900">Practice worksheet</h2>
+                <TierTag feature="worksheets" />
+              </div>
               <p className="mt-1 text-sm text-slate-600">{sheet.note}</p>
             </div>
             {sheet.canMake && (
@@ -469,7 +471,10 @@ function PortalHub({
       </header>
 
       <button type="button" onClick={onWorksheet} disabled={noWorksheet} className="qs-today qs-pad">
-        <span className="font-bold">Today’s worksheet</span>
+        <span className="flex flex-wrap items-center justify-between gap-2">
+          <span className="font-bold">Today’s worksheet</span>
+          <TierTag feature="worksheets" />
+        </span>
         <span className={worksheet.state === 'ready' ? 'qs-today__title qs-hand' : 'qs-today__note'}>{worksheet.line}</span>
         {!noWorksheet && <span className="btn btn-primary">{worksheet.state === 'ready' ? 'Start the worksheet' : 'Open'}</span>}
       </button>
@@ -485,7 +490,10 @@ function PortalHub({
               <button key={m} type="button" onClick={() => openCaptureMode(m)}>
                 <strong>{cfg.title}</strong>
                 <span className="text-base text-slate-600">{cfg.blurb}</span>
-                {soon ? <span className="boson-badge justify-self-start">Coming soon</span> : locked && <FeatureBadge feature={UPLOAD_MODE_FEATURE[m]} className="justify-self-start" />}
+                <span className="flex flex-wrap items-center gap-2">
+                  <TierTag feature={UPLOAD_MODE_FEATURE[m]} locked={locked} />
+                  {soon && <span className="boson-badge">Coming soon</span>}
+                </span>
               </button>
             );
           })}
@@ -506,6 +514,7 @@ function PortalHub({
               : `${historyCount} upload${historyCount === 1 ? '' : 's'}${lastUpload ? `. Latest: ${lastUpload}` : ''}`}
           </span>
         </span>
+        <TierTag feature="upload_history" />
         {historyCount > 0 && <ChevronRight className="h-5 w-5 shrink-0" aria-hidden />}
       </button>
 
@@ -525,7 +534,7 @@ function BatchList({ batches }: { batches: ApiBatch[] }) {
         <h2 id="batches-title" className="flex items-center gap-2 font-semibold text-slate-900">
           <Presentation className="h-5 w-5 text-indigo-600" aria-hidden /> Slides &amp; textbook
         </h2>
-        <span className="text-sm text-slate-500">{batches.length}</span>
+        <TierTag feature="slides_upload" />
       </div>
       <ul className="mt-3 space-y-2">
         {batches.map((b) => (
@@ -586,7 +595,7 @@ function UploadHistory({
         <h2 id="history-title" className="flex items-center gap-2 font-semibold text-slate-900">
           <History className="h-5 w-5 text-indigo-600" aria-hidden /> Your uploads
         </h2>
-        <span className="text-sm text-slate-500">{history.length} graded</span>
+        <TierTag feature="upload_history" />
       </div>
       <ul className="mt-3 grid gap-2 sm:grid-cols-2">
         {shown.map((g) => {
@@ -639,7 +648,7 @@ function formatWhen(iso?: string): string {
 
 /**
  * The sample student (Alex) on the How it works page. Pure mock data, no session or API calls,
- * so it behaves the same on every build. Everything is open; paid items carry a "Premium feature" tag.
+ * so it behaves the same on every build. Everything is open; every panel carries its plan.
  */
 export function StudentDemo() {
   return (
@@ -727,8 +736,8 @@ function View({
       {/* The practice worksheet, up top so nobody has to scroll past the diagnostic to find it. */}
       {!sample && (worksheet || onWorksheetMade) && (
         <div className="card flex flex-wrap items-center justify-between gap-3 p-4">
-          <p className="flex items-center gap-2 text-sm font-medium text-slate-700">
-            <Layers className="h-4 w-4 text-indigo-600" aria-hidden />
+          <p className="flex flex-wrap items-center gap-2 text-sm font-medium text-slate-700">
+            <TierTag feature="worksheets" />
             {worksheet ? 'Your practice worksheet for this upload is ready.' : 'Practice what went wrong on this upload.'}
           </p>
           {worksheet ? (
@@ -741,7 +750,7 @@ function View({
         </div>
       )}
 
-      {usage && <UploadsLeftMeter usage={usage} compact tag={sample ? <FeatureTag feature="unlimited_uploads" /> : undefined} />}
+      {usage && <UploadsLeftMeter usage={usage} compact />}
 
       <PillarQuirks
         pillars={grading.pillarQuirks}
@@ -749,7 +758,7 @@ function View({
         newPillars={newQuirks}
         own={own}
       />
-      <AffectCard grading={grading} tag={sample && <FeatureTag feature="affect_telemetry" />} />
+      <AffectCard grading={grading} />
       <PillarCards pillars={grading.pillarBreakdowns} />
       <StepDiagnostics grading={grading} />
       {quirkRows && <QuirkTracker rows={quirkRows} own={own} />}
@@ -770,8 +779,11 @@ function View({
       ) : (
         <section className="card flex items-start gap-3 p-6">
           <CalendarClock className="mt-0.5 h-5 w-5 shrink-0 text-indigo-600" aria-hidden />
-          <div>
-            <h2 className="font-semibold text-slate-900">Practice worksheet</h2>
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="font-semibold text-slate-900">Practice worksheet</h2>
+              <TierTag feature="worksheets" />
+            </div>
             <p className="mt-1 text-sm text-slate-600">{worksheetNote}</p>
           </div>
         </section>

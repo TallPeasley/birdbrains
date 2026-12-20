@@ -17,7 +17,7 @@ import { api, ApiError } from '@/lib/api';
 import { parentSummary as demoSummary } from '@/lib/mockData';
 import { useSession } from '@/lib/session';
 import { hasFeature } from '@/lib/plans';
-import { FeatureTag, UpgradePrompt } from '@/components/billing/PlanGate';
+import { TierTag, UpgradePrompt } from '@/components/billing/PlanGate';
 import type { ApiUsage, ParentProjectionSummary } from '@/types/birdBrains';
 import { MathText } from '@/components/MathText';
 import { courseGradeLabel, courseSubjectLabel } from '@/lib/curricula';
@@ -140,7 +140,7 @@ function ChildPicker({
   );
 }
 
-/** The sample parent (Jordan) on the How it works page: pure mock data, no session or API calls. Paid items carry a tag. */
+/** The sample parent (Jordan) on the How it works page: pure mock data, no session or API calls. Every panel carries its plan. */
 export function ParentDemo() {
   return <View s={demoSummary} usage={DEMO_PRO_USAGE} sample />;
 }
@@ -172,7 +172,7 @@ function View({ s, usage, sample = false }: { s: ParentProjectionSummary; usage:
         </span>
       </header>
 
-      {usage && <UploadsLeftMeter usage={usage} compact tag={sample ? <FeatureTag feature="unlimited_uploads" /> : undefined} />}
+      {usage && <UploadsLeftMeter usage={usage} compact />}
 
       {!hasFeature(plan, 'parent_friction_alerts') ? (
         <LockedProCard
@@ -180,11 +180,11 @@ function View({ s, usage, sample = false }: { s: ParentProjectionSummary; usage:
           description="Premium detects moments where the work got frustrating or rushed and suggests concrete ways to help at home."
         />
       ) : (
-        <FrictionAlerts alerts={s.cognitiveFrictionAlerts} tag={sample && <FeatureTag feature="parent_friction_alerts" />} />
+        <FrictionAlerts alerts={s.cognitiveFrictionAlerts} tag={<TierTag feature="parent_friction_alerts" />} />
       )}
-      <MasteryChart strands={s.strandMasteries} tag={sample && <FeatureTag feature="mastery_forecast" />} />
+      <MasteryChart strands={s.strandMasteries} tag={<TierTag feature="mastery_charts" />} />
       <div className="grid gap-6 lg:grid-cols-2">
-        {hasFeature(plan, 'mastery_forecast') ? <EqaoForecast summary={s} tag={sample && <FeatureTag feature="mastery_forecast" />} /> : <UpgradePrompt feature="mastery_forecast" />}
+        {hasFeature(plan, 'mastery_forecast') ? <EqaoForecast summary={s} tag={<TierTag feature="mastery_forecast" />} /> : <UpgradePrompt feature="mastery_forecast" />}
         <PillarErrorChart data={s.pillarErrorDistribution} />
       </div>
     </div>

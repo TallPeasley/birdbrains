@@ -45,8 +45,7 @@ def progress_report(profile: dict, plan: str, ledger: Optional[StudentLedger], g
     from .plans import has_feature
 
     affect = has_feature(plan, "affect_telemetry")
-    # Mastery charts and the level forecast are Premium: Free gets the error history only.
-    charts = has_feature(plan, "mastery_forecast")
+    charts = has_feature(plan, "mastery_charts")
     count: Counter = Counter()
     appearances: Counter = Counter()  # uploads on which each code was given
     last_seen: dict[str, str] = {}

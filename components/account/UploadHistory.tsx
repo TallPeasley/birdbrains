@@ -28,6 +28,7 @@ import { useSession } from "@/lib/session";
 import { PLAN_NAMES, isPaid, normalizePlan } from "@/lib/plans";
 import { codePillar, mistakeName, uniqueMistakes } from "@/lib/errorCodes";
 import { PillarQuirkChips } from "@/components/student/Quirks";
+import { TierTag } from "@/components/billing/PlanGate";
 import type {
   Stage2GradingAndAffectOutput,
   WS_3STAGE_V1,
@@ -201,7 +202,8 @@ export default function UploadHistory({ studentId }: { studentId?: string } = {}
             <History className="h-5 w-5 text-indigo-600" aria-hidden /> Upload
             history
           </h2>
-          <p className="text-sm text-slate-500">
+          <TierTag feature="upload_history" className="mt-2" />
+          <p className="mt-1 text-sm text-slate-500">
             Every graded upload, newest first, with its step-by-step check,
             practice worksheet and photo.
           </p>

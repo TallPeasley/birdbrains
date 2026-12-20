@@ -1,12 +1,16 @@
 import type { PillarBreakdown } from '@/types/birdBrains';
 import { PILLARS, PILLAR_ORDER } from '@/lib/pillars';
 import { MathNumber, MathText } from '@/components/MathText';
+import { TierTag } from '@/components/billing/PlanGate';
 
 export default function PillarCards({ pillars }: { pillars: PillarBreakdown[] }) {
   const sorted = [...pillars].sort((a, b) => PILLAR_ORDER.indexOf(a.pillar) - PILLAR_ORDER.indexOf(b.pillar));
   return (
     <section>
-      <h2 className="eyebrow mb-3">Six-pillar breakdown</h2>
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <h2 className="eyebrow">Six-pillar breakdown</h2>
+        <TierTag feature="error_diagnosis" />
+      </div>
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {sorted.map((p) => {
           const pct = (p.earnedScore / p.maxScore) * 100;

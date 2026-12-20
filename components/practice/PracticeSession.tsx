@@ -14,6 +14,7 @@ import { BLANK, isWordy, renderKatex } from '@/lib/katexMath';
 import { expectedBlanks, sameAnswer } from '@/lib/answerCheck';
 import { api, ApiError } from '@/lib/api';
 import { useSession } from '@/lib/session';
+import { TierTag } from '@/components/billing/PlanGate';
 import { worksheet as sampleWorksheet } from '@/lib/mockData';
 
 export interface PracticeQuestion {
@@ -262,7 +263,10 @@ export function Player({ worksheet, sample }: { worksheet: WS_3STAGE_V1; sample:
     <div className="mx-auto max-w-5xl">
       <header className="mb-4 flex flex-wrap items-end justify-between gap-2">
         <div className="min-w-0">
-          <p className="eyebrow">{sample ? 'Sample practice' : 'Practice'}</p>
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="eyebrow">{sample ? 'Sample practice' : 'Practice'}</p>
+            <TierTag feature="worksheets" />
+          </div>
           <h1 className="mt-1 text-xl font-semibold text-slate-900 sm:text-2xl">
             <MathText text={worksheet.title} />
           </h1>

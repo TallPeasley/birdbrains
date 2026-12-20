@@ -6,6 +6,7 @@ import { mistakeName } from '@/lib/errorCodes';
 import { PILLARS } from '@/lib/pillars';
 import type { ProgressReport } from '@/types/birdBrains';
 import { PillarTallySummary } from '@/components/student/Quirks';
+import { TierTag } from '@/components/billing/PlanGate';
 
 function when(iso: string | null): string {
   if (!iso) return 'never';
@@ -29,12 +30,14 @@ export default function StudentProgressPanel({ report, showReportLink = true }: 
         <h2 id={`progress-${report.studentId}`} className="flex items-center gap-2 text-lg font-semibold text-slate-900">
           <BarChart3 className="h-5 w-5 text-indigo-600" aria-hidden /> Progress so far
         </h2>
-        {showReportLink && (
-          <Link href="/reports" className="text-sm font-semibold text-indigo-700 hover:underline">
-            Full progress report
-          </Link>
-        )}
+        <TierTag feature="parent_dashboard" />
       </div>
+
+      {showReportLink && (
+        <Link href="/reports" className="mt-1 inline-block text-sm font-semibold text-indigo-700 hover:underline">
+          Full progress report
+        </Link>
+      )}
 
       <dl className="mt-4 grid grid-cols-3 gap-3 text-center">
         <div className="rounded-xl bg-slate-50 p-3">

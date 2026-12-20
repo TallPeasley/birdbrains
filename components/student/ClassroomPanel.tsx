@@ -7,6 +7,7 @@ import { api, ApiError } from '@/lib/api';
 import { useRole } from '@/lib/roleContext';
 import { useSession } from '@/lib/session';
 import { hasFeature } from '@/lib/plans';
+import { TierTag } from '@/components/billing/PlanGate';
 import type { ClassroomBetaStatus, ClassroomCourse, ClassroomStudentWork, PlanTier } from '@/types/birdBrains';
 
 interface Status {
@@ -287,6 +288,7 @@ export default function ClassroomPanel() {
         <span className="rounded-full bg-indigo-50 px-2 py-0.5 text-xs font-semibold text-indigo-700 ring-1 ring-indigo-200">
           Beta
         </span>
+        <TierTag feature="google_classroom" className="ml-auto" />
       </div>
       {note && (
         <p

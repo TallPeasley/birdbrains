@@ -8,6 +8,7 @@ import type { CheckStatus, PillarCategory, PillarQuirk, PillarTally } from '@/ty
 import { PILLARS } from '@/lib/pillars';
 import { STATUS_STYLE, allPillars, checkInfo, checkName, pillarQuirkName } from '@/lib/quirks';
 import { MathText } from '@/components/MathText';
+import { TierTag } from '@/components/billing/PlanGate';
 
 const CHECK_ICON: Record<CheckStatus, { icon: typeof Check; cls: string; label: string }> = {
   MET: { icon: Check, cls: 'bg-emerald-100 text-emerald-700', label: 'Met' },
@@ -36,9 +37,12 @@ export function PillarQuirks({
     <section className="card p-4 sm:p-6">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
-          <h2 className="flex items-center gap-2 text-lg font-semibold text-slate-900">
-            <Sparkles className="h-5 w-5 text-emerald-600" aria-hidden /> {heading}
-          </h2>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+            <h2 className="flex items-center gap-2 text-lg font-semibold text-slate-900">
+              <Sparkles className="h-5 w-5 text-emerald-600" aria-hidden /> {heading}
+            </h2>
+            <TierTag feature="error_diagnosis" />
+          </div>
           <p className="text-sm text-slate-500">
             Each pillar has 4 checks. Meet most of the ones that came up to earn its quirk; miss most and it’s an
             antiquirk.
@@ -150,7 +154,10 @@ export function QuirkTracker({ rows, own = true }: { rows: PillarTally[]; own?: 
     <section className="card p-4 sm:p-6">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
-          <h2 className="text-lg font-semibold text-slate-900">{own ? 'Your quirk tracker' : 'Quirk tracker'}</h2>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+            <h2 className="text-lg font-semibold text-slate-900">{own ? 'Your quirk tracker' : 'Quirk tracker'}</h2>
+            <TierTag feature="error_diagnosis" />
+          </div>
           <p className="text-sm text-slate-500">Quirks and antiquirks earned in each pillar, across every upload.</p>
         </div>
         <p className="text-sm font-semibold">

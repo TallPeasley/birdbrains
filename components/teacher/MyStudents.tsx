@@ -7,6 +7,7 @@ import { mistakeName } from '@/lib/errorCodes';
 import { useSession } from '@/lib/session';
 import StudentProgressPanel from '@/components/StudentProgressPanel';
 import UploadHistory from '@/components/account/UploadHistory';
+import { TierTag } from '@/components/billing/PlanGate';
 import type { ProgressReport, RosterStudent } from '@/types/birdBrains';
 
 const SOURCE: Record<string, string> = {
@@ -102,6 +103,7 @@ export default function MyStudents({
           <h2 id="my-students-heading" className="flex items-center gap-2 text-lg font-semibold text-slate-900">
             <Users className="h-5 w-5 text-indigo-600" aria-hidden /> Your students ({roster.length})
           </h2>
+          <TierTag tier="free" className="my-2" />
           <p className="text-sm text-slate-500">
             Open a student to see their progress and every upload. Students you import from a class list show up here too.
           </p>

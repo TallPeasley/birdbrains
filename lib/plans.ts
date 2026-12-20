@@ -33,6 +33,7 @@ export type Feature =
   | 'worksheets'
   | 'nightly_worksheets'
   | 'worksheet_pdf'
+  | 'mastery_charts'
   // Premium
   | 'unlimited_uploads'
   | 'mastery_forecast'
@@ -96,11 +97,13 @@ export const FEATURES: FeatureInfo[] = [
     description: 'A worksheet is made overnight for each upload that had a mistake.' },
   { id: 'worksheet_pdf', plan: 'free', category: 'Worksheets & Practice', name: 'Print-ready PDF worksheets',
     description: 'Download any worksheet as a PDF to print.' },
+  { id: 'mastery_charts', plan: 'free', category: 'Parent & School', name: 'Mastery charts',
+    description: 'Mastery per strand over time, from every graded upload.' },
   // ------------------------------------------------------------- Premium
   { id: 'unlimited_uploads', plan: 'premium', category: 'Uploads & Ingestion', name: 'Unlimited uploads',
     description: 'No monthly cap.' },
-  { id: 'mastery_forecast', plan: 'premium', category: 'Parent & School', name: 'Mastery charts and EQAO level forecast',
-    description: 'Mastery per strand over time, and a Level 1–4 readiness forecast.' },
+  { id: 'mastery_forecast', plan: 'premium', category: 'Parent & School', name: 'EQAO level forecast',
+    description: 'A Level 1–4 readiness forecast, named for your curriculum.' },
   { id: 'deep_diagnosis', plan: 'premium', category: 'AI Diagnostics', name: 'Deep diagnosis',
     description: 'A slower, deeper look at why each mistake happened, using our most thorough model.' },
   { id: 'affect_telemetry', plan: 'premium', category: 'Affect & Scaffolding', name: 'Handwriting mood signals',

@@ -15,7 +15,7 @@ const FAQ: [q: string, a: string][] = [
   ['Does it give the answers?', 'It shows where the working went off track and what kind of mistake it was, then builds practice to fix it. The goal is understanding, not a finished answer key.'],
   [
     'What does it cost?',
-    'Free includes 10 uploads a month, step-by-step diagnosis and practice worksheets. Premium ($15/month) adds unlimited uploads, deeper diagnosis, mood-aware practice and mastery forecasts. Max ($29/month) adds textbook help, Google Classroom sync and class reports. See the plans page for details.',
+    'Free includes 10 uploads a month, step-by-step diagnosis, practice worksheets and mastery charts. Premium ($15/month) adds unlimited uploads, deeper diagnosis, mood-aware practice and level forecasts. Max ($29/month) adds textbook help, Google Classroom sync and class reports. See the plans page for details.',
   ],
 ];
 

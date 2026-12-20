@@ -138,7 +138,8 @@ export default function FamiliesPage() {
           </div>
           <div className="qs-rows mt-16">
             <ParentRow title="Progress and mistakes" plan="Free">See every upload, the mistakes broken down by pillar, and the worksheet made from it.</ParentRow>
-            <ParentRow title="Forecasts and mastery" plan="Premium">Mastery per strand over time, and a forecast named in your curriculum, like EQAO Levels 1 to 4 in Ontario.</ParentRow>
+            <ParentRow title="Mastery charts" plan="Free">Mastery per strand over time, from every graded upload.</ParentRow>
+            <ParentRow title="Level forecast" plan="Premium">A forecast named in your curriculum, like EQAO Levels 1 to 4 in Ontario.</ParentRow>
             <ParentRow title="Frustration alerts and home tips" plan="Premium">Find out which topics are frustrating, with one simple way to help at home.</ParentRow>
           </div>
           <p className="qs-body mt-8">

@@ -30,7 +30,7 @@ import CourseSetting from '@/components/account/CourseSetting';
 import InviteLink from '@/components/account/InviteLink';
 import { courseGradeLabel } from '@/lib/curricula';
 import { ManageBillingButton, UpgradeReturnNotice } from '@/components/billing/Billing';
-import { PlanBadge } from '@/components/PlanUsageBanner';
+import { TierTag } from '@/components/billing/PlanGate';
 import { PLAN_NAMES, normalizePlan } from '@/lib/plans';
 import { FEEDBACK_URL } from '@/lib/feedback';
 import type { ApiClass, ApiUsage, UserProfile } from '@/types/birdBrains';
@@ -458,7 +458,7 @@ export default function AccountSettings() {
               Plan &amp; monthly uploads
             </h2>
           </div>
-          <PlanBadge plan={effectivePlan} />
+          <TierTag tier={effectivePlan} />
         </div>
 
         {usageLoading ? (
@@ -499,7 +499,7 @@ export default function AccountSettings() {
                   />
                 </div>
                 <p className="mt-2 text-xs text-slate-500">
-                  Allowance resets at the start of next month. Premium adds unlimited uploads, deep diagnosis, mood insights and mastery charts.
+                  Allowance resets at the start of next month. Premium adds unlimited uploads, deep diagnosis, mood insights and level forecasts.
                 </p>
               </>
             ) : (

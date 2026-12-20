@@ -4,6 +4,7 @@ import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts';
 import type { ParentProjectionSummary } from '@/types/birdBrains';
 import { PILLARS } from '@/lib/pillars';
 import { MathNumber } from '@/components/MathText';
+import { TierTag } from '@/components/billing/PlanGate';
 
 const LATEX_FONT = "'KaTeX_Main', 'Latin Modern Math', 'Computer Modern', 'STIX Two Math', 'Cambria Math', 'Times New Roman', Georgia, serif";
 
@@ -13,7 +14,10 @@ export default function PillarErrorChart({ data }: { data: ParentProjectionSumma
 
   return (
     <section className="card min-w-0 p-4 sm:p-6">
-      <h2 className="text-lg font-semibold text-slate-900">Where errors come from</h2>
+      <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
+        <h2 className="text-lg font-semibold text-slate-900">Where errors come from</h2>
+        <TierTag feature="parent_dashboard" />
+      </div>
       <p className="text-sm text-slate-500">Share of all errors by pillar.</p>
 
       <div className="mt-4 grid items-center gap-6 sm:grid-cols-[180px_1fr]">

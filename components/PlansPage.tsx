@@ -34,7 +34,7 @@ const CATEGORIES: [FeatureCategory, string][] = [
 
 const SUMMARY: Record<PlanTier, string> = {
   free: 'Step-by-step diagnosis, error codes and practice worksheets for every student and parent.',
-  premium: 'Everything in Free with no upload cap, deeper diagnosis, mood-aware practice and mastery forecasts.',
+  premium: 'Everything in Free with no upload cap, deeper diagnosis, mood-aware practice and level forecasts.',
   max: 'Everything in Premium, plus textbook help, Google Classroom sync and whole-class reports.',
 };
 
@@ -46,12 +46,13 @@ const HIGHLIGHTS: Record<PlanTier, string[]> = {
     'Every mistake sorted into six pillars: Concepts, Strategy, Procedure, Calculation, Communication and Test habits',
     '3-stage practice worksheets online, nightly and as PDFs',
     'Parent dashboard with linked student accounts',
+    'Mastery charts for every strand',
   ],
   premium: [
     'Unlimited uploads',
     'Deep diagnosis of why each mistake happened',
     'Mood signals from handwriting, with practice that adapts to them',
-    'Mastery charts and EQAO level forecast',
+    'EQAO level forecast',
     'Slides, bulk uploads (25 files) and Chrome extension',
     'Canvas and Brightspace (coming soon)',
   ],

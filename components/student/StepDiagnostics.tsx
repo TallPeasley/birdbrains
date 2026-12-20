@@ -22,6 +22,7 @@ import { PILLARS } from '@/lib/pillars';
 import { mistakeName } from '@/lib/errorCodes';
 import { errorCodeHelp, errorCodePillar } from '@/components/student/errorCodeHelp';
 import { PillarQuirkChips } from '@/components/student/Quirks';
+import { TierTag } from '@/components/billing/PlanGate';
 import { MathNumber, MathText } from '@/components/MathText';
 
 const KEY_STEP_BADGE: Record<
@@ -87,6 +88,7 @@ export default function StepDiagnostics({ grading }: { grading: Stage2GradingAnd
                 We check every step, then put your final answer back into the question to see if it works.
               </p>
             </div>
+            <TierTag feature="error_trace" />
           </div>
 
           {questions.length > 1 && (
@@ -638,7 +640,10 @@ function LegacyStepDiagnostics({ grading }: { grading: Stage2GradingAndAffectOut
     <section className="card p-4 sm:p-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold text-slate-900">Your work, step by step</h2>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+            <h2 className="text-lg font-semibold text-slate-900">Your work, step by step</h2>
+            <TierTag feature="error_trace" />
+          </div>
           <p className="text-sm text-slate-500">
             Each line of your work, checked on its own and against what came before.
           </p>
