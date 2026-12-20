@@ -108,7 +108,7 @@ export default function MyStudents({
             Open a student to see their progress and every upload. Students you import from a class list show up here too.
           </p>
         </div>
-        <form onSubmit={add} className="flex items-center gap-2">
+        <form onSubmit={add} className="flex max-w-full items-center gap-2">
           <input
             value={code}
             onChange={(e) => setCode(e.target.value.toUpperCase())}
@@ -117,7 +117,7 @@ export default function MyStudents({
             maxLength={12}
             minLength={6}
             required
-            className="w-56 rounded-xl border border-slate-300 px-3 py-2 font-mono text-sm uppercase"
+            className="w-56 min-w-0 flex-1 rounded-xl border border-slate-300 px-3 py-2 font-mono text-sm uppercase"
           />
           <button disabled={busy || !live} className="btn btn-primary btn-sm disabled:opacity-60">
             {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <UserPlus className="h-4 w-4" aria-hidden />}

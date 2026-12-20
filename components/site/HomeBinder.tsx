@@ -6,6 +6,7 @@ import { HOME_SUBJECTS as SUBJECTS, LEVELS, type HomeSubject, type LevelId } fro
 import FindTheStep from './FindTheStep';
 import { Arrow, Hand, Ring } from './Hand';
 import HintLadder from './HintLadder';
+import Notebook from './Notebook';
 import { Section } from './Page';
 import WorksheetTry from './WorksheetTry';
 
@@ -18,8 +19,8 @@ const SEEN = 'qs-intro-seen';
 const FADE_MS = 140;
 
 /**
- * The binders at the top of the home page, and everything that changes with them. On a first visit
- * the page flips through every binder, comes back to math, and only then shows the headline. Any key,
+ * The notebooks at the top of the home page, and everything that changes with them. On a first visit
+ * the page flips through every notebook, comes back to math, and only then shows the headline. Any key,
  * tap or scroll skips to the end; repeat visits and reduced motion start there.
  */
 export default function HomeBinder({ kinds }: { kinds: Kinds }) {
@@ -39,7 +40,7 @@ export default function HomeBinder({ kinds }: { kinds: Kinds }) {
     if (seen) { setPhase('done'); return; }
     let n = 0;
     const finish = () => { window.clearInterval(timer); setIndex(0); setPhase('done'); };
-    // Pressing a binder stops the flipping and leaves the rest to its click; finishing here would move it out from under the pointer.
+    // Pressing a notebook stops the flipping and leaves the rest to its click; finishing here would move it out from under the pointer.
     const skip = (e: Event) => {
       if (e.type === 'pointerdown' && e.target instanceof Element && e.target.closest('.qs-binders, .qs-levels')) window.clearInterval(timer);
       else finish();
@@ -77,17 +78,13 @@ export default function HomeBinder({ kinds }: { kinds: Kinds }) {
       <section className="qs-hero" data-phase={phase} data-paper={SUBJECTS[index].id} aria-labelledby="hero-title">
         <noscript><style>{'.qs-reveal{opacity:1!important;clip-path:none!important;transform:none!important}'}</style></noscript>
         <div className="qs-wrap qs-binders-head">
-          <p id="binders-label" className="qs-binders-title">One binder for every subject.</p>
-          <p id="binders-help" className="font-semibold">Click a binder to see what’s inside.</p>
+          <p id="binders-label" className="qs-binders-title">One notebook for every subject.</p>
+          <p id="binders-help" className="font-semibold">Click one to see what Quark looks for.</p>
         </div>
         <div className="qs-wrap qs-binders" role="group" aria-labelledby="binders-label" aria-describedby="binders-help">
           {SUBJECTS.map((s, i) => (
             <button key={s.id} type="button" data-paper={s.id} aria-pressed={i === index} onClick={() => { setPhase('done'); setIndex(i); setPicked(true); }}>
-              <span className="qs-binders__cover" data-name={s.name} aria-hidden="true" />
-              <span className="qs-binders__label">
-                <span className="qs-binders__name">{s.name}</span>
-                <span key={level} className="qs-binders__topic">{s.levels[level].sheet.topic}</span>
-              </span>
+              <Notebook name={s.name} looksFor={s.looksFor} />
             </button>
           ))}
         </div>
@@ -142,7 +139,7 @@ export default function HomeBinder({ kinds }: { kinds: Kinds }) {
   );
 }
 
-/** What's inside the chosen binder. The exercises are keyed by subject and grade level, so each starts fresh. `paper` changes at once; the words follow. */
+/** What's inside the chosen notebook. The exercises are keyed by subject and grade level, so each starts fresh. `paper` changes at once; the words follow. */
 function Inside({ s, level, paper, kinds }: { s: HomeSubject; level: LevelId; paper: string; kinds: Kinds[string] }) {
   const id = s.id + level;
   const levelName = LEVELS.find((l) => l.id === level)!.name;
@@ -156,9 +153,10 @@ function Inside({ s, level, paper, kinds }: { s: HomeSubject; level: LevelId; pa
     <>
       <section className="qs-section border-t-2 border-[color:var(--ink)]" data-paper={paper} aria-labelledby="inside-heading">
         <div className="qs-wrap qs-split">
-          <h2 id="inside-heading" className="qs-h2">Inside the {lower} binder</h2>
+          <h2 id="inside-heading" className="qs-h2">Inside the {lower} notebook</h2>
           <div>
             <dl className="qs-rows">
+              <InfoRow term="Looks for">{s.looksFor[0].toUpperCase() + s.looksFor.slice(1)}.</InfoRow>
               <InfoRow term="This sample">Grades {levelName}, {sample.sheet.topic}.</InfoRow>
               <InfoRow term="Covers">{s.covers}.</InfoRow>
               <InfoRow term="Mistakes">{kinds.count} named mistakes, sorted into six kinds.</InfoRow>

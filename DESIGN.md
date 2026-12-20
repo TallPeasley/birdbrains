@@ -126,7 +126,7 @@ The public site looks like neat homework on squared paper. The working is handwr
 
 Colour comes from the paper, not from decoration. Each page has one paper colour. White carries the long text. Lists are ruled rows, like lines on a page. Samples sit on loose white sheets.
 
-**Scope.** This system covers the whole site. The eight public pages are: Home, How it works, Subjects, Families, Schools, Plans, Privacy and Questions. It also covers the 404 page and the cookie question. Signed-in pages (`app/(app)`, class `.qs-app`) share the header, footer, colours and type. The styles live in `app/site.css`, scoped to `.qs`, `.qs-app` and `.qs-cookie`. Shared parts live in `components/site/`.
+**Scope.** This system covers the whole site. The nine public pages are: Home, How it works, Demo, Subjects, Families, Schools, Plans, Privacy and Questions. It also covers the 404 page and the cookie question. Signed-in pages (`app/(app)`, class `.qs-app`) share the header, footer, colours and type. The styles live in `app/site.css`, scoped to `.qs`, `.qs-app` and `.qs-cookie`. Shared parts live in `components/site/`.
 
 **Plan tags.** Every panel that shows a feature carries `TierTag` (`components/billing/PlanGate.tsx`): a padlock and the plan name. Open padlock on a solid tag means the panel is open to you; closed padlock on a dashed tag means it needs that plan. Free is white, Premium blue, Max plum. The plan comes from `lib/plans.ts`, never typed by hand. Account settings are not features and carry no tag.
 
@@ -173,14 +173,14 @@ Each paper has a fill and two grid lines: one for the 120px blocks and a finer o
 
 Papers have two jobs.
 
-1. **One per subject.** This applies to the binders on Home and everything that changes with them, and to the Subjects page.
+1. **One per subject.** This applies to the notebooks on Home and everything that changes with them, and to the Subjects page.
 2. **One per page.** The page colour fills the header, the page head and any tinted section. The map is `PAPER` in `components/site/SiteShell.tsx`. A page that is not in the map is blue.
 
-On Home, every tinted section down to the grades table takes the colour of the open binder. The questions section keeps the pink of the Questions page, and the closing section is blue.
+On Home, every tinted section down to the grades table takes the colour of the open notebook. The questions section keeps the pink of the Questions page, and the closing section is blue.
 
 In code the papers are named by subject, through `data-paper`. `data-paper="physics"` on Families just means yellow.
 
-On Home the header follows the open binder.
+On Home the header follows the open notebook.
 
 ### Named Rules
 
@@ -200,7 +200,7 @@ Hanken Grotesk is the print. It is heavy and tight in headings, and plain in tex
 Both fonts are open licence and self-hosted in `public/fonts`. Hanken Grotesk is a variable font covering weights 400 to 800. Kalam is 400 only. Pages make no request to a font service.
 
 ### Hierarchy
-- **Display** (800, clamp(min(2.75rem, 12.5vw), 7.4vw, 6rem), 0.95): Page titles and a few big section headings. Class `qs-h1`. The Home title stops at 5rem so the binders, the sample and the button share the first screen.
+- **Display** (800, clamp(min(2.75rem, 12.5vw), 7.4vw, 6rem), 0.95): Page titles and a few big section headings. Class `qs-h1`. The Home title stops at 5rem so the notebooks, the sample and the button share the first screen.
 - **Headline** (800, clamp(min(2.1rem, 10vw), 4.6vw, 3.75rem), 1): Section headings. Class `qs-h2`.
 - **Title** (800, clamp(min(1.3rem, 8vw), 2vw, 1.6rem), 1.2): Row and sheet headings. Class `qs-h3`.
 - **Lede** (450, clamp(1.15rem, 1.7vw, 1.4rem), 1.5): The short text under a heading. At most 38rem wide. Class `qs-lede`.
@@ -224,8 +224,8 @@ Content sits in a wrap up to 84rem wide. The side gutter is clamp(1.25rem, 5vw, 
 - **Split.** From 64rem, a heading sits on the left and content on the right, in a 5 to 7 ratio. The even split is half and half. Below 64rem it is one column.
 - **Page head.** Inner pages open with a title, a lede and up to three actions on squared paper, closed by a 2px ink line. How it works has a shorter head, with the lede beside the title.
 - **Closing pad.** Inner pages end on squared paper with one heading, one button and up to two links.
-- **Binders.** At the top of Home, under one line of instruction. Each is drawn as a ring binder: a 2px ink outline, a darker spine with a finger hole, a white label with the subject, and the edges of the pages on the right. From 64rem they stand in one row on the ink line. The open binder is taller and wider, shows its name at up to 2.9rem, and its cover runs into the pad below with no rule between them. On hover a closed binder tips off the shelf and its pages fan out. Pressing pushes it in. Opening springs it up while the cover turns all the way round: over the spine, then flat behind the binder. It never fades. With reduced motion none of this moves. Under each name is the topic of its sample at the chosen grade level (only on the open one from 64rem to 80rem). Below 64rem they are a grid of three by two, names only, and the open one has an ink label.
-- **Grade level.** Four joined squares (K–3, 4–6, 7–8, 9–12) at the top of the pad; the chosen one is filled with ink. It changes the question and every example on the page, and it stays put when the binder changes. From 64rem it sits on the question’s line, at the right edge. The ink highlight slides to the new level and stretches on the way. The old working fades out before the new one fades in, the paper colour fades across, and the headline and button stay where they are. With reduced motion everything changes at once.
+- **Notebooks.** At the top of Home, under one line of instruction (`components/site/Notebook.tsx`). Each is wired along the top: a 2px ink outline, a cover in the subject’s colour and a white plate with the subject and what Quark mainly looks for in it (`looksFor` in `lib/homeSubjects.ts`). Opening one turns the cover up over the wire and down behind the page, like a real notepad. The page under it has scribbled lines at the top, then the subject in larger type. The cover never fades; the page hides it. Closing runs the same way back. From 64rem they stand in one row on the ink line, the open one is taller and wider, and its page runs into the pad below. On hover a closed notebook rises and its cover lifts. From 64rem to 80rem only the open one shows what it looks for. Below 64rem they are a grid of three by two, names only.
+- **Grade level.** Four joined squares (K–3, 4–6, 7–8, 9–12) at the top of the pad; the chosen one is filled with ink. It changes the question and every example on the page, and it stays put when the notebook changes. From 64rem it sits on the question’s line, at the right edge. The ink highlight slides to the new level and stretches on the way. The old working fades out before the new one fades in, the paper colour fades across, and the headline and button stay where they are. With reduced motion everything changes at once.
 
 The main breakpoint is 64rem. The header folds into a menu and the hero arrow disappears below it. Smaller changes happen at 48rem, 26rem and 23rem. Tailwind's `sm` (640px) and `md` (768px) handle small grids.
 
@@ -256,7 +256,7 @@ The cycle is skipped when:
 - The visitor has asked for reduced motion.
 - The page is already scrolled more than 40px.
 
-Clicking a binder ends the cycle, opens that binder and changes the examples on the rest of the page. Each exercise starts fresh. The content is in `lib/homeSubjects.ts` and `lib/home/`, one set per subject and grade level. History and English samples are paragraphs, essays and grammar. The binders carry no status labels. Inside each one, an Uploads line says which subjects Quark accepts. The cycle never repeats on its own. The headline is in the page for screen readers from the start. If the script never runs, CSS shows the headline after 9 seconds. With JavaScript turned off it shows at once.
+Clicking a notebook ends the cycle, opens that notebook and changes the examples on the rest of the page. Each exercise starts fresh. The content is in `lib/homeSubjects.ts` and `lib/home/`, one set per subject and grade level. History and English samples are paragraphs, essays and grammar. The notebooks carry no status labels. Inside each one, an Uploads line says which subjects Quark accepts. The cycle never repeats on its own. The headline is in the page for screen readers from the start. If the script never runs, CSS shows the headline after 9 seconds. With JavaScript turned off it shows at once.
 
 Other motion:
 - Ring draw: 0.42s, cubic-bezier(.2, .8, .2, 1).
@@ -321,6 +321,9 @@ White, ink text, 0.375rem corners, at least 3rem tall. The worksheet blank has a
 
 ### Navigation
 - **Header:** On the page's paper, closed by a 2px ink line. The logo is on the left. Links are 600 at 1.0625rem, with a 2px underline for hover and the current page.
+- **One header:** `SiteHeader` is the same on every page, public, signed-in and demo. The Dashboard button is filled in while you are on a dashboard page.
+- **Dashboard bar:** Dashboard pages have a white bar under the header (`components/AppBar.tsx`): Overview, Reports, Teacher, Account, then the Student / Parent switch. The current page has a 4px ink underline.
+- **Demo dashboard:** `/demo` shows the real dashboards with sample data to anyone. Links between dashboards stay on the page.
 - **Below 64rem:** Links move into a panel under the header, opened by a Menu button that reads Close when open. Escape closes it.
 - **Footer:** Ink background with white text.
 - **Jump bar:** Questions and How it works have a white bar that stays at the top. On Questions it sticks from 640px. On How it works it holds the Student view / Parent view switch, full width on phones. There is no plan switch: the sample shows everything, and each panel carries its plan tag (see Plan tags).

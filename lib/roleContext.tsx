@@ -94,6 +94,34 @@ export function RoleProvider({ children }: { children: React.ReactNode }) {
   return <RoleContext.Provider value={value}>{children}</RoleContext.Provider>;
 }
 
+/** For the demo dashboard: the same choices, but they change what the page shows instead of going to another page. */
+export function DemoRoleProvider({ role, onRole, onCapture, onClose, children }: {
+  role: Role;
+  onRole: (role: Role) => void;
+  onCapture: () => void;
+  onClose: () => void;
+  children: React.ReactNode;
+}) {
+  const [captureContext, setCaptureContext] = useState<CaptureContext | null>(null);
+  const [captureMode, setCaptureMode] = useState<UploadMode>('WORKSHEET_PHOTO');
+  const open = (mode: UploadMode, context: CaptureContext | null) => {
+    setCaptureContext(context);
+    setCaptureMode(mode);
+    onCapture();
+  };
+  const value: RoleContextValue = {
+    role,
+    setRole: onRole,
+    isCaptureOpen: false,
+    captureContext,
+    captureMode,
+    openCapture: (context) => open('WORKSHEET_PHOTO', context && typeof context === 'object' && 'problem' in context ? context : null),
+    openCaptureMode: (mode) => open(mode, null),
+    closeCapture: onClose,
+  };
+  return <RoleContext.Provider value={value}>{children}</RoleContext.Provider>;
+}
+
 export function useRole() {
   const ctx = useContext(RoleContext);
   if (!ctx) throw new Error('useRole must be used inside RoleProvider');

@@ -293,6 +293,16 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
 }
 
+/** Everything inside sees sample data and no account, whoever is signed in. Used by the demo dashboard. */
+export function DemoSessionProvider({ children }: { children: React.ReactNode }) {
+  const outer = useSession();
+  const value = useMemo<SessionValue>(
+    () => ({ ...outer, live: false, demo: true, ready: true, signedIn: false, profile: null, activeStudentId: null }),
+    [outer],
+  );
+  return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
+}
+
 export function useSession() {
   const ctx = useContext(SessionContext);
   if (!ctx) throw new Error('useSession must be used inside SessionProvider');

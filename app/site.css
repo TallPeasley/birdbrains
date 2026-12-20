@@ -82,10 +82,12 @@
 .qs-brand svg { width: 2.1rem; height: 2.1rem; }
 .qs-brand small { font-size: 1rem; font-weight: 500; letter-spacing: 0; }
 .qs-nav { display: flex; gap: clamp(1rem, 2vw, 1.9rem); }
-.qs-nav a { font-weight: 600; font-size: 1.0625rem; padding-block: .6rem; text-underline-offset: .4em; text-decoration-thickness: 2px; }
+.qs-nav a { font-weight: 600; font-size: 1.0625rem; line-height: 1.5; padding-block: .6rem; text-underline-offset: .4em; text-decoration-thickness: 2px; }
 .qs-nav a:hover, .qs-nav a[aria-current='page'] { text-decoration-line: underline; }
 .qs-header .qs-btn { min-height: 2.75rem; padding: .45rem 1.1rem; font-size: 1.0625rem; }
+.qs-header .qs-btn[aria-current='page'] { background: var(--ink); color: #fff; }
 .qs-menu { display: none; }
+@media (min-width: 64rem) and (max-width: 76rem) { .qs-header__bar { gap: 1rem; } .qs-nav { gap: .95rem; } .qs-nav a { font-size: 1rem; } .qs-brand small { display: none; } }
 @media (max-width: 63.99rem) {
   .qs-header__bar { min-height: 4.25rem; }
   .qs-menu { display: inline-flex; }
@@ -102,30 +104,29 @@
 /* The binders. Click one and the page below changes to that subject; the open one runs into the pad. */
 .qs-binders-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .2rem 2rem; padding-block: .9rem .8rem; }
 .qs-binders-title { font-weight: 800; font-size: clamp(min(1.15rem, 5vw), 3vw, 2.25rem); line-height: 1.05; letter-spacing: -.03em; }
-/* Ring binders standing on the ink line: a darker spine with a finger hole, a white label, the edges of the pages on the right. */
-@property --pages { syntax: '<length>'; inherits: true; initial-value: 0px; }
-.qs-binders { --spine: 1rem; --pages: .4rem; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; padding-bottom: .75rem; }
-.qs-binders button { position: relative; display: flex; min-width: 0; min-height: 3.5rem; text-align: left; padding: .4rem calc(var(--pages) + .3rem) .4rem calc(var(--spine) + .3rem); border: 2px solid transparent; border-radius: .25rem .4rem .4rem .25rem; cursor: pointer; line-height: 1.2; isolation: isolate; perspective: 60rem; }
-/* The binder's face is its own layer, so the cover can pass behind it. */
-.qs-binders button::before { content: ''; position: absolute; z-index: 0; inset: -2px; border: 2px solid var(--ink); border-radius: inherit;
-  background: linear-gradient(90deg, var(--grid) var(--spine), var(--ink) 0, var(--ink) calc(var(--spine) + 1px), #0000 0),
-    linear-gradient(90deg, var(--ink) 1px, #0000 0) right / var(--pages) 100% no-repeat,
-    repeating-linear-gradient(90deg, #fff 0 2px, #b9c0cc 2px 3px) right / var(--pages) 100% no-repeat, var(--paper); }
-.qs-binders button::after { content: ''; position: absolute; z-index: 1; left: calc(var(--spine) / 2 - .25rem); bottom: .45rem; width: .5rem; height: .5rem; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1.5px var(--ink); }
-.qs-binders__label { position: relative; z-index: 1; display: flex; flex-direction: column; justify-content: center; gap: .1rem; flex: 1; min-width: 0; padding: .2rem .4rem; background: #fff; border-radius: .125rem; }
-.qs-binders__name { font-weight: 800; font-size: 1.125rem; white-space: nowrap; letter-spacing: -.015em; text-underline-offset: .2em; text-decoration-thickness: 3px; }
-.qs-binders__topic { font-size: 1rem; }
-.qs-binders__topic { animation: qs-in .4s both; }
-@keyframes qs-in { from { opacity: 0; } }
+/* Notebooks standing on the ink line, wired along the top. ::before is the page, ::after the wire, __cover the cover. */
+.qs-binders { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .8rem .6rem; padding-bottom: .75rem; }
+.qs-binders button { position: relative; display: flex; min-width: 0; height: 3.9rem; text-align: left; padding: .7rem .35rem .3rem; border: 2px solid transparent; border-radius: .3rem; cursor: pointer; line-height: 1.2; isolation: isolate; perspective: 45rem; transition: height .4s cubic-bezier(.3,1.5,.5,1), flex-grow .4s cubic-bezier(.2,.8,.2,1), transform .25s cubic-bezier(.3,1.5,.5,1); }
+.qs-binders button::before { content: ''; position: absolute; z-index: 0; inset: -2px; border: 2px solid var(--ink); border-radius: inherit; background: var(--paper); box-shadow: 3px 0 0 -1px #fff, 4px 0 0 0 var(--ink); }
+.qs-binders button::after { content: ''; position: absolute; z-index: 3; inset: -.45rem .5rem auto; height: 1rem; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 16' fill='none' stroke='%2314233f' stroke-width='1.7' stroke-linecap='round'%3E%3Ccircle cx='7' cy='13' r='1.4' fill='%2314233f'/%3E%3Cpath d='M7 13C2 11 2 1.2 6 1.2S9 7 8 9'/%3E%3C/svg%3E") 0 0 / .75rem 100% round; }
+.qs-binders__label { position: relative; z-index: 1; display: flex; flex-direction: column; justify-content: flex-end; flex: 1; min-width: 0; padding-inline: .3rem; }
+.qs-binders__scribble { display: block; width: 100%; height: 1.1rem; min-height: 0; flex-shrink: 1; margin-bottom: auto; color: var(--ink-2); clip-path: inset(0 100% 0 0); }
+.qs-binders__name { font-weight: 800; font-size: 1.125rem; white-space: nowrap; letter-spacing: -.015em; }
+.qs-binders__topic { display: none; font-size: 1rem; white-space: nowrap; }
 .qs-binders__topic::first-letter { text-transform: uppercase; }
-@media (max-width: 30rem) {
-  .qs-binders { --spine: .7rem; --pages: .25rem; gap: .4rem; }
-  .qs-binders button { padding: .25rem calc(var(--pages) + .2rem) .25rem calc(var(--spine) + .2rem); }
-  .qs-binders button::after { left: calc(var(--spine) / 2 - .19rem); width: .375rem; height: .375rem; }
-  .qs-binders__label { padding-inline: .2rem; } .qs-binders__name { font-size: clamp(.9rem, 4.1vw, 1.125rem); letter-spacing: -.03em; }
-}
-@media (max-width: 23rem) { .qs-binders { --spine: .6rem; --pages: 0rem; gap: .25rem; padding-inline: .75rem; } .qs-binders button { padding-right: .15rem; } .qs-binders__label { padding-inline: .15rem; } }
-@media (max-width: 63.99rem) { .qs-binders__topic { display: none; } .qs-binders + p + .qs-hero__pad { border-top: 2px solid var(--ink); } .qs-binders button[aria-pressed='true'] .qs-binders__label { background: var(--ink); color: #fff; } }
+.qs-binders button:not([aria-pressed='true']) .qs-binders__verb { display: none; }
+/* The cover hinges on the wire: up and over in front (0 to 180 degrees), then down behind the page (180 to 360). Halfway it changes
+   from in front to behind. It ends hidden because the page is in front of it. Closing runs the same way back. */
+.qs-binders__cover { position: absolute; z-index: 2; inset: -2px; display: flex; padding: inherit; border: 2px solid var(--ink); border-radius: inherit; background: var(--grid); transform: rotateX(0deg); transform-origin: 50% 0; transform-style: preserve-3d; pointer-events: none; transition: transform .7s cubic-bezier(.45,0,.55,1), z-index 0s .35s; }
+.qs-binders__plate { display: flex; flex-direction: column; justify-content: center; flex: 1; min-width: 0; padding: .1rem .3rem; background: #fff; border-radius: .125rem; backface-visibility: hidden; }
+.qs-binders button[aria-pressed='true'] .qs-binders__cover { z-index: -1; transform: rotateX(360deg); transition: transform .9s cubic-bezier(.45,0,.55,1), z-index 0s .45s; }
+/* The writing appears once the cover is out of the way. */
+.qs-binders button[aria-pressed='true'] .qs-binders__scribble { clip-path: inset(0); transition: clip-path .7s .4s linear; }
+.qs-binders button:not([aria-pressed='true']):active { transform: scale(.96); transition-duration: .08s; }
+@media (max-width: 30rem) { .qs-binders__name { font-size: clamp(.9rem, 4.1vw, 1.125rem); letter-spacing: -.03em; } }
+@media (max-width: 23rem) { .qs-binders { gap: .8rem .45rem; padding-inline: .75rem; } .qs-binders button { padding-inline: .2rem; } :is(.qs-binders__label, .qs-binders__plate) { padding-inline: .2rem; } }
+@media (max-width: 63.99rem) { .qs-binders + p + .qs-hero__pad { border-top: 2px solid var(--ink); } }
 /* Grade level: four joined squares at the top of the pad. Changes every question on the page. */
 .qs-levels { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .9rem; margin-bottom: .8rem; }
 .qs-levels > span { background: var(--paper); box-shadow: 0 0 0 .3rem var(--paper); }
@@ -151,17 +152,17 @@
 }
 .qs-binders button:focus-visible { outline-offset: -5px; }
 @media (min-width: 64rem) {
-  .qs-binders { --spine: 1.35rem; --pages: .55rem; display: flex; align-items: flex-end; gap: .6rem; height: 7rem; padding-bottom: 0; }
-  /* The shelf. The open binder stands taller, in front of it, and its cover runs into the pad below. */
+  .qs-binders { display: flex; align-items: flex-end; gap: .7rem; height: 7rem; padding-bottom: 0; }
+  /* The shelf. The open notebook stands taller, in front of it, and its page runs into the pad below. */
   .qs-binders + p + .qs-hero__pad { position: relative; margin-top: -2px; border-top: 2px solid var(--ink); }
-  .qs-binders button { flex: 1 1 0; height: 6.3rem; margin-bottom: -.5rem; padding-block: .5rem 1rem; border-bottom-width: 0; transform-origin: 0 100%; border-radius: .25rem .45rem 0 0; transition: flex-grow .4s cubic-bezier(.2,.8,.2,1), height .4s cubic-bezier(.3,1.7,.5,1), transform .3s cubic-bezier(.3,1.5,.5,1), --pages .3s; }
-  .qs-binders :is(button::before, .qs-binders__cover) { bottom: 0; border-bottom-width: 0; }
-  .qs-binders button::after { left: calc(var(--spine) / 2 - .35rem); bottom: 1.3rem; width: .7rem; height: .7rem; }
-  .qs-binders button[aria-pressed='true']::after { bottom: .8rem; }
-  .qs-binders__label { justify-content: space-between; padding: .35rem .5rem; }
-  .qs-binders__name { font-size: clamp(1.05rem, 1.55vw, 1.4rem); transition: font-size .35s cubic-bezier(.2,.8,.2,1), line-height .35s cubic-bezier(.2,.8,.2,1); }
-  .qs-binders button[aria-pressed='true'] { z-index: 1; flex-grow: 1.9; height: 7rem; margin-bottom: 0; padding-bottom: .5rem; }
-  .qs-binders button[aria-pressed='true'] .qs-binders__name { font-size: clamp(1.9rem, 3.1vw, 2.9rem); line-height: 1; letter-spacing: -.04em; }
+  .qs-binders button { flex: 1 1 0; height: 6.3rem; margin-bottom: -.5rem; padding: .8rem .45rem 1rem; border-bottom-width: 0; border-radius: .35rem .35rem 0 0; }
+  .qs-binders button::before, .qs-binders__cover { bottom: 0; border-bottom-width: 0; }
+  .qs-binders__topic { display: block; }
+  .qs-binders__name { font-size: clamp(1.05rem, 1.55vw, 1.4rem); }
+  .qs-binders__scribble { height: 1.5rem; }
+  .qs-binders button[aria-pressed='true'] { z-index: 1; flex-grow: 1.9; height: 7rem; margin-bottom: 0; padding-bottom: .4rem; }
+  .qs-binders__label .qs-binders__name { transition: font-size .3s; }
+  .qs-binders button[aria-pressed='true'] .qs-binders__label .qs-binders__name { font-size: clamp(1.5rem, 2.3vw, 2.1rem); line-height: 1.05; letter-spacing: -.035em; }
 }
 .qs-sheets { display: grid; }
 .qs-sheets > * { grid-area: 1 / 1; min-width: 0; }
@@ -227,30 +228,14 @@
 .qs-roll > [data-on='false'] { position: absolute; inset: 0 0 auto; }
 .qs-roll:not([data-rolling]) > [data-on='false'] { visibility: hidden; height: 0; padding: 0; overflow: hidden; }
 
-/* Hover: the binder tips forward off the shelf and its pages fan out. Press: it is pushed in. Open: it springs up and the cover turns all the way round, over the spine and flat against the back. */
+/* Hover: the notebook rises and its cover lifts off the page. */
 @media (hover: hover) and (min-width: 64rem) {
-  .qs-binders button:not([aria-pressed='true']):hover { --pages: .95rem; height: 6.9rem; transform: rotate(-1.6deg); }
+  .qs-binders button:not([aria-pressed='true']):hover { height: 6.9rem; }
+  .qs-binders button:not([aria-pressed='true']):hover .qs-binders__cover { transform: rotateX(38deg); transition-duration: .3s, 0s; }
 }
-.qs-binders button:not([aria-pressed='true']):active { --pages: .2rem; transform: translateY(.3rem); transition-duration: .08s; }
-@media (max-width: 63.99rem) { .qs-binders button { transition: transform .25s cubic-bezier(.3,1.7,.5,1), --pages .25s; } .qs-binders button:not([aria-pressed='true']):active { transform: scale(.95); } }
-.qs-binders__cover { position: absolute; z-index: 2; inset: -2px; display: flex; padding: inherit; border: 2px solid var(--ink); border-radius: inherit; background: linear-gradient(90deg, var(--grid) var(--spine), var(--ink) 0, var(--ink) calc(var(--spine) + 1px), #0000 0), var(--paper); transform-origin: 0 50%; transform-style: preserve-3d; visibility: hidden; pointer-events: none; }
-.qs-binders__cover::before { content: attr(data-name); flex: 1; min-width: 0; padding: .35rem .5rem; background: #fff; border-radius: .125rem; font-weight: 800; font-size: clamp(1.05rem, 1.55vw, 1.4rem); letter-spacing: -.015em; white-space: nowrap; overflow: hidden; backface-visibility: hidden; }
-@media (max-width: 63.99rem) { .qs-binders__cover::before { display: flex; align-items: center; padding: .2rem .4rem; font-size: 1.125rem; } }
-@media (max-width: 30rem) { .qs-binders__cover::before { padding-inline: .2rem; font-size: clamp(.9rem, 4.1vw, 1.125rem); letter-spacing: -.03em; } }
-@media (max-width: 23rem) { .qs-binders__cover::before { padding-inline: .15rem; } }
-.qs-binders button[aria-pressed='true'] .qs-binders__cover { animation: qs-cover .95s linear; }
-.qs-binders button[aria-pressed='true'] { animation: qs-fan .55s; }
-/* Over the spine in front (0 to 180 degrees), then behind (180 to 360). It ends hidden because the binder covers it, not by fading. */
-@keyframes qs-cover {
-  from { visibility: visible; z-index: 2; transform: rotateY(0); animation-timing-function: cubic-bezier(.5,0,.75,.7); }
-  50% { z-index: 2; transform: rotateY(-180deg); animation-timing-function: step-end; }
-  50.01% { z-index: -1; transform: rotateY(-180deg); animation-timing-function: cubic-bezier(.25,.3,.4,1); }
-  to { visibility: visible; z-index: -1; transform: rotateY(-360deg); }
-}
-@keyframes qs-fan { 45% { --pages: 1.1rem; } }
 
-/* Small laptops: binders too narrow for a topic show it only when open, and short screens keep the main button in view. */
-@media (min-width: 64rem) and (max-width: 79.99rem) { .qs-binders { --spine: 1.1rem; --pages: .4rem; gap: .45rem; } .qs-binders__label { padding-inline: .35rem; } .qs-binders button:not([aria-pressed='true']) .qs-binders__topic { display: none; } .qs-binders button:not([aria-pressed='true']) .qs-binders__label { justify-content: center; } }
+/* Small laptops: closed notebooks are too narrow for a second line, and short screens keep the main button in view. */
+@media (min-width: 64rem) and (max-width: 79.99rem) { .qs-binders { gap: .55rem; } .qs-binders button:not([aria-pressed='true']) .qs-binders__topic { display: none; } }
 @media (min-width: 64rem) and (max-height: 50rem) { .qs-binders-head { padding-block: .5rem; } .qs-hero .qs-hero__foot { padding-top: .75rem; } }
 
 /* The padlock and plan name on every panel. Open padlock on a solid tag, closed padlock on a dashed one. */
@@ -282,8 +267,15 @@
 .qs-switch button { position: relative; min-height: 2.5rem; padding-inline: .9rem; font-weight: 700; font-size: 1.0625rem; transition: color .25s; }
 .qs-switch button[aria-checked='true'] { color: #fff; }
 .qs-switch button:focus-visible { outline-offset: -5px; outline-color: currentColor; }
-@media (max-width: 63.99rem) { .qs-header__bar .qs-switch { order: 9; } }
-@media (max-width: 35rem) { .qs-header__bar .qs-switch { flex: 1 0 100%; margin-bottom: .3rem; } }
+/* The bar under the header on dashboard pages. */
+.qs-appbar { background: #fff; border-bottom: 1px solid var(--edge); }
+.qs-appbar > .qs-wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 1.5rem; }
+.qs-appbar nav { display: flex; gap: clamp(1rem, 3vw, 2rem); }
+.qs-appbar nav > * { display: grid; place-items: center; min-height: 3.5rem; font-weight: 700; font-size: 1.0625rem; color: var(--ink-2); border-block: 4px solid transparent; }
+.qs-appbar nav > :is(:hover, [aria-current='page']) { color: var(--ink); }
+.qs-appbar nav > [aria-current='page'] { border-bottom-color: var(--ink); }
+@media (max-width: 35rem) { .qs-appbar nav { flex: 1 0 100%; justify-content: space-between; } .qs-appbar .qs-switch { flex: 1 0 100%; margin-block: .5rem .75rem; } }
+@media (max-width: 23rem) { .qs-appbar nav { gap: .5rem; } .qs-appbar nav > * { font-size: 1rem; } }
 
 /* Student home: today's worksheet is a sheet of squared paper with its title written in by hand. */
 .qs-today { position: relative; display: block; width: 100%; text-align: left; border: 2px solid var(--ink); border-radius: .25rem; padding: clamp(1.25rem, 3vw, 2.25rem); transition: transform .25s cubic-bezier(.2,.8,.2,1), box-shadow .25s; }

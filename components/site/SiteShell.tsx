@@ -13,12 +13,16 @@ import { BOSON_URLS, BRAND_STAGE } from '@/lib/boson/stage';
 
 const NAV = [
   ['/how-it-works', 'How it works'],
+  ['/demo', 'Demo'],
   ['/subjects', 'Subjects'],
   ['/families', 'Families'],
   ['/schools', 'Schools'],
   ['/plans', 'Plans'],
   ['/faq', 'Questions'],
 ] as const;
+
+/** Pages inside the dashboard, where the Dashboard button is filled in. */
+const APP_PAGES = ['/student', '/parent', '/teacher', '/reports', '/account', '/upload', '/practice'];
 
 /** Each page sits on its own paper; home takes the colour of the subject on show. */
 const PAPER: Record<string, string> = {
@@ -46,7 +50,7 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
 }
 
 /** The phone menu: closes on a new page and on Escape. */
-export function useSiteMenu() {
+function useSiteMenu() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
@@ -64,12 +68,14 @@ export function useSiteMenu() {
   return { open, setOpen };
 }
 
-function SiteHeader() {
+/** The one header, the same on every page: public, signed-in and demo. */
+export function SiteHeader() {
   const pathname = usePathname();
   const { open, setOpen } = useSiteMenu();
   const { profile } = useSession();
   const { role } = useRole();
   const inApp = !IS_LIVE || Boolean(profile);
+  const onDashboard = APP_PAGES.includes(pathname);
 
   return (
     <header className="qs-header no-print">
@@ -86,7 +92,7 @@ function SiteHeader() {
           ))}
         </nav>
         {inApp ? (
-          <Link href={`/${profile && profile.role !== 'parent' ? profile.role : role}`} className="qs-btn qs-btn--line">
+          <Link href={`/${profile && profile.role !== 'parent' ? profile.role : role}`} className="qs-btn qs-btn--line" aria-current={onDashboard ? 'page' : undefined}>
             Dashboard
           </Link>
         ) : (
@@ -112,7 +118,7 @@ export function SiteFooter() {
           <p className="text-3xl font-extrabold tracking-tight">Quark by Boson</p>
           <p className="mt-3 max-w-sm">Results are made automatically and can be wrong. Check anything that matters with a teacher.</p>
         </div>
-        <FooterList title="Quark" links={[['/how-it-works', 'Try the sample'], ['/subjects', 'Subjects and curricula'], ['/plans', 'Plans']]} />
+        <FooterList title="Quark" links={[['/how-it-works', 'Try the sample'], ['/demo', 'Demo dashboard'], ['/subjects', 'Subjects and curricula'], ['/plans', 'Plans']]} />
         <FooterList title="For you" links={[['/families', 'Students and parents'], ['/schools', 'Teachers and schools'], ['/privacy', 'Privacy and safety'], ['/faq', 'Questions'], ['/faq#feedback', 'Send feedback']]} />
         <FooterList title="More from Boson" links={[[bosonUrl, 'Boson overview'], ...others.map((o) => (o.key === 'axiom' ? TUTORING : [o.href, o.name]) as [string, string])]} />
       </div>

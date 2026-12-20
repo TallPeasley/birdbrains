@@ -15,7 +15,7 @@ export type Sample = {
   slip: [start: string, ringed: string, why: string];
   gap: [start: string, ringed: string, why: string];
   find: { ask: string; lines: [text: string, reply: string][]; wrong: number };
-  /** Built from the ringed line in `hero`. `topic` is also the line under the name on the binder. */
+  /** Built from the ringed line in `hero`. */
   sheet: {
     topic: string; right: string; setup: string; before: string; after: string; label: string; answers: string[];
     yes: string; notYet: string; own: string; ownAnswer: string;

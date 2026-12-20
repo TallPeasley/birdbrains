@@ -152,11 +152,12 @@ export default function HowItWorks() {
         <div className="qs-wrap flex flex-col gap-8 py-16 sm:py-24 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <h2 id="next-step" className="qs-h2 max-w-[12em]">Ready to try it on real work?</h2>
-            <p className="qs-lede mt-5">{IS_LIVE ? 'Create a free account and upload your first photo.' : 'See what each plan includes.'}</p>
+            <p className="qs-lede mt-5">{IS_LIVE ? 'Create a free account and upload your first photo.' : 'Click through the whole dashboard with sample data.'}</p>
           </div>
           <div className="flex flex-wrap items-center gap-x-7 gap-y-4">
             {IS_LIVE && <Link href="/#get-started" className="qs-btn">Create a free account</Link>}
-            <Link href="/plans" className={IS_LIVE ? 'qs-link py-2' : 'qs-btn'}>Compare plans</Link>
+            <Link href="/demo" className={IS_LIVE ? 'qs-link py-2' : 'qs-btn'}>Open the demo dashboard</Link>
+            <Link href="/plans" className="qs-link py-2">Compare plans</Link>
           </div>
         </div>
       </section>
