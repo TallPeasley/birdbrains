@@ -1,28 +1,22 @@
 import Link from 'next/link';
+import SiteShell from '@/components/site/SiteShell';
 
 // Next already marks the 404 page noindex.
 export const metadata = { title: 'Page not found · Quark', alternates: { canonical: null } };
 
 export default function NotFound() {
   return (
-    <div className="py-12">
-      <div className="card max-w-xl p-8">
-        <span className="boson-badge boson-badge--accent">HTTP 404 · NOT FOUND</span>
-        <h1 className="mt-4 text-3xl font-extrabold text-slate-900">
-          This page isn&rsquo;t on the <em className="font-serif font-normal text-brand">grid.</em>
-        </h1>
-        <p className="mt-3 text-slate-600">
-          The page you requested doesn&rsquo;t exist or has moved. Return to the Quark home page or open a dashboard.
-        </p>
-        <div className="mt-6 flex flex-wrap gap-3">
-          <Link href="/" className="boson-btn boson-btn--primary">
-            Back to Home
-          </Link>
-          <Link href="/plans" className="boson-btn">
-            View Plans
-          </Link>
+    <SiteShell>
+      <section className="qs-pad grid min-h-[70vh] items-center py-20">
+        <div className="qs-wrap">
+          <h1 className="qs-h1 max-w-[10em]">This page is missing.</h1>
+          <p className="qs-lede mt-6">The address is wrong or the page has moved.</p>
+          <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-4">
+            <Link href="/" className="qs-btn">Go to the home page</Link>
+            <Link href="/plans" className="qs-link py-2">See plans</Link>
+          </div>
         </div>
-      </div>
-    </div>
+      </section>
+    </SiteShell>
   );
 }

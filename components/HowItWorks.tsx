@@ -1,157 +1,147 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
-import { ArrowDown, ArrowRight, Camera, FileText, GraduationCap, ScanSearch, Sparkles, Users } from 'lucide-react';
 import { StudentDemo } from '@/components/student/StudentDashboard';
 import { ParentDemo } from '@/components/parent/ParentDashboard';
+import { Hand, Ring } from '@/components/site/Hand';
+import PlanSwitch from '@/components/site/PlanSwitch';
 import { demoPersonas } from '@/lib/mockData';
 import { IS_LIVE } from '@/lib/api';
-import { PLANS, PLAN_NAMES } from '@/lib/plans';
 import type { PlanTier } from '@/types/birdBrains';
 
-const STEPS = [
-  { icon: Camera, title: 'Snap a photo', body: 'A test, quiz or homework page, handwriting and all.' },
-  { icon: ScanSearch, title: 'Every step is checked', body: 'Mistakes are sorted into the six pillars.' },
-  { icon: FileText, title: 'Practise what matters', body: 'A worksheet aimed at exactly what went wrong.' },
-];
+const first = (name: string) => name.split(' ')[0];
+const STUDENT = first(demoPersonas.student.name);
+const PARENT = first(demoPersonas.parent.name);
 
 /**
  * How it works, with the product built in: the sample student (Alex) on top and the sample parent (Jordan)
  * below, both drawn from mock data with no sign-in, session or API calls. One plan switch drives both views,
- * so the plans always match. This replaces the old site-wide demo mode.
+ * so the plans always match.
  */
 export default function HowItWorks() {
   const [plan, setPlan] = useState<PlanTier>('premium');
 
   return (
-    <div className="space-y-14 pb-8">
-      <header className="max-w-3xl pt-2 lg:pt-6">
-        <span className="boson-badge boson-badge--accent">Interactive demo · sample data</span>
-        <h1 className="mt-4 font-display text-4xl font-extrabold leading-[1.05] tracking-display text-slate-900 sm:text-5xl">
-          How Quark works
-        </h1>
-        <p className="mt-4 text-lg text-slate-600">
-          {demoPersonas.student.name} uploaded a photo of a quadratics quiz. Below is exactly what {demoPersonas.student.name.split(' ')[0]} sees,
-          and then what {demoPersonas.parent.name.split(' ')[0]}, a parent, sees. Click around: open steps, flip through the worksheet,
-          and switch between Free, Premium and Max. Nothing here is saved.
-        </p>
-        <ol className="mt-8 grid gap-3 sm:grid-cols-3">
-          {STEPS.map(({ icon: Icon, title, body }, i) => (
-            <li key={title} className="card flex gap-3 p-4">
-              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-indigo-600 text-white">
-                <Icon className="h-5 w-5" aria-hidden />
-              </span>
-              <span>
-                <span className="boson-coord block">Step {i + 1}</span>
-                <span className="mt-1 block font-semibold text-slate-900">{title}</span>
-                <span className="block text-sm text-slate-600">{body}</span>
-              </span>
-            </li>
-          ))}
-        </ol>
+    <>
+      <header className="qs-pad border-b-2 border-[color:var(--ink)] py-10 sm:py-14">
+        <div className="qs-wrap grid items-end gap-x-16 gap-y-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,30rem)]">
+          <h1 className="qs-h1">How Quark works</h1>
+          <p className="qs-lede">
+            {demoPersonas.student.name} uploaded a photo of a quadratics quiz. Here is what {STUDENT} sees, then what {PARENT}, a
+            parent, sees. It’s sample data, so click anything. Nothing is saved.
+          </p>
+        </div>
       </header>
 
-      {/* Plan switch: sticks under the header so it stays in reach while scrolling both views. */}
-      <div className="sticky top-[57px] z-20 -mx-4 border-y border-line bg-white/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8 max-[719px]:top-[101px]">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <nav className="flex flex-wrap gap-2 text-sm" aria-label="Jump to">
-            <a href="#student-demo" className="btn btn-sm btn-secondary">
-              <GraduationCap className="h-4 w-4" aria-hidden /> Student view
-            </a>
-            <a href="#parent-demo" className="btn btn-sm btn-secondary">
-              <Users className="h-4 w-4" aria-hidden /> Parent view
-            </a>
-          </nav>
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-sm font-medium text-slate-600">Show plan:</span>
-            <div role="radiogroup" aria-label="Plan" className="inline-flex flex-wrap rounded-xl border-2 border-slate-200 bg-slate-50 p-1">
-              {PLANS.map((t) => (
-                <button
-                  key={t}
-                  role="radio"
-                  aria-checked={plan === t}
-                  onClick={() => setPlan(t)}
-                  className={`min-h-[36px] rounded-lg px-4 text-sm font-semibold transition ${
-                    plan === t ? 'bg-indigo-600 text-white shadow' : 'text-slate-600 hover:bg-white hover:text-slate-900'
-                  }`}
-                >
-                  {PLAN_NAMES[t]}
-                </button>
-              ))}
+      {/* The bar sticks only while the two sample screens are on the page. */}
+      <div>
+        <div className="sticky top-0 z-20 border-b border-[color:var(--edge)] bg-white">
+          <div className="qs-wrap flex min-h-[4rem] items-center justify-between gap-x-6 py-2">
+            <nav className="hidden gap-7 sm:flex" aria-label="Jump to">
+              <a href="#student-demo" className="qs-link py-2">Student view</a>
+              <a href="#parent-demo" className="qs-link py-2">Parent view</a>
+            </nav>
+            <div className="flex flex-1 flex-wrap items-center justify-between gap-3 sm:flex-none">
+              <span className="font-bold" aria-hidden>Plan</span>
+              <PlanSwitch name="sample-plan" label="Plan" value={plan} onChange={setPlan} />
             </div>
           </div>
         </div>
+
+        <DemoSection
+          id="student-demo"
+          title={`What ${STUDENT} sees`}
+          sub="Every step of the quiz is checked. Each mistake is sorted by kind, explained in plain words and turned into practice."
+          jump={['#parent-demo', 'Skip to the parent view']}
+        >
+          <StudentDemo plan={plan} />
+        </DemoSection>
+
+        <DemoSection
+          id="parent-demo"
+          title={`What ${PARENT} sees`}
+          sub="The same work, seen by a parent: progress over time, which strands are solid, where the mistakes come from, and an achievement forecast."
+          jump={['#student-demo', 'Back to the student view']}
+        >
+          <ParentDemo plan={plan} />
+        </DemoSection>
       </div>
 
-      <DemoSection
-        id="student-demo"
-        icon={GraduationCap}
-        title={`The student view · ${demoPersonas.student.name}`}
-        sub="Every step of the quiz, checked. Mistakes are tagged by pillar, explained in plain words, and turned into practice."
-      >
-        <StudentDemo plan={plan} />
-      </DemoSection>
-
-      <div className="flex items-center justify-center gap-2 text-sm font-medium text-slate-500">
-        <ArrowDown className="h-4 w-4" aria-hidden /> The same work, seen by a parent
-      </div>
-
-      <DemoSection
-        id="parent-demo"
-        icon={Users}
-        title={`The parent view · ${demoPersonas.parent.name}`}
-        sub="Progress over time, which strands are solid, where the mistakes come from, and an achievement forecast."
-      >
-        <ParentDemo plan={plan} />
-      </DemoSection>
-
-      <section className="overflow-hidden rounded-2xl bg-indigo-700 px-6 py-12 text-center sm:px-12">
-        <h2 className="mx-auto max-w-2xl font-display text-3xl font-extrabold tracking-display text-white sm:text-4xl">
-          Ready to try it on real work?
-        </h2>
-        <p className="mx-auto mt-3 max-w-xl text-indigo-100">
-          {IS_LIVE ? 'Create a free account and upload your first photo.' : 'See what each plan includes.'}
-        </p>
-        <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-          {IS_LIVE && (
-            <Link href="/#get-started" className="btn btn-lg btn-on-dark">
-              Create a free account <ArrowRight className="h-5 w-5" aria-hidden />
-            </Link>
-          )}
-          <Link href="/plans" className="btn btn-lg border-2 border-white/40 text-white hover:border-white hover:bg-white/10">
-            <Sparkles className="h-5 w-5" aria-hidden /> Compare plans
-          </Link>
+      <section className="qs-section qs-tint" aria-labelledby="steps-heading">
+        <div className="qs-wrap">
+          <h2 id="steps-heading" className="qs-h2 max-w-[14em]">From a photo to the right practice</h2>
+          <p className="qs-lede mt-5">Three steps, shown here with sample work.</p>
+          <ol className="qs-sheet mt-10 grid gap-y-10 lg:grid-cols-3 lg:gap-y-0 lg:divide-x lg:divide-[color:var(--edge)]">
+            <Step n={1} title="Take a photo" work={<Hand>y = 2(x + 3)^2 − 9 + 5</Hand>}>
+              A test, quiz or homework page, handwriting and all.
+            </Step>
+            <Step n={2} title="Every step is checked" work={<Ring><Hand>y = 2(x + 3)^2 − 9 + 5</Hand></Ring>}>
+              Each mistake is sorted into one of six kinds. This one is procedure.
+            </Step>
+            <Step
+              n={3}
+              title="Practise what went wrong"
+              work={<><Hand>y = 3(x + 2)^2 −</Hand> <span className="inline-block h-[1em] w-[2em] rounded border-2 border-[color:var(--ink)] align-[-.15em]"><span className="sr-only">blank</span></span> + 1</>}
+            >
+              A worksheet aimed at exactly that mistake.
+            </Step>
+          </ol>
         </div>
       </section>
-    </div>
+
+      {/* NextStep would point back to this page, so this ending has its own buttons. */}
+      <section className="qs-pad border-t-2 border-[color:var(--ink)]" aria-labelledby="next-step">
+        <div className="qs-wrap flex flex-col gap-8 py-16 sm:py-24 lg:flex-row lg:items-end lg:justify-between">
+          <div>
+            <h2 id="next-step" className="qs-h2 max-w-[12em]">Ready to try it on real work?</h2>
+            <p className="qs-lede mt-5">{IS_LIVE ? 'Create a free account and upload your first photo.' : 'See what each plan includes.'}</p>
+          </div>
+          <div className="flex flex-wrap items-center gap-x-7 gap-y-4">
+            {IS_LIVE && <Link href="/#get-started" className="qs-btn">Create a free account</Link>}
+            <Link href="/plans" className={IS_LIVE ? 'qs-link py-2' : 'qs-btn'}>Compare plans</Link>
+          </div>
+        </div>
+      </section>
+    </>
   );
 }
 
-function DemoSection({
-  id,
-  icon: Icon,
-  title,
-  sub,
-  children,
-}: {
-  id: string;
-  icon: typeof Users;
-  title: string;
-  sub: string;
-  children: React.ReactNode;
-}) {
+function Step({ n, title, work, children }: { n: number; title: string; work: ReactNode; children: ReactNode }) {
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-40">
-      <div className="max-w-3xl">
-        <h2 id={`${id}-title`} className="flex items-center gap-2 font-display text-2xl font-extrabold tracking-display text-slate-900 sm:text-3xl">
-          <Icon className="h-6 w-6 text-indigo-600" aria-hidden /> {title}
-        </h2>
-        <p className="mt-2 text-slate-600">{sub}</p>
+    <li className="lg:px-8 lg:first:pl-0 lg:last:pr-0">
+      <p className="qs-hand whitespace-nowrap py-2 text-[1.35rem] sm:text-[1.6rem] lg:text-[1.35rem] xl:text-[1.6rem]">{work}</p>
+      <h3 className="qs-h3 mt-4">{n}. {title}</h3>
+      <p className="mt-2 max-w-[26rem]">{children}</p>
+    </li>
+  );
+}
+
+/** Puts back the signed-in app's own type (app/globals.css) inside the public page's .qs styles. */
+const APP_TYPE =
+  '[font-family:var(--boson-font-body)] text-base font-normal text-slate-900 ' +
+  '[&_:is(h1,h2,h3)]:[text-wrap:wrap] [&_:is(h1,h2,h3).font-medium]:!font-medium [&_:is(h1,h2,h3).font-semibold]:!font-semibold ' +
+  '[&_:is(h1,h2,h3).font-bold]:!font-bold [&_:is(h1,h2,h3).font-extrabold]:!font-extrabold';
+
+function DemoSection({ id, title, sub, jump, children }: { id: string; title: string; sub: string; jump: [href: string, label: string]; children: ReactNode }) {
+  const frame = useRef<HTMLDivElement>(null);
+  // The app screens carry their own h1. Here they sit under this section's h2, so say so to screen readers.
+  useEffect(() => {
+    frame.current?.querySelectorAll('h1').forEach((h) => h.setAttribute('aria-level', '3'));
+  });
+
+  return (
+    <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-16 py-10 sm:py-14">
+      <div className="qs-wrap">
+        <h2 id={`${id}-title`} className="qs-h2">{title}</h2>
+        <p className="qs-body mt-4">{sub}</p>
+        <a href={jump[0]} className="qs-link mt-1 inline-block py-2 sm:hidden">{jump[1]}</a>
       </div>
-      {/* The app itself, framed so it reads as a screen rather than part of this page. */}
-      <div className="mt-6 rounded-2xl border-2 border-slate-200 bg-slate-50 p-3 shadow-[0_24px_48px_-28px_rgba(15,23,42,0.35)] sm:p-6">
-        {children}
+      {/* The app itself, framed as a screen. Edge to edge on phones so it gets a phone's full width. */}
+      <div className="mt-6 sm:mx-auto sm:max-w-[84rem] sm:px-[clamp(1.25rem,5vw,4.5rem)]">
+        <div ref={frame} className={`border-y-2 border-[color:var(--ink)] overflow-x-auto bg-slate-50 px-4 py-5 sm:rounded-lg sm:border-2 sm:p-6 ${APP_TYPE}`}>
+          {children}
+        </div>
       </div>
     </section>
   );

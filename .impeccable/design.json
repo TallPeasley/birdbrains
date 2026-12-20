@@ -1,0 +1,607 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-20T02:14:32.430Z",
+  "title": "Design System: Quark public site",
+  "extensions": {
+    "colorMeta": {
+      "ink": {
+        "role": "primary",
+        "displayName": "Ink",
+        "canonical": "#14233f",
+        "tonalRamp": [
+          "#050b17",
+          "#172642",
+          "#324261",
+          "#516484",
+          "#7184a6",
+          "#94a8cc",
+          "#b7cbf0",
+          "#e6efff"
+        ]
+      },
+      "ink-soft": {
+        "role": "neutral",
+        "displayName": "Ink Soft",
+        "canonical": "#43506a",
+        "tonalRamp": [
+          "#070b15",
+          "#1b263d",
+          "#36425b",
+          "#56637e",
+          "#7583a0",
+          "#99a8c6",
+          "#bbcbea",
+          "#e7efff"
+        ]
+      },
+      "ink-hover": {
+        "role": "primary",
+        "displayName": "Ink Hover",
+        "canonical": "#26406f",
+        "tonalRamp": [
+          "#030a1d",
+          "#0c2450",
+          "#274170",
+          "#476395",
+          "#6683b8",
+          "#89a8df",
+          "#aeccff",
+          "#e6efff"
+        ]
+      },
+      "edge": {
+        "role": "neutral",
+        "displayName": "Edge",
+        "canonical": "#14233f33",
+        "tonalRamp": [
+          "#050b17",
+          "#172642",
+          "#324261",
+          "#516484",
+          "#7184a6",
+          "#94a8cc",
+          "#b7cbf0",
+          "#e6efff"
+        ]
+      },
+      "white": {
+        "role": "neutral",
+        "displayName": "White",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#262626",
+          "#424242",
+          "#636363",
+          "#838383",
+          "#a8a8a8",
+          "#cacaca",
+          "#eeeeee"
+        ]
+      },
+      "red-pencil": {
+        "role": "secondary",
+        "displayName": "Red Pencil",
+        "canonical": "#b92c19",
+        "tonalRamp": [
+          "#200000",
+          "#4f0200",
+          "#7e0e01",
+          "#b32512",
+          "#da4d38",
+          "#fd7b66",
+          "#ffb6a8",
+          "#ffe9e4"
+        ]
+      },
+      "highlighter": {
+        "role": "tertiary",
+        "displayName": "Highlighter",
+        "canonical": "#ffe066",
+        "tonalRamp": [
+          "#100b00",
+          "#2f2600",
+          "#4f4100",
+          "#756206",
+          "#9a8108",
+          "#c4a61b",
+          "#e8c94d",
+          "#fdefb8"
+        ]
+      },
+      "paper-blue": {
+        "role": "paper",
+        "displayName": "Paper Blue",
+        "canonical": "#e2edfa",
+        "tonalRamp": [
+          "#080b10",
+          "#1f2731",
+          "#3a434e",
+          "#5b646f",
+          "#7a8490",
+          "#9fa9b5",
+          "#c1ccd8",
+          "#eaeff6"
+        ]
+      },
+      "paper-blue-grid": {
+        "role": "paper",
+        "displayName": "Paper Blue Grid",
+        "canonical": "#a9c7ea",
+        "tonalRamp": [
+          "#030c17",
+          "#0e2742",
+          "#2a4461",
+          "#4b6584",
+          "#6a86a6",
+          "#8dabcd",
+          "#afcef1",
+          "#e3f0ff"
+        ]
+      },
+      "paper-blue-grid-fine": {
+        "role": "paper",
+        "displayName": "Paper Blue Grid Fine",
+        "canonical": "#cbddf2",
+        "tonalRamp": [
+          "#060c12",
+          "#1a2737",
+          "#354455",
+          "#556577",
+          "#758598",
+          "#98aabe",
+          "#bbcde1",
+          "#e6f0fa"
+        ]
+      },
+      "paper-peach": {
+        "role": "paper",
+        "displayName": "Paper Peach",
+        "canonical": "#fde6d3",
+        "tonalRamp": [
+          "#110904",
+          "#332214",
+          "#503e2f",
+          "#735f4f",
+          "#937f6e",
+          "#b9a391",
+          "#dcc6b3",
+          "#f8ece3"
+        ]
+      },
+      "paper-peach-grid": {
+        "role": "paper",
+        "displayName": "Paper Peach Grid",
+        "canonical": "#eebd95",
+        "tonalRamp": [
+          "#160700",
+          "#3c1e00",
+          "#60370f",
+          "#835833",
+          "#a57852",
+          "#cc9d76",
+          "#f1bf97",
+          "#ffeada"
+        ]
+      },
+      "paper-peach-grid-fine": {
+        "role": "paper",
+        "displayName": "Paper Peach Grid Fine",
+        "canonical": "#f6d4b8",
+        "tonalRamp": [
+          "#130802",
+          "#392007",
+          "#573c24",
+          "#7a5c44",
+          "#9b7c62",
+          "#c1a186",
+          "#e5c3a8",
+          "#fcebdd"
+        ]
+      },
+      "paper-yellow": {
+        "role": "paper",
+        "displayName": "Paper Yellow",
+        "canonical": "#fbefb5",
+        "tonalRamp": [
+          "#0f0b00",
+          "#2e2600",
+          "#4d4205",
+          "#6f642d",
+          "#8f844d",
+          "#b4a971",
+          "#d7cc93",
+          "#f5efd3"
+        ]
+      },
+      "paper-yellow-grid": {
+        "role": "paper",
+        "displayName": "Paper Yellow Grid",
+        "canonical": "#dfc766",
+        "tonalRamp": [
+          "#100b00",
+          "#2f2600",
+          "#4f4204",
+          "#756200",
+          "#998213",
+          "#bfa744",
+          "#e2ca69",
+          "#faefc1"
+        ]
+      },
+      "paper-yellow-grid-fine": {
+        "role": "paper",
+        "displayName": "Paper Yellow Grid Fine",
+        "canonical": "#eedd92",
+        "tonalRamp": [
+          "#100b00",
+          "#2e2601",
+          "#4e4200",
+          "#736312",
+          "#948339",
+          "#b9a85e",
+          "#dccb81",
+          "#f7efcb"
+        ]
+      },
+      "paper-green": {
+        "role": "paper",
+        "displayName": "Paper Green",
+        "canonical": "#dff0d8",
+        "tonalRamp": [
+          "#080d06",
+          "#1e2b19",
+          "#394734",
+          "#5a6854",
+          "#798973",
+          "#9dad97",
+          "#c0d0b9",
+          "#e9f2e6"
+        ]
+      },
+      "paper-green-grid": {
+        "role": "paper",
+        "displayName": "Paper Green Grid",
+        "canonical": "#a6cc99",
+        "tonalRamp": [
+          "#030f01",
+          "#0f2f01",
+          "#2c4c1f",
+          "#4c6e40",
+          "#6b8f5f",
+          "#8fb482",
+          "#b1d8a4",
+          "#e2f5db"
+        ]
+      },
+      "paper-green-grid-fine": {
+        "role": "paper",
+        "displayName": "Paper Green Grid Fine",
+        "canonical": "#c6dfbd",
+        "tonalRamp": [
+          "#060e04",
+          "#192c11",
+          "#35492d",
+          "#556b4d",
+          "#748b6c",
+          "#98b08f",
+          "#bad3b2",
+          "#e6f3e2"
+        ]
+      },
+      "paper-pink": {
+        "role": "paper",
+        "displayName": "Paper Pink",
+        "canonical": "#f9dfe1",
+        "tonalRamp": [
+          "#110909",
+          "#332123",
+          "#513c3e",
+          "#735d5f",
+          "#947c7e",
+          "#b9a1a3",
+          "#ddc3c5",
+          "#f8ebec"
+        ]
+      },
+      "paper-pink-grid": {
+        "role": "paper",
+        "displayName": "Paper Pink Grid",
+        "canonical": "#e6acb2",
+        "tonalRamp": [
+          "#170507",
+          "#41161d",
+          "#613239",
+          "#855359",
+          "#a87278",
+          "#cf969c",
+          "#f4b9bf",
+          "#ffe8ea"
+        ]
+      },
+      "paper-pink-grid-fine": {
+        "role": "paper",
+        "displayName": "Paper Pink Grid Fine",
+        "canonical": "#f0c9cd",
+        "tonalRamp": [
+          "#130709",
+          "#391d21",
+          "#57383c",
+          "#7a595d",
+          "#9c797c",
+          "#c29da1",
+          "#e6bfc3",
+          "#fde9eb"
+        ]
+      },
+      "paper-teal": {
+        "role": "paper",
+        "displayName": "Paper Teal",
+        "canonical": "#d8efec",
+        "tonalRamp": [
+          "#060d0c",
+          "#182a28",
+          "#344745",
+          "#546866",
+          "#738886",
+          "#97adaa",
+          "#bad0cd",
+          "#e6f1f0"
+        ]
+      },
+      "paper-teal-grid": {
+        "role": "paper",
+        "displayName": "Paper Teal Grid",
+        "canonical": "#98cbc5",
+        "tonalRamp": [
+          "#000f0d",
+          "#012e2a",
+          "#194c47",
+          "#3d6d68",
+          "#5d8e89",
+          "#81b3ad",
+          "#a3d6d0",
+          "#dbf5f1"
+        ]
+      },
+      "paper-teal-grid-fine": {
+        "role": "paper",
+        "displayName": "Paper Teal Grid Fine",
+        "canonical": "#bbded9",
+        "tonalRamp": [
+          "#030e0c",
+          "#0d2c29",
+          "#2a4945",
+          "#4b6a66",
+          "#6a8b86",
+          "#8eb0ab",
+          "#b0d3ce",
+          "#e1f3f0"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Page titles and a few big section headings."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Section headings."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Row and sheet headings."
+      },
+      "lede": {
+        "displayName": "Lede",
+        "purpose": "The short text under a heading."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Everything else."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Plan names and statuses in plain words."
+      },
+      "handwriting": {
+        "displayName": "Handwriting",
+        "purpose": "Things a person wrote."
+      }
+    },
+    "shadows": [
+      {
+        "name": "loose-sheet",
+        "value": "0 1px 1px #14233f1f, 0 18px 30px -18px #14233f59",
+        "purpose": "White sheets lying on a paper colour. The only shadow."
+      }
+    ],
+    "motion": [
+      {
+        "name": "subject-beat",
+        "value": "900ms",
+        "purpose": "Time on each subject in the opening cycle. Six subjects, then back to math."
+      },
+      {
+        "name": "ring-draw",
+        "value": ".42s cubic-bezier(.2,.8,.2,1)",
+        "purpose": "The red pencil ring."
+      },
+      {
+        "name": "headline-reveal",
+        "value": ".9s cubic-bezier(.16,1,.3,1)",
+        "purpose": "The hero headline after the cycle, with a .5s fade."
+      },
+      {
+        "name": "paper-change",
+        "value": ".35s",
+        "purpose": "Paper colour in the hero and header."
+      },
+      {
+        "name": "button-colour",
+        "value": ".18s",
+        "purpose": "Button fill and text colour."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "wide",
+        "value": "64rem"
+      },
+      {
+        "name": "medium",
+        "value": "48rem"
+      },
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "narrow-header",
+        "value": "26rem"
+      },
+      {
+        "name": "smallest-header",
+        "value": "23rem"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one main action, such as Try the sample.",
+      "html": "<button class=\"ds-btn\">Try the sample</button>",
+      "css": ".ds-btn { font-family: 'Hanken Grotesk', ui-sans-serif, system-ui, sans-serif; display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 3.25rem; padding: .7rem 1.6rem; border-radius: .5rem; border: 2px solid #14233f; background: #14233f; color: #fff; font-weight: 700; font-size: 1.125rem; line-height: 1.2; cursor: pointer; transition: background-color .18s, color .18s; } .ds-btn:hover { background: #26406f; border-color: #26406f; color: #fff; } .ds-btn:active { transform: translateY(1px); } .ds-btn:disabled { opacity: .55; cursor: not-allowed; } .ds-btn:focus-visible { outline: 3px solid #14233f; outline-offset: 3px; }"
+    },
+    {
+      "name": "Line Button",
+      "kind": "button",
+      "refersTo": "button-line",
+      "description": "A second action beside the primary button.",
+      "html": "<button class=\"ds-btn-line\">Compare plans</button>",
+      "css": ".ds-btn-line { font-family: 'Hanken Grotesk', ui-sans-serif, system-ui, sans-serif; display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 3.25rem; padding: .7rem 1.6rem; border-radius: .5rem; border: 2px solid #14233f; background: #0000; color: #14233f; font-weight: 700; font-size: 1.125rem; line-height: 1.2; cursor: pointer; transition: background-color .18s, color .18s; } .ds-btn-line:hover { background: #14233f; border-color: #14233f; color: #fff; } .ds-btn-line:active { transform: translateY(1px); } .ds-btn-line:disabled { opacity: .55; cursor: not-allowed; } .ds-btn-line:focus-visible { outline: 3px solid #14233f; outline-offset: 3px; }"
+    },
+    {
+      "name": "Text Link",
+      "kind": "custom",
+      "description": "The quieter choice beside a button, and links to other pages.",
+      "html": "<a class=\"ds-link\" href=\"#\">All questions</a>",
+      "css": ".ds-link { font-family: 'Hanken Grotesk', ui-sans-serif, system-ui, sans-serif; color: #14233f; font-weight: 700; font-size: 1.125rem; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .22em; } .ds-link:focus-visible { outline: 3px solid #14233f; outline-offset: 3px; }"
+    },
+    {
+      "name": "Red Pencil Ring",
+      "kind": "custom",
+      "description": "Circles one mistake on squared paper, with a short red note.",
+      "html": "<div class=\"ds-pad\"><span class=\"ds-ring\">y = 2(x + 3)<sup>2</sup> − 9 + 5<svg viewBox=\"0 0 100 40\" preserveAspectRatio=\"none\" fill=\"none\" aria-hidden=\"true\"><path d=\"M95 5C70 1 14 0 5 6C-1 11 -1 29 5 34C14 40 84 40 94 35C101 30 101 11 96 6C93 3 86 2 76 1.5\" stroke=\"currentColor\" stroke-width=\"3.5\" stroke-linecap=\"round\" vector-effect=\"non-scaling-stroke\"/></svg></span><p class=\"ds-note\">−9 × 2 = −18.<br>A slip. You had the method.</p></div>",
+      "css": ".ds-pad { background-color: #e2edfa; background-image: linear-gradient(#a9c7ea 1px, #0000 1px), linear-gradient(90deg, #a9c7ea 1px, #0000 1px), linear-gradient(#cbddf2 1px, #0000 1px), linear-gradient(90deg, #cbddf2 1px, #0000 1px); background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px; font-family: Kalam, 'Hanken Grotesk', cursive; font-weight: 400; line-height: 1.35; color: #14233f; font-size: 1.6rem; padding: 2rem 2.5rem; } .ds-pad sup { font-size: .62em; line-height: 0; position: relative; top: -.5em; vertical-align: baseline; } .ds-ring { position: relative; display: inline-block; } .ds-ring svg { position: absolute; left: -.7em; top: -.3em; width: calc(100% + 1.4em); height: calc(100% + .6em); overflow: visible; color: #b92c19; animation: ds-draw .42s cubic-bezier(.2,.8,.2,1) both; } .ds-note { margin: 1rem 0 0; font-size: .78em; line-height: 1.22; color: #b92c19; } @keyframes ds-draw { from { clip-path: inset(-20% 110% -20% -10%); } to { clip-path: inset(-20% -10% -20% -10%); } } @media (prefers-reduced-motion: reduce) { .ds-ring svg { animation: none; } }"
+    },
+    {
+      "name": "Ruled Rows",
+      "kind": "custom",
+      "refersTo": "mark-real-gap",
+      "description": "The default list, shown with the Real gap and Slip marks.",
+      "html": "<dl class=\"ds-rows\"><div><dt>Concepts</dt><dd>Thinking a bigger denominator means a bigger fraction. <span class=\"ds-mark\">Real gap</span></dd></div><div><dt>Calculation</dt><dd>Writing 7 × 8 = 54. <span class=\"ds-slip\">Slip</span></dd></div></dl>",
+      "css": ".ds-rows { font-family: 'Hanken Grotesk', ui-sans-serif, system-ui, sans-serif; color: #14233f; font-size: 1.125rem; line-height: 1.6; margin: 0; border-top: 2px solid #14233f; } .ds-rows > div { border-bottom: 1px solid #14233f33; padding-block: 1.25rem; } .ds-rows dt { font-weight: 800; font-size: 1.6rem; line-height: 1.2; letter-spacing: -.015em; } .ds-rows dd { margin: .25rem 0 0; } .ds-mark { font-weight: 600; background: linear-gradient(#ffe066, #ffe066) 0 60% / 100% 78% no-repeat; padding-inline: .2em; white-space: nowrap; } .ds-slip { font-weight: 600; border-bottom: 2px dotted #14233f; white-space: nowrap; }"
+    },
+    {
+      "name": "Loose Sheet",
+      "kind": "card",
+      "refersTo": "sheet",
+      "description": "White paper lying on a page colour. Holds samples, tables and forms.",
+      "html": "<div class=\"ds-desk\"><div class=\"ds-sheet\"><h3>Sample worksheet: vertex form</h3><p>The right way</p><p class=\"ds-hand\">y = 2(x + 3)² − 18 + 5</p></div></div>",
+      "css": ".ds-desk { background: #fbefb5; padding: 2rem; } .ds-sheet { font-family: 'Hanken Grotesk', ui-sans-serif, system-ui, sans-serif; color: #14233f; font-size: 1.125rem; line-height: 1.6; background: #fff; box-shadow: 0 1px 1px #14233f1f, 0 18px 30px -18px #14233f59; padding: clamp(1.25rem, 3vw, 2.5rem); } .ds-sheet h3 { margin: 0 0 1rem; font-weight: 800; font-size: 1.6rem; line-height: 1.2; letter-spacing: -.015em; } .ds-sheet p { margin: 0; } .ds-sheet .ds-hand { font-family: Kalam, 'Hanken Grotesk', cursive; font-weight: 400; line-height: 1.35; font-size: 1.5rem; }"
+    },
+    {
+      "name": "Worksheet Blank",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "A blank to fill in on a sample worksheet.",
+      "html": "<input class=\"ds-input\" inputmode=\"numeric\" aria-label=\"Missing number\" value=\"12\">",
+      "css": ".ds-input { font-family: 'Hanken Grotesk', ui-sans-serif, system-ui, sans-serif; width: 5.5rem; min-height: 3rem; box-sizing: border-box; border: 2px solid #14233f; border-radius: .375rem; background: #fff; color: #14233f; text-align: center; font-size: 1.25rem; } .ds-input:focus-visible { outline: 3px solid #14233f; outline-offset: 3px; }"
+    },
+    {
+      "name": "Plan Switch",
+      "kind": "chip",
+      "description": "Pick Free, Premium or Max. Real radio buttons.",
+      "html": "<div class=\"ds-switch\" role=\"radiogroup\" aria-label=\"Plan\"><label><input type=\"radio\" name=\"ds-plan\"><span>Free</span></label><label><input type=\"radio\" name=\"ds-plan\" checked><span>Premium</span></label><label><input type=\"radio\" name=\"ds-plan\"><span>Max</span></label></div>",
+      "css": ".ds-switch { font-family: 'Hanken Grotesk', ui-sans-serif, system-ui, sans-serif; display: inline-flex; flex-wrap: wrap; border: 2px solid #14233f; border-radius: .5rem; background: #fff; color: #14233f; } .ds-switch label { position: relative; cursor: pointer; border-left: 2px solid #14233f; } .ds-switch label:first-child { border-left: 0; } .ds-switch input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; } .ds-switch span { display: flex; align-items: center; min-height: 44px; padding-inline: 1.25rem; font-size: 1.0625rem; font-weight: 700; } .ds-switch input:checked + span { background: #14233f; color: #fff; } .ds-switch input:focus-visible + span { outline: 3px solid #14233f; outline-offset: 5px; }"
+    },
+    {
+      "name": "Header Links",
+      "kind": "nav",
+      "description": "Page links in the header, on the page colour.",
+      "html": "<nav class=\"ds-nav\" aria-label=\"Primary\"><a href=\"#\">How it works</a><a href=\"#\" aria-current=\"page\">Schools</a><a href=\"#\">Plans</a></nav>",
+      "css": ".ds-nav { font-family: 'Hanken Grotesk', ui-sans-serif, system-ui, sans-serif; display: flex; gap: 1.9rem; padding: 1rem 1.25rem; background: #dff0d8; border-bottom: 2px solid #14233f; } .ds-nav a { color: #14233f; font-weight: 600; font-size: 1.0625rem; padding-block: .6rem; text-decoration: none; text-underline-offset: .4em; text-decoration-thickness: 2px; } .ds-nav a:hover, .ds-nav a[aria-current='page'] { text-decoration-line: underline; } .ds-nav a:focus-visible { outline: 3px solid #14233f; outline-offset: 3px; }"
+    },
+    {
+      "name": "Fold-open Question",
+      "kind": "custom",
+      "description": "A question that opens to its answer.",
+      "html": "<details class=\"ds-fold\"><summary>Do I need an account to try it?</summary><p>No. The How it works page has a sample quiz built in.</p></details>",
+      "css": ".ds-fold { font-family: 'Hanken Grotesk', ui-sans-serif, system-ui, sans-serif; color: #14233f; font-size: 1.125rem; line-height: 1.6; border-top: 2px solid #14233f; border-bottom: 1px solid #14233f33; padding-block: 1.25rem; } .ds-fold summary { display: flex; justify-content: space-between; align-items: baseline; gap: 1.5rem; cursor: pointer; list-style: none; font-weight: 700; font-size: 1.25rem; line-height: 1.35; } .ds-fold summary::-webkit-details-marker { display: none; } .ds-fold summary::after { content: '+'; font-size: 1.75rem; line-height: 1; font-weight: 500; } .ds-fold[open] summary::after { content: '\\2212'; } .ds-fold p { max-width: 42rem; margin: .75rem 0 0; } .ds-fold summary:focus-visible { outline: 3px solid #14233f; outline-offset: 3px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Marked Homework Page",
+    "overview": "The public site looks like neat homework on squared paper. The working is handwritten in dark ink. One line is circled in red pencil, with a short note beside it. Headlines are large, heavy and plain.\n\nColour comes from the paper, not from decoration. Each page has one paper colour. White carries the long text. Lists are ruled rows, like lines on a page. Samples sit on loose white sheets.\n\n**Scope.** This system covers the eight public pages: Home, How it works, Subjects, Families, Schools, Plans, Privacy and Questions. It also covers the 404 page and the cookie question. The styles live in `app/site.css`, scoped to `.qs` and `.qs-cookie`. Shared parts live in `components/site/`.\n\n**Not in scope.** Signed-in pages under `app/(app)` still use the older Boson look from `app/globals.css` and `app/boson.css`. They follow later. Do not mix the two looks. The sample student and parent screens on How it works are the real app, so they keep the older look inside a 2px ink frame.",
+    "keyCharacteristics": [
+      "Squared paper in six colours, behind headlines and working.",
+      "Dark ink for text, buttons, rules and the footer.",
+      "One red pencil, for a mistake and its note.",
+      "Print in Hanken Grotesk. Handwriting in Kalam.",
+      "Ruled rows for lists. White sheets for samples."
+    ],
+    "rules": [
+      {
+        "name": "The Red Pencil Rule",
+        "body": "Red marks a mistake and its note. It is never used for buttons, headings, prices, warnings or decoration.",
+        "section": "colors"
+      },
+      {
+        "name": "The Highlighter Rule",
+        "body": "Highlighter marks \"Real gap\" and the one column to look at in the sample class table. \"Slip\" gets a dotted underline, so a slip never looks like a real gap.",
+        "section": "colors"
+      },
+      {
+        "name": "The Two Jobs Rule",
+        "body": "A paper colour means a subject or a page. Do not pick one because it looks nice.",
+        "section": "colors"
+      },
+      {
+        "name": "The Handwriting Rule",
+        "body": "Kalam is only for things a person wrote: working, a marker's note, a teacher's comment, a name on a page. Headings, buttons, labels and site copy are always Hanken Grotesk.",
+        "section": "typography"
+      },
+      {
+        "name": "The Squared Paper Rule",
+        "body": "Squared paper is for headlines and working. Long text goes on white or plain tinted paper. Short text on squared paper gets a clear patch, so no grid line runs through the words (`qs-clear`, or a `qs-lede` inside `qs-pad`).",
+        "section": "layout"
+      }
+    ],
+    "dos": [
+      "Do use ruled rows for lists and loose sheets for samples.",
+      "Do label every sample as a sample, and every subject other than math as not graded yet.",
+      "Do give text on squared paper a clear patch.",
+      "Do set the page's paper in `PAPER` in `components/site/SiteShell.tsx` when you add a public page.",
+      "Do keep \"Try the sample\" visible and working while the subjects cycle.",
+      "Do pair colour with words, such as \"Mistake:\", \"Real gap\" and \"Slip\".",
+      "Do keep controls at least 2.75rem tall."
+    ],
+    "donts": [
+      "Don't use red pencil (#b92c19) for anything but a mistake and its note.",
+      "Don't use highlighter (#ffe066) for anything but \"Real gap\" and the one column to look at.",
+      "Don't set headings, buttons or site copy in Kalam.",
+      "Don't put long text on squared paper.",
+      "Don't put plan names or statuses in pills or capitals.",
+      "Don't load fonts from another site. Add files to `public/fonts`.",
+      "Don't restyle signed-in pages with `.qs` one piece at a time. They follow later, together."
+    ]
+  }
+}
