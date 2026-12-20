@@ -222,7 +222,8 @@ Content sits in a wrap up to 84rem wide. The side gutter is clamp(1.25rem, 5vw, 
 - **Split.** From 64rem, a heading sits on the left and content on the right, in a 5 to 7 ratio. The even split is half and half. Below 64rem it is one column.
 - **Page head.** Inner pages open with a title, a lede and up to three actions on squared paper, closed by a 2px ink line. How it works has a shorter head, with the lede beside the title.
 - **Closing pad.** Inner pages end on squared paper with one heading, one button and up to two links.
-- **Binders.** At the top of Home, under one line of instruction. From 64rem they are one row: the open binder takes 2.2 parts, shows its name at up to 3.25rem and runs into the pad below with no rule between them. Below 64rem they are a grid of three by two and the open one is underlined.
+- **Binders.** At the top of Home, under one line of instruction. From 64rem they are one row: the open binder takes 2.2 parts, shows its name at up to 3.25rem and runs into the pad below with no rule between them. Under each name is the topic of its sample at the chosen grade level. Below 64rem they are a grid of three by two, names only, and the open one is underlined.
+- **Grade level.** Four joined squares (K–3, 4–6, 7–8, 9–12) at the top of the pad; the chosen one is filled with ink. It changes the question and every example on the page, and it stays put when the binder changes. From 64rem it sits on the question’s line, at the right edge.
 
 The main breakpoint is 64rem. The header folds into a menu and the hero arrow disappears below it. Smaller changes happen at 48rem, 26rem and 23rem. Tailwind's `sm` (640px) and `md` (768px) handle small grids.
 
@@ -253,7 +254,7 @@ The cycle is skipped when:
 - The visitor has asked for reduced motion.
 - The page is already scrolled more than 40px.
 
-Clicking a binder ends the cycle, opens that binder and changes the examples on the rest of the page. Each exercise starts fresh. The content is in `lib/homeSubjects.ts`. Subjects that are not graded yet say so next to their samples. The cycle never repeats on its own. The headline is in the page for screen readers from the start. If the script never runs, CSS shows the headline after 9 seconds. With JavaScript turned off it shows at once.
+Clicking a binder ends the cycle, opens that binder and changes the examples on the rest of the page. Each exercise starts fresh. The content is in `lib/homeSubjects.ts` and `lib/home/`, one set per subject and grade level. History and English samples are paragraphs, essays and grammar. The binders carry no status labels. Inside each one, an Uploads line says which subjects Quark accepts. The cycle never repeats on its own. The headline is in the page for screen readers from the start. If the script never runs, CSS shows the headline after 9 seconds. With JavaScript turned off it shows at once.
 
 Other motion:
 - Ring draw: 0.42s, cubic-bezier(.2, .8, .2, 1).

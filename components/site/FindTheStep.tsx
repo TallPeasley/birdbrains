@@ -1,11 +1,11 @@
 'use client';
 
 import { useState } from 'react';
-import type { HomeSubject } from '@/lib/homeSubjects';
+import type { Sample } from '@/lib/homeSubjects';
 import { Hand, Ring } from './Hand';
 
 /** The visitor does Quark's job once: tap the line where the working breaks. */
-export default function FindTheStep({ ask, lines, wrong }: HomeSubject['find']) {
+export default function FindTheStep({ ask, lines, wrong }: Sample['find']) {
   const [picked, setPicked] = useState<number | null>(null);
   const found = picked === wrong;
   return (

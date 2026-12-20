@@ -1,10 +1,10 @@
 'use client';
 
 import { useState } from 'react';
-import type { HomeSubject } from '@/lib/homeSubjects';
+import type { Sample } from '@/lib/homeSubjects';
 import { Hand } from './Hand';
 
-export default function HintLadder({ ask, steps }: HomeSubject['hints']) {
+export default function HintLadder({ ask, steps }: Sample['hints']) {
   const [shown, setShown] = useState(1);
   return (
     <div>

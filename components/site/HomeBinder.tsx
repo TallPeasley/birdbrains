@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from 'react';
 import Link from 'next/link';
-import { HOME_SUBJECTS as SUBJECTS, type HomeSubject } from '@/lib/homeSubjects';
+import { HOME_SUBJECTS as SUBJECTS, LEVELS, type HomeSubject, type LevelId } from '@/lib/homeSubjects';
 import FindTheStep from './FindTheStep';
 import { Arrow, Hand, Ring } from './Hand';
 import HintLadder from './HintLadder';
@@ -23,6 +23,7 @@ const SEEN = 'qs-intro-seen';
 export default function HomeBinder({ kinds }: { kinds: Kinds }) {
   const [index, setIndex] = useState(0);
   const [phase, setPhase] = useState<'intro' | 'done'>('intro');
+  const [level, setLevel] = useState<LevelId>('g9');
   const [picked, setPicked] = useState(false);
 
   useEffect(() => {
@@ -37,7 +38,7 @@ export default function HomeBinder({ kinds }: { kinds: Kinds }) {
     const finish = () => { window.clearInterval(timer); setIndex(0); setPhase('done'); };
     // Pressing a binder stops the flipping and leaves the rest to its click; finishing here would move it out from under the pointer.
     const skip = (e: Event) => {
-      if (e.type === 'pointerdown' && e.target instanceof Element && e.target.closest('.qs-binders')) window.clearInterval(timer);
+      if (e.type === 'pointerdown' && e.target instanceof Element && e.target.closest('.qs-binders, .qs-levels')) window.clearInterval(timer);
       else finish();
     };
     const timer = window.setInterval(() => {
@@ -55,30 +56,39 @@ export default function HomeBinder({ kinds }: { kinds: Kinds }) {
 
   // The rest of the page waits for the intro to end, so it doesn't flicker underneath.
   const subject = SUBJECTS[phase === 'done' ? index : 0];
+  const levelName = LEVELS.find((l) => l.id === level)!.name;
 
   return (
     <>
       <section className="qs-hero" data-phase={phase} data-paper={SUBJECTS[index].id} aria-labelledby="hero-title">
         <noscript><style>{'.qs-reveal{opacity:1!important;clip-path:none!important;transform:none!important}'}</style></noscript>
         <div className="qs-wrap qs-binders-head">
-          <p id="binders-label" className="qs-binders-title">Math today. The rest of your binder next.</p>
+          <p id="binders-label" className="qs-binders-title">One binder for every subject.</p>
           <p id="binders-help" className="font-semibold">Click a binder to see what’s inside.</p>
         </div>
         <div className="qs-binders" role="group" aria-labelledby="binders-label" aria-describedby="binders-help">
           {SUBJECTS.map((s, i) => (
             <button key={s.id} type="button" data-paper={s.id} aria-pressed={i === index} onClick={() => { setPhase('done'); setIndex(i); setPicked(true); }}>
               <span className="qs-binders__name">{s.name}</span>
-              <span className="qs-binders__status">{s.status}</span>
+              <span className="qs-binders__topic">{s.levels[level].sheet.topic}</span>
             </button>
           ))}
         </div>
-        <p role="status" className="sr-only">{picked ? `Showing ${subject.name}. The examples on this page have changed.` : ''}</p>
+        <p role="status" className="sr-only">{picked ? `Showing ${subject.name}, grades ${levelName}. The examples on this page have changed.` : ''}</p>
         <div className="qs-hero__pad qs-pad">
           <div className="qs-wrap flex flex-1 flex-col">
+            <div className="qs-levels" role="group" aria-labelledby="levels-label">
+              <span id="levels-label" className="font-semibold">Grade level</span>
+              <div>
+                {LEVELS.map((l) => (
+                  <button key={l.id} type="button" aria-pressed={l.id === level} onClick={() => { if (phase === 'intro') { setIndex(0); setPhase('done'); } setLevel(l.id); setPicked(true); }}>{l.name}</button>
+                ))}
+              </div>
+            </div>
             <div className="qs-sheets">
-              {SUBJECTS.map(({ id, name, live, hero }, i) => (
+              {SUBJECTS.map(({ id, levels: { [level]: { hero } } }, i) => (
                 <div key={id} aria-hidden={i !== index}>
-                  <p className="font-semibold"><Hand>{hero.question}</Hand> <span className="font-normal">{live ? 'Sample work.' : `${name} is coming soon.`}</span></p>
+                  <p className="font-semibold"><Hand>{hero.question}</Hand> <span className="font-normal">Sample work.</span></p>
                   <ol className="qs-working qs-hand">
                     {hero.lines.map((line, n) => (
                       <li key={line} className={n === hero.wrong ? 'is-wrong' : undefined}>
@@ -105,16 +115,16 @@ export default function HomeBinder({ kinds }: { kinds: Kinds }) {
           </div>
         </div>
       </section>
-      <Inside key={subject.id} s={subject} kinds={kinds[subject.id]} />
+      <Inside key={subject.id + level} s={subject} level={level} levelName={levelName} kinds={kinds[subject.id]} />
     </>
   );
 }
 
-/** What's inside the chosen binder. Remounts when the subject changes, so every exercise starts fresh. */
-function Inside({ s, kinds }: { s: HomeSubject; kinds: Kinds[string] }) {
+/** What's inside the chosen binder. Remounts when the subject or grade level changes, so every exercise starts fresh. */
+function Inside({ s, level, levelName, kinds }: { s: HomeSubject; level: LevelId; levelName: string; kinds: Kinds[string] }) {
+  const sample = s.levels[level];
   const lower = s.name === 'English' ? s.name : s.name.toLowerCase();
-  const soon = s.live ? '' : `Quark doesn’t grade ${lower} yet. This is a sample of how it will work.`;
-  const lostTo = s.tests.map(([, , kind]) => kind);
+  const lostTo = sample.tests.map(([, , kind]) => kind);
   const count = (kind: string) => lostTo.filter((k) => k === kind).length;
   const main = lostTo.reduce((a, b) => (count(b) > count(a) ? b : a));
 
@@ -125,9 +135,10 @@ function Inside({ s, kinds }: { s: HomeSubject; kinds: Kinds[string] }) {
           <h2 id="inside-heading" className="qs-h2">Inside the {lower} binder</h2>
           <div>
             <dl className="qs-rows">
-              <InfoRow term="Status">{s.live ? 'Graded today, kindergarten to Grade 12, in your own curriculum.' : s.status === 'Planned' ? 'Planned, after the sciences. Not graded yet.' : 'Grading comes next. Topics and common mistakes are already mapped.'}</InfoRow>
+              <InfoRow term="This sample">Grades {levelName}, {sample.sheet.topic}.</InfoRow>
               <InfoRow term="Covers">{s.covers}.</InfoRow>
               <InfoRow term="Mistakes">{kinds.count} named mistakes, sorted into six kinds.</InfoRow>
+              <InfoRow term="Uploads">{s.live ? 'Open, from kindergarten to Grade 12, in your own curriculum.' : 'Math only for now. Everything on this page is here to try.'}</InfoRow>
             </dl>
             <p className="mt-6"><Link href="/subjects" className="qs-link py-2">See every subject and curriculum</Link></p>
           </div>
@@ -138,8 +149,8 @@ function Inside({ s, kinds }: { s: HomeSubject; kinds: Kinds[string] }) {
         <div className="qs-wrap">
           <h2 id="kind-heading" className="qs-h2 max-w-[14em]">Two wrong answers can need very different help.</h2>
           <div className="mt-12 grid gap-12 md:grid-cols-2 md:gap-20">
-            <WrongAnswer title="A slip" example={s.slip} big={s.live}>You know how to do this and lost it for a second. A quick check is enough.</WrongAnswer>
-            <WrongAnswer title="A real gap" example={s.gap} big={s.live}>The idea behind it needs another look. More of the same homework won’t fix it.</WrongAnswer>
+            <WrongAnswer title="A slip" example={sample.slip} big={s.live}>You know how to do this and lost it for a second. A quick check is enough.</WrongAnswer>
+            <WrongAnswer title="A real gap" example={sample.gap} big={s.live}>The idea behind it needs another look. More of the same homework won’t fix it.</WrongAnswer>
           </div>
           <p className="qs-lede mt-12">Quark tells you which one it was, so a careless mistake never looks like you don’t get it.</p>
         </div>
@@ -148,7 +159,7 @@ function Inside({ s, kinds }: { s: HomeSubject; kinds: Kinds[string] }) {
       <section className="qs-section qs-pad" data-paper={s.id} aria-labelledby="find-heading">
         <div className="qs-wrap qs-split qs-split--even">
           <h2 id="find-heading" className="qs-h1">Can you find it first?</h2>
-          <FindTheStep {...s.find} />
+          <FindTheStep {...sample.find} />
         </div>
       </section>
 
@@ -170,16 +181,16 @@ function Inside({ s, kinds }: { s: HomeSubject; kinds: Kinds[string] }) {
         <div className="qs-wrap qs-split qs-split--even">
           <div>
             <h2 id="sheet-heading" className="qs-h2">Then it writes a worksheet from your mistake.</h2>
-            <p className="qs-lede mt-6">{s.live ? 'Every upload with a mistake gets its own worksheet, made overnight. It starts from your own line of working.' : soon} This one comes from the problem at the top of the page.</p>
+            <p className="qs-lede mt-6">{s.live ? 'Every upload with a mistake gets its own worksheet, made overnight. It starts from your own line of working.' : 'It starts from your own words, not a page of random questions.'} This one comes from the problem at the top of the page.</p>
             {s.live && <p className="qs-body mt-4">Extra practice runs from easy to hard, online or as a PDF.</p>}
             <p className="mt-6"><Link href="/families" className="qs-link py-1">What students and parents get</Link></p>
           </div>
-          <WorksheetTry {...s.sheet} wrote={s.hero.lines[s.hero.wrong]} />
+          <WorksheetTry {...sample.sheet} wrote={sample.hero.lines[sample.hero.wrong]} />
         </div>
       </section>
 
-      <Section id="hints-heading" title="Stuck on homework? Hints, not answers." sub={s.live ? 'Send up to 10 textbook pages. Quark finds each problem and gives one hint at a time, so you try every step before seeing the next. Textbook help comes with Max.' : `One hint at a time, so you try every step before seeing the next. ${soon}`} split>
-        <HintLadder {...s.hints} />
+      <Section id="hints-heading" title="Stuck on homework? Hints, not answers." sub={s.live ? 'Send up to 10 textbook pages. Quark finds each problem and gives one hint at a time, so you try every step before seeing the next. Textbook help comes with Max.' : 'One hint at a time, so you try every step before seeing the next.'} split>
+        <HintLadder {...sample.hints} />
       </Section>
 
       <section className="qs-section" data-paper={s.id} aria-labelledby="pattern-heading">
@@ -187,7 +198,6 @@ function Inside({ s, kinds }: { s: HomeSubject; kinds: Kinds[string] }) {
           <div>
             <h2 id="pattern-heading" className="qs-h2">One test is a mark. Five tests are a pattern.</h2>
             <p className="qs-lede mt-6">Parents link to a child with a code and see where the mistakes keep coming from. Teachers see the same for a whole class.</p>
-            {soon && <p className="qs-body mt-4">{soon}</p>}
             <p className="mt-6 flex flex-wrap gap-x-7 gap-y-3">
               <Link href="/families" className="qs-link py-1">For students and parents</Link>
               <Link href="/schools" className="qs-link py-1">For teachers and schools</Link>
@@ -204,7 +214,7 @@ function Inside({ s, kinds }: { s: HomeSubject; kinds: Kinds[string] }) {
                 </tr>
               </thead>
               <tbody>
-                {s.tests.map(([name, grade, kind]) => (
+                {sample.tests.map(([name, grade, kind]) => (
                   <tr key={name} className="border-b border-[color:var(--edge)]">
                     <th scope="row" className="font-semibold leading-snug">{name}</th>
                     <td className={kind === main ? 'font-extrabold' : ''}>{kind}</td>

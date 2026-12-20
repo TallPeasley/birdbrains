@@ -100,7 +100,25 @@
 .qs-binders { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .qs-binders button { display: flex; flex-direction: column; justify-content: space-between; gap: .1rem; min-width: 0; text-align: left; padding: .55rem .5rem .55rem 1.25rem; background: var(--paper); border-bottom: 2px solid var(--ink); cursor: pointer; line-height: 1.25; }
 .qs-binders__name { font-weight: 800; font-size: 1.125rem; letter-spacing: -.015em; text-underline-offset: .2em; text-decoration-thickness: 3px; }
-.qs-binders__status { font-size: 1rem; }
+.qs-binders__topic { font-size: 1rem; }
+.qs-binders__topic::first-letter { text-transform: uppercase; }
+@media (max-width: 63.99rem) { .qs-binders__topic { display: none; } .qs-binders button { min-height: 3rem; justify-content: center; } }
+/* Grade level: four joined squares at the top of the pad. Changes every question on the page. */
+.qs-levels { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .9rem; margin-bottom: .8rem; }
+.qs-levels > span { background: var(--paper); box-shadow: 0 0 0 .3rem var(--paper); }
+.qs-levels > div { display: flex; flex: 1 1 13rem; border: 2px solid var(--ink); border-radius: .5rem; overflow: hidden; background: #fff; }
+.qs-levels button { flex: 1 0 auto; min-width: 3.25rem; min-height: 2.75rem; padding: 0 .6rem; font-weight: 700; cursor: pointer; }
+.qs-levels button + button { border-left: 2px solid var(--ink); }
+.qs-levels button:hover { background: var(--paper); }
+.qs-levels button[aria-pressed='true'] { background: var(--ink); color: #fff; }
+.qs-levels button:focus-visible { outline-offset: -6px; outline-color: currentColor; }
+/* On wide screens it shares the question's line, so the button below stays on the first screen. */
+@media (min-width: 64rem) {
+  .qs-hero__pad > .qs-wrap { position: relative; }
+  .qs-levels { position: absolute; z-index: 1; top: -.4rem; right: clamp(1.25rem, 5vw, 4.5rem); margin: 0; }
+  .qs-levels > div { flex: none; } .qs-levels button { min-width: 4rem; }
+  .qs-sheets > div > p { max-width: calc(100% - 25rem); text-wrap: balance; }
+}
 .qs-binders button:hover .qs-binders__name, .qs-binders button[aria-pressed='true'] .qs-binders__name { text-decoration-line: underline; }
 .qs-binders button:focus-visible { outline-offset: -5px; }
 @media (max-width: 63.99rem) { .qs-binders button:nth-child(3n + 2), .qs-binders button:nth-child(3n) { padding-left: .75rem; } }
@@ -158,7 +176,7 @@
 .qs-fold summary::after { content: '+'; font-size: 1.75rem; line-height: 1; font-weight: 500; }
 .qs-fold[open] summary::after { content: '−'; }
 .qs-fold > :not(summary) { max-width: 42rem; margin-top: .75rem; }
-.qs-input { width: 5.5rem; min-height: 3rem; border: 2px solid var(--ink); border-radius: .375rem; background: #fff; text-align: center; font: inherit; }
+.qs-input { width: 6.5rem; min-height: 3rem; border: 2px solid var(--ink); border-radius: .375rem; background: #fff; text-align: center; font: inherit; }
 
 /* Forms that also serve the signed-in app (account card, feedback, cookie choice): same behaviour, this look. */
 .qs a { overflow-wrap: anywhere; }

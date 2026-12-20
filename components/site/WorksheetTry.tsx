@@ -1,11 +1,11 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
-import type { HomeSubject } from '@/lib/homeSubjects';
+import type { Sample } from '@/lib/homeSubjects';
 import { Hand } from './Hand';
 
 /** A small working copy of a Quark worksheet, built from the mistake at the top of the page. */
-export default function WorksheetTry({ wrote, topic, right, setup, before, after, label, answers, yes, notYet, own, ownAnswer }: HomeSubject['sheet'] & { wrote: string }) {
+export default function WorksheetTry({ wrote, topic, right, setup, before, after, label, answers, yes, notYet, own, ownAnswer }: Sample['sheet'] & { wrote: string }) {
   const [value, setValue] = useState('');
   const [result, setResult] = useState<'right' | 'wrong' | null>(null);
   const check = (e: FormEvent) => {
