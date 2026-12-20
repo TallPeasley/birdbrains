@@ -84,9 +84,9 @@ const dark =
 
 export function SignInNotice() {
   return (
-    <Notice title="Sign in to see this dashboard">
+    <Notice title="Log in to see this dashboard">
       <Link href="/dashboard" className={primary}>
-        Sign in
+        Log in
       </Link>
     </Notice>
   );

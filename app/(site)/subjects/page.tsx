@@ -106,7 +106,7 @@ export default function SubjectsPage() {
         split
         sub={
           <>
-            <p>Choose one when you sign up. Ontario Grade 9 (MTH1W) and Grade 10 (MPM2D) math have been tested the longest.</p>
+            <p>Choose one before your first upload. Ontario Grade 9 (MTH1W) and Grade 10 (MPM2D) math have been tested the longest.</p>
             <p className="mt-4">Forecasts use your curriculum’s own scale, like EQAO levels in Ontario.</p>
           </>
         }

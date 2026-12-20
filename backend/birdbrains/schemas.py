@@ -1131,7 +1131,7 @@ class ApiProgressReport(Api):
 
     studentId: str
     studentName: str
-    course: CourseEnum
+    course: Optional[CourseEnum] = None  # None until the student has given a grade and area
     plan: PlanTier
     uploads: int
     firstUploadAt: Optional[str] = None

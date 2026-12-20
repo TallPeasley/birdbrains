@@ -69,7 +69,7 @@ change your choice at any time in the FAQ (quark.study/faq), or by clearing the
 
 **Remembering that you have an account.** [Draft for legal review.] Once you sign
 in, we keep one small cookie ("quark_account") for up to a year. It only records
-that this browser has had an account, so the Dashboard button can offer "Sign in"
+that this browser has had an account, so the Dashboard button can put "Log in"
 first. It does not say who you are, and deleting your account removes it.
 
 We do not collect home addresses, phone numbers, government ID numbers, school

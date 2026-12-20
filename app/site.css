@@ -308,6 +308,16 @@
 .qs-forms .bg-indigo-50 { background: var(--paper); } .qs-forms .border-indigo-500 { border-color: var(--ink); } .qs-forms .text-indigo-700 { color: var(--ink); }
 .qs-forms .bg-slate-50 { background: var(--paper); }
 
+/* Log in or sign up: two buttons. Log in grows into the form (AccountCard.tsx); __ink is the button's outline and face on the way. */
+.qs-entry { position: relative; }
+.qs-entry__choice { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: .9rem; transition: opacity .2s; }
+.qs-entry__choice .btn { min-height: 4rem; font-size: 1.25rem; font-weight: 800; }
+.qs-entry[data-open] .qs-entry__choice { position: absolute; inset: 0 0 auto; opacity: 0; }
+.qs-entry__form { position: relative; background: #fff; }
+.qs-entry__ink { position: absolute; display: grid; opacity: 0; pointer-events: none; border: 2px solid var(--ink); border-radius: .5rem; overflow: hidden; }
+.qs-entry__ink > span { display: grid; place-items: center; background: #fff; color: var(--ink); font-size: 1.25rem; font-weight: 800; }
+.qs-entry__ink[data-known] > span { background: var(--ink); color: #fff; }
+
 /* Cookie question (shown on every page) */
 .qs-cookie { position: fixed; inset: auto 0 0; z-index: 50; background: #fff; border-top: 2px solid var(--ink); font-size: 1rem; line-height: 1.4; }
 .qs-cookie__in { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 2rem; padding-block: .6rem; }

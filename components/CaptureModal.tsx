@@ -819,7 +819,7 @@ export default function CaptureModal({ initialMode }: { initialMode?: UploadMode
               {live && !targetStudentId
                 ? profile
                   ? 'Link a student on the parent dashboard before uploading.'
-                  : 'Sign in with the Dashboard button before uploading.'
+                  : 'Log in with the Dashboard button before uploading.'
                 : !modeAvailable
                   ? 'Coming soon on your account.'
                   : modeLocked

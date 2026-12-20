@@ -184,7 +184,7 @@ export default function MyStudents({
                     ) : live ? (
                       <p className="text-sm text-slate-500">Loading progress…</p>
                     ) : (
-                      <p className="text-sm text-slate-500">Sample student: sign in as a teacher to see real progress.</p>
+                      <p className="text-sm text-slate-500">Sample student: log in as a teacher to see real progress.</p>
                     )}
                     {live && <UploadHistory studentId={s.studentId} />}
                     {s.linkedAccount && live && (

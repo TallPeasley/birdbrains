@@ -8,7 +8,7 @@
 //   quark_ft       the first touch, 180 days, never overwritten
 //   quark_lt       the latest touch that carried a link tag or outside referrer, 180 days
 // quark_account is separate and needs no consent: "1" once this browser has signed in, so the
-// Dashboard button opens on "Sign in" instead of "Create an account". It says nothing about who, and
+// Dashboard button puts "Log in" first instead of "Sign up". It says nothing about who, and
 // deleting the account removes it. It is not the sign-in itself, which Firebase keeps.
 //
 // Without consent the touch from this visit is kept in memory only, so an account made

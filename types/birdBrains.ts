@@ -537,7 +537,8 @@ export interface StrandLevel {
 export interface ProgressReport {
   studentId: string;
   studentName: string;
-  course: GradeCourse;
+  /** Null until the student has given a grade and area. */
+  course: GradeCourse | null;
   plan: PlanTier;
   uploads: number;
   firstUploadAt: string | null;

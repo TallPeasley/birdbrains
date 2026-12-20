@@ -413,7 +413,7 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
                 roster = d.store.get("rosters", sid)
                 if not roster or roster.get("teacherUid") != user["uid"]:
                     d.store.put("rosters", sid, {"studentId": sid, "teacherUid": user["uid"], "name": user["name"],
-                                                 "course": user["course"], "linkedAccount": True,
+                                                 "course": user.get("course") or "MPM2D", "linkedAccount": True,
                                                  "tenantId": tenant_of(user)})
         d.store.put("users", user["uid"], user)
         return profile_view(user)
@@ -426,10 +426,10 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
         profile = {"uid": uid, "role": body.role, "name": body.name.strip(), "childStudentIds": [],
                    "tenantId": CONSUMER_TENANT, "classIds": [], "plan": "free", "createdAt": now_iso()}
         if body.role == "student":
-            if not body.course:
-                raise HTTPException(422, "Students must choose a course")
             code = "".join(secrets.choice(_CODE_CHARS) for _ in range(8))
-            profile |= {"studentId": new_id("stu"), "course": body.course.value, "linkCode": code}
+            profile |= {"studentId": new_id("stu"), "linkCode": code,
+                        # Not asked at sign-up: the site asks for grade and area before the first upload.
+                        "course": body.course.value if body.course else None}
             d.store.put("linkcodes", code, {"studentId": profile["studentId"]})
         if body.attribution and (body.attribution.first or body.attribution.last):
             touches = body.attribution.model_dump(mode="json", exclude_none=True)

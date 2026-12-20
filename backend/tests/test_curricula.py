@@ -142,6 +142,25 @@ def test_student_can_register_with_any_curriculum(client):
     assert bad.status_code == 422
 
 
+def test_student_can_sign_up_without_a_course_and_give_it_later(client):
+    """Grade and area are asked before the first upload, not at sign-up."""
+    r = client.post("/me", json={"role": "student", "name": "Sam Lee"}, headers=auth("sam"))
+    assert r.status_code in (200, 201), r.text
+    student = r.json()
+    assert student["studentId"] and student["linkCode"] and not student.get("course")
+    assert not client.get("/me", headers=auth("sam")).json().get("course")
+    progress = client.get(f"/students/{student['studentId']}/progress", headers=auth("sam"))
+    assert progress.status_code == 200, progress.text
+    r = client.patch("/me", json={"name": "Sam Lee", "course": "bc.g4.math"}, headers=auth("sam"))
+    assert r.status_code == 200 and r.json()["course"] == "bc.g4.math"
+    files = [("files", ("p1.jpg", photo(), "image/jpeg"))]
+    r = client.post("/submissions", data={"studentId": student["studentId"], "sharpnessScore": "82"},
+                    files=files, headers=auth("sam"))
+    assert r.status_code == 201, r.text
+    done = client.post(f"/submissions/{r.json()['submissionId']}/process", headers=auth("sam")).json()
+    assert done["submission"]["course"] == "bc.g4.math"
+
+
 def test_upload_for_a_math_course_outside_ontario_is_graded(client):
     student = client.post("/me", json={"role": "student", "name": "Sam Lee", "course": "eng.y10.math"},
                           headers=auth("sam")).json()

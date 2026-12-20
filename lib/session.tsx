@@ -81,7 +81,7 @@ async function firebaseAuth() {
 function friendlyAuthError(err: unknown): Error {
   const code = (err as { code?: string }).code ?? '';
   if (/invalid-credential|wrong-password|user-not-found/.test(code)) return new Error('Email or password is incorrect.');
-  if (/email-already-in-use/.test(code)) return new Error('An account with that email already exists. Sign in instead.');
+  if (/email-already-in-use/.test(code)) return new Error('An account with that email already exists. Log in instead.');
   if (/weak-password/.test(code)) return new Error('Choose a password with at least 6 characters.');
   if (/invalid-email/.test(code)) return new Error('That email address does not look right.');
   if (/too-many-requests/.test(code)) return new Error('Too many attempts. Wait a minute and try again.');

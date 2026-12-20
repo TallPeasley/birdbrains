@@ -295,7 +295,7 @@ export default function ReportsDashboard() {
                   <TierTag feature="parent_dashboard" />
                 </div>
                 <p className="mt-1 text-lg font-bold text-slate-900">{progress.studentName}</p>
-                <p className="text-xs text-slate-500">{progress.course} · {PLAN_NAMES[progress.plan] ?? progress.plan} plan</p>
+                <p className="text-xs text-slate-500">{progress.course && `${progress.course} · `}{PLAN_NAMES[progress.plan] ?? progress.plan} plan</p>
               </div>
               <div className="card p-5">
                 <div className="flex flex-wrap items-center justify-between gap-2">

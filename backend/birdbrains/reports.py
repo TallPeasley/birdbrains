@@ -60,7 +60,7 @@ def progress_report(profile: dict, plan: str, ledger: Optional[StudentLedger], g
     mastery = ledger.mastery_by_strand if ledger and charts else {}
     dates = sorted(g["gradedAt"] for g in gradings)
     return ApiProgressReport(
-        studentId=profile["studentId"], studentName=profile["name"], course=profile["course"], plan=plan,
+        studentId=profile["studentId"], studentName=profile["name"], course=profile.get("course"), plan=plan,
         uploads=len(gradings), firstUploadAt=dates[0] if dates else None, lastUploadAt=dates[-1] if dates else None,
         averageMastery=round(sum(mastery.values()) / len(mastery), 3) if mastery else None,
         masteryByStrand=[ApiStrandLevel(strandName=s, mastery=round(m, 3)) for s, m in sorted(mastery.items())],

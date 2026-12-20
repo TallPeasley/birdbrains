@@ -440,7 +440,7 @@ export default function AccountSettings() {
 
           {isStudent && (
             <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 sm:col-span-2">
-              <dt className="text-xs font-semibold uppercase tracking-wider text-slate-500">Course</dt>
+              <dt className="text-xs font-semibold uppercase tracking-wider text-slate-500">Grade and area</dt>
               <dd className="mt-1">
                 <CourseSetting course={activeProfile.course ?? null} name={activeProfile.name} live={live} />
               </dd>
@@ -927,10 +927,10 @@ export default function AccountSettings() {
       </section>
 
       {/* Sign out */}
-      <section className="card flex flex-wrap items-center justify-between gap-3 p-5 sm:p-6" aria-label="Sign out">
+      <section className="card flex flex-wrap items-center justify-between gap-3 p-5 sm:p-6" aria-label="Log out">
         <div>
           <h2 className="text-base font-semibold text-slate-900">
-            {live ? 'Sign out of Quark' : 'Exit demo mode'}
+            {live ? 'Log out of Quark' : 'Exit demo mode'}
           </h2>
           <p className="text-sm text-slate-500">
             {live
@@ -949,7 +949,7 @@ export default function AccountSettings() {
           ) : (
             <LogOut className="h-4 w-4" aria-hidden />
           )}
-          Sign out
+          Log out
         </button>
       </section>
     </div>

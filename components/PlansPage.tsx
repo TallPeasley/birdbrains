@@ -114,7 +114,7 @@ export default function PlansPage() {
     if (!hasAccount && plan === 'free') {
       // While sign-in is still being checked, don't offer a sign-up to someone who has an account.
       return ready ? (
-        <Link href="/#get-started" className="qs-btn w-full">
+        <Link href="/signup" className="qs-btn w-full">
           {signedIn ? 'Finish setting up' : 'Start free'}
         </Link>
       ) : (
@@ -143,7 +143,7 @@ export default function PlansPage() {
     }
     if (!live || !profile) {
       return (
-        <Link href="/account" className="qs-btn w-full">
+        <Link href="/signup" className="qs-btn w-full">
           Sign up to get {PLAN_NAMES[plan]}
         </Link>
       );

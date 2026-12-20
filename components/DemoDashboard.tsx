@@ -66,7 +66,7 @@ export default function DemoDashboard() {
       <main id="main" className="qs-wrap pb-20 pt-8 sm:pt-10">
         <p className="mb-8">
           <strong>Demo dashboard.</strong> It’s sample data, so click anything. Nothing is saved.
-          {IS_LIVE && <>{' '}<Link href="/#get-started" className="qs-link">Create a free account</Link></>}
+          {IS_LIVE && <>{' '}<Link href="/signup" className="qs-link">Create a free account</Link></>}
         </p>
         <DemoSessionProvider>
           <DemoRoleProvider role={role} onRole={show} onCapture={() => show('upload')} onClose={() => show(role)}>

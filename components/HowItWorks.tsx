@@ -155,7 +155,7 @@ export default function HowItWorks() {
             <p className="qs-lede mt-5">{IS_LIVE ? 'Create a free account and upload your first photo.' : 'Click through the whole dashboard with sample data.'}</p>
           </div>
           <div className="flex flex-wrap items-center gap-x-7 gap-y-4">
-            {IS_LIVE && <Link href="/#get-started" className="qs-btn">Create a free account</Link>}
+            {IS_LIVE && <Link href="/signup" className="qs-btn">Create a free account</Link>}
             <Link href="/demo" className={IS_LIVE ? 'qs-link py-2' : 'qs-btn'}>Open the demo dashboard</Link>
             <Link href="/plans" className="qs-link py-2">Compare plans</Link>
           </div>

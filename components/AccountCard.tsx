@@ -1,39 +1,51 @@
 'use client';
 
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ArrowRight, Loader2, School } from 'lucide-react';
 import { ApiError, api } from '@/lib/api';
 import { hadAccount } from '@/lib/attribution';
 import { useSession } from '@/lib/session';
 import { useRole } from '@/lib/roleContext';
-import type { GradeCourse } from '@/types/birdBrains';
-import CurriculumPicker from '@/components/CurriculumPicker';
-import { DEFAULT_COURSE } from '@/lib/curricula';
 
 const input = 'w-full rounded-xl border border-slate-300 px-3 py-2 text-sm';
 const fieldLabel = 'mb-1 block text-sm font-medium text-slate-700';
 
-/** Real sign-in / create-account card, shown on the dashboard door and the home page when a backend is configured. */
-export default function AccountCard() {
+const EASE = 'cubic-bezier(.3,.85,.25,1)';
+
+/**
+ * The way into an account, on the dashboard door, the sign-up page and the home page when a backend is configured.
+ * It starts as two buttons. Log in grows into the log-in form in place; Sign up goes to /signup, where `signUp` shows
+ * the sign-up form. Grade and area are not asked here: the upload page asks before a student's first upload.
+ */
+export default function AccountCard({ signUp: signingUp = false }: { signUp?: boolean }) {
   const { ready, signedIn, profile, signIn, signInWithGoogle, signInWithMicrosoft, signUp, createProfile, signOut } = useSession();
   const { setRole } = useRole();
   const uid = useId();
   const router = useRouter();
-  const [mode, setMode] = useState<'signin' | 'signup'>('signin');
+  const [open, setOpen] = useState(false);
+  // Read once: the buttons only show after the sign-in check, so the server's copy never uses it.
+  const [known] = useState(() => typeof document !== 'undefined' && hadAccount());
+  const box = useRef<HTMLDivElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
+  const ink = useRef<HTMLSpanElement>(null);
+  const logInButton = useRef<HTMLButtonElement>(null);
+  const emailInput = useRef<HTMLInputElement>(null);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
   const [role, setLocalRole] = useState<'student' | 'parent' | 'teacher'>('student');
-  const [course, setCourse] = useState<GradeCourse>(DEFAULT_COURSE);
   const [lmsMenu, setLmsMenu] = useState<'brightspace' | 'canvas' | null>(null);
   const [lmsUrl, setLmsUrl] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
-  // A browser that has never signed in starts on "Create an account".
+  // A browser that has had an account gets Log in as the filled button, any other gets Sign up.
+  // /dashboard#log-in opens straight on the form.
   useEffect(() => {
-    if (!hadAccount()) setMode('signup');
+    if (window.location.hash === '#log-in') setOpen(true);
   }, []);
 
   // Coming back from a school LMS sign-in that did not finish (/?ssoError=canvas).
@@ -44,13 +56,13 @@ export default function AccountCard() {
     params.delete('ssoError');
     const rest = params.toString();
     window.history.replaceState({}, '', window.location.pathname + (rest ? `?${rest}` : ''));
-    setMode('signin');
+    setOpen(true);
     setError(`Signing in with ${failed === 'brightspace' ? 'Brightspace' : failed === 'canvas' ? 'Canvas' : 'your school'} did not finish. Please try again.`);
   }, []);
 
   // Signed in with Firebase but no Quark profile yet (e.g. sign-up was interrupted).
   const needsProfile = signedIn && !profile;
-  const showProfileFields = mode === 'signup' || needsProfile;
+  const showProfileFields = signingUp || needsProfile;
 
   const run = async (fn: () => Promise<void>) => {
     setBusy(true);
@@ -76,7 +88,7 @@ export default function AccountCard() {
   if (!ready) {
     return (
       <div className="card flex items-center gap-2 p-6 text-sm text-slate-500">
-        <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> Checking sign-in…
+        <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> Checking if you are logged in…
       </div>
     );
   }
@@ -102,7 +114,7 @@ export default function AccountCard() {
           {profile.role === 'teacher' ? 'Open teacher hub' : 'Open my dashboard'} <ArrowRight className="h-4 w-4" aria-hidden />
         </button>
         <button onClick={() => run(signOut)} className="btn btn-secondary mt-2 w-full">
-          Sign out
+          Log out
         </button>
       </div>
     );
@@ -110,45 +122,68 @@ export default function AccountCard() {
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
-    const details = { role, name: name.trim(), course: role === 'student' ? course : undefined };
+    const details = { role, name: name.trim() };
     void run(async () => {
       if (needsProfile) await createProfile(details);
-      else if (mode === 'signup') await signUp(email.trim(), password, details);
+      else if (signingUp) await signUp(email.trim(), password, details);
       else await signIn(email.trim(), password);
     });
   };
 
-  return (
-    <div className="card p-6">
-      <h2 className="text-lg font-semibold text-slate-900">
-        {needsProfile ? 'Finish setting up' : mode === 'signup' ? 'Create an account' : 'Sign in'}
-      </h2>
-      <p className="text-sm text-slate-500">
-        {needsProfile ? 'Tell us who you are to finish.' : 'Students upload work. Parents follow along.'}
-      </p>
-      <form className="mt-4 space-y-3" onSubmit={submit}>
-        {!needsProfile && (
-          <>
-            <div>
-              <label htmlFor={`${uid}-email`} className={fieldLabel}>Email</label>
-              <input id={`${uid}-email`} type="email" required autoComplete="email" value={email}
-                onChange={(e) => setEmail(e.target.value)} className={input} />
-            </div>
-            <div>
-              <label htmlFor={`${uid}-password`} className={fieldLabel}>Password</label>
-              <input id={`${uid}-password`} type="password" required minLength={6} value={password}
-                autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
-                onChange={(e) => setPassword(e.target.value)} className={input} />
-            </div>
-          </>
+  /** Grow the Log in button into the form, or shrink the form back into it. */
+  const morph = (opening: boolean, from: number) => {
+    const b = box.current!.getBoundingClientRect();
+    const r = logInButton.current!.getBoundingClientRect();
+    const height = panel.current!.offsetHeight;
+    const button = `inset(${r.top - b.top}px ${b.right - r.right}px ${height - (r.bottom - b.top)}px ${r.left - b.left}px round 8px)`;
+    const timing: KeyframeAnimationOptions = { duration: opening ? 460 : 340, easing: EASE, direction: opening ? 'normal' : 'reverse', fill: 'both' };
+    const small = opening ? from : logInButton.current!.offsetParent!.clientHeight;
+    const runs = [
+      box.current!.animate([{ height: `${small}px`, overflow: 'clip' }, { height: `${height}px`, overflow: 'clip' }], timing),
+      panel.current!.animate([{ clipPath: button }, { clipPath: 'inset(0px 0px 0px 0px round 0px)' }], timing),
+      // The button's outline travels with the edge of the form, and its face clears to show the form.
+      ink.current!.animate([
+        { left: `${r.left - b.left}px`, top: `${r.top - b.top}px`, width: `${r.width}px`, height: `${r.height}px` },
+        { left: '0px', top: '0px', width: `${b.width}px`, height: `${height}px` },
+      ], timing),
+      ink.current!.animate([{ opacity: 1 }, { opacity: 1, offset: 0.7 }, { opacity: 0 }], { ...timing, easing: 'linear' }),
+      ink.current!.firstElementChild!.animate([{ opacity: 1 }, { opacity: 1, offset: 0.1 }, { opacity: 0, offset: 0.5 }, { opacity: 0 }], { ...timing, easing: 'linear' }),
+    ];
+    return Promise.all(runs.map((a) => a.finished)).then(() => runs, () => runs);
+  };
+  const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const showLogIn = () => {
+    const from = box.current!.offsetHeight;
+    flushSync(() => setOpen(true));
+    emailInput.current?.focus({ preventScroll: true });
+    if (!calm()) void morph(true, from).then((runs) => runs.forEach((a) => a.cancel()));
+  };
+  const hideLogIn = async () => {
+    const runs = calm() ? [] : await morph(false, 0);
+    flushSync(() => { setOpen(false); setError(''); setLmsMenu(null); });
+    runs.forEach((a) => a.cancel());
+    logInButton.current?.focus({ preventScroll: true });
+  };
+
+  const form = (
+    <>
+      <div className="flex items-baseline justify-between gap-4">
+        <h2 className="text-lg font-semibold text-slate-900">
+          {needsProfile ? 'Finish setting up' : signingUp ? 'Create your account' : 'Log in'}
+        </h2>
+        {!needsProfile && !signingUp && (
+          <button type="button" onClick={() => void hideLogIn()} className="btn-link text-sm">Back</button>
         )}
+      </div>
+      {showProfileFields && (
+        <p className="text-sm text-slate-500">
+          {needsProfile ? 'Tell us who you are to finish.' : 'Students upload work. Parents and teachers follow along.'}
+        </p>
+      )}
+      <form className="mt-4 space-y-3" onSubmit={submit}>
         {showProfileFields && (
           <>
-            <div>
-              <label htmlFor={`${uid}-name`} className={fieldLabel}>Your name</label>
-              <input id={`${uid}-name`} required maxLength={80} autoComplete="name" value={name}
-                onChange={(e) => setName(e.target.value)} className={input} />
-            </div>
             <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="I am a">
               {(['student', 'parent', 'teacher'] as const).map((r) => (
                 <button key={r} type="button" role="radio" aria-checked={role === r} onClick={() => setLocalRole(r)}
@@ -159,21 +194,38 @@ export default function AccountCard() {
                 </button>
               ))}
             </div>
-            {role === 'student' && (
-              <CurriculumPicker value={course} onChange={setCourse} gradableOnly selectClassName={input} />
-            )}
+            <div>
+              <label htmlFor={`${uid}-name`} className={fieldLabel}>Your name</label>
+              <input id={`${uid}-name`} required maxLength={80} autoComplete="name" value={name}
+                onChange={(e) => setName(e.target.value)} className={input} />
+            </div>
+          </>
+        )}
+        {!needsProfile && (
+          <>
+            <div>
+              <label htmlFor={`${uid}-email`} className={fieldLabel}>Email</label>
+              <input ref={emailInput} id={`${uid}-email`} type="email" required autoComplete="email" value={email}
+                onChange={(e) => setEmail(e.target.value)} className={input} />
+            </div>
+            <div>
+              <label htmlFor={`${uid}-password`} className={fieldLabel}>Password</label>
+              <input id={`${uid}-password`} type="password" required minLength={6} value={password}
+                autoComplete={signingUp ? 'new-password' : 'current-password'}
+                onChange={(e) => setPassword(e.target.value)} className={input} />
+            </div>
           </>
         )}
         {error && <p role="alert" className="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700">{error}</p>}
         <button disabled={busy}
           className="w-full btn btn-primary">
           {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
-          {needsProfile ? 'Finish' : mode === 'signup' ? 'Create account' : 'Sign in'}
+          {needsProfile ? 'Finish' : signingUp ? 'Sign up' : 'Log in'}
         </button>
       </form>
       {!needsProfile && (
         <div className="mt-4 space-y-2 border-t border-slate-200 pt-4">
-          <p className="text-xs font-medium text-slate-500">Or continue with your school account</p>
+          <p className="text-xs font-medium text-slate-500">Or {signingUp ? 'sign up' : 'log in'} with another account</p>
           <div className="grid grid-cols-2 gap-2">
             <button
               type="button"
@@ -232,7 +284,7 @@ export default function AccountCard() {
                     const name = lmsMenu === 'brightspace' ? 'Brightspace' : 'Canvas';
                     const { url } = await api.lmsSsoConnect(lmsMenu, lmsUrl.trim()).catch((e) => {
                       if (e instanceof ApiError && e.status === 409)
-                        throw new Error(`Your school has not set up signing in to Quark with ${name} yet. Use another way to sign in for now.`);
+                        throw new Error(`Your school has not set up signing in to Quark with ${name} yet. Use another way to log in for now.`);
                       if (e instanceof ApiError && e.status === 422) throw new Error(e.detail);
                       throw new Error(`Could not reach ${name} sign-in. Please try again.`);
                     });
@@ -251,12 +303,29 @@ export default function AccountCard() {
         <button onClick={() => run(signOut)} className="mt-3 text-sm font-medium text-slate-500 hover:text-slate-800">
           Use a different account
         </button>
+      ) : signingUp ? (
+        <p className="mt-4">Already have an account? <Link href="/dashboard#log-in" className="qs-link">Log in</Link></p>
       ) : (
-        <button onClick={() => { setMode(mode === 'signup' ? 'signin' : 'signup'); setError(''); }}
-          className="btn-link mt-3 text-sm">
-          {mode === 'signup' ? 'I already have an account' : 'New here? Create an account'}
-        </button>
+        <p className="mt-4">New to Quark? <Link href="/signup" className="qs-link">Sign up</Link></p>
       )}
+    </>
+  );
+
+  if (showProfileFields) return <div className="card p-6">{form}</div>;
+  return (
+    <div className="card p-6">
+      <div ref={box} className="qs-entry" data-open={open || undefined}>
+        <div className="qs-entry__choice" inert={open}>
+          <button ref={logInButton} type="button" onClick={showLogIn} className={`btn ${known ? 'btn-primary' : 'btn-secondary'}`}>Log in</button>
+          <Link href="/signup" className={`btn ${known ? 'btn-secondary' : 'btn-primary'}`}>Sign up</Link>
+        </div>
+        {open && (
+          <div ref={panel} className="qs-entry__form">
+            {form}
+            <span ref={ink} className="qs-entry__ink" data-known={known || undefined} aria-hidden="true"><span>Log in</span></span>
+          </div>
+        )}
+      </div>
     </div>
   );
 }
