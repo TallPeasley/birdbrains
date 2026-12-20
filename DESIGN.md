@@ -321,7 +321,7 @@ White, ink text, 0.375rem corners, at least 3rem tall. The worksheet blank has a
 
 ### Navigation
 - **Header:** On the page's paper, closed by a 2px ink line. The logo is on the left. Links are 600 at 1.0625rem, with a 2px underline for hover and the current page.
-- **One header:** `SiteHeader` is the same on every page, public, signed-in and demo. The Dashboard button is filled in while you are on a dashboard page.
+- **One header:** `SiteHeader` is the same on every page, public, signed-in and demo. It says “Quark” without “by Boson”, which stays in the footer. The Dashboard button is filled in while you are on a dashboard page. It is also the way to sign in, so there is no separate Sign in button: `/dashboard` sends a signed-in visitor to their own dashboard and shows everyone else the sign-in card.
 - **Dashboard bar:** Dashboard pages have a white bar under the header (`components/AppBar.tsx`): Overview, Reports, Teacher, Account, then the Student / Parent switch. The current page has a 4px ink underline.
 - **Demo dashboard:** `/demo` shows the real dashboards with sample data to anyone. Links between dashboards stay on the page.
 - **Below 64rem:** Links move into a panel under the header, opened by a Menu button that reads Close when open. Escape closes it.

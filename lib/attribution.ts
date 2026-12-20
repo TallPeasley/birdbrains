@@ -7,8 +7,12 @@
 //   quark_vid      a random visitor id, for counting one visit a day, 1 year
 //   quark_ft       the first touch, 180 days, never overwritten
 //   quark_lt       the latest touch that carried a link tag or outside referrer, 180 days
+// quark_account is separate and needs no consent: "1" once this browser has signed in, so the
+// Dashboard button opens on "Sign in" instead of "Create an account". It says nothing about who, and
+// deleting the account removes it. It is not the sign-in itself, which Firebase keeps.
+//
 // Without consent the touch from this visit is kept in memory only, so an account made
-// in the same visit can still say which link it came from, and nothing but the
+// in the same visit can still say which link it came from, and of these only the
 // quark_consent choice is stored on the device.
 //
 // Arriving on a tagged link (utm_source, utm_campaign or ?ref=, such as a partner's
@@ -36,6 +40,7 @@ const CONSENT = 'quark_consent';
 const VISITOR = 'quark_vid';
 const FIRST = 'quark_ft';
 const LAST = 'quark_lt';
+const ACCOUNT = 'quark_account';
 const YEAR = 365 * 24 * 3600;
 const TOUCH_MAX_AGE = 180 * 24 * 3600;
 const CLICK_IDS = ['gclid', 'fbclid', 'msclkid', 'ttclid', 'li_fat_id'];
@@ -106,6 +111,19 @@ function parse(raw: string | null): TouchPoint | null {
   } catch {
     return null;
   }
+}
+
+/** Has anyone signed in to Quark in this browser in the last year? */
+export function hadAccount(): boolean {
+  return readCookie(ACCOUNT) === '1';
+}
+
+export function rememberAccount() {
+  writeCookie(ACCOUNT, '1', YEAR);
+}
+
+export function forgetAccount() {
+  deleteCookie(ACCOUNT);
 }
 
 export function getConsent(): Consent {

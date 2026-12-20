@@ -67,6 +67,11 @@ and posts bring people to Quark, and is never shared with advertisers. You can
 change your choice at any time in the FAQ (quark.study/faq), or by clearing the
 "quark_" cookies in your browser.
 
+**Remembering that you have an account.** [Draft for legal review.] Once you sign
+in, we keep one small cookie ("quark_account") for up to a year. It only records
+that this browser has had an account, so the Dashboard button can offer "Sign in"
+first. It does not say who you are, and deleting your account removes it.
+
 We do not collect home addresses, phone numbers, government ID numbers, school
 records or payment card numbers. [If paid plans launch with Stripe: payments are
 handled by Stripe; we receive only the plan, payment status and a customer

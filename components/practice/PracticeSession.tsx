@@ -148,7 +148,7 @@ export default function PracticeSession() {
   if (load.kind === 'signin')
     return (
       <Notice text="Sign in to practise this worksheet.">
-        <a href="/account" className="btn btn-primary mt-4">
+        <a href="/dashboard" className="btn btn-primary mt-4">
           Sign in
         </a>
       </Notice>

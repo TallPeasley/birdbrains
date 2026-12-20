@@ -23,6 +23,7 @@ import {
 import { demoPersonas, parentSummary as demoParentSummary } from '@/lib/mockData';
 import { api, ApiError } from '@/lib/api';
 import { useRole } from '@/lib/roleContext';
+import { forgetAccount } from '@/lib/attribution';
 import { useSession } from '@/lib/session';
 import { Loading, SignInNotice } from '@/components/DashboardStates';
 import UploadHistory from '@/components/account/UploadHistory';
@@ -343,6 +344,7 @@ export default function AccountSettings() {
       if (deleteTarget === 'me') {
         await api.deleteMe(token);
         await signOut();
+        forgetAccount();
         router.push('/');
       } else {
         await api.deleteStudentData(token, deleteTarget);

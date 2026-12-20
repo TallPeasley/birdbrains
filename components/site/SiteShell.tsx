@@ -22,7 +22,7 @@ const NAV = [
 ] as const;
 
 /** Pages inside the dashboard, where the Dashboard button is filled in. */
-const APP_PAGES = ['/student', '/parent', '/teacher', '/reports', '/account', '/upload', '/practice'];
+const APP_PAGES = ['/dashboard', '/student', '/parent', '/teacher', '/reports', '/account', '/upload', '/practice'];
 
 /** Each page sits on its own paper; home takes the colour of the subject on show. */
 const PAPER: Record<string, string> = {
@@ -68,21 +68,24 @@ function useSiteMenu() {
   return { open, setOpen };
 }
 
-/** The one header, the same on every page: public, signed-in and demo. */
+/**
+ * The one header, the same on every page: public, signed-in and demo. The Dashboard button is also the way to sign in:
+ * until we know who is here it leads to /dashboard, which checks for a sign-in and shows the sign-in card if there is none.
+ */
 export function SiteHeader() {
   const pathname = usePathname();
   const { open, setOpen } = useSiteMenu();
   const { profile } = useSession();
   const { role } = useRole();
-  const inApp = !IS_LIVE || Boolean(profile);
+  const dashboard = profile ? `/${profile.role === 'parent' ? role : profile.role}` : IS_LIVE ? '/dashboard' : `/${role}`;
   const onDashboard = APP_PAGES.includes(pathname);
 
   return (
     <header className="qs-header no-print">
       <div className="qs-wrap qs-header__bar">
-        <Link href="/" className="qs-brand" aria-label="Quark by Boson, home">
+        <Link href="/" className="qs-brand" aria-label="Quark, home">
           <BosonLogo brand="birdbrains" />
-          Quark <small>by Boson</small>
+          Quark
         </Link>
         <nav id="qs-nav" className="qs-nav" data-open={open} aria-label="Primary">
           {NAV.map(([href, label]) => (
@@ -91,15 +94,9 @@ export function SiteHeader() {
             </Link>
           ))}
         </nav>
-        {inApp ? (
-          <Link href={`/${profile && profile.role !== 'parent' ? profile.role : role}`} className="qs-btn qs-btn--line" aria-current={onDashboard ? 'page' : undefined}>
-            Dashboard
-          </Link>
-        ) : (
-          <Link href="/#get-started" className="qs-btn qs-btn--line">
-            Sign in
-          </Link>
-        )}
+        <Link href={dashboard} className="qs-btn qs-btn--line" aria-current={onDashboard ? 'page' : undefined}>
+          Dashboard
+        </Link>
         <button id="qs-menu-button" type="button" className="qs-btn qs-menu" aria-expanded={open} aria-controls="qs-nav" onClick={() => setOpen(!open)}>
           {open ? 'Close' : 'Menu'}
         </button>

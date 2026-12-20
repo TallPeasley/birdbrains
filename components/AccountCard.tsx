@@ -4,6 +4,7 @@ import { useEffect, useId, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowRight, Loader2, School } from 'lucide-react';
 import { ApiError, api } from '@/lib/api';
+import { hadAccount } from '@/lib/attribution';
 import { useSession } from '@/lib/session';
 import { useRole } from '@/lib/roleContext';
 import type { GradeCourse } from '@/types/birdBrains';
@@ -13,7 +14,7 @@ import { DEFAULT_COURSE } from '@/lib/curricula';
 const input = 'w-full rounded-xl border border-slate-300 px-3 py-2 text-sm';
 const fieldLabel = 'mb-1 block text-sm font-medium text-slate-700';
 
-/** Real sign-in / create-account card, shown on the home page when a backend is configured. */
+/** Real sign-in / create-account card, shown on the dashboard door and the home page when a backend is configured. */
 export default function AccountCard() {
   const { ready, signedIn, profile, signIn, signInWithGoogle, signInWithMicrosoft, signUp, createProfile, signOut } = useSession();
   const { setRole } = useRole();
@@ -30,6 +31,11 @@ export default function AccountCard() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
+  // A browser that has never signed in starts on "Create an account".
+  useEffect(() => {
+    if (!hadAccount()) setMode('signup');
+  }, []);
+
   // Coming back from a school LMS sign-in that did not finish (/?ssoError=canvas).
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -38,6 +44,7 @@ export default function AccountCard() {
     params.delete('ssoError');
     const rest = params.toString();
     window.history.replaceState({}, '', window.location.pathname + (rest ? `?${rest}` : ''));
+    setMode('signin');
     setError(`Signing in with ${failed === 'brightspace' ? 'Brightspace' : failed === 'canvas' ? 'Canvas' : 'your school'} did not finish. Please try again.`);
   }, []);
 

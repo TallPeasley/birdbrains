@@ -1,6 +1,6 @@
 'use client';
 
-import { attributionForSignup } from '@/lib/attribution';
+import { attributionForSignup, rememberAccount } from '@/lib/attribution';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { api, ApiError, IS_LIVE } from '@/lib/api';
 import type { GradeCourse, PlanTier, UserProfile } from '@/types/birdBrains';
@@ -120,6 +120,10 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     clearDemoFlag();
   }, []);
+
+  useEffect(() => {
+    if (profile) rememberAccount();
+  }, [profile]);
 
   const setDemo = useCallback((on: boolean) => {
     setDemoOn(on);
