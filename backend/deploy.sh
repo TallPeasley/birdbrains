@@ -31,10 +31,10 @@ echo "== Storage bucket and Firestore (both in $REGION)"
 gcloud storage buckets describe "gs://$BUCKET" >/dev/null 2>&1 || \
   gcloud storage buckets create "gs://$BUCKET" --location="$REGION" \
     --uniform-bucket-level-access --public-access-prevention
-# Raw photos are deleted 90 days after upload (spec 3.2).
+# Raw photos and bug-report screenshots are deleted 90 days after upload (spec 3.2).
 LIFECYCLE="$(mktemp)"
 cat > "$LIFECYCLE" <<'JSON'
-{"rule": [{"action": {"type": "Delete"}, "condition": {"age": 90, "matchesPrefix": ["submissions/"]}}]}
+{"rule": [{"action": {"type": "Delete"}, "condition": {"age": 90, "matchesPrefix": ["submissions/", "bugreports/"]}}]}
 JSON
 gcloud storage buckets update "gs://$BUCKET" --lifecycle-file="$LIFECYCLE" >/dev/null
 rm -f "$LIFECYCLE"

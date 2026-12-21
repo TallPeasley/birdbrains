@@ -14,7 +14,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from typing import Annotated, Optional
 
-from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, Query, Request, Response, UploadFile
+from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, Path as Path_, Query, Request, Response, UploadFile
 from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, RedirectResponse
@@ -123,6 +123,11 @@ MAX_ADD_ROUNDS = 3
 MAX_FILE_BYTES = 12 * 1024 * 1024
 ALLOWED_TYPES = {"JPEG": "image/jpeg", "PNG": "image/png", "WEBP": "image/webp"}
 MAX_WORKSHEET_ATTEMPTS = 2
+# Bug reports (POST /bug-reports): a short note and a few screenshots, from signed-in people.
+BUG_CATEGORIES = ("payment", "upload", "grading", "account", "site", "other")
+BUG_MAX_SCREENSHOTS = 4
+BUG_MAX_SCREENSHOT_BYTES = 8 * 1024 * 1024
+BUG_REPORTS_PER_DAY = 10
 UPLOAD_LINK_SECONDS = 15 * 60
 # Phone camera links (the QR code on the upload screens): open for 15 minutes.
 PHONE_LINK_SECONDS = 15 * 60
@@ -637,6 +642,86 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
             d.store.put("users", user["uid"], user)
         return my_classes(user)
 
+    # ------------------------------------------------------------- bug reports
+    @app.post("/bug-reports", status_code=201)
+    def create_bug_report(
+        user: User,
+        category: Annotated[str, Form(max_length=16)],
+        message: Annotated[str, Form(min_length=1, max_length=4000)],
+        page: Annotated[str, Form(max_length=300)] = "",
+        files: Annotated[list[UploadFile], File()] = [],  # noqa: B006 (FastAPI reads the default)
+    ):
+        """Someone tells us something is broken, with up to 4 screenshots. Screenshots are
+        decoded and saved again, which drops hidden photo data (location, camera); the
+        bucket deletes them after 90 days (deploy.sh), and delete-my-data removes them."""
+        if category not in BUG_CATEGORIES:
+            raise HTTPException(422, "Pick one of the listed problem types")
+        if not message.strip():
+            raise HTTPException(422, "Please describe what went wrong")
+        if len(files) > BUG_MAX_SCREENSHOTS:
+            raise HTTPException(422, f"Attach up to {BUG_MAX_SCREENSHOTS} screenshots")
+        shots = []
+        for upload in files:
+            data = upload.file.read(BUG_MAX_SCREENSHOT_BYTES + 1)
+            if len(data) > BUG_MAX_SCREENSHOT_BYTES:
+                raise HTTPException(413, "Each screenshot must be 8 MB or smaller")
+            try:
+                with Image.open(io.BytesIO(data)) as img:
+                    fmt = img.format
+                    if fmt not in ALLOWED_TYPES:
+                        raise ValueError(fmt)
+                    img.load()
+                    clean = img.convert("RGB") if fmt == "JPEG" else img.copy()
+                out = io.BytesIO()
+                clean.save(out, fmt)  # re-encoded: no EXIF or other metadata
+            except Exception:
+                raise HTTPException(422, "Screenshots must be JPEG, PNG or WebP images")
+            shots.append((out.getvalue(), fmt))
+        day = now_iso()[:10]
+        if not d.store.add_to_counter("bugreportcounters", f"{user['uid']}_{day}", 1, limit=BUG_REPORTS_PER_DAY,
+                                      fields={"uid": user["uid"], "day": day}):
+            raise HTTPException(429, "That's a lot of reports today. Please try again tomorrow.")
+        report_id = new_id("bug")
+        paths = []
+        for n, (data, fmt) in enumerate(shots, start=1):
+            ext = fmt.lower().replace("jpeg", "jpg")
+            path = f"bugreports/{user['uid']}/{report_id}/{n}.{ext}"
+            d.storage.write_bytes(path, data, ALLOWED_TYPES[fmt])
+            paths.append(path)
+        d.store.put("bugreports", report_id, {
+            "reportId": report_id, "uid": user["uid"], "role": user.get("role"), "plan": user.get("plan", "free"),
+            "category": category, "message": message.strip(), "page": page.strip(), "screenshots": paths,
+            "status": "open", "createdAt": now_iso()})
+        log.info("Bug report %s (%s) with %d screenshot(s)", report_id, category, len(paths))
+        return {"reportId": report_id, "screenshots": len(paths)}
+
+    @app.get("/internal/bug-reports", dependencies=[Depends(require_growth_key)])
+    def list_bug_reports(days: Annotated[int, Query(ge=1, le=365)] = 30):
+        """Recent bug reports, newest first, for Maalik to read (QUARK_GROWTH_KEY)."""
+        reports = d.store.query_since("bugreports", "createdAt", attr.since_iso(days))
+        emails = d.auth.emails_for_uids(list({r["uid"] for r in reports}))
+        return [r | {"email": emails.get(r["uid"]), "screenshots": len(r.get("screenshots", []))}
+                for r in sorted(reports, key=lambda r: r["createdAt"], reverse=True)]
+
+    @app.get("/internal/bug-reports/{report_id}/screenshots/{n}", dependencies=[Depends(require_growth_key)])
+    def bug_report_screenshot(report_id: str, n: Annotated[int, Path_(ge=1, le=BUG_MAX_SCREENSHOTS)]):
+        report = d.store.get("bugreports", report_id)
+        if not report or n > len(report.get("screenshots", [])):
+            raise HTTPException(404, "Not found")
+        path = report["screenshots"][n - 1]
+        try:
+            data = d.storage.read_bytes(path)
+        except Exception:
+            raise HTTPException(410, "This screenshot was deleted after 90 days")
+        ext = path.rsplit(".", 1)[-1]
+        return Response(data, media_type={"jpg": "image/jpeg", "png": "image/png", "webp": "image/webp"}[ext],
+                        headers={"Cache-Control": "no-store"})
+
+    def purge_bug_reports(uid: str) -> None:
+        for r in d.store.query("bugreports", "uid", uid):
+            d.store.delete("bugreports", r["reportId"])
+        d.storage.delete_prefix(f"bugreports/{uid}/")
+
     # ------------------------------------------------------- delete my data
     def cancel_billing(profile: dict) -> None:
         """An account being deleted stops paying: cancel its Stripe subscriptions now.
@@ -673,6 +758,7 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
             if profile.get("linkCode"):
                 d.store.delete("linkcodes", profile["linkCode"])
             cancel_billing(profile)
+            purge_bug_reports(profile["uid"])
             d.store.delete("users", profile["uid"])
             d.auth.delete_user(profile["uid"])
 
@@ -704,6 +790,7 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
                 for pid in LMS_PROVIDERS:
                     disconnect_lms(user, pid)
             cancel_billing(user)
+            purge_bug_reports(user["uid"])
             d.store.delete("users", user["uid"])
             d.auth.delete_user(user["uid"])
 

@@ -121,6 +121,9 @@ export const api = {
   recordVisit: (body: { visitorId: string; touch: TouchPoint }) => send<void>('/attribution/visit', {}, json(body)),
   recordClick: (body: { touch: TouchPoint; consented: boolean }) => send<void>('/attribution/click', {}, json(body)),
   linkChild: (t: string, linkCode: string) => request<UserProfile>('/me/children', t, json({ linkCode })),
+  /** Form fields: category, message, page, files (up to 4 screenshots). */
+  reportBug: (t: string, form: FormData) =>
+    request<{ reportId: string; screenshots: number }>('/bug-reports', t, { method: 'POST', body: form }),
   createSubmission: (t: string, form: FormData) =>
     request<SubmissionIngestionPayload>('/submissions', t, { method: 'POST', body: form }),
   getSubmission: (t: string, id: string) => request<SubmissionIngestionPayload>(`/submissions/${id}`, t),

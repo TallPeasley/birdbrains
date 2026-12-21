@@ -116,7 +116,7 @@ export function SiteFooter() {
           <p className="mt-3 max-w-sm">Results are made automatically and can be wrong. Check anything that matters with a teacher.</p>
         </div>
         <FooterList title="Quark" links={[['/how-it-works', 'Try the sample'], ['/demo', 'Demo dashboard'], ['/subjects', 'Subjects and curricula'], ['/plans', 'Plans']]} />
-        <FooterList title="For you" links={[['/families', 'Students and parents'], ['/schools', 'Teachers and schools'], ['/privacy', 'Privacy and safety'], ['/faq', 'Questions'], ['/faq#feedback', 'Send feedback']]} />
+        <FooterList title="For you" links={[['/families', 'Students and parents'], ['/schools', 'Teachers and schools'], ['/privacy', 'Privacy and safety'], ['/faq', 'Questions'], ['/faq#feedback', 'Send feedback'], ['/report-bug', 'Report a bug']]} />
         <FooterList title="More from Boson" links={[[bosonUrl, 'Boson overview'], ...others.map((o) => (o.key === 'axiom' ? TUTORING : [o.href, o.name]) as [string, string])]} />
       </div>
     </footer>
