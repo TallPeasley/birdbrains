@@ -58,6 +58,7 @@ export default function AppBar() {
     ['/reports', 'Reports'],
     ...(demo ? [['/teacher', 'Teacher'] as [string, string]] : []),
     ['/account', 'Account'],
+    ['/report-bug', 'Report a bug'],
   ];
   return (
     <AppBarView

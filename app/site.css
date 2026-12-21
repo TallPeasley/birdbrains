@@ -272,11 +272,11 @@
 /* The bar under the header on dashboard pages. */
 .qs-appbar { background: #fff; border-bottom: 1px solid var(--edge); }
 .qs-appbar > .qs-wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 1.5rem; }
-.qs-appbar nav { display: flex; gap: clamp(1rem, 3vw, 2rem); }
-.qs-appbar nav > * { display: grid; place-items: center; min-height: 3.5rem; font-weight: 700; font-size: 1.0625rem; color: var(--ink-2); border-block: 4px solid transparent; }
+.qs-appbar nav { display: flex; gap: clamp(1rem, 3vw, 2rem); overflow-x: auto; scrollbar-width: none; }
+.qs-appbar nav > * { display: grid; place-items: center; min-height: 3.5rem; font-weight: 700; font-size: 1.0625rem; color: var(--ink-2); white-space: nowrap; border-block: 4px solid transparent; }
 .qs-appbar nav > :is(:hover, [aria-current='page']) { color: var(--ink); }
 .qs-appbar nav > [aria-current='page'] { border-bottom-color: var(--ink); }
-@media (max-width: 35rem) { .qs-appbar nav { flex: 1 0 100%; justify-content: space-between; } .qs-appbar .qs-switch { flex: 1 0 100%; margin-block: .5rem .75rem; } }
+@media (max-width: 35rem) { .qs-appbar nav { flex: 1 0 100%; justify-content: space-between; gap: .9rem; } .qs-appbar nav > * { font-size: 1rem; } .qs-appbar .qs-switch { flex: 1 0 100%; margin-block: .5rem .75rem; } }
 @media (max-width: 23rem) { .qs-appbar nav { gap: .5rem; } .qs-appbar nav > * { font-size: 1rem; } }
 
 /* Student home: today's worksheet is a sheet of squared paper with its title written in by hand. */
