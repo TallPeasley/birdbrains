@@ -70,6 +70,9 @@ export default function PrivacyPage() {
           </div>
         </div>
         <p className="qs-body mt-14">
+          If you report a bug, we keep your message with your account so we can fix the problem. Hidden details such as location are removed from screenshots, but names in them are not blurred, so please cover anything private. The Quark team can open them. Screenshots are deleted after 90 days, and “Delete my data” removes the whole report.
+        </p>
+        <p className="qs-body mt-6">
           Results are made automatically and can be wrong. Teachers using Quark with their school’s systems can read{' '}
           <Link href="/schools" className="qs-link">how school connections are kept safe</Link>. Questions about cookies, your data or accessibility are answered in the{' '}
           <Link href="/faq" className="qs-link">FAQ</Link>, where you can also send us a message.
