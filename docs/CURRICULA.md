@@ -74,9 +74,9 @@ course's level.
   misconceptions with their codes. The system prompts no longer name Ontario.
 - **Strands.** Ontario's two courses use their own strands. Others use the matched
   topic's strand.
-- **Grading scope.** Only math is gradable (`gradable_subjects`). Uploads for a
-  science course get upload code 109. The picker shows science as "grading coming
-  soon".
+- **Grading scope.** Every subject is gradable (`gradable_subjects`); see
+  [SUBJECT_TAXONOMIES.md](SUBJECT_TAXONOMIES.md). One upload can be for another subject than
+  the student's course (`course_for_subject`). Code 109 means a subject we do not have.
 - **Site.** `lib/curricula.ts` reads the same `curricula.json`;
   `components/CurriculumPicker.tsx` is the curriculum, grade and subject selector used
   at sign-up, in account settings (students can now change course) and in the

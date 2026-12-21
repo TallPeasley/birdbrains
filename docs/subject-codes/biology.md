@@ -1,4 +1,4 @@
-# Biology error codes (draft)
+# Biology error codes
 
 Generated from `backend/birdbrains/subjects/biology.json` by `backend/tools/subject_codes_doc.py`. Edit the JSON, not this page.
 

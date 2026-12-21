@@ -1,10 +1,13 @@
 // Quirks and antiquirks, per pillar. Every pillar has 4 checks (24 in all, from
-// backend/birdbrains/quirks.json, the same list the grader uses). Of a pillar's
+// backend/birdbrains/quirks.json, the same list the grader uses). Science and written
+// work have 24 of their own (quirks_science.json, quirks_writing.json). Of a pillar's
 // checks that apply, 2/3+ met = the pillar's quirk, 1/4 or fewer = its antiquirk,
 // anything else neutral. Ids stay internal; people see plain names.
 import data from '@/backend/birdbrains/quirks.json';
+import scienceData from '@/backend/birdbrains/quirks_science.json';
+import writingData from '@/backend/birdbrains/quirks_writing.json';
 import type { PillarCategory, PillarQuirk, PillarQuirkStatus, PillarTally, Stage2GradingAndAffectOutput } from '@/types/birdBrains';
-import { PILLAR_ORDER, PILLARS } from '@/lib/pillars';
+import { PILLAR_ORDER, pillarFor } from '@/lib/pillars';
 
 export interface CheckInfo {
   id: string;
@@ -19,8 +22,17 @@ export interface CheckInfo {
   opposes: string[];
 }
 
+/** The maths checks. */
 export const CHECKS: CheckInfo[] = (data as { quirks: CheckInfo[] }).quirks;
-const BY_ID: Record<string, CheckInfo> = Object.fromEntries(CHECKS.map((c) => [c.id, c]));
+const SETS: CheckInfo[][] = [CHECKS, (scienceData as { quirks: CheckInfo[] }).quirks, (writingData as { quirks: CheckInfo[] }).quirks];
+const BY_ID: Record<string, CheckInfo> = Object.fromEntries(SETS.flat().map((c) => [c.id, c]));
+
+/** The full check sets these pillars' checks come from (maths when there are none). */
+function checksAmong(items: PillarQuirk[]): CheckInfo[] {
+  const ids = new Set(items.flatMap((p) => p.checks.map((c) => c.checkId)));
+  const used = SETS.filter((set) => set.some((c) => ids.has(c.id)));
+  return used.length ? used.flat() : CHECKS;
+}
 
 export function checkInfo(id: string): CheckInfo | undefined {
   return BY_ID[id];
@@ -39,8 +51,8 @@ export function pillarStatus(met: number, tested: number): PillarQuirkStatus {
 }
 
 /** "Concepts quirk", "Procedure antiquirk" ... */
-export function pillarQuirkName(pillar: PillarCategory, status: PillarQuirkStatus): string {
-  const p = PILLARS[pillar].short;
+export function pillarQuirkName(pillar: PillarCategory, status: PillarQuirkStatus, subject?: string | null): string {
+  const p = pillarFor(pillar, subject).short;
   if (status === 'QUIRK') return `${p} quirk`;
   if (status === 'ANTIQUIRK') return `${p} antiquirk`;
   if (status === 'NEUTRAL') return `${p}: on the way`;
@@ -57,6 +69,7 @@ export const STATUS_STYLE: Record<PillarQuirkStatus, { label: string; badge: str
 /** All six pillars in order, filling any missing pillar as not tested. */
 export function allPillars(items: PillarQuirk[] | undefined): PillarQuirk[] {
   const by = new Map((items ?? []).map((p) => [p.pillar, p]));
+  const known = checksAmong(items ?? []);
   return PILLAR_ORDER.map(
     (p) =>
       by.get(p) ?? {
@@ -64,7 +77,7 @@ export function allPillars(items: PillarQuirk[] | undefined): PillarQuirk[] {
         status: 'NOT_SHOWN',
         met: 0,
         tested: 0,
-        checks: CHECKS.filter((c) => c.pillar === p).map((c) => ({ checkId: c.id, status: 'NOT_TESTED' as const })),
+        checks: known.filter((c) => c.pillar === p).map((c) => ({ checkId: c.id, status: 'NOT_TESTED' as const })),
       },
   );
 }
@@ -72,12 +85,13 @@ export function allPillars(items: PillarQuirk[] | undefined): PillarQuirk[] {
 /** Per-pillar tallies from gradings already loaded (sample data, or when the tallies
  *  endpoint fails). Same shape as GET /students/{id}/quirks. */
 export function tallyFromGradings(gradings: Pick<Stage2GradingAndAffectOutput, 'gradedAt' | 'pillarQuirks'>[]): PillarTally[] {
+  const known = checksAmong(gradings.flatMap((g) => g.pillarQuirks ?? []));
   const rows: Record<string, PillarTally> = Object.fromEntries(
     PILLAR_ORDER.map((p) => [
       p,
       {
         pillar: p, quirks: 0, antiquirks: 0, neutral: 0, firstQuirkAt: null, lastStatus: null, lastAt: null,
-        checks: CHECKS.filter((c) => c.pillar === p).map((c) => ({ checkId: c.id, met: 0, missed: 0 })),
+        checks: known.filter((c) => c.pillar === p).map((c) => ({ checkId: c.id, met: 0, missed: 0 })),
       },
     ]),
   );

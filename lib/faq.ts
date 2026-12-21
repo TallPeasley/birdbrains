@@ -122,7 +122,7 @@ export const FAQ: FaqGroup[] = [
       {
         q: 'What does Quark do?',
         a: [
-          'You take a photo of a quiz or homework page. Quark reads the steps, finds where each answer went wrong, says what kind of mistake it was, and makes practice for it. Math is graded from kindergarten to Grade 12 today.',
+          'You take a photo of a quiz or homework page. Quark reads your work, finds where each answer went wrong and says what kind of mistake it was. It covers math, the sciences, English, and history, geography and civics, from kindergarten to Grade 12. For math it also makes a practice worksheet.',
         ],
         link: { href: '/how-it-works', label: 'Try it with a sample quiz' },
       },

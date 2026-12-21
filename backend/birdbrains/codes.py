@@ -14,6 +14,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Optional
 
+from . import subjects
+
 _DATA = json.loads((Path(__file__).with_name("error_codes.json")).read_text(encoding="utf-8"))
 
 
@@ -37,20 +39,29 @@ class ErrorCode:
     legacy_ids: tuple[str, ...]
 
 
-CODES: dict[str, ErrorCode] = {
-    c["id"]: ErrorCode(
+def _code(c: dict) -> ErrorCode:
+    return ErrorCode(
         id=c["id"], pillar=c["pillar"], name=c["name"], plain_name=c["plain_name"],
         student_help=c["student_help"], description=c["description"], example=c["example"],
         tell_apart=tuple(TellApart(t["code"], t["how"]) for t in c["tell_apart"]),
         remediation=c["remediation"], legacy_ids=tuple(c["legacy_ids"]),
     )
-    for c in _DATA["codes"]
-}
+
+
+# The maths codes.
+CODES: dict[str, ErrorCode] = {c["id"]: _code(c) for c in _DATA["codes"]}
 
 # Old id -> current id.
 LEGACY_CODES: dict[str, str] = {old: c.id for c in CODES.values() for old in c.legacy_ids}
 
 ERROR_CODE_PATTERN = "^(" + "|".join(CODES) + ")$"
+
+# Every subject's codes, for reading stored gradings and naming a code. A code used by
+# several subjects has the same name and help text in all of them (tested), so one entry
+# is enough; its example is the maths one when maths has the code.
+ALL_CODES: dict[str, ErrorCode] = {
+    **{c["id"]: _code(c) for s in subjects.subject_ids() for c in subjects.load(s)["codes"]}, **CODES}
+ANY_CODE_PATTERN = "^(" + "|".join(ALL_CODES) + ")$"
 
 
 def current_code(code: Optional[str]) -> Optional[str]:

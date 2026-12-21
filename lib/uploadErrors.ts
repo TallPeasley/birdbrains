@@ -62,9 +62,9 @@ export const UPLOAD_ERRORS: Record<number, UploadErrorInfo> = {
     ours: false,
   },
   109: {
-    title: "Subject not graded yet",
-    message: "Quark grades math work today. Grading for this subject is not available yet.",
-    action: "Upload a math page, or pick a math course in your account settings.",
+    title: "Subject not available",
+    message: "Quark can't grade this subject for this grade.",
+    action: "Pick another subject for this page.",
     retake: false,
     ours: false,
   },
@@ -83,10 +83,10 @@ export const UPLOAD_ERRORS: Record<number, UploadErrorInfo> = {
     ours: false,
   },
   203: {
-    title: "Not a maths page",
-    message: "This doesn't look like maths work.",
-    action: "Upload the maths page, with the working shown.",
-    retake: true,
+    title: "Different subject",
+    message: "This doesn't look like work in the subject you picked.",
+    action: "Pick the right subject, then send the page again.",
+    retake: false,
     ours: false,
   },
   204: {
@@ -112,7 +112,7 @@ export const UPLOAD_ERRORS: Record<number, UploadErrorInfo> = {
   },
   207: {
     title: "Nothing readable in these files",
-    message: "We couldn't find any math to work with in these files.",
+    message: "We couldn't find anything to make practice from in these files.",
     action: "Check you picked the right slides or pages, or export them again as a PDF.",
     retake: false,
     ours: false,

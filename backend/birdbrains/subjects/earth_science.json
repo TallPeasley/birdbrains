@@ -1,0 +1,954 @@
+{
+  "version": 1,
+  "status": "draft",
+  "subject": "earth_science",
+  "name": "Earth & Space Science",
+  "courses": [
+    "SNC1W",
+    "SNC2D",
+    "SES4U"
+  ],
+  "pillars": [
+    {
+      "id": "CON",
+      "name": "Concepts",
+      "scope": "The student holds a wrong idea about Earth, the sky, weather, climate, rocks or time.",
+      "max_score": 2,
+      "slip": false
+    },
+    {
+      "id": "STR",
+      "name": "Strategy & Setup",
+      "scope": "The ideas are sound, but the reasoning is set up wrongly: the wrong process, viewpoint or scale of evidence, a missed link, or an unfair test.",
+      "max_score": 2,
+      "slip": false
+    },
+    {
+      "id": "PRC",
+      "name": "Procedure",
+      "scope": "The plan is right, but carrying out a method goes wrong (rock layers, half-life, maps and contours, seismograms, identification tests, graphs).",
+      "max_score": 2,
+      "slip": false
+    },
+    {
+      "id": "FAC",
+      "name": "Calculation & Recall",
+      "scope": "Reasoning is sound; a term, label, order, fact, number, unit or rounding slips.",
+      "max_score": 2,
+      "slip": true
+    },
+    {
+      "id": "COM",
+      "name": "Communication",
+      "scope": "The science may be right, but the answer is not what was asked, uses loose words, lacks labels or units, or is not explained.",
+      "max_score": 1,
+      "slip": true
+    },
+    {
+      "id": "TST",
+      "name": "Test Habits",
+      "scope": "How the student handles the test: blanks, traps, giving up, not checking, not using provided tables.",
+      "max_score": 1,
+      "slip": true
+    }
+  ],
+  "decision_order": [
+    "Is the student's idea of Earth or space wrong (CON)?",
+    "Is the idea right but the process, viewpoint, scale or test set up wrongly (STR)?",
+    "Is the set-up right but a step of the method done wrongly (PRC)?",
+    "Is it a slip in a term, label, order, fact, number or unit (FAC)?",
+    "Is the science right but the answer not what was asked, unlabelled or unexplained (COM)?",
+    "Or is it how the test was handled (TST)?"
+  ],
+  "codes": [
+    {
+      "id": "CON_SKY_MOTION",
+      "pillar": "CON",
+      "name": "Day, Night and Seasons Misconception",
+      "plain_name": "Mixed up what causes day, night and seasons",
+      "student_help": "Earth spinning gives day and night; Earth's tilt as it goes around the Sun gives seasons, not its distance from the Sun.",
+      "description": "Explains day and night by the Sun moving around Earth, or seasons by Earth's distance from the Sun instead of the tilt of its axis.",
+      "example": "'Summer is when Earth is closest to the Sun.'",
+      "tell_apart": [
+        {
+          "code": "CON_MOON_PHASES",
+          "how": "For the phases of the Moon or eclipses, use CON_MOON_PHASES."
+        },
+        {
+          "code": "FAC_EARTH_TERM_RECALL",
+          "how": "If the explanation is right and only 'rotates' and 'revolves' are swapped, use FAC_EARTH_TERM_RECALL."
+        }
+      ],
+      "remediation": "Tier 1: globe-and-lamp model; compare sunlight angle in June and December at one city.",
+      "legacy_ids": []
+    },
+    {
+      "id": "CON_MOON_PHASES",
+      "pillar": "CON",
+      "name": "Moon Phase or Eclipse Misconception",
+      "plain_name": "Mixed up Moon phases and Earth's shadow",
+      "student_help": "Half of the Moon is always lit; phases are how much of that half we can see. Earth's shadow only matters in a lunar eclipse.",
+      "description": "Explains Moon phases by Earth's shadow or by clouds, or mixes up solar and lunar eclipses.",
+      "example": "'The crescent is Earth's shadow on the Moon.'",
+      "tell_apart": [
+        {
+          "code": "CON_SKY_MOTION",
+          "how": "For day, night or seasons, use CON_SKY_MOTION."
+        },
+        {
+          "code": "FAC_ORDER_RECALL",
+          "how": "If the cause is right and only the order of the phases is wrong, use FAC_ORDER_RECALL."
+        }
+      ],
+      "remediation": "Tier 1: ball-and-lamp phase model, then sketch the Sun, Earth and Moon for a full and a new Moon.",
+      "legacy_ids": []
+    },
+    {
+      "id": "CON_GRAVITY_IN_SPACE",
+      "pillar": "CON",
+      "name": "Gravity in Space Misconception",
+      "plain_name": "Thinks there is no gravity in space",
+      "student_help": "Gravity reaches through space; it keeps the Moon and satellites in orbit. Astronauts float because they are falling around Earth.",
+      "description": "Believes gravity stops outside an atmosphere, or that orbiting objects have no force on them.",
+      "example": "'Astronauts float because there is no gravity.'",
+      "tell_apart": [
+        {
+          "code": "FAC_SCIENCE_FACT_RECALL",
+          "how": "If the idea is right and one number or name is wrong, use FAC_SCIENCE_FACT_RECALL."
+        }
+      ],
+      "remediation": "Tier 1: cannonball-to-orbit drawing; mark the gravity arrow on a satellite.",
+      "legacy_ids": []
+    },
+    {
+      "id": "CON_WEATHER_VS_CLIMATE",
+      "pillar": "CON",
+      "name": "Weather and Climate Confused",
+      "plain_name": "Mixed up weather and climate",
+      "student_help": "Weather is what happens on a day; climate is the pattern over about 30 years.",
+      "description": "Treats weather and climate as the same thing in the reasoning, not only in the wording.",
+      "example": "'It was cold this week, so our climate has changed.'",
+      "tell_apart": [
+        {
+          "code": "FAC_EARTH_TERM_RECALL",
+          "how": "If the reasoning is right and only the two words are swapped, use FAC_EARTH_TERM_RECALL."
+        },
+        {
+          "code": "STR_SCALE_MISMATCH",
+          "how": "If the two ideas are known but one short or local example is used against a long-term pattern, use STR_SCALE_MISMATCH."
+        }
+      ],
+      "remediation": "Tier 1: sort ten statements into weather or climate and say why.",
+      "legacy_ids": []
+    },
+    {
+      "id": "CON_GREENHOUSE_EFFECT",
+      "pillar": "CON",
+      "name": "Greenhouse Effect Misconception",
+      "plain_name": "Mixed up the greenhouse effect",
+      "student_help": "Greenhouse gases absorb heat coming up from the ground. The ozone layer is a different thing: it blocks ultraviolet light.",
+      "description": "Confuses the greenhouse effect with ozone loss, thinks it is only harmful, or has the Sun heating the air mainly directly instead of through the ground.",
+      "example": "'Climate change is caused by the hole in the ozone layer.'",
+      "tell_apart": [
+        {
+          "code": "CON_WEATHER_VS_CLIMATE",
+          "how": "For mixing up a day of weather with the climate, use CON_WEATHER_VS_CLIMATE."
+        },
+        {
+          "code": "FAC_SCIENCE_FACT_RECALL",
+          "how": "If the process is right but a gas is named wrongly, use FAC_SCIENCE_FACT_RECALL."
+        }
+      ],
+      "remediation": "Tier 1: draw energy arrows in and out; add greenhouse gases, then the ozone layer, as separate labels.",
+      "legacy_ids": []
+    },
+    {
+      "id": "CON_EARTH_INTERIOR_PLATES",
+      "pillar": "CON",
+      "name": "Plate and Interior Misconception",
+      "plain_name": "Mixed up what is inside Earth or how plates move",
+      "student_help": "Plates are solid rock moving slowly on a hot, mostly solid mantle that flows over a very long time.",
+      "description": "Thinks plates float on liquid lava, that only continents move, or that plate movement is sudden and only happens in earthquakes.",
+      "example": "'Plates float on a sea of lava.'",
+      "tell_apart": [
+        {
+          "code": "FAC_SCIENCE_FACT_RECALL",
+          "how": "If the idea is right but a landform is matched to the wrong boundary, use FAC_SCIENCE_FACT_RECALL."
+        },
+        {
+          "code": "STR_WRONG_EARTH_PROCESS",
+          "how": "If plates are understood but the wrong process is chosen for a feature, use STR_WRONG_EARTH_PROCESS."
+        }
+      ],
+      "remediation": "Tier 1: label a cross-section as solid, flowing solid or liquid; compare plate speed to fingernail growth.",
+      "legacy_ids": []
+    },
+    {
+      "id": "CON_CHANGING_EARTH",
+      "pillar": "CON",
+      "name": "Unchanging Earth Misconception",
+      "plain_name": "Thinks rocks and land never change",
+      "student_help": "Rocks and land are always being broken down, moved and remade, usually too slowly to see.",
+      "description": "Believes landforms or rocks have always been the same, or that rock disappears or comes from nothing instead of being recycled.",
+      "example": "'Mountains have always looked like this.'",
+      "tell_apart": [
+        {
+          "code": "CON_DEEP_TIME",
+          "how": "If the change is understood but the length of time is badly wrong, use CON_DEEP_TIME."
+        },
+        {
+          "code": "FAC_ORDER_RECALL",
+          "how": "If steps of the rock cycle are only in the wrong order, use FAC_ORDER_RECALL."
+        }
+      ],
+      "remediation": "Tier 1: follow one grain of sand around the rock cycle in six pictures.",
+      "legacy_ids": []
+    },
+    {
+      "id": "CON_DEEP_TIME",
+      "pillar": "CON",
+      "name": "Geologic Time Misconception",
+      "plain_name": "Mixed up how long Earth's history is",
+      "student_help": "Earth is about 4.6 billion years old. People arrived only in the last sliver of that time.",
+      "description": "Puts events from very different times together, or treats thousands, millions and billions of years as about the same.",
+      "example": "'Early people hunted dinosaurs.'",
+      "tell_apart": [
+        {
+          "code": "PRC_RELATIVE_DATING",
+          "how": "For reading the order of rock layers wrongly, use PRC_RELATIVE_DATING."
+        },
+        {
+          "code": "FAC_SCIENCE_FACT_RECALL",
+          "how": "If the scale is right and one date is off, use FAC_SCIENCE_FACT_RECALL."
+        }
+      ],
+      "remediation": "Tier 1: timeline on a 4.6 m strip of paper (1 mm = 1 million years).",
+      "legacy_ids": []
+    },
+    {
+      "id": "CON_WATER_STATES",
+      "pillar": "CON",
+      "name": "Water Cycle Misconception",
+      "plain_name": "Mixed up the states of water in the water cycle",
+      "student_help": "Water vapour is an invisible gas. Clouds and steam you can see are tiny drops of liquid water or bits of ice.",
+      "description": "Thinks clouds are water vapour, that evaporation needs boiling, or that water is used up or made new.",
+      "example": "'Clouds are made of water vapour.'",
+      "tell_apart": [
+        {
+          "code": "FAC_ORDER_RECALL",
+          "how": "If the states are right but the stages are out of order, use FAC_ORDER_RECALL."
+        }
+      ],
+      "remediation": "Tier 1: label each part of the water cycle as solid, liquid or gas.",
+      "legacy_ids": []
+    },
+    {
+      "id": "STR_WRONG_EARTH_PROCESS",
+      "pillar": "STR",
+      "name": "Wrong Earth Process Chosen",
+      "plain_name": "Picked the wrong process to explain a feature",
+      "student_help": "Ask what the feature is made of and what shaped it, then choose the process that can do that.",
+      "description": "The ideas are known, but the wrong process is applied: erosion for deposition, volcanism for folding, condensation for precipitation.",
+      "example": "Explains a river delta by erosion instead of deposition.",
+      "tell_apart": [
+        {
+          "code": "CON_EARTH_INTERIOR_PLATES",
+          "how": "If the student has a wrong idea of plates themselves, use CON_EARTH_INTERIOR_PLATES."
+        },
+        {
+          "code": "COM_IMPRECISE_TERMS",
+          "how": "If the explanation describes the right process but names it loosely, use COM_IMPRECISE_TERMS."
+        }
+      ],
+      "remediation": "Match ten landforms to the process that built or wore them.",
+      "legacy_ids": []
+    },
+    {
+      "id": "STR_REFERENCE_FRAME",
+      "pillar": "STR",
+      "name": "Wrong Viewpoint Used",
+      "plain_name": "Mixed up the view from Earth and the view from space",
+      "student_help": "Decide first: am I standing on Earth or looking from space? Draw the Sun, Earth and Moon from that view.",
+      "description": "Sets up a sky, orbit or tides question from the wrong viewpoint, so directions or lit sides come out reversed.",
+      "example": "Shades the wrong half of the Moon because the diagram is drawn from space but read from Earth.",
+      "tell_apart": [
+        {
+          "code": "CON_MOON_PHASES",
+          "how": "If the cause itself is wrong (Earth's shadow), use CON_MOON_PHASES."
+        }
+      ],
+      "remediation": "Two-view sketch: the same moment from space and from the ground.",
+      "legacy_ids": []
+    },
+    {
+      "id": "STR_SCALE_MISMATCH",
+      "pillar": "STR",
+      "name": "Scale of Evidence Mismatch",
+      "plain_name": "Used one day or place to judge a big change",
+      "student_help": "Match the evidence to the claim: long-term changes need many years and many places.",
+      "description": "Uses a short or local example to prove or disprove a long-term or global pattern, or the reverse.",
+      "example": "'It snowed in April, so the planet is not warming.'",
+      "tell_apart": [
+        {
+          "code": "CON_WEATHER_VS_CLIMATE",
+          "how": "If weather and climate are treated as the same idea throughout, use CON_WEATHER_VS_CLIMATE."
+        },
+        {
+          "code": "STR_CORRELATION_CAUSATION",
+          "how": "For claiming one thing causes another from a pattern, use STR_CORRELATION_CAUSATION."
+        }
+      ],
+      "remediation": "For each claim, write how long and how wide the evidence must be.",
+      "legacy_ids": []
+    },
+    {
+      "id": "STR_SYSTEM_LINK_MISSED",
+      "pillar": "STR",
+      "name": "Link Between Earth Systems Missed",
+      "plain_name": "Left out how one part of Earth affects another",
+      "student_help": "Ask how the air, water, land and living things each change, and link them with \"so\".",
+      "description": "Explains an event inside one system only when the question needs the link between air, water, land and life.",
+      "example": "Explains a flood by heavy rain alone, with no mention of paved land stopping water soaking in.",
+      "tell_apart": [
+        {
+          "code": "COM_UNSUPPORTED_ANSWER",
+          "how": "If no reasoning is given at all, use COM_UNSUPPORTED_ANSWER."
+        },
+        {
+          "code": "STR_IGNORED_CONDITION",
+          "how": "If the question gave the missing factor and it was ignored, use STR_IGNORED_CONDITION."
+        }
+      ],
+      "remediation": "Four-box organiser: air, water, land, life, with arrows between them.",
+      "legacy_ids": []
+    },
+    {
+      "id": "STR_CORRELATION_CAUSATION",
+      "pillar": "STR",
+      "name": "Correlation as Cause",
+      "plain_name": "Said one thing causes another from a pattern alone",
+      "student_help": "A pattern shows a link; cause needs a controlled experiment or a mechanism.",
+      "description": "Concludes cause from a correlation, generalises beyond the sample, or ignores a likely third factor.",
+      "example": "Says sunspots caused a warm decade because both rose together.",
+      "tell_apart": [
+        {
+          "code": "STR_SCALE_MISMATCH",
+          "how": "For evidence that is too short or too local for the claim, use STR_SCALE_MISMATCH."
+        }
+      ],
+      "remediation": "Tier 2: 'what else could explain this?' prompt.",
+      "legacy_ids": []
+    },
+    {
+      "id": "STR_IGNORED_CONDITION",
+      "pillar": "STR",
+      "name": "Ignored Condition",
+      "plain_name": "Given condition not used",
+      "student_help": "A condition the question gave was not used, like 'x is positive' or a point on the line.",
+      "description": "Leaves a stated condition or given piece of information out of the model, so the answer does not meet it.",
+      "example": "Predicts a slope is stable although the question says the soil is soaked.",
+      "tell_apart": [
+        {
+          "code": "TST_MISREAD_GIVEN",
+          "how": "If the given was read wrongly, not left out, use TST_MISREAD_GIVEN."
+        }
+      ],
+      "remediation": "Tier 2: condition checklist.",
+      "legacy_ids": []
+    },
+    {
+      "id": "STR_NO_VIABLE_PLAN",
+      "pillar": "STR",
+      "name": "No Viable Plan",
+      "plain_name": "No clear plan",
+      "student_help": "The first move here could not lead to the answer. Plan the method before writing.",
+      "description": "Starts with a move that cannot reach the answer, or moves symbols around with no method.",
+      "example": "Divides the number of half-lives by the age with no link to the question.",
+      "tell_apart": [
+        {
+          "code": "STR_WRONG_EARTH_PROCESS",
+          "how": "If there is a clear explanation built on the wrong process, use STR_WRONG_EARTH_PROCESS."
+        }
+      ],
+      "remediation": "Plan-first prompt: name the target, the known quantities and the bridge between them before calculating.",
+      "legacy_ids": []
+    },
+    {
+      "id": "STR_EXPERIMENT_DESIGN",
+      "pillar": "STR",
+      "name": "Experimental Design Flaw",
+      "plain_name": "Experiment set up unfairly",
+      "student_help": "Change one thing, measure one thing, and keep everything else the same.",
+      "description": "Gets the independent, dependent or controlled variables wrong, leaves out a control or repeats, or designs a test that cannot answer the question.",
+      "example": "Tests erosion on two slopes with different soils and different amounts of water.",
+      "tell_apart": [
+        {
+          "code": "COM_OBSERVATION_VS_INFERENCE",
+          "how": "This code is about how the investigation is set up; COM_OBSERVATION_VS_INFERENCE is about how results are reported."
+        }
+      ],
+      "remediation": "Fair-test frame: I will change ___, measure ___, and keep ___ the same; repeat ___ times.",
+      "legacy_ids": []
+    },
+    {
+      "id": "PRC_RELATIVE_DATING",
+      "pillar": "PRC",
+      "name": "Relative Dating Error",
+      "plain_name": "Read the order of rock layers wrongly",
+      "student_help": "Lower layers are older unless they were tipped over; a fault or intrusion is younger than whatever it cuts.",
+      "description": "Applies superposition, cross-cutting or index-fossil rules wrongly when ordering events.",
+      "example": "Says a dyke is older than the layers it cuts through.",
+      "tell_apart": [
+        {
+          "code": "CON_DEEP_TIME",
+          "how": "For events placed in the wrong era or scale of time, use CON_DEEP_TIME."
+        },
+        {
+          "code": "PRC_HALF_LIFE",
+          "how": "For calculated ages, use PRC_HALF_LIFE."
+        }
+      ],
+      "remediation": "Number the events in a cross-section, writing the rule used beside each.",
+      "legacy_ids": []
+    },
+    {
+      "id": "PRC_HALF_LIFE",
+      "pillar": "PRC",
+      "name": "Half-Life Method Error",
+      "plain_name": "Used half-life wrongly",
+      "student_help": "Halve what is left each time, count the halvings, then multiply by the half-life.",
+      "description": "Subtracts the same amount each time, counts one half-life too many or few, or uses the fraction decayed instead of the fraction left.",
+      "example": "After 2 half-lives says nothing is left.",
+      "tell_apart": [
+        {
+          "code": "FAC_ARITHMETIC_SLIP",
+          "how": "If the method is right and one number is off, use FAC_ARITHMETIC_SLIP."
+        }
+      ],
+      "remediation": "Table with three columns: half-lives passed, fraction left, years.",
+      "legacy_ids": []
+    },
+    {
+      "id": "PRC_MAP_SCALE_CONTOUR",
+      "pillar": "PRC",
+      "name": "Map, Scale or Contour Error",
+      "plain_name": "Used a map scale or contour lines wrongly",
+      "student_help": "Find the contour interval and the scale first. Close lines mean a steep slope.",
+      "description": "Misapplies map scale, contour interval, gradient or latitude and longitude, or reads stream direction the wrong way.",
+      "example": "Reads widely spaced contour lines as the steepest part of the hill.",
+      "tell_apart": [
+        {
+          "code": "COM_MAP_CONVENTIONS",
+          "how": "If the student drew a map that is missing its title, scale or legend, use COM_MAP_CONVENTIONS."
+        },
+        {
+          "code": "FAC_UNIT_CONVERSION",
+          "how": "For a slip changing centimetres to kilometres, use FAC_UNIT_CONVERSION."
+        }
+      ],
+      "remediation": "Draw the side view of a hill from its contour lines.",
+      "legacy_ids": []
+    },
+    {
+      "id": "PRC_EPICENTRE_LOCATION",
+      "pillar": "PRC",
+      "name": "Earthquake Data Method Error",
+      "plain_name": "Worked out earthquake data wrongly",
+      "student_help": "Use the gap between P and S arrivals to get a distance, then draw circles from three stations.",
+      "description": "Reads the wrong gap on a seismogram, uses arrival time as distance, or uses fewer than three stations.",
+      "example": "Uses the S-wave arrival time alone as the distance to the epicentre.",
+      "tell_apart": [
+        {
+          "code": "PRC_DATA_PROCESSING",
+          "how": "For a general graphing or averaging error, use PRC_DATA_PROCESSING."
+        }
+      ],
+      "remediation": "One worked seismogram, then three circles on a map.",
+      "legacy_ids": []
+    },
+    {
+      "id": "PRC_ROCK_MINERAL_ID",
+      "pillar": "PRC",
+      "name": "Rock or Mineral Identification Error",
+      "plain_name": "Identified a rock or mineral from too few tests",
+      "student_help": "Use several tests: hardness, streak, lustre, and crystal or grain size. Colour alone can fool you.",
+      "description": "Skips tests or applies a key or hardness scale wrongly, so the identification does not follow from the evidence.",
+      "example": "'It is gold because it is yellow.'",
+      "tell_apart": [
+        {
+          "code": "FAC_SCIENCE_FACT_RECALL",
+          "how": "If the tests are right and the name is misremembered, use FAC_SCIENCE_FACT_RECALL."
+        }
+      ],
+      "remediation": "Fill a test table before naming any sample.",
+      "legacy_ids": []
+    },
+    {
+      "id": "PRC_DATA_PROCESSING",
+      "pillar": "PRC",
+      "name": "Data Processing Error",
+      "plain_name": "Processed or graphed the data wrongly",
+      "student_help": "Choose the graph type for the data, use an even scale, and take rates from the slope.",
+      "description": "Processes data wrongly: wrong graph type, uneven scale, rate taken from a single point, averages that include an outlier without comment.",
+      "example": "Draws a climate graph with rainfall and temperature on the same uneven scale.",
+      "tell_apart": [
+        {
+          "code": "PRC_MAP_SCALE_CONTOUR",
+          "how": "For map scale or contour lines, use PRC_MAP_SCALE_CONTOUR."
+        }
+      ],
+      "remediation": "Tier 2: data-handling checklist.",
+      "legacy_ids": []
+    },
+    {
+      "id": "PRC_STEP_OMITTED",
+      "pillar": "PRC",
+      "name": "Step Omission",
+      "plain_name": "Skipped a step",
+      "student_help": "A needed step in the method was skipped.",
+      "description": "Skips a required step of the procedure, so the result does not follow.",
+      "example": "Finds how many half-lives passed but never turns it into years before comparing ages.",
+      "tell_apart": [
+        {
+          "code": "PRC_INCOMPLETE_SOLUTION",
+          "how": "If the work is right and only the last step is missing, use PRC_INCOMPLETE_SOLUTION."
+        }
+      ],
+      "remediation": "Faded worked example: complete the one missing step in an otherwise finished solution.",
+      "legacy_ids": []
+    },
+    {
+      "id": "PRC_INCOMPLETE_SOLUTION",
+      "pillar": "PRC",
+      "name": "Stopped Before the End",
+      "plain_name": "Stopped one step early",
+      "student_help": "Read the question again when you think you are done: is your last line the thing it asked for?",
+      "description": "Correct work that stops before the requested quantity or form is reached.",
+      "example": "Counts 3 half-lives and stops, when the question asked for the age.",
+      "tell_apart": [
+        {
+          "code": "PRC_STEP_OMITTED",
+          "how": "If a step in the middle is missing, use PRC_STEP_OMITTED."
+        }
+      ],
+      "remediation": "Completion checklist: target quantity, unit, form asked for.",
+      "legacy_ids": []
+    },
+    {
+      "id": "FAC_ARITHMETIC_SLIP",
+      "pillar": "FAC",
+      "name": "Arithmetic Slip",
+      "plain_name": "Calculation slip",
+      "student_help": "The steps make sense, with a small calculation slip in the numbers.",
+      "description": "An isolated arithmetic error with a sound method.",
+      "example": "3 × 5730 = 17 290",
+      "tell_apart": [
+        {
+          "code": "FAC_COPY_ERROR",
+          "how": "If a number changed between lines, use FAC_COPY_ERROR."
+        }
+      ],
+      "remediation": "Five-item rapid micro-drill on the same operation.",
+      "legacy_ids": []
+    },
+    {
+      "id": "FAC_COPY_ERROR",
+      "pillar": "FAC",
+      "name": "Copy Error",
+      "plain_name": "Copied a number wrong",
+      "student_help": "A number or sign changed when copying from one line to the next.",
+      "description": "Miscopies a digit, sign or term from one of the student's own lines to the next.",
+      "example": "A distance of 384 000 km becomes 348 000 km on the next line.",
+      "tell_apart": [
+        {
+          "code": "TST_MISREAD_GIVEN",
+          "how": "If the number was read wrongly from the question, use TST_MISREAD_GIVEN."
+        }
+      ],
+      "remediation": "Line-to-line check habit.",
+      "legacy_ids": []
+    },
+    {
+      "id": "FAC_UNIT_CONVERSION",
+      "pillar": "FAC",
+      "name": "Unit Conversion",
+      "plain_name": "Unit slip",
+      "student_help": "A unit conversion was off, like centimetres to metres.",
+      "description": "Converts units wrongly or mixes units in one calculation.",
+      "example": "4.6 billion years written as 4 600 000 years.",
+      "tell_apart": [
+        {
+          "code": "COM_MISSING_UNITS",
+          "how": "If no unit is given at all, use COM_MISSING_UNITS."
+        }
+      ],
+      "remediation": "Dimensional conversion bridge: write the factor as a fraction that cancels the old unit.",
+      "legacy_ids": []
+    },
+    {
+      "id": "FAC_ROUNDING",
+      "pillar": "FAC",
+      "name": "Rounding / Precision",
+      "plain_name": "Rounding slip",
+      "student_help": "A number was rounded too early or to the wrong decimal place.",
+      "description": "Rounds too early, or breaks the precision the question asks for.",
+      "example": "Rounds 2.5 half-lives to 2 before finding the age.",
+      "tell_apart": [
+        {
+          "code": "FAC_ARITHMETIC_SLIP",
+          "how": "If the arithmetic itself is wrong, use FAC_ARITHMETIC_SLIP."
+        }
+      ],
+      "remediation": "Precision rules card: count significant figures in the givens, keep guard digits, round once.",
+      "legacy_ids": []
+    },
+    {
+      "id": "FAC_EARTH_TERM_RECALL",
+      "pillar": "FAC",
+      "name": "Earth Science Term Recall",
+      "plain_name": "Mixed up two similar Earth science words",
+      "student_help": "Check pairs that sound alike or go together: rotation and revolution, weathering and erosion, magma and lava.",
+      "description": "Knows the idea but writes the wrong technical word for it, often the other word of a pair.",
+      "example": "'Earth revolves on its axis once a day.'",
+      "tell_apart": [
+        {
+          "code": "COM_IMPRECISE_TERMS",
+          "how": "If an everyday word is used instead of a subject word, use COM_IMPRECISE_TERMS."
+        },
+        {
+          "code": "STR_WRONG_EARTH_PROCESS",
+          "how": "If the process itself is wrong, not only its name, use STR_WRONG_EARTH_PROCESS."
+        }
+      ],
+      "remediation": "Flash cards in pairs, with one sentence that shows the difference.",
+      "legacy_ids": []
+    },
+    {
+      "id": "FAC_FEATURE_LABEL",
+      "pillar": "FAC",
+      "name": "Feature Labelled Wrongly",
+      "plain_name": "Labelled a layer or landform wrongly",
+      "student_help": "Check that each label line ends exactly on the layer or landform it names.",
+      "description": "Gives the wrong name to a part of a diagram: layer of Earth or the atmosphere, boundary, planet or landform.",
+      "example": "Swaps the labels for the mantle and the outer core.",
+      "tell_apart": [
+        {
+          "code": "COM_MISSING_LABELS",
+          "how": "If labels are left off, use COM_MISSING_LABELS."
+        }
+      ],
+      "remediation": "Cover-and-label the same diagram until it is right twice.",
+      "legacy_ids": []
+    },
+    {
+      "id": "FAC_ORDER_RECALL",
+      "pillar": "FAC",
+      "name": "Order or Cycle Recall",
+      "plain_name": "Put the stages or planets in the wrong order",
+      "student_help": "Say the order out loud and check each step leads to the next one.",
+      "description": "Gets the order of planets, Moon phases, eras, atmosphere layers or stages of a cycle wrong.",
+      "example": "Mercury, Venus, Mars, Earth",
+      "tell_apart": [
+        {
+          "code": "CON_WATER_STATES",
+          "how": "If the stages show a wrong idea about water, use CON_WATER_STATES."
+        },
+        {
+          "code": "PRC_RELATIVE_DATING",
+          "how": "For ordering rock layers from a diagram, use PRC_RELATIVE_DATING."
+        }
+      ],
+      "remediation": "Shuffle cards of the stages and put them back in order.",
+      "legacy_ids": []
+    },
+    {
+      "id": "FAC_SCIENCE_FACT_RECALL",
+      "pillar": "FAC",
+      "name": "Fact Recall Slip",
+      "plain_name": "Remembered a fact wrongly",
+      "student_help": "Check this fact in your notes; it is one to memorise.",
+      "description": "Misremembers a specific fact: which acids are strong, valence electrons for a group, a solubility rule, a functional group name.",
+      "example": "'Granite is a sedimentary rock.'",
+      "tell_apart": [
+        {
+          "code": "FAC_EARTH_TERM_RECALL",
+          "how": "If two paired terms are swapped, use FAC_EARTH_TERM_RECALL."
+        }
+      ],
+      "remediation": "Tier 3: spaced-recall quiz on the fact list.",
+      "legacy_ids": []
+    },
+    {
+      "id": "COM_ANSWERED_DIFFERENT_QUESTION",
+      "pillar": "COM",
+      "name": "Answered a Different Question",
+      "plain_name": "Answered a different question",
+      "student_help": "The work solved for something slightly different from what the question asked.",
+      "description": "Gives a correct answer to a different target than the one asked.",
+      "example": "Asked how a volcano forms; describes what an eruption looks like.",
+      "tell_apart": [
+        {
+          "code": "TST_SKIPPED_PART",
+          "how": "If one part was answered and another missed, use TST_SKIPPED_PART."
+        }
+      ],
+      "remediation": "Prompt deconstruction box: circle the verb, underline the target.",
+      "legacy_ids": []
+    },
+    {
+      "id": "COM_MISSING_UNITS",
+      "pillar": "COM",
+      "name": "Missing Units",
+      "plain_name": "Missing units",
+      "student_help": "The final answer is missing its units.",
+      "description": "Omits units on a measurement answer.",
+      "example": "Age = 11 460",
+      "tell_apart": [
+        {
+          "code": "FAC_UNIT_CONVERSION",
+          "how": "If a unit is given but wrong, use FAC_UNIT_CONVERSION."
+        }
+      ],
+      "remediation": "Unit slot habit: draw a box after the answer for the unit.",
+      "legacy_ids": []
+    },
+    {
+      "id": "COM_UNSUPPORTED_ANSWER",
+      "pillar": "COM",
+      "name": "Unsupported Answer",
+      "plain_name": "Answer not explained",
+      "student_help": "The answer is there, but the reason the question asked for is missing.",
+      "description": "Gives an answer, claim or 'show that' conclusion without the reasoning or working the question requires.",
+      "example": "'Wind power is bad.' with no reason.",
+      "tell_apart": [
+        {
+          "code": "COM_WORK_NOT_SHOWN",
+          "how": "For a calculation with no working, use COM_WORK_NOT_SHOWN."
+        }
+      ],
+      "remediation": "Claim-evidence-reasoning frame.",
+      "legacy_ids": []
+    },
+    {
+      "id": "COM_WORK_NOT_SHOWN",
+      "pillar": "COM",
+      "name": "Work Not Shown",
+      "plain_name": "Didn't show the work",
+      "student_help": "Write the formula, then the numbers in it, then the answer.",
+      "description": "A calculation answer with no formula, substitution or steps where the question expects them, so the method cannot be checked or credited.",
+      "example": "Writes only 17 190 years for a half-life question.",
+      "tell_apart": [
+        {
+          "code": "COM_UNSUPPORTED_ANSWER",
+          "how": "For a written claim with no reason, use COM_UNSUPPORTED_ANSWER."
+        }
+      ],
+      "remediation": "GRASS layout model: Given, Required, Analysis, Solution, Statement.",
+      "legacy_ids": []
+    },
+    {
+      "id": "COM_MISSING_LABELS",
+      "pillar": "COM",
+      "name": "Missing Labels / Definitions",
+      "plain_name": "Labels missing",
+      "student_help": "A graph, diagram or variable is missing labels, so it is unclear what it shows.",
+      "description": "Leaves out axis labels, scales, diagram labels or the 'let x be ...' definition that the work needs.",
+      "example": "Draws the rock cycle with arrows but does not name the processes.",
+      "tell_apart": [
+        {
+          "code": "FAC_FEATURE_LABEL",
+          "how": "If labels are there but wrong, use FAC_FEATURE_LABEL."
+        }
+      ],
+      "remediation": "Graph checklist card.",
+      "legacy_ids": []
+    },
+    {
+      "id": "COM_MAP_CONVENTIONS",
+      "pillar": "COM",
+      "name": "Map or Graph Conventions Missing",
+      "plain_name": "Map or graph missing title, legend or scale",
+      "student_help": "Maps need a title, legend, scale, north arrow and labels; graphs need a title, labelled axes and units.",
+      "description": "A map or graph the student made is missing required conventions (title, orientation, date, author, legend, scale, labels).",
+      "example": "A weather map with no legend for its symbols.",
+      "tell_apart": [
+        {
+          "code": "PRC_MAP_SCALE_CONTOUR",
+          "how": "For reading a given map wrongly, use PRC_MAP_SCALE_CONTOUR."
+        }
+      ],
+      "remediation": "Tier 4: TODALSIG checklist.",
+      "legacy_ids": []
+    },
+    {
+      "id": "COM_IMPRECISE_TERMS",
+      "pillar": "COM",
+      "name": "Imprecise Terms",
+      "plain_name": "Used an everyday word where a subject term was needed",
+      "student_help": "Use the exact subject word instead of an everyday one.",
+      "description": "The idea is right but is stated with everyday or loose words where a specific scientific term is needed, so the answer is ambiguous.",
+      "example": "'The rock got wrecked by the weather.'",
+      "tell_apart": [
+        {
+          "code": "FAC_EARTH_TERM_RECALL",
+          "how": "If a technical word is used but it is the wrong one, use FAC_EARTH_TERM_RECALL."
+        }
+      ],
+      "remediation": "Word wall with paired everyday and scientific terms.",
+      "legacy_ids": []
+    },
+    {
+      "id": "COM_OBSERVATION_VS_INFERENCE",
+      "pillar": "COM",
+      "name": "Observation vs Inference",
+      "plain_name": "Mixed up what you saw with what it means",
+      "student_help": "Observations are what you saw, heard or measured; put explanations in the analysis.",
+      "description": "In lab or data questions, reports an explanation as if it were observed, or lists observations where an analysis or conclusion is asked for. Includes conclusions that go beyond the data.",
+      "example": "'Observation: this rock came from a volcano.'",
+      "tell_apart": [
+        {
+          "code": "COM_UNSUPPORTED_ANSWER",
+          "how": "If a conclusion has no reason at all, use COM_UNSUPPORTED_ANSWER."
+        }
+      ],
+      "remediation": "Two-column observation / inference sort.",
+      "legacy_ids": []
+    },
+    {
+      "id": "TST_BLANK",
+      "pillar": "TST",
+      "name": "Blank / Time Attrition",
+      "plain_name": "Left blank",
+      "student_help": "This part was left blank.",
+      "description": "Leaves a question or part with no attempt, from time pressure or a frustration block.",
+      "example": "The question on tides has no writing.",
+      "tell_apart": [
+        {
+          "code": "TST_ABANDONED_WORK",
+          "how": "If work was started, use TST_ABANDONED_WORK."
+        }
+      ],
+      "remediation": "Prerequisite baseline probe on that topic.",
+      "legacy_ids": []
+    },
+    {
+      "id": "TST_SKIPPED_PART",
+      "pillar": "TST",
+      "name": "Skipped Part",
+      "plain_name": "Part of the question skipped",
+      "student_help": "One part of the question was skipped while the others were answered.",
+      "description": "Answers some parts of a multi-part question and leaves another out, likely without noticing.",
+      "example": "Explains solar eclipses but leaves out lunar eclipses.",
+      "tell_apart": [
+        {
+          "code": "COM_ANSWERED_DIFFERENT_QUESTION",
+          "how": "If the answer is about something else entirely, use COM_ANSWERED_DIFFERENT_QUESTION."
+        }
+      ],
+      "remediation": "Part checklist habit.",
+      "legacy_ids": []
+    },
+    {
+      "id": "TST_DISTRACTOR_TRAP",
+      "pillar": "TST",
+      "name": "Distractor Trap",
+      "plain_name": "Middle step taken as the answer",
+      "student_help": "A middle step was treated as the final answer.",
+      "description": "Takes an intermediate value or a tempting wrong option as the final answer.",
+      "example": "Circles 3, the number of half-lives, when the question asked for the age.",
+      "tell_apart": [
+        {
+          "code": "PRC_INCOMPLETE_SOLUTION",
+          "how": "If the written work simply stops early, use PRC_INCOMPLETE_SOLUTION."
+        }
+      ],
+      "remediation": "'Is this what was asked?' stop sign.",
+      "legacy_ids": []
+    },
+    {
+      "id": "TST_ABANDONED_WORK",
+      "pillar": "TST",
+      "name": "Abandoned Work",
+      "plain_name": "Gave up partway",
+      "student_help": "A good start was stopped or crossed out before reaching an answer.",
+      "description": "Starts a valid approach, then stops or crosses it out partway with no answer.",
+      "example": "Starts a labelled diagram of a subduction zone and crosses it out.",
+      "tell_apart": [
+        {
+          "code": "TST_BLANK",
+          "how": "If nothing was written, use TST_BLANK."
+        }
+      ],
+      "remediation": "First-step confidence warm-up, then the same problem.",
+      "legacy_ids": []
+    },
+    {
+      "id": "TST_UNCHECKED_ANSWER",
+      "pillar": "TST",
+      "name": "Unchecked Answer",
+      "plain_name": "Answer not checked",
+      "student_help": "A quick check would show this answer cannot be right, like a negative length.",
+      "description": "Gives an answer a quick check would show is impossible or absurd, and does not notice.",
+      "example": "Finds a rock older than Earth and does not notice.",
+      "tell_apart": [
+        {
+          "code": "FAC_ARITHMETIC_SLIP",
+          "how": "If the slip that caused it can be seen, use that code instead."
+        }
+      ],
+      "remediation": "Estimate-then-check habit.",
+      "legacy_ids": []
+    },
+    {
+      "id": "TST_MISREAD_GIVEN",
+      "pillar": "TST",
+      "name": "Misread Given",
+      "plain_name": "Read the question wrong",
+      "student_help": "A number or sign in the question was read wrong.",
+      "description": "Misreads a number, sign or symbol printed in the question.",
+      "example": "Reads a half-life of 5730 years as 7530.",
+      "tell_apart": [
+        {
+          "code": "FAC_COPY_ERROR",
+          "how": "If it was read correctly first and changed later, use FAC_COPY_ERROR."
+        }
+      ],
+      "remediation": "Given-data check habit.",
+      "legacy_ids": []
+    },
+    {
+      "id": "TST_UNWORKED_GUESS",
+      "pillar": "TST",
+      "name": "Unworked Guess",
+      "plain_name": "Guessed with no work",
+      "student_help": "An answer was written with no working, and it is not right.",
+      "description": "Writes a wrong final answer with no working shown, suggesting a guess.",
+      "example": "Writes \"about a million years\" with no working.",
+      "tell_apart": [
+        {
+          "code": "COM_WORK_NOT_SHOWN",
+          "how": "If the answer is right but unexplained, use COM_WORK_NOT_SHOWN."
+        }
+      ],
+      "remediation": "Show-one-step routine.",
+      "legacy_ids": []
+    },
+    {
+      "id": "TST_REFERENCE_SHEET_UNUSED",
+      "pillar": "TST",
+      "name": "Reference Sheet Not Used",
+      "plain_name": "Didn't use the data sheet",
+      "student_help": "If a value or formula is on the data sheet or periodic table, look it up instead of remembering it.",
+      "description": "Gets a value, constant or formula wrong that was printed on the provided data sheet, formula sheet or periodic table.",
+      "example": "Guesses the hardness of quartz when the Mohs scale is printed on the page.",
+      "tell_apart": [
+        {
+          "code": "FAC_SCIENCE_FACT_RECALL",
+          "how": "If nothing was provided, use FAC_SCIENCE_FACT_RECALL."
+        }
+      ],
+      "remediation": "Reference-sheet scavenger hunt before the test.",
+      "legacy_ids": []
+    }
+  ]
+}

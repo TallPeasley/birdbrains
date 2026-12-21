@@ -335,7 +335,7 @@ A white bar along the bottom with a 2px ink line on top, and two buttons of equa
 
 ### Do:
 - **Do** use ruled rows for lists and loose sheets for samples.
-- **Do** label every sample as a sample, and every subject other than math as not graded yet.
+- **Do** label every sample as a sample, and say that practice worksheets are math only.
 - **Do** give text on squared paper a clear patch.
 - **Do** set the page's paper in `PAPER` in `components/site/SiteShell.tsx` when you add a public page.
 - **Do** keep "Try the sample" visible and working while the subjects cycle.

@@ -25,6 +25,7 @@ import { useRole } from '@/lib/roleContext';
 import { Loading, SignInNotice } from '@/components/DashboardStates';
 import { PILLARS } from '@/lib/pillars';
 import { mistakeName } from '@/lib/errorCodes';
+import { courseLabel } from '@/lib/curricula';
 import type { CohortReport, PlanTier, ProgressReport } from '@/types/birdBrains';
 import { PLANS, PLAN_NAMES, hasFeature } from '@/lib/plans';
 import { TierTag } from '@/components/billing/PlanGate';
@@ -282,7 +283,7 @@ export default function ReportsDashboard() {
             <BarChart3 className="mx-auto h-10 w-10 text-slate-300" aria-hidden />
             <h2 className="mt-3 text-lg font-semibold text-slate-900">No graded uploads yet</h2>
             <p className="mt-1 text-sm text-slate-500">
-              Upload a math page to start building {progress.studentName}&apos;s longitudinal mastery report.
+              Upload a page to start building {progress.studentName}&apos;s longitudinal mastery report.
             </p>
           </div>
         ) : (
@@ -295,7 +296,7 @@ export default function ReportsDashboard() {
                   <TierTag feature="parent_dashboard" />
                 </div>
                 <p className="mt-1 text-lg font-bold text-slate-900">{progress.studentName}</p>
-                <p className="text-xs text-slate-500">{progress.course && `${progress.course} · `}{PLAN_NAMES[progress.plan] ?? progress.plan} plan</p>
+                <p className="text-xs text-slate-500">{progress.course && `${courseLabel(progress.course, progress.course)} · `}{PLAN_NAMES[progress.plan] ?? progress.plan} plan</p>
               </div>
               <div className="card p-5">
                 <div className="flex flex-wrap items-center justify-between gap-2">

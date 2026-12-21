@@ -97,7 +97,10 @@ def test_stage2_uses_cache_and_thinking_level():
     assert model == "gemini-3.5-flash" == client.cache_model
     assert config.cached_content == "cachedContents/123" and config.system_instruction is None
     assert config.thinking_config.thinking_level.value == "LOW"
-    assert config.response_schema is QuestionGradingOutput
+    # Maths is offered its own codes and checks only, in the shape everything is stored in.
+    assert issubclass(config.response_schema, QuestionGradingOutput)
+    assert "PRC_SIGN_OR_FACTOR_DROPPED" in str(config.response_schema.model_json_schema())
+    assert "QK_WRI_" not in str(config.response_schema.model_json_schema())
     assert client.cache_creates == 1 and client.cache_config.ttl == "86400s"
     assert "CON_FOUNDATIONAL_MISCONCEPTION" in client.cache_config.contents[0].parts[0].text
     assert out.submission_id == CTX.submission_id

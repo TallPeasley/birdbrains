@@ -31,10 +31,25 @@
   {
    "id": "earth_science",
    "name": "Earth & space science"
+  },
+  {
+   "id": "english",
+   "name": "English"
+  },
+  {
+   "id": "history_geography",
+   "name": "History, geography & civics"
   }
  ],
  "gradable_subjects": [
-  "math"
+  "math",
+  "science",
+  "biology",
+  "chemistry",
+  "physics",
+  "earth_science",
+  "english",
+  "history_geography"
  ],
  "default_curriculum": "on",
  "legacy_courses": [

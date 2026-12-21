@@ -1,8 +1,8 @@
-# History, Geography & Civics error codes (draft)
+# History, Geography & Civics error codes
 
 Generated from `backend/birdbrains/subjects/history_geography.json` by `backend/tools/subject_codes_doc.py`. Edit the JSON, not this page.
 
-Courses: CGC1W, CHC2D, CHC2P, CHV2O, CHA3U, CGG3O, CHY4U, CGW4U. 36 codes.
+Courses: CGC1W, CHC2D, CHC2P, CHV2O, CHA3U, CGG3O, CHY4U, CGW4U. 48 codes.
 
 | Pillar | Name | Points | Slip | Scope |
 |---|---|---|---|---|
@@ -64,6 +64,23 @@ Courses: CGC1W, CHC2D, CHC2P, CHV2O, CHA3U, CGG3O, CHY4U, CGW4U. 36 codes.
 - **Not `CON_SINGLE_CAUSE`:** CON_SINGLE_CAUSE is the general one-cause error; use this code when that cause is physical geography.
 - **Next step:** Tier 1: interrelationships web (natural, human, economic).
 
+### `CON_CONTINUITY_MISSED` Change or Continuity Misread
+
+- **Shown as:** Missed what changed or what stayed the same. _For any event, list one thing that changed and one that stayed the same, and for whom._
+- **Means:** Treats a turning point as changing everything, or a period as if nothing changed, or ignores that change differed between groups.
+- **Example:** 'After the war, women's lives were completely different.'
+- **Not `CON_CHANGE_AS_PROGRESS`:** If change is assumed to be improvement, use CON_CHANGE_AS_PROGRESS.
+- **Not `FAC_DATE_CHRONOLOGY`:** If events are only in the wrong order, use FAC_DATE_CHRONOLOGY.
+- **Next step:** Tier 1: two-column chart of change and continuity for two different groups.
+
+### `CON_POWER_INSTITUTIONS` Government or Rights Misconception
+
+- **Shown as:** Mixed up how government, laws or rights work. _Ask who has the power to decide this: which level or branch of government, and what limits it._
+- **Means:** Holds a wrong idea of how institutions, laws, rights or citizenship work, such as which level or branch does what.
+- **Example:** 'The Prime Minister can pass a law alone.'
+- **Not `FAC_NAME_TERM_RECALL`:** If the system is understood but a title or name is wrong, use FAC_NAME_TERM_RECALL.
+- **Next step:** Tier 1: sort ten decisions by level and branch of government.
+
 
 ## STR: Argument & Inquiry
 
@@ -114,6 +131,24 @@ Courses: CGC1W, CHC2D, CHC2P, CHV2O, CHA3U, CGG3O, CHY4U, CGW4U. 36 codes.
 - **Example:** Jumps from 1945 to 1914 to 1982 with no thematic reason.
 - **Not `COM_UNCLEAR_SENTENCES`:** If the order is fine but sentences are hard to follow, use COM_UNCLEAR_SENTENCES.
 - **Next step:** Tier 2: reverse outline.
+
+### `STR_NO_CAUSAL_LINK` Causes Listed, Not Linked
+
+- **Shown as:** Listed causes without linking them. _Join causes with "which led to" so the reader sees how one brought about the next._
+- **Means:** Names relevant causes or consequences but never shows how they connect or which mattered more.
+- **Example:** 'The causes were alliances, militarism and nationalism.' and stops.
+- **Not `CON_SINGLE_CAUSE`:** If only one cause is considered, use CON_SINGLE_CAUSE.
+- **Not `PRC_EVIDENCE_NOT_EXPLAINED`:** If evidence is given but its meaning is not explained, use PRC_EVIDENCE_NOT_EXPLAINED.
+- **Next step:** Causal chain: three boxes joined by "which led to".
+
+### `STR_UNEVEN_COMPARISON` Comparison Not Matched
+
+- **Shown as:** Compared two things on different points. _Choose the points first, then say something about both sides for every point._
+- **Means:** Describes two people, places or periods separately, or compares them on different features, when a comparison is asked for.
+- **Example:** Describes Canada's climate, then Brazil's economy, for a compare question.
+- **Not `STR_ONE_SIDED`:** If only one side is discussed at all, use STR_ONE_SIDED.
+- **Not `STR_NO_CRITERIA`:** If a judgement is made with no standard, use STR_NO_CRITERIA.
+- **Next step:** Comparison table with the points down the side.
 
 
 ## PRC: Evidence & Sources
@@ -167,6 +202,24 @@ Courses: CGC1W, CHC2D, CHC2P, CHV2O, CHA3U, CGG3O, CHY4U, CGW4U. 36 codes.
 - **Not `COM_MAP_CONVENTIONS`:** If the student draws a map or graph missing its conventions, use COM_MAP_CONVENTIONS.
 - **Next step:** Tier 2: read-the-frame-first routine.
 
+### `PRC_WEAK_SUPPORT` Evidence Too Vague or Unrelated
+
+- **Shown as:** Used evidence that is too vague or off the point. _Choose a specific fact, name, date, number or quote that proves this exact point._
+- **Means:** Gives evidence, but it is general, inaccurate for the claim, or does not support it.
+- **Example:** 'Many bad things happened during the Depression.'
+- **Not `PRC_NO_EVIDENCE`:** If no evidence is given, use PRC_NO_EVIDENCE.
+- **Not `PRC_EVIDENCE_NOT_EXPLAINED`:** If the evidence fits but is not explained, use PRC_EVIDENCE_NOT_EXPLAINED.
+- **Next step:** Upgrade a vague sentence by adding who, when, where and how many.
+
+### `PRC_CONTEXT_MISSING` Historical or Local Context Missing
+
+- **Shown as:** Left out the background the reader needs. _Add one sentence on what was going on at that time and place._
+- **Means:** Uses an event, source or place without the surrounding conditions needed to understand it.
+- **Example:** Explains the Winnipeg General Strike without mentioning unemployment after the war.
+- **Not `CON_PRESENTISM`:** If people are judged by today's values, use CON_PRESENTISM.
+- **Not `PRC_SOURCE_AT_FACE_VALUE`:** If the origin or purpose of a source is ignored, use PRC_SOURCE_AT_FACE_VALUE.
+- **Next step:** Start each paragraph plan with "At the time, ...".
+
 
 ## FAC: Facts & Recall
 
@@ -218,6 +271,23 @@ Courses: CGC1W, CHC2D, CHC2P, CHV2O, CHA3U, CGG3O, CHY4U, CGW4U. 36 codes.
 - **Not `FAC_ARITHMETIC_SLIP`:** If a value was calculated wrongly rather than copied, use FAC_ARITHMETIC_SLIP.
 - **Next step:** Line-to-line check habit.
 
+### `FAC_GROUP_ROLE_RECALL` Person or Group Role Mixed Up
+
+- **Shown as:** Mixed up who did what. _Check which person, group or country took each action before you write it._
+- **Means:** Credits an action, belief or side to the wrong person, group or country, with the event itself understood.
+- **Example:** Says the Loyalists fought for American independence.
+- **Not `FAC_NAME_TERM_RECALL`:** If the right person is meant but the name or term is wrong, use FAC_NAME_TERM_RECALL.
+- **Next step:** Who-did-what table: name, side, action.
+
+### `FAC_MAP_DIRECTION` Direction or Coordinate Slip
+
+- **Shown as:** Mixed up a direction or coordinate. _Latitude goes north and south, longitude goes east and west; give latitude first._
+- **Means:** Swaps directions or coordinates while knowing which place is meant.
+- **Example:** 'Mexico is north of the United States.'
+- **Not `FAC_PLACE_LOCATION`:** If the place itself is wrong, use FAC_PLACE_LOCATION.
+- **Not `PRC_DATA_MISREAD`:** If a provided map was read wrongly, use PRC_DATA_MISREAD.
+- **Next step:** Label a blank map with the compass and five coordinates.
+
 
 ## COM: Communication
 
@@ -268,6 +338,23 @@ Courses: CGC1W, CHC2D, CHC2P, CHV2O, CHA3U, CGG3O, CHY4U, CGW4U. 36 codes.
 - **Example:** 'Was the Treaty of Versailles fair to Germany? No.'
 - **Not `PRC_NO_EVIDENCE`:** If reasoning is given but no specific evidence, use PRC_NO_EVIDENCE.
 - **Next step:** Tier 4: claim-because-evidence frame.
+
+### `COM_NO_CONCLUSION` No Final Judgement
+
+- **Shown as:** Stopped without a final judgement. _Finish by answering the question in one clear sentence._
+- **Means:** Discusses the topic but never states the answer or judgement the question asks for.
+- **Example:** Lists reasons for and against Confederation for a 'to what extent' question, then stops.
+- **Not `STR_NO_ARGUABLE_THESIS`:** If there is no position anywhere in the answer, use STR_NO_ARGUABLE_THESIS.
+- **Not `TST_ABANDONED_WORK`:** If the writing breaks off partway, use TST_ABANDONED_WORK.
+- **Next step:** Sentence starter: "Overall, ... because ...".
+
+### `COM_PARAGRAPH_STRUCTURE` Paragraph Hard to Follow
+
+- **Shown as:** Put several points in one paragraph. _Keep one point to a paragraph: make the point, prove it, explain it._
+- **Means:** Runs several points together or splits one point, so the reader cannot follow the argument, though sentences are clear.
+- **Example:** One page-long paragraph covering causes, events and results.
+- **Not `COM_UNCLEAR_SENTENCES`:** If single sentences are hard to follow, use COM_UNCLEAR_SENTENCES.
+- **Next step:** Point, evidence, explanation frame.
 
 
 ## TST: Test Habits
@@ -321,3 +408,20 @@ Courses: CGC1W, CHC2D, CHC2P, CHV2O, CHA3U, CGG3O, CHY4U, CGW4U. 36 codes.
 - **Example:** Picks 'Canada fought in WWI' when the question asks what the source says about conscription.
 - **Not `TST_SOURCE_NOT_USED`:** For written answers that ignore the source, use TST_SOURCE_NOT_USED.
 - **Next step:** Eliminate-with-evidence routine for multiple choice.
+
+### `TST_COMMAND_WORD` Instruction Word Missed
+
+- **Shown as:** Missed what the instruction word asked for. _Circle the instruction word: describe, explain, compare and evaluate each ask for something different._
+- **Means:** Understands the topic but does a different task from the one set, such as describing when asked to evaluate.
+- **Example:** Asked to evaluate the Treaty of Versailles; describes its terms.
+- **Not `STR_OFF_PROMPT`:** If the topic is wrong too, use STR_OFF_PROMPT.
+- **Not `PRC_NARRATIVE_NOT_ANALYSIS`:** If analysis is attempted but slides into retelling, use PRC_NARRATIVE_NOT_ANALYSIS.
+- **Next step:** Match six instruction words to what each needs.
+
+### `TST_UNCHECKED_CLAIM` Contradiction Not Noticed
+
+- **Shown as:** Said two things that do not agree. _Reread your answer once and check that the dates and claims agree with each other._
+- **Means:** Contradicts a claim, date or figure given earlier in the same answer and does not notice.
+- **Example:** Says the war ended in 1918, then describes fighting in 1920 as part of it.
+- **Not `FAC_DATE_CHRONOLOGY`:** If a single date is wrong with no contradiction, use FAC_DATE_CHRONOLOGY.
+- **Next step:** One-minute reread: underline every date and claim.

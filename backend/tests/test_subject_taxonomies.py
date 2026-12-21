@@ -1,4 +1,4 @@
-"""Checks for the draft non-maths taxonomies in birdbrains/subjects/."""
+"""Checks for the non-maths taxonomies in birdbrains/subjects/."""
 import json
 from pathlib import Path
 
@@ -13,7 +13,7 @@ MATHS_FILE = Path(subjects.__file__).parent.parent / "error_codes.json"
 
 
 def test_expected_subjects_present():
-    assert {"chemistry", "physics", "biology", "english", "history_geography"} <= set(SUBJECTS)
+    assert {"chemistry", "physics", "biology", "earth_science", "english", "history_geography"} <= set(SUBJECTS)
 
 
 @pytest.mark.parametrize("subject", SUBJECTS)

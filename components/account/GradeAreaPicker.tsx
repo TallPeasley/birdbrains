@@ -5,7 +5,7 @@ import { courseId, curriculaByRegion, findCurriculum, gradeSubjects, isGradable,
 
 const select = 'mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm';
 
-/** The course Quark grades against for a grade: the first subject it can grade there (math today). */
+/** The course Quark grades against for a grade: the first subject offered there, math where there is math. */
 function courseFor(area: string, grade: string): string | null {
   const subject = gradeSubjects(area, grade).find((s) => isGradable(s.id));
   return subject ? courseId(area, grade, subject.id) : null;

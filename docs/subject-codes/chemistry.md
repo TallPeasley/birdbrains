@@ -1,4 +1,4 @@
-# Chemistry error codes (draft)
+# Chemistry error codes
 
 Generated from `backend/birdbrains/subjects/chemistry.json` by `backend/tools/subject_codes_doc.py`. Edit the JSON, not this page.
 

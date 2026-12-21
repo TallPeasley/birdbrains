@@ -8,7 +8,7 @@ The first observation seeds each average.
 from __future__ import annotations
 
 from datetime import datetime, timezone
-from typing import Optional
+from typing import Collection, Optional
 
 from .schemas import (
     LedgerObservation,
@@ -79,6 +79,7 @@ def apply_observation(
     stage2: Stage2GradingAndAffectOutput,
     strand: str,
     observed_at: Optional[datetime] = None,
+    slip_pillars: Collection[str] = SLIP_PILLARS,
 ) -> StudentLedger:
     """Return a new ledger with this grading folded in. Re-applying a submission
     that is already in the history is a no-op, so retries are safe."""
@@ -98,7 +99,7 @@ def apply_observation(
         mastery_after=mastery,
         valence_after=valence,
         root_error_count=len(roots),
-        slip_error_count=sum(1 for e in roots if e.pillar in SLIP_PILLARS),
+        slip_error_count=sum(1 for e in roots if e.pillar in slip_pillars),
     )
     history = [*ledger.history, obs]
     return StudentLedger(

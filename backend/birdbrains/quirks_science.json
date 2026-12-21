@@ -1,0 +1,313 @@
+{
+  "version": 1,
+  "about": "The 4 checks per pillar for science work (biology, chemistry, physics, Earth science and general science). Same rules as quirks.json.",
+  "quirks": [
+    {
+      "id": "QK_SCI_CON_IDEA_APPLIED",
+      "pillar": "CON",
+      "plain_name": "Used the right idea",
+      "earned_line": "You used the main science idea correctly in a spot where it is easy to slip.",
+      "how_to_earn": "Use the science idea the question is about, not just a formula or a remembered word.",
+      "description": "The student correctly applied the key concept the question hinges on, at a point where students commonly hold a misconception.",
+      "opposes": [
+        "CON_FORCE_IMPLIES_MOTION",
+        "CON_VELOCITY_VS_ACCELERATION",
+        "CON_THIRD_LAW_PAIRS",
+        "CON_CURRENT_USED_UP",
+        "CON_DIFFUSION_OSMOSIS",
+        "CON_NEED_DRIVES_EVOLUTION",
+        "CON_SKY_MOTION",
+        "CON_MOON_PHASES"
+      ]
+    },
+    {
+      "id": "QK_SCI_CON_EXPLAINED_WHY",
+      "pillar": "CON",
+      "plain_name": "Explained the cause",
+      "earned_line": "You explained why it happens, not just what happens.",
+      "how_to_earn": "Add a \"because\" that names the cause or mechanism.",
+      "description": "The student gave a correct cause or mechanism in words or a labelled diagram, beyond stating what happens.",
+      "opposes": [
+        "COM_UNSUPPORTED_ANSWER",
+        "CON_GREENHOUSE_EFFECT",
+        "CON_ENZYME_FUNCTION"
+      ]
+    },
+    {
+      "id": "QK_SCI_CON_CONSERVED",
+      "pillar": "CON",
+      "plain_name": "Kept track of matter and energy",
+      "earned_line": "You accounted for all the matter or energy.",
+      "how_to_earn": "Check that matter, energy or charge is the same before and after.",
+      "description": "The student tracked matter, energy or charge correctly through a change (balanced atoms, energy accounted for, matter cycled).",
+      "opposes": [
+        "CON_MASS_CONSERVATION",
+        "CON_ENERGY_ACCOUNTING",
+        "CON_ENERGY_MATTER_CYCLING",
+        "CON_CHANGING_EARTH"
+      ]
+    },
+    {
+      "id": "QK_SCI_CON_SCALE_RIGHT",
+      "pillar": "CON",
+      "plain_name": "Worked at the right scale",
+      "earned_line": "You kept particles, cells, planets and time at the right scale.",
+      "how_to_earn": "Say whether you mean the particle, the object or the whole system.",
+      "description": "The student moved correctly between scales: particle and substance, gene and organism, a day and an age of Earth.",
+      "opposes": [
+        "CON_PARTICLE_PROPERTIES",
+        "CON_GENE_ALLELE_SCALE",
+        "CON_DEEP_TIME",
+        "STR_SCALE_MISMATCH"
+      ]
+    },
+    {
+      "id": "QK_SCI_STR_CLEAR_SETUP",
+      "pillar": "STR",
+      "plain_name": "Clear setup",
+      "earned_line": "You listed what you know and what you need before starting.",
+      "how_to_earn": "Write the given values and what you are looking for first.",
+      "description": "The student set up the problem clearly: givens, unknown, diagram, cross or balanced equation as the question calls for.",
+      "opposes": [
+        "STR_NO_VIABLE_PLAN",
+        "STR_WRONG_SUBSTITUTION",
+        "STR_CROSS_SETUP"
+      ]
+    },
+    {
+      "id": "QK_SCI_STR_RIGHT_RELATIONSHIP",
+      "pillar": "STR",
+      "plain_name": "Chose the right rule or process",
+      "earned_line": "You chose the formula or process that fits this question.",
+      "how_to_earn": "Match the formula or process to what the question gives you.",
+      "description": "The student selected the right equation, law, process or pattern where others were tempting.",
+      "opposes": [
+        "STR_FORMULA_MISSELECTION",
+        "STR_WRONG_PROCESS",
+        "STR_INHERITANCE_PATTERN",
+        "STR_WRONG_EARTH_PROCESS"
+      ]
+    },
+    {
+      "id": "QK_SCI_STR_FAIR_TEST",
+      "pillar": "STR",
+      "plain_name": "Planned a fair test",
+      "earned_line": "You changed one thing and kept the rest the same.",
+      "how_to_earn": "Name what you change, what you measure and what you keep the same.",
+      "description": "In an investigation question, the student identified variables and controls correctly.",
+      "opposes": [
+        "STR_EXPERIMENT_DESIGN"
+      ]
+    },
+    {
+      "id": "QK_SCI_STR_CAREFUL_CLAIM",
+      "pillar": "STR",
+      "plain_name": "Only claimed what the data shows",
+      "earned_line": "Your conclusion matches your evidence.",
+      "how_to_earn": "Say what the data shows and stop there.",
+      "description": "The student drew a conclusion the data supports, without claiming cause from a pattern or going beyond the sample.",
+      "opposes": [
+        "STR_CORRELATION_CAUSATION",
+        "STR_SCALE_MISMATCH",
+        "STR_PEDIGREE_LOGIC"
+      ]
+    },
+    {
+      "id": "QK_SCI_PRC_EVERY_STEP_SHOWN",
+      "pillar": "PRC",
+      "plain_name": "Showed every step",
+      "earned_line": "Each line of your work follows clearly from the one before.",
+      "how_to_earn": "Write each step on its own line.",
+      "description": "Every required step of the method is written and follows from the one before.",
+      "opposes": [
+        "PRC_STEP_OMITTED",
+        "COM_WORK_NOT_SHOWN"
+      ]
+    },
+    {
+      "id": "QK_SCI_PRC_METHOD_DONE_RIGHT",
+      "pillar": "PRC",
+      "plain_name": "Carried out the method correctly",
+      "earned_line": "You did the method correctly from start to finish.",
+      "how_to_earn": "Work through the method one step at a time and check each one.",
+      "description": "The student completed a multi-step method (rearranging, stoichiometry, a Punnett square, circuit reduction, relative dating) without a procedural error.",
+      "opposes": [
+        "PRC_REARRANGEMENT",
+        "PRC_CIRCUIT_REDUCTION",
+        "PRC_PUNNETT_SQUARE",
+        "PRC_PROBABILITY_RULES",
+        "PRC_RELATIVE_DATING",
+        "PRC_HALF_LIFE"
+      ]
+    },
+    {
+      "id": "QK_SCI_PRC_DATA_HANDLED",
+      "pillar": "PRC",
+      "plain_name": "Read or graphed the data well",
+      "earned_line": "You read or graphed the data correctly.",
+      "how_to_earn": "Check the axes, scale and units before using a graph or table.",
+      "description": "The student read, graphed or averaged data correctly.",
+      "opposes": [
+        "PRC_DATA_PROCESSING",
+        "PRC_GRAPH_ANALYSIS",
+        "PRC_MAP_SCALE_CONTOUR"
+      ]
+    },
+    {
+      "id": "QK_SCI_PRC_FINISHED",
+      "pillar": "PRC",
+      "plain_name": "Took it to the final step",
+      "earned_line": "You carried on until you had exactly what was asked for.",
+      "how_to_earn": "Compare your last line with what the question asks for.",
+      "description": "The student reached the requested quantity or form, not a middle step.",
+      "opposes": [
+        "PRC_INCOMPLETE_SOLUTION",
+        "TST_DISTRACTOR_TRAP"
+      ]
+    },
+    {
+      "id": "QK_SCI_FAC_ACCURATE_NUMBERS",
+      "pillar": "FAC",
+      "plain_name": "Accurate calculations",
+      "earned_line": "All your calculations were right.",
+      "how_to_earn": "Do each calculation twice or estimate first.",
+      "description": "All arithmetic, signs and copied values are right, in work with real calculation.",
+      "opposes": [
+        "FAC_ARITHMETIC_SLIP",
+        "FAC_COPY_ERROR"
+      ]
+    },
+    {
+      "id": "QK_SCI_FAC_UNITS_CONVERTED",
+      "pillar": "FAC",
+      "plain_name": "Converted units correctly",
+      "earned_line": "You changed units correctly before using them.",
+      "how_to_earn": "Write the units beside every number and convert first.",
+      "description": "The student converted or carried units correctly where a conversion was needed.",
+      "opposes": [
+        "FAC_UNIT_CONVERSION"
+      ]
+    },
+    {
+      "id": "QK_SCI_FAC_FACTS_KNOWN",
+      "pillar": "FAC",
+      "plain_name": "Remembered the facts",
+      "earned_line": "You remembered the facts and terms this question needed.",
+      "how_to_earn": "Practise the terms, labels and facts for this unit.",
+      "description": "The student recalled the needed facts, terms, labels, constants or formulas correctly.",
+      "opposes": [
+        "FAC_SCIENCE_FACT_RECALL",
+        "FAC_TERM_RECALL",
+        "FAC_STRUCTURE_LABEL",
+        "FAC_EARTH_TERM_RECALL"
+      ]
+    },
+    {
+      "id": "QK_SCI_FAC_RIGHT_PRECISION",
+      "pillar": "FAC",
+      "plain_name": "Rounded sensibly",
+      "earned_line": "You rounded at the end and to a sensible number of digits.",
+      "how_to_earn": "Keep full numbers until the end, then round as asked.",
+      "description": "The student rounded only at the end, to the precision or significant digits asked for.",
+      "opposes": [
+        "FAC_ROUNDING"
+      ]
+    },
+    {
+      "id": "QK_SCI_COM_UNITS_INCLUDED",
+      "pillar": "COM",
+      "plain_name": "Included units",
+      "earned_line": "Your final answer has the right units.",
+      "how_to_earn": "Put a unit after every measured answer.",
+      "description": "The final measured answer has correct units, and a direction when it is a vector.",
+      "opposes": [
+        "COM_MISSING_UNITS",
+        "COM_DIRECTION_MISSING"
+      ]
+    },
+    {
+      "id": "QK_SCI_COM_SCIENCE_WORDS",
+      "pillar": "COM",
+      "plain_name": "Used the exact science words",
+      "earned_line": "You used the exact science words.",
+      "how_to_earn": "Swap everyday words for the subject words from your unit.",
+      "description": "The student used precise scientific terms correctly where everyday words would be vague.",
+      "opposes": [
+        "COM_IMPRECISE_TERMS"
+      ]
+    },
+    {
+      "id": "QK_SCI_COM_CLEAR_LABELS",
+      "pillar": "COM",
+      "plain_name": "Labelled clearly",
+      "earned_line": "Your diagram, graph or symbols are clearly labelled.",
+      "how_to_earn": "Label axes, parts and symbols.",
+      "description": "Graphs, diagrams, symbols and formulas are written and labelled correctly.",
+      "opposes": [
+        "COM_MISSING_LABELS",
+        "COM_CHEM_NOTATION",
+        "COM_GENETICS_NOTATION",
+        "COM_MAP_CONVENTIONS"
+      ]
+    },
+    {
+      "id": "QK_SCI_COM_ANSWERED_ASK",
+      "pillar": "COM",
+      "plain_name": "Answered what was asked",
+      "earned_line": "You answered exactly what the question asked.",
+      "how_to_earn": "Underline the question, then check that your last sentence answers it.",
+      "description": "The final answer or sentence directly answers the question asked.",
+      "opposes": [
+        "COM_ANSWERED_DIFFERENT_QUESTION"
+      ]
+    },
+    {
+      "id": "QK_SCI_TST_SENSE_CHECK",
+      "pillar": "TST",
+      "plain_name": "Checked that it makes sense",
+      "earned_line": "You checked that your answer makes sense.",
+      "how_to_earn": "Ask if the size, sign and units of your answer are believable.",
+      "description": "The student visibly checked the answer (estimate, units check, comparison) or noted that it is reasonable.",
+      "opposes": [
+        "TST_UNCHECKED_ANSWER"
+      ]
+    },
+    {
+      "id": "QK_SCI_TST_ANSWERED_ALL_PARTS",
+      "pillar": "TST",
+      "plain_name": "Answered every part",
+      "earned_line": "You answered every part of the question.",
+      "how_to_earn": "Tick off each part of the question as you answer it.",
+      "description": "Every part of a multi-part question was attempted.",
+      "opposes": [
+        "TST_SKIPPED_PART",
+        "TST_BLANK"
+      ]
+    },
+    {
+      "id": "QK_SCI_TST_KEPT_GOING",
+      "pillar": "TST",
+      "plain_name": "Kept going",
+      "earned_line": "You kept working through a hard question instead of giving up.",
+      "how_to_earn": "When you get stuck, write what you know and try one more step.",
+      "description": "The student persisted through a visibly hard point to reach an answer.",
+      "opposes": [
+        "TST_ABANDONED_WORK",
+        "TST_BLANK",
+        "TST_UNWORKED_GUESS"
+      ]
+    },
+    {
+      "id": "QK_SCI_TST_USED_WHAT_WAS_GIVEN",
+      "pillar": "TST",
+      "plain_name": "Used what was given",
+      "earned_line": "You used the data, tables or diagrams you were given.",
+      "how_to_earn": "Look for a table, data sheet or diagram before you rely on memory.",
+      "description": "The student used provided data, tables or reference sheets correctly.",
+      "opposes": [
+        "TST_REFERENCE_SHEET_UNUSED",
+        "TST_MISREAD_GIVEN"
+      ]
+    }
+  ]
+}

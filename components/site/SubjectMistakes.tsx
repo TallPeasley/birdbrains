@@ -2,7 +2,7 @@
 
 import { useRef, useState, type KeyboardEvent } from 'react';
 
-export type MistakeSheet = { id: string; name: string; live: boolean; count: number; rows: { kind: string; mistake: string; help: string }[] };
+export type MistakeSheet = { id: string; name: string; count: number; rows: { kind: string; mistake: string; help: string }[] };
 
 /** Pick a subject and the paper changes colour. Every sheet is in the HTML; on wider screens they are stacked so the page never jumps. */
 export default function SubjectMistakes({ sheets, title, sub }: { sheets: MistakeSheet[]; title: string; sub: string }) {
@@ -57,7 +57,6 @@ export default function SubjectMistakes({ sheets, title, sub }: { sheets: Mistak
             >
               <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-1 pb-5">
                 <h3 className="qs-h3">{s.name}: {s.count} named mistakes</h3>
-                <span className="qs-tag">{s.live ? 'Graded today' : 'Mapped, not graded yet'}</span>
               </div>
               <dl className="qs-rows">
                 {s.rows.map((r) => (

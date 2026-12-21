@@ -19,7 +19,7 @@ from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, model_valida
 from pydantic_core import core_schema
 
 from . import curricula
-from .codes import ERROR_CODE_PATTERN, LEGACY_CODES
+from .codes import ANY_CODE_PATTERN, ERROR_CODE_PATTERN, LEGACY_CODES  # noqa: F401 (the maths pattern is re-exported)
 from .quirks import QUIRK_PATTERN
 
 STUDENT_ID_PATTERN = r"^stu_[a-zA-Z0-9]{12}$"
@@ -162,6 +162,7 @@ class Stage1QuestionTranscription(Strict):
     lines: List[Stage1LineTranscription] = Field(default_factory=list)
 
 
+# NOT_MATH means "not work in the student's subject"; the name is from when Quark was maths-only.
 UnreadableReason = Literal["HANDWRITING_UNCLEAR", "BLANK_PAGE", "NOT_MATH", "QUESTIONS_NOT_VISIBLE",
                            "PAGE_CUT_OFF", "GLARE_OR_SHADOW"]
 
@@ -289,7 +290,7 @@ class StepEvaluation(Strict):
     # carries an earlier error forward. Such lines are not penalised.
     is_carry_forward_consistent: bool
     pillar: Optional[PillarEnum] = None
-    error_code: Optional[str] = Field(default=None, pattern=ERROR_CODE_PATTERN)
+    error_code: Optional[str] = Field(default=None, pattern=ANY_CODE_PATTERN)
     explanation: str
     # The question this line belongs to (copied from the transcription). Steps are judged
     # and numbered within their own question; carry-forward never crosses questions.
@@ -307,7 +308,7 @@ class SentimentEntityExtraction(Strict):
 
 class RootCauseErrorItem(Strict):
     pillar: PillarEnum
-    error_code: str = Field(..., pattern=ERROR_CODE_PATTERN)
+    error_code: str = Field(..., pattern=ANY_CODE_PATTERN)
     description: str
     target_entity: str
     is_cascading_consequence: bool
@@ -658,7 +659,9 @@ class ApiGrading(Api):
     gradedAt: str
     plan: PlanTier = "premium"  # the plan the work was graded under
     course: Optional[str] = None  # a course id, as read from the page
-    # QUEUED, PENDING, READY, NOT_NEEDED or FAILED (PRO_ONLY on old Free gradings) (shown in the upload history).
+    # The error list it was graded with: a subject id, or "science" for all four sciences.
+    subject: str = "math"
+    # QUEUED, PENDING, READY, NOT_NEEDED, NOT_OFFERED (not maths) or FAILED (PRO_ONLY on old Free gradings) (shown in the upload history).
     worksheetStatus: Optional[str] = None
 
 
@@ -740,9 +743,11 @@ class ApiParentSummary(Api):
     studentId: str
     studentName: str
     course: CourseEnum
-    overallEqaoForecast: EQAOLevel
+    # Forecast from maths work only; null when the student has sent none.
+    overallEqaoForecast: Optional[EQAOLevel]
     eqaoForecastConfidence: float
     strandMasteries: List[ApiStrandMastery]
+    subjects: List[str] = Field(default_factory=list)  # subjects with graded work, for pillar names
     pillarErrorDistribution: List[ApiPillarErrorShare]
     cognitiveFrictionAlerts: List[ApiFrictionAlert]
 
@@ -964,6 +969,8 @@ class CreatePhoneUploadRequest(Api):
     # The worksheet problem the photo is for, shown on the phone ("" for a whole page).
     worksheetGradingId: Optional[str] = Field(None, max_length=64)
     problem: str = Field("", max_length=PROBLEM_LABEL_MAX)
+    # What the page is about (a subject id). Left out: the student's own course.
+    subject: Optional[str] = Field(None, max_length=32)
     # A student's Google Classroom assignment the photo is for.
     classroomCourseId: Optional[str] = Field(None, max_length=64)
     classroomWorkId: Optional[str] = Field(None, max_length=64)
@@ -1144,6 +1151,7 @@ class ApiProgressReport(Api):
     pillarErrorDistribution: List[ApiPillarErrorShare]
     # Quirks and antiquirks per pillar over all uploads (all six pillars).
     pillarTallies: List[ApiPillarTally] = Field(default_factory=list)
+    subjects: List[str] = Field(default_factory=list)  # subjects with graded work, for pillar names
 
 
 class ApiCohortStudent(Api):

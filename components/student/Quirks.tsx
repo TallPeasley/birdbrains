@@ -5,7 +5,7 @@
 // shown. Ids never show: people see plain names.
 import { Check, Minus, Sparkles, Star, X } from 'lucide-react';
 import type { CheckStatus, PillarCategory, PillarQuirk, PillarTally } from '@/types/birdBrains';
-import { PILLARS } from '@/lib/pillars';
+import { pillarFor } from '@/lib/pillars';
 import { STATUS_STYLE, allPillars, checkInfo, checkName, pillarQuirkName } from '@/lib/quirks';
 import { MathText } from '@/components/MathText';
 import { TierTag } from '@/components/billing/PlanGate';
@@ -22,7 +22,9 @@ export function PillarQuirks({
   heading = 'Quirks and antiquirks',
   newPillars,
   own = true,
+  subject,
 }: {
+  subject?: string;
   pillars: PillarQuirk[] | undefined;
   heading?: string;
   /** Pillars whose quirk was earned for the first time here get a "New!" tag. */
@@ -60,16 +62,16 @@ export function PillarQuirks({
       </div>
       <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {all.map((p) => (
-          <PillarCard key={p.pillar} p={p} isNew={newPillars?.has(p.pillar)} own={own} />
+          <PillarCard key={p.pillar} p={p} isNew={newPillars?.has(p.pillar)} own={own} subject={subject} />
         ))}
       </div>
     </section>
   );
 }
 
-function PillarCard({ p, isNew, own }: { p: PillarQuirk; isNew?: boolean; own: boolean }) {
+function PillarCard({ p, isNew, own, subject }: { p: PillarQuirk; isNew?: boolean; own: boolean; subject?: string }) {
   const style = STATUS_STYLE[p.status];
-  const pillar = PILLARS[p.pillar];
+  const pillar = pillarFor(p.pillar, subject);
   return (
     <article className={`min-w-0 rounded-xl border p-3.5 ${style.card}`}>
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -127,7 +129,7 @@ function PillarCard({ p, isNew, own }: { p: PillarQuirk; isNew?: boolean; own: b
 }
 
 /** A compact row: one chip per pillar that came up (quirk, neutral or antiquirk). */
-export function PillarQuirkChips({ pillars, className = '' }: { pillars: PillarQuirk[] | undefined; className?: string }) {
+export function PillarQuirkChips({ pillars, className = '', subject }: { pillars: PillarQuirk[] | undefined; className?: string; subject?: string }) {
   const shown = allPillars(pillars).filter((p) => p.status !== 'NOT_SHOWN');
   if (!pillars || pillars.length === 0 || shown.length === 0) return null;
   return (
@@ -139,15 +141,15 @@ export function PillarQuirkChips({ pillars, className = '' }: { pillars: PillarQ
           title={`${p.met} of ${p.tested} checks met`}
         >
           {p.status === 'QUIRK' && <Star className="h-2.5 w-2.5 fill-emerald-500 text-emerald-600" aria-hidden />}
-          {pillarQuirkName(p.pillar, p.status)}
+          {pillarQuirkName(p.pillar, p.status, subject)}
         </li>
       ))}
     </ul>
   );
 }
 
-/** Quirks and antiquirks per pillar over every upload, with each check's met/missed count. */
-export function QuirkTracker({ rows, own = true }: { rows: PillarTally[]; own?: boolean }) {
+/** Quirks and antiquirks per pillar over every upload, with each check's met/missed count. `subjects` are the ones the uploads cover. */
+export function QuirkTracker({ rows, own = true, subjects }: { rows: PillarTally[]; own?: boolean; subjects?: string[] }) {
   const totalQ = rows.reduce((n, r) => n + r.quirks, 0);
   const totalA = rows.reduce((n, r) => n + r.antiquirks, 0);
   return (
@@ -168,7 +170,7 @@ export function QuirkTracker({ rows, own = true }: { rows: PillarTally[]; own?: 
       </div>
       <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {rows.map((r) => {
-          const pillar = PILLARS[r.pillar];
+          const pillar = pillarFor(r.pillar, subjects);
           const total = r.quirks + r.antiquirks + r.neutral;
           return (
             <article key={r.pillar} className="rounded-xl border border-slate-200 bg-white p-3.5">
@@ -214,7 +216,7 @@ export function QuirkTracker({ rows, own = true }: { rows: PillarTally[]; own?: 
 }
 
 /** A parent's or teacher's short view: quirks and antiquirks per pillar so far. */
-export function PillarTallySummary({ rows, name }: { rows: PillarTally[]; name?: string }) {
+export function PillarTallySummary({ rows, name, subjects }: { rows: PillarTally[]; name?: string; subjects?: string[] }) {
   const any = rows.some((r) => r.quirks + r.antiquirks + r.neutral > 0);
   return (
     <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-4">
@@ -228,8 +230,8 @@ export function PillarTallySummary({ rows, name }: { rows: PillarTally[]; name?:
           {rows.map((r) => (
             <li key={r.pillar} className="flex items-center justify-between gap-3 py-1.5 text-sm">
               <span className="flex items-center gap-2">
-                <span className="h-2 w-2 rounded-full" style={{ background: PILLARS[r.pillar].color }} aria-hidden />
-                <span className="text-slate-800">{PILLARS[r.pillar].short}</span>
+                <span className="h-2 w-2 rounded-full" style={{ background: pillarFor(r.pillar).color }} aria-hidden />
+                <span className="text-slate-800">{pillarFor(r.pillar, subjects).short}</span>
               </span>
               <span className="shrink-0 text-xs">
                 <span className="font-semibold text-emerald-700">★ {r.quirks} quirk{r.quirks === 1 ? '' : 's'}</span>

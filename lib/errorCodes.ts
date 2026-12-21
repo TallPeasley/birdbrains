@@ -2,7 +2,10 @@
 // grading backend uses too, so the site and the backend can never disagree.
 // Ids are readable (PRC_SIGN_OR_FACTOR_DROPPED) and stay internal; people see
 // `plain_name` and `student_help`, never the id.
+// The other subjects' names and help lines come from lib/generated/subjects.json, made from
+// backend/birdbrains/subjects/*.json by backend/tools/site_subject_data.py.
 import data from '@/backend/birdbrains/error_codes.json';
+import subjectData from '@/lib/generated/subjects.json';
 import type { PillarCategory } from '@/types/birdBrains';
 
 export interface ErrorCodeInfo {
@@ -23,7 +26,18 @@ export interface ErrorCodeInfo {
 
 export const ERROR_CODES: ErrorCodeInfo[] = (data as { codes: ErrorCodeInfo[] }).codes;
 
-const BY_ID: Record<string, ErrorCodeInfo> = Object.fromEntries(ERROR_CODES.map((c) => [c.id, c]));
+type CodeLabel = Pick<ErrorCodeInfo, 'id' | 'pillar' | 'name' | 'plain_name' | 'student_help'>;
+
+/** Every subject's codes. A code shared with maths reads the same in both. */
+const BY_ID: Record<string, CodeLabel> = {
+  ...Object.fromEntries(
+    Object.entries(subjectData.codes as unknown as Record<string, [string, string, string]>).map(([id, [name, plain_name, student_help]]) => [
+      id,
+      { id, pillar: id.slice(0, 3) as PillarCategory, name, plain_name, student_help },
+    ]),
+  ),
+  ...Object.fromEntries(ERROR_CODES.map((c) => [c.id, c])),
+};
 
 /** Old four-pillar ids (CON-01 ...) -> current id. Old ids are never reused. */
 export const LEGACY_CODES: Record<string, string> = Object.fromEntries(
@@ -35,8 +49,8 @@ export function currentCode(code: string): string {
   return LEGACY_CODES[code] ?? code;
 }
 
-/** Full details for a code (old ids accepted), or undefined when unknown. */
-export function errorCodeInfo(code: string): ErrorCodeInfo | undefined {
+/** Names and help for any subject's code (old ids accepted), or undefined when unknown. */
+export function errorCodeInfo(code: string): CodeLabel | undefined {
   return BY_ID[currentCode(code)];
 }
 

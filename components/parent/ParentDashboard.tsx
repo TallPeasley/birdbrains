@@ -185,7 +185,7 @@ function View({ s, usage, sample = false }: { s: ParentProjectionSummary; usage:
       <MasteryChart strands={s.strandMasteries} tag={<TierTag feature="mastery_charts" />} />
       <div className="grid gap-6 lg:grid-cols-2">
         {hasFeature(plan, 'mastery_forecast') ? <EqaoForecast summary={s} tag={<TierTag feature="mastery_forecast" />} /> : <UpgradePrompt feature="mastery_forecast" />}
-        <PillarErrorChart data={s.pillarErrorDistribution} />
+        <PillarErrorChart data={s.pillarErrorDistribution} subjects={s.subjects} />
       </div>
     </div>
   );

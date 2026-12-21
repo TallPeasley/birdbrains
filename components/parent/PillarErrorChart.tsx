@@ -2,13 +2,13 @@
 
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts';
 import type { ParentProjectionSummary } from '@/types/birdBrains';
-import { PILLARS } from '@/lib/pillars';
+import { PILLARS, pillarFor } from '@/lib/pillars';
 import { MathNumber } from '@/components/MathText';
 import { TierTag } from '@/components/billing/PlanGate';
 
 const LATEX_FONT = "'KaTeX_Main', 'Latin Modern Math', 'Computer Modern', 'STIX Two Math', 'Cambria Math', 'Times New Roman', Georgia, serif";
 
-export default function PillarErrorChart({ data }: { data: ParentProjectionSummary['pillarErrorDistribution'] }) {
+export default function PillarErrorChart({ data, subjects }: { data: ParentProjectionSummary['pillarErrorDistribution']; subjects?: string[] }) {
   const sorted = [...data].sort((a, b) => b.percentageOfTotalErrors - a.percentageOfTotalErrors);
   const top = sorted[0];
 
@@ -39,7 +39,7 @@ export default function PillarErrorChart({ data }: { data: ParentProjectionSumma
                 ))}
               </Pie>
               <Tooltip
-                formatter={(v: number, n: string) => [`${v}%`, PILLARS[n as keyof typeof PILLARS]?.short ?? n]}
+                formatter={(v: number, n: string) => [`${v}%`, n in PILLARS ? pillarFor(n as keyof typeof PILLARS, subjects).short : n]}
                 contentStyle={{ borderRadius: 12, border: '1px solid #e2e8f0', fontSize: 12, fontFamily: LATEX_FONT }}
               />
             </PieChart>
@@ -47,7 +47,7 @@ export default function PillarErrorChart({ data }: { data: ParentProjectionSumma
           {top && (
             <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
               <MathNumber value={top.percentageOfTotalErrors} suffix="%" className="text-2xl font-bold text-slate-900" />
-              <span className="text-xs text-slate-500">{PILLARS[top.pillar].short}</span>
+              <span className="text-xs text-slate-500">{pillarFor(top.pillar, subjects).short}</span>
             </div>
           )}
         </div>
@@ -58,7 +58,7 @@ export default function PillarErrorChart({ data }: { data: ParentProjectionSumma
               <div className="flex items-center justify-between gap-2 text-sm">
                 <span className="flex min-w-0 items-center gap-2 text-slate-700">
                   <span className="h-2.5 w-2.5 shrink-0 rounded-sm" style={{ backgroundColor: PILLARS[d.pillar].color }} />
-                  <span className="truncate">{PILLARS[d.pillar].label}</span>
+                  <span className="truncate">{pillarFor(d.pillar, subjects).label}</span>
                 </span>
                 <MathNumber value={d.percentageOfTotalErrors} suffix="%" className="shrink-0 font-semibold text-slate-900" />
               </div>
@@ -72,7 +72,7 @@ export default function PillarErrorChart({ data }: { data: ParentProjectionSumma
 
       {top && (
         <p className="mt-5 rounded-xl bg-slate-50 p-3 text-sm text-slate-600 ring-1 ring-slate-200">
-          Most mistakes are <strong className="text-slate-900">{PILLARS[top.pillar].short.toLowerCase()}</strong>
+          Most mistakes are <strong className="text-slate-900">{pillarFor(top.pillar, subjects).short.toLowerCase()}</strong>
           {top.pillar === 'PRC' || top.pillar === 'FAC'
             ? ': slips in carrying out steps, not gaps in understanding. Slowing down and checking each line helps most.'
             : top.pillar === 'STR'

@@ -32,7 +32,7 @@ Shows why an answer went wrong, not just that it did: it reads the handwritten s
 
 ## Capabilities and Constraints
 
-- Math is graded from kindergarten to Grade 12. Sciences, English and history are mapped but not graded yet; never present them as live.
+- Math, the sciences (biology, chemistry, physics, Earth science), English, and history/geography/civics are graded from kindergarten to Grade 12. Math has been tested the longest; say the others are newer. Practice worksheets and the level forecast are math only.
 - Six pillars: Concepts, Strategy & Setup, Procedure, Calculation & Recall, Communication, Test Habits. Pipeline codes: CON, STR, PRC, FAC, COM, TST.
 - Next.js 15 static export, React 19, Tailwind CSS 3, Python API.
 - `app/boson.css` is generated from the shared Boson kit; shared-shell changes belong in the kit.

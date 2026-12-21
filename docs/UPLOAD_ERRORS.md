@@ -25,7 +25,7 @@ Source of truth: `backend/birdbrains/upload_errors.py`. `lib/uploadErrors.ts` mi
 |---|---|---|---|---|---|
 | 201 | Handwriting unclear | We couldn't read the handwriting clearly enough. | Retake in good light, flat on a desk, with the whole page in view. | yes |  |
 | 202 | Blank page | The page looks empty, with no student work on it. | Check you picked the right page and retake it. | yes |  |
-| 203 | Not a maths page | This doesn't look like maths work. | Upload the maths page, with the working shown. | yes |  |
+| 203 | Different subject | This doesn't look like work in the subject you picked. | Pick the right subject, then send the page again. |  |  |
 | 204 | Questions not visible | We can see the answers but not the questions they belong to. | Include the printed questions in the photo, then retake. | yes |  |
 | 205 | Page cut off | Part of the page is outside the photo. | Retake with all four corners of the page in view. | yes |  |
 | 206 | Glare or shadow | Glare or a shadow is covering some of the work. | Move the page out of direct light, avoid your own shadow, and retake. | yes |  |

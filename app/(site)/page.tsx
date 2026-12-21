@@ -9,7 +9,7 @@ import { SUBJECT_SAMPLES } from '@/lib/subjectSamples';
 const FAQ: [q: string, a: string][] = [
   [
     'Which courses does Quark cover?',
-    'Quark grades math from kindergarten to Grade 12. You pick your curriculum and grade, including Ontario, British Columbia, Alberta, Quebec and other provinces, US Common Core and state standards, the National Curriculum in England and GCSE, IB and AP, and Quark pitches the diagnosis to that level. Ontario Grade 9 (MTH1W) and Grade 10 (MPM2D) math have been tested the longest. Chemistry, physics, biology, English and history are next. Their mistake lists are drafted on the same six pillars, but Quark does not grade them yet.',
+    'Math, biology, chemistry, physics, Earth science, English, and history, geography and civics, from kindergarten to Grade 12. You pick your curriculum and grade, including Ontario, British Columbia, Alberta, Quebec and other provinces, US Common Core and state standards, the National Curriculum in England and GCSE, IB and AP, and Quark pitches the diagnosis to that level. Ontario Grade 9 (MTH1W) and Grade 10 (MPM2D) math have been tested the longest. The other subjects are newer, so check their results with more care. Practice worksheets are made for math only so far.',
   ],
   ['Do I need an account to try it?', 'No. The How it works page has the student and parent screens built in with a sample quiz, so you can click through everything first. Nothing is saved.'],
   ['Does it give the answers?', 'It shows where the working went off track and what kind of mistake it was, then builds practice to fix it. The goal is understanding, not a finished answer key.'],
@@ -30,9 +30,17 @@ const KINDS: [name: string, ask: string, example: string, kind: 'Slip' | 'Real g
 
 /** Math shows hand-picked examples marked slip or gap; the other subjects show one from the grader's own list. */
 const ASK_OTHERS: Record<string, string> = { Calculation: 'Are the facts and numbers right?', 'Test habits': 'Did you finish and check?' };
+/** Essays: these three kinds have names of their own, so the question fits the name. */
+const ASK_WRITING: Record<string, string> = {
+  ...ASK_OTHERS,
+  Strategy: 'Is there a clear point, in a clear order?',
+  Procedure: 'Is it backed up, and is the proof explained?',
+  Calculation: 'Are the small details right?',
+  Communication: 'Is it easy to follow?',
+};
 const BINDER_KINDS: Kinds = Object.fromEntries(SUBJECT_SAMPLES.map((s) => [s.id, {
   count: s.codeCount,
-  rows: KINDS.map(([name, ask, example, tag], i) => (s.live ? { name, ask, example, tag } : { name, ask: ASK_OTHERS[name] ?? ask, example: `${s.perPillar[i].mistake}.` })),
+  rows: KINDS.map(([name, ask, example, tag], i) => (s.id === 'math' ? { name, ask, example, tag } : { name: s.perPillar[i].kind, ask: (['english', 'history'].includes(s.id) ? ASK_WRITING[name] : ASK_OTHERS[name]) ?? ask, example: `${s.perPillar[i].mistake}.` })),
 }]));
 
 export default function HomePage() {

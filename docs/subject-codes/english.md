@@ -1,4 +1,4 @@
-# English error codes (draft)
+# English error codes
 
 Generated from `backend/birdbrains/subjects/english.json` by `backend/tools/subject_codes_doc.py`. Edit the JSON, not this page.
 

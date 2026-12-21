@@ -1,9 +1,9 @@
 import type { PillarBreakdown } from '@/types/birdBrains';
-import { PILLARS, PILLAR_ORDER } from '@/lib/pillars';
+import { PILLAR_ORDER, pillarFor } from '@/lib/pillars';
 import { MathNumber, MathText } from '@/components/MathText';
 import { TierTag } from '@/components/billing/PlanGate';
 
-export default function PillarCards({ pillars }: { pillars: PillarBreakdown[] }) {
+export default function PillarCards({ pillars, subject }: { pillars: PillarBreakdown[]; subject?: string }) {
   const sorted = [...pillars].sort((a, b) => PILLAR_ORDER.indexOf(a.pillar) - PILLAR_ORDER.indexOf(b.pillar));
   return (
     <section>
@@ -19,7 +19,7 @@ export default function PillarCards({ pillars }: { pillars: PillarBreakdown[] })
           return (
             <article key={p.pillar} className="card flex flex-col p-4">
               <div className="flex flex-wrap items-start justify-between gap-2">
-                <h3 className="font-semibold text-slate-900">{PILLARS[p.pillar].short}</h3>
+                <h3 className="font-semibold text-slate-900">{pillarFor(p.pillar, subject).short}</h3>
                 {mastered ? (
                   <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200">
                     Mastered
@@ -37,7 +37,7 @@ export default function PillarCards({ pillars }: { pillars: PillarBreakdown[] })
                   <MathNumber value={p.maxScore} />
                 </span>
               </p>
-              <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-100" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={`${PILLARS[p.pillar].label} score`}>
+              <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-100" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={`${pillarFor(p.pillar, subject).label} score`}>
                 <div className={`h-full rounded-full ${bar}`} style={{ width: `${pct}%` }} />
               </div>
               <p className="mt-3 text-sm text-slate-600">

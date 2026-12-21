@@ -1,0 +1,307 @@
+{
+  "version": 1,
+  "about": "The 4 checks per pillar for written work (English, history, geography and civics). Same rules as quirks.json.",
+  "quirks": [
+    {
+      "id": "QK_WRI_CON_UNDERSTOOD_MATERIAL",
+      "pillar": "CON",
+      "plain_name": "Understood the text or event",
+      "earned_line": "You understood what the text or event is really about.",
+      "how_to_earn": "Read the passage or your notes twice before you write.",
+      "description": "The student shows an accurate understanding of the text, source, event or place the question is about.",
+      "opposes": [
+        "CON_LITERAL_MISREAD",
+        "CON_TONE_MISREAD"
+      ]
+    },
+    {
+      "id": "QK_WRI_CON_BEYOND_SURFACE",
+      "pillar": "CON",
+      "plain_name": "Looked below the surface",
+      "earned_line": "You went past what happened to what it means.",
+      "how_to_earn": "Ask \"so what does this show?\" after each point.",
+      "description": "The student explained an implied meaning, theme, significance or cause that is not stated outright.",
+      "opposes": [
+        "CON_FIGURATIVE_AS_LITERAL",
+        "CON_THEME_AS_TOPIC",
+        "CON_SIGNIFICANCE_AS_FAME"
+      ]
+    },
+    {
+      "id": "QK_WRI_CON_PERSPECTIVE",
+      "pillar": "CON",
+      "plain_name": "Saw more than one view",
+      "earned_line": "You showed how different people would see it.",
+      "how_to_earn": "Name who holds each view and why.",
+      "description": "The student recognised perspective: narrator or author, different groups, people of the time.",
+      "opposes": [
+        "CON_NARRATOR_AS_AUTHOR",
+        "CON_PRESENTISM",
+        "CON_UNIFORM_GROUPS"
+      ]
+    },
+    {
+      "id": "QK_WRI_CON_CAUSE_OR_PURPOSE",
+      "pillar": "CON",
+      "plain_name": "Explained causes or purpose",
+      "earned_line": "You explained why it happened or why it was written.",
+      "how_to_earn": "Give more than one reason and say how they connect.",
+      "description": "The student explained cause and consequence, or a writer’s purpose and audience, accurately.",
+      "opposes": [
+        "CON_SINGLE_CAUSE",
+        "CON_PURPOSE_AUDIENCE",
+        "CON_CHANGE_AS_PROGRESS"
+      ]
+    },
+    {
+      "id": "QK_WRI_STR_CLEAR_POSITION",
+      "pillar": "STR",
+      "plain_name": "Took a clear position",
+      "earned_line": "You made a clear point that someone could argue with.",
+      "how_to_earn": "Answer the question in one sentence before you start.",
+      "description": "The response states a clear claim, thesis or answer early on.",
+      "opposes": [
+        "STR_NO_ARGUABLE_THESIS",
+        "STR_THESIS_DRIFT"
+      ]
+    },
+    {
+      "id": "QK_WRI_STR_ON_TOPIC",
+      "pillar": "STR",
+      "plain_name": "Stayed on the question",
+      "earned_line": "Everything you wrote helps to answer the question.",
+      "how_to_earn": "Check each paragraph against the question.",
+      "description": "The response answers the question set and stays on it.",
+      "opposes": [
+        "STR_OFF_PROMPT"
+      ]
+    },
+    {
+      "id": "QK_WRI_STR_LOGICAL_ORDER",
+      "pillar": "STR",
+      "plain_name": "Put ideas in a good order",
+      "earned_line": "Your ideas come in an order that is easy to follow.",
+      "how_to_earn": "Plan the order of your points before writing.",
+      "description": "Points are ordered so that each builds on the last, one main idea to a paragraph.",
+      "opposes": [
+        "STR_ILLOGICAL_ORDER",
+        "STR_PARAGRAPH_FOCUS",
+        "STR_OVERLAPPING_POINTS"
+      ]
+    },
+    {
+      "id": "QK_WRI_STR_FITTING_FORM",
+      "pillar": "STR",
+      "plain_name": "Used the right form",
+      "earned_line": "You used the form the task asked for.",
+      "how_to_earn": "Check if the task wants an essay, report, letter or short answer.",
+      "description": "The response uses the form and structure asked for, with an opening and an ending that do their job.",
+      "opposes": [
+        "STR_WRONG_FORM",
+        "STR_WEAK_INTRO_CONCLUSION"
+      ]
+    },
+    {
+      "id": "QK_WRI_PRC_SPECIFIC_EVIDENCE",
+      "pillar": "PRC",
+      "plain_name": "Used specific evidence",
+      "earned_line": "You backed up your point with specific evidence.",
+      "how_to_earn": "Add a quote, fact, date or example for each point.",
+      "description": "The student supported a claim with specific, relevant evidence.",
+      "opposes": [
+        "PRC_NO_EVIDENCE",
+        "PRC_WEAK_EVIDENCE",
+        "PRC_WEAK_SUPPORT"
+      ]
+    },
+    {
+      "id": "QK_WRI_PRC_EVIDENCE_EXPLAINED",
+      "pillar": "PRC",
+      "plain_name": "Explained the evidence",
+      "earned_line": "You said how your evidence proves your point.",
+      "how_to_earn": "After each piece of evidence, write \"this shows that...\".",
+      "description": "The student explained how evidence supports the claim.",
+      "opposes": [
+        "PRC_EVIDENCE_NOT_EXPLAINED",
+        "PRC_DROPPED_QUOTE",
+        "PRC_DEVICE_SPOTTING"
+      ]
+    },
+    {
+      "id": "QK_WRI_PRC_ANALYSED",
+      "pillar": "PRC",
+      "plain_name": "Analysed instead of retelling",
+      "earned_line": "You explained and judged instead of only retelling.",
+      "how_to_earn": "Cut sentences that only say what happened next.",
+      "description": "The response analyses instead of summarising or narrating.",
+      "opposes": [
+        "PRC_SUMMARY_NOT_ANALYSIS",
+        "PRC_NARRATIVE_NOT_ANALYSIS"
+      ]
+    },
+    {
+      "id": "QK_WRI_PRC_WEIGHED_SOURCES",
+      "pillar": "PRC",
+      "plain_name": "Weighed other views or sources",
+      "earned_line": "You dealt with another view, or questioned a source.",
+      "how_to_earn": "Add one sentence that begins \"Some people would say...\".",
+      "description": "The student addressed a counterargument, or judged a source by its origin, purpose or agreement with others.",
+      "opposes": [
+        "PRC_COUNTERARGUMENT_MISSING",
+        "PRC_SOURCE_AT_FACE_VALUE",
+        "PRC_SOURCES_NOT_CORROBORATED"
+      ]
+    },
+    {
+      "id": "QK_WRI_FAC_SENTENCES_COMPLETE",
+      "pillar": "FAC",
+      "plain_name": "Wrote complete sentences",
+      "earned_line": "Your sentences start and stop in the right places.",
+      "how_to_earn": "Read aloud and stop where your voice stops.",
+      "description": "Sentences are complete and correctly separated across the response.",
+      "opposes": [
+        "FAC_RUN_ON",
+        "FAC_FRAGMENT"
+      ]
+    },
+    {
+      "id": "QK_WRI_FAC_GRAMMAR_STEADY",
+      "pillar": "FAC",
+      "plain_name": "Kept grammar steady",
+      "earned_line": "Your verbs and subjects agree and the tense stays steady.",
+      "how_to_earn": "Underline each verb and check its subject and tense.",
+      "description": "Agreement and tense are controlled across the response.",
+      "opposes": [
+        "FAC_AGREEMENT",
+        "FAC_VERB_TENSE"
+      ]
+    },
+    {
+      "id": "QK_WRI_FAC_SPELLING_PUNCTUATION",
+      "pillar": "FAC",
+      "plain_name": "Spelled and punctuated well",
+      "earned_line": "Your spelling and punctuation are accurate.",
+      "how_to_earn": "Check words you are unsure of, and every apostrophe.",
+      "description": "Spelling, capitals and punctuation are accurate for the grade.",
+      "opposes": [
+        "FAC_SPELLING_HOMOPHONE",
+        "FAC_PUNCTUATION",
+        "FAC_CAPITALS_TITLES"
+      ]
+    },
+    {
+      "id": "QK_WRI_FAC_DETAILS_RIGHT",
+      "pillar": "FAC",
+      "plain_name": "Got the details right",
+      "earned_line": "Your names, dates, places and quotes are accurate.",
+      "how_to_earn": "Check each name, date and place against your notes.",
+      "description": "Names, dates, places, terms and figures in the response are accurate.",
+      "opposes": [
+        "FAC_DATE_CHRONOLOGY",
+        "FAC_NAME_TERM_RECALL",
+        "FAC_PLACE_LOCATION",
+        "FAC_GROUP_ROLE_RECALL",
+        "FAC_STATISTIC_RECALL"
+      ]
+    },
+    {
+      "id": "QK_WRI_COM_CLEAR_SENTENCES",
+      "pillar": "COM",
+      "plain_name": "Easy to follow",
+      "earned_line": "Your writing is clear and easy to follow.",
+      "how_to_earn": "Keep one idea to a sentence.",
+      "description": "A reader can follow every sentence on a first read.",
+      "opposes": [
+        "COM_UNCLEAR_SENTENCES",
+        "COM_PARAGRAPH_STRUCTURE"
+      ]
+    },
+    {
+      "id": "QK_WRI_COM_EXACT_WORDS",
+      "pillar": "COM",
+      "plain_name": "Chose exact words",
+      "earned_line": "You chose words that say exactly what you mean.",
+      "how_to_earn": "Swap words like \"thing\" and \"good\" for exact ones.",
+      "description": "Word choice is precise, with subject terms used correctly.",
+      "opposes": [
+        "COM_WORD_CHOICE",
+        "COM_IMPRECISE_TERMS",
+        "COM_REPETITION"
+      ]
+    },
+    {
+      "id": "QK_WRI_COM_RIGHT_TONE",
+      "pillar": "COM",
+      "plain_name": "Right tone for the reader",
+      "earned_line": "Your tone suits the task and the reader.",
+      "how_to_earn": "Think about who will read it, then match your tone.",
+      "description": "Register and tone suit the audience and purpose.",
+      "opposes": [
+        "COM_INFORMAL_REGISTER",
+        "COM_AUDIENCE_TONE",
+        "COM_HEDGED_CLAIMS"
+      ]
+    },
+    {
+      "id": "QK_WRI_COM_LINKED_OR_CITED",
+      "pillar": "COM",
+      "plain_name": "Linked ideas and gave sources",
+      "earned_line": "You linked your ideas and said where your evidence came from.",
+      "how_to_earn": "Use linking words, and name your source.",
+      "description": "Ideas are linked with transitions, and quotations or sources are credited.",
+      "opposes": [
+        "COM_WEAK_TRANSITIONS",
+        "COM_CITATION_FORMAT"
+      ]
+    },
+    {
+      "id": "QK_WRI_TST_ANSWERED_ALL_PARTS",
+      "pillar": "TST",
+      "plain_name": "Answered every part",
+      "earned_line": "You answered every part of the task.",
+      "how_to_earn": "Number the parts of the task and tick them off.",
+      "description": "Every part of the task was attempted.",
+      "opposes": [
+        "TST_SKIPPED_PART",
+        "TST_BLANK"
+      ]
+    },
+    {
+      "id": "QK_WRI_TST_RIGHT_LENGTH",
+      "pillar": "TST",
+      "plain_name": "Wrote the right amount",
+      "earned_line": "You wrote about as much as the task needed.",
+      "how_to_earn": "Check the number of lines, words or paragraphs asked for.",
+      "description": "The length fits the task.",
+      "opposes": [
+        "TST_LENGTH_MISMATCH",
+        "TST_ABANDONED_WORK"
+      ]
+    },
+    {
+      "id": "QK_WRI_TST_USED_THE_TEXT",
+      "pillar": "TST",
+      "plain_name": "Went back to the text or source",
+      "earned_line": "You used the passage or source you were given.",
+      "how_to_earn": "Find the line or detail that answers the question.",
+      "description": "The student clearly used the provided passage, source, map or data.",
+      "opposes": [
+        "TST_TEXT_NOT_REREAD",
+        "TST_SOURCE_NOT_USED",
+        "TST_TEMPTING_OPTION"
+      ]
+    },
+    {
+      "id": "QK_WRI_TST_REVISED",
+      "pillar": "TST",
+      "plain_name": "Reread and fixed your work",
+      "earned_line": "You reread your work and made it better.",
+      "how_to_earn": "Leave two minutes to reread and fix slips.",
+      "description": "The page shows purposeful revision: corrections, insertions or improved wording.",
+      "opposes": [
+        "TST_NOT_PROOFREAD",
+        "TST_UNCHECKED_CLAIM"
+      ]
+    }
+  ]
+}

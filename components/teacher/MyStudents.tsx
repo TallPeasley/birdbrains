@@ -8,6 +8,7 @@ import { useSession } from '@/lib/session';
 import StudentProgressPanel from '@/components/StudentProgressPanel';
 import UploadHistory from '@/components/account/UploadHistory';
 import { TierTag } from '@/components/billing/PlanGate';
+import { courseLabel } from '@/lib/curricula';
 import type { ProgressReport, RosterStudent } from '@/types/birdBrains';
 
 const SOURCE: Record<string, string> = {
@@ -156,7 +157,7 @@ export default function MyStudents({
                   <span>
                     <span className="block font-medium text-slate-900">{s.name}</span>
                     <span className="block text-xs text-slate-500">
-                      {s.course} · {source(s)}
+                      {courseLabel(s.course, s.course ?? "")} · {source(s)}
                     </span>
                   </span>
                   <span className="hidden text-sm text-slate-700 sm:block">

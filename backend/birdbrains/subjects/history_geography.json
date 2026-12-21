@@ -173,6 +173,44 @@
       "legacy_ids": []
     },
     {
+      "id": "CON_CONTINUITY_MISSED",
+      "pillar": "CON",
+      "name": "Change or Continuity Misread",
+      "plain_name": "Missed what changed or what stayed the same",
+      "student_help": "For any event, list one thing that changed and one that stayed the same, and for whom.",
+      "description": "Treats a turning point as changing everything, or a period as if nothing changed, or ignores that change differed between groups.",
+      "example": "'After the war, women's lives were completely different.'",
+      "tell_apart": [
+        {
+          "code": "CON_CHANGE_AS_PROGRESS",
+          "how": "If change is assumed to be improvement, use CON_CHANGE_AS_PROGRESS."
+        },
+        {
+          "code": "FAC_DATE_CHRONOLOGY",
+          "how": "If events are only in the wrong order, use FAC_DATE_CHRONOLOGY."
+        }
+      ],
+      "remediation": "Tier 1: two-column chart of change and continuity for two different groups.",
+      "legacy_ids": []
+    },
+    {
+      "id": "CON_POWER_INSTITUTIONS",
+      "pillar": "CON",
+      "name": "Government or Rights Misconception",
+      "plain_name": "Mixed up how government, laws or rights work",
+      "student_help": "Ask who has the power to decide this: which level or branch of government, and what limits it.",
+      "description": "Holds a wrong idea of how institutions, laws, rights or citizenship work, such as which level or branch does what.",
+      "example": "'The Prime Minister can pass a law alone.'",
+      "tell_apart": [
+        {
+          "code": "FAC_NAME_TERM_RECALL",
+          "how": "If the system is understood but a title or name is wrong, use FAC_NAME_TERM_RECALL."
+        }
+      ],
+      "remediation": "Tier 1: sort ten decisions by level and branch of government.",
+      "legacy_ids": []
+    },
+    {
       "id": "STR_OFF_PROMPT",
       "pillar": "STR",
       "name": "Off the Prompt",
@@ -272,6 +310,48 @@
         }
       ],
       "remediation": "Tier 2: reverse outline.",
+      "legacy_ids": []
+    },
+    {
+      "id": "STR_NO_CAUSAL_LINK",
+      "pillar": "STR",
+      "name": "Causes Listed, Not Linked",
+      "plain_name": "Listed causes without linking them",
+      "student_help": "Join causes with \"which led to\" so the reader sees how one brought about the next.",
+      "description": "Names relevant causes or consequences but never shows how they connect or which mattered more.",
+      "example": "'The causes were alliances, militarism and nationalism.' and stops.",
+      "tell_apart": [
+        {
+          "code": "CON_SINGLE_CAUSE",
+          "how": "If only one cause is considered, use CON_SINGLE_CAUSE."
+        },
+        {
+          "code": "PRC_EVIDENCE_NOT_EXPLAINED",
+          "how": "If evidence is given but its meaning is not explained, use PRC_EVIDENCE_NOT_EXPLAINED."
+        }
+      ],
+      "remediation": "Causal chain: three boxes joined by \"which led to\".",
+      "legacy_ids": []
+    },
+    {
+      "id": "STR_UNEVEN_COMPARISON",
+      "pillar": "STR",
+      "name": "Comparison Not Matched",
+      "plain_name": "Compared two things on different points",
+      "student_help": "Choose the points first, then say something about both sides for every point.",
+      "description": "Describes two people, places or periods separately, or compares them on different features, when a comparison is asked for.",
+      "example": "Describes Canada's climate, then Brazil's economy, for a compare question.",
+      "tell_apart": [
+        {
+          "code": "STR_ONE_SIDED",
+          "how": "If only one side is discussed at all, use STR_ONE_SIDED."
+        },
+        {
+          "code": "STR_NO_CRITERIA",
+          "how": "If a judgement is made with no standard, use STR_NO_CRITERIA."
+        }
+      ],
+      "remediation": "Comparison table with the points down the side.",
       "legacy_ids": []
     },
     {
@@ -381,6 +461,48 @@
       "legacy_ids": []
     },
     {
+      "id": "PRC_WEAK_SUPPORT",
+      "pillar": "PRC",
+      "name": "Evidence Too Vague or Unrelated",
+      "plain_name": "Used evidence that is too vague or off the point",
+      "student_help": "Choose a specific fact, name, date, number or quote that proves this exact point.",
+      "description": "Gives evidence, but it is general, inaccurate for the claim, or does not support it.",
+      "example": "'Many bad things happened during the Depression.'",
+      "tell_apart": [
+        {
+          "code": "PRC_NO_EVIDENCE",
+          "how": "If no evidence is given, use PRC_NO_EVIDENCE."
+        },
+        {
+          "code": "PRC_EVIDENCE_NOT_EXPLAINED",
+          "how": "If the evidence fits but is not explained, use PRC_EVIDENCE_NOT_EXPLAINED."
+        }
+      ],
+      "remediation": "Upgrade a vague sentence by adding who, when, where and how many.",
+      "legacy_ids": []
+    },
+    {
+      "id": "PRC_CONTEXT_MISSING",
+      "pillar": "PRC",
+      "name": "Historical or Local Context Missing",
+      "plain_name": "Left out the background the reader needs",
+      "student_help": "Add one sentence on what was going on at that time and place.",
+      "description": "Uses an event, source or place without the surrounding conditions needed to understand it.",
+      "example": "Explains the Winnipeg General Strike without mentioning unemployment after the war.",
+      "tell_apart": [
+        {
+          "code": "CON_PRESENTISM",
+          "how": "If people are judged by today's values, use CON_PRESENTISM."
+        },
+        {
+          "code": "PRC_SOURCE_AT_FACE_VALUE",
+          "how": "If the origin or purpose of a source is ignored, use PRC_SOURCE_AT_FACE_VALUE."
+        }
+      ],
+      "remediation": "Start each paragraph plan with \"At the time, ...\".",
+      "legacy_ids": []
+    },
+    {
       "id": "FAC_DATE_CHRONOLOGY",
       "pillar": "FAC",
       "name": "Date or Chronology Slip",
@@ -483,6 +605,44 @@
       "legacy_ids": []
     },
     {
+      "id": "FAC_GROUP_ROLE_RECALL",
+      "pillar": "FAC",
+      "name": "Person or Group Role Mixed Up",
+      "plain_name": "Mixed up who did what",
+      "student_help": "Check which person, group or country took each action before you write it.",
+      "description": "Credits an action, belief or side to the wrong person, group or country, with the event itself understood.",
+      "example": "Says the Loyalists fought for American independence.",
+      "tell_apart": [
+        {
+          "code": "FAC_NAME_TERM_RECALL",
+          "how": "If the right person is meant but the name or term is wrong, use FAC_NAME_TERM_RECALL."
+        }
+      ],
+      "remediation": "Who-did-what table: name, side, action.",
+      "legacy_ids": []
+    },
+    {
+      "id": "FAC_MAP_DIRECTION",
+      "pillar": "FAC",
+      "name": "Direction or Coordinate Slip",
+      "plain_name": "Mixed up a direction or coordinate",
+      "student_help": "Latitude goes north and south, longitude goes east and west; give latitude first.",
+      "description": "Swaps directions or coordinates while knowing which place is meant.",
+      "example": "'Mexico is north of the United States.'",
+      "tell_apart": [
+        {
+          "code": "FAC_PLACE_LOCATION",
+          "how": "If the place itself is wrong, use FAC_PLACE_LOCATION."
+        },
+        {
+          "code": "PRC_DATA_MISREAD",
+          "how": "If a provided map was read wrongly, use PRC_DATA_MISREAD."
+        }
+      ],
+      "remediation": "Label a blank map with the compass and five coordinates.",
+      "legacy_ids": []
+    },
+    {
       "id": "COM_UNCLEAR_SENTENCES",
       "pillar": "COM",
       "name": "Unclear or Wordy Sentences",
@@ -582,6 +742,44 @@
         }
       ],
       "remediation": "Tier 4: claim-because-evidence frame.",
+      "legacy_ids": []
+    },
+    {
+      "id": "COM_NO_CONCLUSION",
+      "pillar": "COM",
+      "name": "No Final Judgement",
+      "plain_name": "Stopped without a final judgement",
+      "student_help": "Finish by answering the question in one clear sentence.",
+      "description": "Discusses the topic but never states the answer or judgement the question asks for.",
+      "example": "Lists reasons for and against Confederation for a 'to what extent' question, then stops.",
+      "tell_apart": [
+        {
+          "code": "STR_NO_ARGUABLE_THESIS",
+          "how": "If there is no position anywhere in the answer, use STR_NO_ARGUABLE_THESIS."
+        },
+        {
+          "code": "TST_ABANDONED_WORK",
+          "how": "If the writing breaks off partway, use TST_ABANDONED_WORK."
+        }
+      ],
+      "remediation": "Sentence starter: \"Overall, ... because ...\".",
+      "legacy_ids": []
+    },
+    {
+      "id": "COM_PARAGRAPH_STRUCTURE",
+      "pillar": "COM",
+      "name": "Paragraph Hard to Follow",
+      "plain_name": "Put several points in one paragraph",
+      "student_help": "Keep one point to a paragraph: make the point, prove it, explain it.",
+      "description": "Runs several points together or splits one point, so the reader cannot follow the argument, though sentences are clear.",
+      "example": "One page-long paragraph covering causes, events and results.",
+      "tell_apart": [
+        {
+          "code": "COM_UNCLEAR_SENTENCES",
+          "how": "If single sentences are hard to follow, use COM_UNCLEAR_SENTENCES."
+        }
+      ],
+      "remediation": "Point, evidence, explanation frame.",
       "legacy_ids": []
     },
     {
@@ -692,6 +890,44 @@
         }
       ],
       "remediation": "Eliminate-with-evidence routine for multiple choice.",
+      "legacy_ids": []
+    },
+    {
+      "id": "TST_COMMAND_WORD",
+      "pillar": "TST",
+      "name": "Instruction Word Missed",
+      "plain_name": "Missed what the instruction word asked for",
+      "student_help": "Circle the instruction word: describe, explain, compare and evaluate each ask for something different.",
+      "description": "Understands the topic but does a different task from the one set, such as describing when asked to evaluate.",
+      "example": "Asked to evaluate the Treaty of Versailles; describes its terms.",
+      "tell_apart": [
+        {
+          "code": "STR_OFF_PROMPT",
+          "how": "If the topic is wrong too, use STR_OFF_PROMPT."
+        },
+        {
+          "code": "PRC_NARRATIVE_NOT_ANALYSIS",
+          "how": "If analysis is attempted but slides into retelling, use PRC_NARRATIVE_NOT_ANALYSIS."
+        }
+      ],
+      "remediation": "Match six instruction words to what each needs.",
+      "legacy_ids": []
+    },
+    {
+      "id": "TST_UNCHECKED_CLAIM",
+      "pillar": "TST",
+      "name": "Contradiction Not Noticed",
+      "plain_name": "Said two things that do not agree",
+      "student_help": "Reread your answer once and check that the dates and claims agree with each other.",
+      "description": "Contradicts a claim, date or figure given earlier in the same answer and does not notice.",
+      "example": "Says the war ended in 1918, then describes fighting in 1920 as part of it.",
+      "tell_apart": [
+        {
+          "code": "FAC_DATE_CHRONOLOGY",
+          "how": "If a single date is wrong with no contradiction, use FAC_DATE_CHRONOLOGY."
+        }
+      ],
+      "remediation": "One-minute reread: underline every date and claim.",
       "legacy_ids": []
     }
   ]
