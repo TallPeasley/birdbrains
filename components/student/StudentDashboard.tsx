@@ -21,6 +21,7 @@ import PillarCards from '@/components/student/PillarCards';
 import StepDiagnostics from '@/components/student/StepDiagnostics';
 import WorksheetViewer from '@/components/student/WorksheetViewer';
 import { PillarQuirks, QuirkTracker } from '@/components/student/Quirks';
+import QuirkCollection from '@/components/student/QuirkCollection';
 import { firstTimeQuirks, tallyFromGradings } from '@/lib/quirks';
 import MakeWorksheetButton, { MAKEABLE } from '@/components/student/MakeWorksheetButton';
 import { LoadError, Loading, NoWorkNotice, useDashboardGate } from '@/components/DashboardStates';
@@ -178,6 +179,7 @@ export default function StudentDashboard() {
         worksheet={{ state: 'ready', line: demoWorksheet.title }}
         historyCount={3}
         lastUpload={gradingOutput.topic}
+        collection={DEMO_COLLECTION}
         onWorksheet={() => setPanel('worksheet')}
         onHistory={() => setPanel('history')}
       />
@@ -267,6 +269,7 @@ export default function StudentDashboard() {
         worksheet={worksheetSummary}
         historyCount={state.history.length + batches.length}
         lastUpload={latestGrading.topic}
+        collection={state.history}
         onWorksheet={() => {
           setSelectedId(latestGrading.gradingId);
           setPanel('worksheet');
@@ -422,6 +425,14 @@ export default function StudentDashboard() {
   );
 }
 
+/** Sample uploads for the demo collection: the sample result, dated over the last few weeks. */
+const DEMO_COLLECTION: Stage2GradingAndAffectOutput[] = [2, 6, 19].map((daysAgo, i) => ({
+  ...gradingOutput,
+  gradingId: `demo-${i}`,
+  gradedAt: new Date(Date.now() - daysAgo * 86_400_000).toISOString(),
+  pillarQuirks: (gradingOutput.pillarQuirks ?? []).map((p, j) => (p.pillar === 'TST' ? { ...p, status: 'NEUTRAL' as const } : (i + j) % 3 === 0 ? { ...p, status: 'QUIRK' as const } : p)),
+}));
+
 interface HubWorksheet {
   state: 'ready' | 'makeable' | 'waiting' | 'locked' | 'loading' | 'none';
   line: string;
@@ -443,7 +454,10 @@ function PortalHub({
   onWorksheet,
   onHistory,
   empty,
+  collection,
 }: {
+  /** Graded uploads, for the quirk collection. */
+  collection?: Stage2GradingAndAffectOutput[];
   name: string;
   usage: ApiUsage | null;
   live: boolean;
@@ -480,6 +494,8 @@ function PortalHub({
         <span className={worksheet.state === 'ready' ? 'qs-today__title qs-hand' : 'qs-today__note'}>{worksheet.line}</span>
         {!noWorksheet && <span className="btn btn-primary">{worksheet.state === 'ready' ? 'Start the worksheet' : 'Open'}</span>}
       </button>
+
+      {collection && collection.length > 0 && <QuirkCollection history={collection} />}
 
       <section aria-labelledby="send-work">
         <h2 id="send-work" className="mb-3 text-xl">Send new work</h2>

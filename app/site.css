@@ -334,3 +334,14 @@
   .qs-binders button, .qs-today { transform: none !important; }
 }
 @media print { .qs-header, .qs-footer, .qs-cookie { display: none; } }
+
+/* Student home: the six pillar quirks as a collection. */
+.qs-collection { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); }
+.qs-collection li { position: relative; display: flex; gap: .9rem; align-items: center; padding: 1rem 1.1rem; background: #fff; border: 1px solid #b0bdce; border-radius: .25rem; }
+.qs-collection li.is-have { border-color: var(--pillar); box-shadow: inset 4px 0 0 var(--pillar); }
+.qs-collection li.is-locked { background: transparent; border-style: dashed; }
+.qs-collection__token { flex: none; display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 999px; font-weight: 800; font-size: 1.25rem; color: #fff; background: var(--pillar); }
+.is-locked .qs-collection__token { color: #64748b; background: #e2e8f0; }
+.qs-collection__new { position: absolute; top: .55rem; right: .6rem; padding: .05rem .45rem; border-radius: 999px; font-size: .75rem; font-weight: 700; color: #065f46; background: #d1fae5; }
+@media (prefers-reduced-motion: no-preference) { .qs-collection li.is-have .qs-collection__token { animation: qs-pop .4s ease-out both; } }
+@keyframes qs-pop { from { transform: scale(.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
