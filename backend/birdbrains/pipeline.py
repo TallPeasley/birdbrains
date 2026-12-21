@@ -42,7 +42,7 @@ from .schemas import (
     Stage1VisionOutput,
     Stage2GradingAndAffectOutput,
 )
-from . import curricula
+from . import curricula, subject_grading, subjects
 from .taxonomy import CURRICULUM, cached_context_text
 from .quirks import clean_requirement_checks
 
@@ -472,6 +472,7 @@ def sanitize_question_grading(
     q: QuestionGradingOutput,
     source: Stage1QuestionTranscription,
     free: bool = False,
+    subject: str = "math",
 ) -> QuestionGradingOutput:
     """Enforce deterministic per-question invariants after Stage 2 returns."""
     seen_error = False
@@ -491,7 +492,9 @@ def sanitize_question_grading(
         "problem_statement": q.problem_statement.strip() or source.problem_statement,
         "step_evaluations": clean_steps,
     }
-    q = clean_requirement_checks(q.model_copy(update={"step_evaluations": clean_steps}))
+    q = clean_requirement_checks(q.model_copy(update={"step_evaluations": clean_steps}), subjects.family(subject))
+    if subject != "math":
+        q = subject_grading.fix_scores(subject, q)
     if free:
         update |= {
             "sentiment_entities": [],
@@ -502,8 +505,11 @@ def sanitize_question_grading(
     return q.model_copy(update=update)
 
 
-def question_contradictions(q: QuestionGradingOutput) -> list[str]:
+def question_contradictions(q: QuestionGradingOutput, subject: str = "math") -> list[str]:
     """Detect internal logical contradictions inside one question's diagnostic."""
+    # Outside maths a whole answer can fall short without one wrong line (an essay with a
+    # weak argument), so a key step that is there but flawed also counts as the reason.
+    reasons = {"MISSING"} if subject == "math" else {"MISSING", "PRESENT_WITH_ERROR"}
     problems: list[str] = []
     roots = [e for e in q.identified_errors if not e.is_cascading_consequence]
     if not q.final_answer_verification.satisfies_initial_question:
@@ -515,7 +521,7 @@ def question_contradictions(q: QuestionGradingOutput) -> list[str]:
         if (
             q.step_evaluations
             and all(s.is_correct for s in q.step_evaluations)
-            and not any(c.status == "MISSING" for c in q.key_step_checks)
+            and not any(c.status in reasons for c in q.key_step_checks)
         ):
             problems.append(
                 "final_answer_verification.satisfies_initial_question is false, "
@@ -651,6 +657,13 @@ def aggregate_question_gradings(
     )
 
 
+def stage2_context(subject: str) -> tuple[str, str]:
+    """(system prompt, error list and checks) for grading a subject."""
+    if subject == "math":
+        return STAGE2_SYSTEM, cached_context_text()
+    return subject_grading.stage2_system(subject), subject_grading.context_text(subject)
+
+
 class GeminiPipeline:
     """Vertex AI implementation."""
 
@@ -662,43 +675,45 @@ class GeminiPipeline:
             project=project or os.environ.get("GOOGLE_CLOUD_PROJECT"),
             location=VERTEX_LOCATION,
         )
-        # model -> (cache name, expires at). Each model needs its own cache.
+        # model (or model/subject outside maths) -> (cache name, expires at).
         self._caches: dict[str, tuple[str, float]] = {}
         self._cache_unavailable_until: dict[str, float] = {}
         self._cache_lock = threading.Lock()
 
     # ------------------------------------------------------------ context cache
-    def _stage2_cache(self, model: str = STAGE2_MODEL) -> Optional[str]:
+    def _stage2_cache(self, model: str = STAGE2_MODEL, subject: str = "math") -> Optional[str]:
         """Name of a live 24h cache holding the Stage 2 system prompt, taxonomy and
         curriculum registry, or None if caching is unavailable (the content is then
         sent inline, which costs more but behaves identically)."""
         from google.genai import types
 
+        key = model if subject == "math" else f"{model}/{subject}"
+        system, context = stage2_context(subject)
         with self._cache_lock:
             now = time.time()
-            name, expires_at = self._caches.get(model, ("", 0.0))
+            name, expires_at = self._caches.get(key, ("", 0.0))
             if name and now < expires_at - 300:
                 return name
-            if now < self._cache_unavailable_until.get(model, 0.0):
+            if now < self._cache_unavailable_until.get(key, 0.0):
                 return None
-            if len(cached_context_text()) < CACHE_MIN_CHARS:
+            if len(context) < CACHE_MIN_CHARS:
                 return None
             try:
                 cache = self._client.caches.create(
                     model=model,
                     config=types.CreateCachedContentConfig(
-                        display_name=f"birdbrains-taxonomy-curriculum-v5-{model}",
-                        system_instruction=STAGE2_SYSTEM,
-                        contents=[types.Content(role="user", parts=[types.Part.from_text(text=cached_context_text())])],
+                        display_name=f"birdbrains-taxonomy-curriculum-v5-{key.replace('/', '-')}",
+                        system_instruction=system,
+                        contents=[types.Content(role="user", parts=[types.Part.from_text(text=context)])],
                         ttl=f"{CACHE_TTL_SECONDS}s",
                     ),
                 )
-                self._caches[model] = (cache.name, now + CACHE_TTL_SECONDS)
+                self._caches[key] = (cache.name, now + CACHE_TTL_SECONDS)
                 return cache.name
             except Exception as exc:  # e.g. content below the model's minimum cacheable size
-                log.warning("Context cache unavailable for %s, sending taxonomy inline: %s", model, exc)
-                self._caches.pop(model, None)
-                self._cache_unavailable_until[model] = now + 3600
+                log.warning("Context cache unavailable for %s, sending taxonomy inline: %s", key, exc)
+                self._caches.pop(key, None)
+                self._cache_unavailable_until[key] = now + 3600
                 return None
 
     # ------------------------------------------------------------------ stage 1
@@ -708,6 +723,7 @@ class GeminiPipeline:
         from google.genai import types
 
         started = time.monotonic()
+        subject = ctx.course.info.subject
 
         parts = [
             types.Part.from_bytes(data=img.data, mime_type=img.mime_type)
@@ -717,16 +733,18 @@ class GeminiPipeline:
         ]
         parts.append(types.Part.from_text(
             text=(
-                f"submission_id: {ctx.submission_id}. Segment this page by question, transcribe each "
-                "question's complete printed problem_statement verbatim, and transcribe EVERY handwritten "
-                "line of student work per question (including initial setup equations and multi-column steps)."
+                (f"submission_id: {ctx.submission_id}. Segment this page by question, transcribe each "
+                 "question's complete printed problem_statement verbatim, and transcribe EVERY handwritten "
+                 "line of student work per question (including initial setup equations and multi-column steps)."
+                 if subject == "math" else
+                 f"submission_id: {ctx.submission_id}. {subject_grading.stage1_request(subject)}")
                 + (f" These {len(images)} images are photos of the same worksheet: merge them into one "
                    "transcription, reading each line from the clearest photo." if len(images) > 1 else "")
                 + "\n\n" + stage1_course_text(ctx)
             )
         ))
         config = types.GenerateContentConfig(
-            system_instruction=STAGE1_SYSTEM,
+            system_instruction=STAGE1_SYSTEM if subject == "math" else subject_grading.stage1_system(subject),
             temperature=0.0,
             response_mime_type="application/json",
             response_schema=Stage1VisionOutput,
@@ -756,6 +774,7 @@ class GeminiPipeline:
         prompt: str,
         stage_label: str,
         meter: Optional[Meter],
+        subject: str = "math",
     ) -> QuestionGradingOutput:
         from google.genai import types
 
@@ -763,11 +782,12 @@ class GeminiPipeline:
         common = dict(
             temperature=0.0,
             response_mime_type="application/json",
-            response_schema=QuestionGradingOutput,
+            response_schema=subject_grading.response_schema(subject),
             thinking_config=thinking_config(model, STAGE2_FREE_THINKING if free else STAGE2_THINKING),
         )
-        inline = types.GenerateContentConfig(system_instruction=STAGE2_SYSTEM, **common)
-        inline_contents = cached_context_text() + "\n\n---\n\n" + prompt
+        system, context = stage2_context(subject)
+        inline = types.GenerateContentConfig(system_instruction=system, **common)
+        inline_contents = context + "\n\n---\n\n" + prompt
 
         def call(config, contents):
             return with_retries(
@@ -787,7 +807,7 @@ class GeminiPipeline:
             response = call(inline, inline_contents)
         if meter is not None:
             meter.record(stage_label, model, started, response)
-        return QuestionGradingOutput.model_validate_json(response.text)
+        return subject_grading.parse_grading(subject, response.text)
 
     def _grade_question(
         self,
@@ -801,12 +821,14 @@ class GeminiPipeline:
         stage_label: str,
     ) -> QuestionGradingOutput:
         prompt = stage2_question_prompt(ctx, question, plan)
+        subject = subject_grading.grading_subject(ctx.course.value, ctx.unit_topic)
         out = sanitize_question_grading(
-            self._call_stage2_question(model, free, cache, prompt, stage_label, meter),
+            self._call_stage2_question(model, free, cache, prompt, stage_label, meter, subject),
             question,
             free=free,
+            subject=subject,
         )
-        contradictions = question_contradictions(out)
+        contradictions = question_contradictions(out, subject)
         if contradictions:
             log.warning(
                 "Stage 2 Q%s self-contradiction on %s (%s); running targeted re-check",
@@ -822,12 +844,13 @@ class GeminiPipeline:
             )
             repaired = sanitize_question_grading(
                 self._call_stage2_question(
-                    model, free, cache, repair_prompt, f"{stage_label}_retry", meter
+                    model, free, cache, repair_prompt, f"{stage_label}_retry", meter, subject
                 ),
                 question,
                 free=free,
+                subject=subject,
             )
-            if len(question_contradictions(repaired)) <= len(contradictions):
+            if len(question_contradictions(repaired, subject)) <= len(contradictions):
                 out = repaired
         return out
 
@@ -841,7 +864,7 @@ class GeminiPipeline:
             raise ValueError("Stage 1 returned no questions to grade")
 
         # Warm the cache once before fanning out across questions.
-        cache = self._stage2_cache(model)
+        cache = self._stage2_cache(model, subject_grading.grading_subject(ctx.course.value, ctx.unit_topic))
         if len(questions) == 1:
             graded = [self._grade_question(ctx, questions[0], model, free, cache, plan, meter, "stage2")]
         else:

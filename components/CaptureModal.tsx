@@ -23,7 +23,8 @@ import { analyzeImage, MIN_SHORT_EDGE, type ImageQualityResult } from '@/lib/ima
 import { preparePhoto } from '@/lib/photoPrep';
 import { codePillar, mistakeName, uniqueMistakes } from '@/lib/errorCodes';
 import { PillarQuirkChips } from '@/components/student/Quirks';
-import { PILLARS } from '@/lib/pillars';
+import { pillarFor } from '@/lib/pillars';
+import { parseCourse, uploadSubjects, type SubjectId } from '@/lib/curricula';
 import { demoPersonas, gradingOutput as demoGrading } from '@/lib/mockData';
 import { api, ApiError } from '@/lib/api';
 import { UPLOAD_ERRORS, uploadErrorCode } from '@/lib/uploadErrors';
@@ -62,8 +63,8 @@ type Stage =
 const PIPELINE: { stage: Stage; label: string; detail: string }[] = [
   { stage: 'UPLOADING', label: 'Uploading your photos', detail: 'Sending your pages and blurring any names or dates.' },
   { stage: 'PRE_CHECKING', label: 'Checking the photos are clear', detail: 'Confirming size and sharpness.' },
-  { stage: 'INGESTING', label: 'Reading your handwriting', detail: 'Turning each handwritten line into math steps.' },
-  { stage: 'PROCESSING', label: 'Checking each step of your work', detail: 'Finding where steps went well or slipped.' },
+  { stage: 'INGESTING', label: 'Reading your handwriting', detail: 'Turning your handwriting into text, line by line.' },
+  { stage: 'PROCESSING', label: 'Checking each line of your work', detail: 'Finding what went well and where it slipped.' },
 ];
 
 interface QueuedFile {
@@ -105,6 +106,12 @@ export default function CaptureModal({ initialMode }: { initialMode?: UploadMode
   const { live, profile, activeStudentId, getToken, bumpData } = useSession();
   const studentPlan = useStudentPlan();
   const modeLocked = !hasFeature(studentPlan, UPLOAD_MODE_FEATURE[mode]);
+  // What this page is about. Starts on the student's own course; practice worksheets are always math.
+  const [pickedSubject, setPickedSubject] = useState<SubjectId | null>(null);
+  const studentCourse = profile?.studentId === activeStudentId ? profile?.course : profile?.children?.find((c) => c.studentId === activeStudentId)?.course;
+  const subjects = live && !captureContext?.worksheetGradingId ? uploadSubjects(studentCourse) : [];
+  const ownSubject = parseCourse(studentCourse)?.subject.id ?? 'math';
+  const subject = subjects.find((s) => s.id === pickedSubject)?.id ?? ownSubject;
   const [problem, setProblem] = useState<ProblemState | null>(null);
   const runId = useRef(0);
   // Demo uploads use the sample student; live uploads use the signed-in student (never shown).
@@ -346,6 +353,7 @@ export default function CaptureModal({ initialMode }: { initialMode?: UploadMode
       form.set('studentId', targetStudentId);
       form.set('uploadMode', batchMode);
       form.set('unitTopic', unitTopic.trim());
+      if (subjects.length) form.set('subject', subject);
       files.forEach((f) => form.append('files', f.file, f.file.name));
       const created = await api.createBatch(token, form);
       if (!alive()) return;
@@ -425,6 +433,7 @@ export default function CaptureModal({ initialMode }: { initialMode?: UploadMode
       const form = new FormData();
       form.set('studentId', targetStudentId);
       form.set('sharpnessScore', String(sharpnessScore));
+      if (subjects.length) form.set('subject', subject);
       if (captureContext?.worksheetGradingId) {
         form.set('worksheetGradingId', captureContext.worksheetGradingId);
         form.set('worksheetProblem', captureContext.problem.slice(0, 500));
@@ -605,6 +614,24 @@ export default function CaptureModal({ initialMode }: { initialMode?: UploadMode
         </div>
 
         <div className="flex-1 space-y-5 px-4 py-5 sm:px-6">
+          {stage === 'IDLE' && subjects.length > 1 && !modeLocked && (
+            <fieldset>
+              <legend className="mb-1.5 text-sm font-medium text-slate-700">Subject of this page</legend>
+              <div className="flex flex-wrap gap-2">
+                {subjects.map((s) => (
+                  <label
+                    key={s.id}
+                    className={`inline-flex min-h-[2.5rem] cursor-pointer items-center rounded-lg border px-3 text-sm font-semibold transition focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-indigo-600 ${
+                      subject === s.id ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-300 bg-white text-slate-700 hover:border-slate-900'
+                    }`}
+                  >
+                    <input type="radio" name="upload-subject" value={s.id} checked={subject === s.id} onChange={() => setPickedSubject(s.id)} className="sr-only" />
+                    {s.name}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          )}
           {/* Kept mounted through the progress steps so it keeps watching for the phone's photos. */}
           {showPhone && (
             <div className={stage === 'IDLE' ? 'rounded-2xl bg-indigo-50/60 p-3 ring-1 ring-indigo-100' : 'hidden'}>
@@ -613,6 +640,7 @@ export default function CaptureModal({ initialMode }: { initialMode?: UploadMode
                 request={{
                   kind: 'new',
                   studentId: targetStudentId,
+                  ...(subjects.length ? { subject } : {}),
                   ...(captureContext?.worksheetGradingId
                     ? { worksheetGradingId: captureContext.worksheetGradingId, problem: captureContext.problem.slice(0, 500) }
                     : {}),
@@ -805,6 +833,10 @@ export default function CaptureModal({ initialMode }: { initialMode?: UploadMode
               }}
               onBack={() => {
                 setProblem(null);
+                if (phoneRun.current) {
+                  reset(); // photos from a phone are not on this computer: start over
+                  return;
+                }
                 setStage('IDLE');
               }}
               resultsHref={`/${role}`}
@@ -871,7 +903,7 @@ function RetakeTipsCard({
         <ul className="list-disc space-y-1 pl-4 text-xs text-amber-800">
           <li>Place the page on a flat table in bright light with no shadows across your writing.</li>
           <li>Hold the phone steady directly above the page so the lines aren&apos;t angled.</li>
-          <li>Fill the frame with the math work so every number and sign looks crisp.</li>
+          <li>Fill the frame with your work so every word, number and sign looks crisp.</li>
         </ul>
         <button
           type="button"
@@ -1155,6 +1187,23 @@ function PipelineView({
     );
   }
 
+  // The photo is fine, the subject is not: go back with the photos kept.
+  if (needsRetake && problem?.code === 203) {
+    return (
+      <div className="space-y-5 py-2 text-center">
+        <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-amber-50 text-amber-600">
+          <BookOpen className="h-7 w-7" aria-hidden />
+        </span>
+        <div>
+          <h3 className="text-lg font-semibold text-slate-900">Is this the right subject?</h3>
+          <p className="mt-1 text-sm text-slate-600">{UPLOAD_ERRORS[203].message}</p>
+          <ErrorCodeLine code={203} />
+        </div>
+        <button type="button" onClick={onBack} className="btn btn-primary">Change the subject</button>
+      </div>
+    );
+  }
+
   if (needsRetake) {
     return (
       <div className="space-y-5 py-2">
@@ -1291,13 +1340,13 @@ function PipelineView({
       {done && payload && (
         <div className="space-y-4">
           <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">
-            Your work has been checked. See which steps went well and where you got stuck on the student dashboard.
+            Your work has been checked. See what went well and where you got stuck on the student dashboard.
           </div>
 
           {grading?.pillarQuirks?.length ? (
             <div className="rounded-2xl border border-slate-200 bg-white p-4">
               <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Quirks and antiquirks</p>
-              <PillarQuirkChips pillars={grading.pillarQuirks} className="mt-2" />
+              <PillarQuirkChips pillars={grading.pillarQuirks} className="mt-2" subject={grading.subject} />
             </div>
           ) : null}
 
@@ -1309,7 +1358,7 @@ function PipelineView({
               <ul className="mt-2 space-y-2">
                 {uniqueMistakes(grading.entityExtractions).map((m, idx) => {
                   const prefix = codePillar(m.misconceptionId);
-                  const pillar = prefix ? PILLARS[prefix] : undefined;
+                  const pillar = prefix ? pillarFor(prefix, grading.subject) : undefined;
                   return (
                     <li key={`${m.misconceptionId}-${idx}`} className="flex flex-wrap items-center gap-2 text-xs">
                       <span className="h-2 w-2 rounded-full" style={{ backgroundColor: pillar?.color ?? '#64748b' }} aria-hidden />

@@ -45,15 +45,15 @@ UPLOAD_ERRORS: dict[int, UploadErrorInfo] = dict([
     _e(106, "File too large", "Each photo must be 12 MB or smaller.", "Lower the camera quality a little and try again.", True),
     _e(107, "Wrong number of photos", "Attach between 1 and 6 photos.", "Add at least one photo, or split a long set into two uploads."),
     _e(108, "Already uploaded", "This exact photo was uploaded before.", "Open your earlier diagnostic, or upload a different page."),
-    _e(109, "Subject not graded yet", "Quark grades math work today. Grading for this subject is not available yet.", "Upload a math page, or pick a math course in your account settings."),
+    _e(109, "Subject not available", "Quark can't grade this subject for this grade.", "Pick another subject for this page."),
     # 2xx: reading the page
     _e(201, "Handwriting unclear", "We couldn't read the handwriting clearly enough.", "Retake in good light, flat on a desk, with the whole page in view.", True),
     _e(202, "Blank page", "The page looks empty, with no student work on it.", "Check you picked the right page and retake it.", True),
-    _e(203, "Not a maths page", "This doesn't look like maths work.", "Upload the maths page, with the working shown.", True),
+    _e(203, "Different subject", "This doesn't look like work in the subject you picked.", "Pick the right subject, then send the page again.", False),
     _e(204, "Questions not visible", "We can see the answers but not the questions they belong to.", "Include the printed questions in the photo, then retake.", True),
     _e(205, "Page cut off", "Part of the page is outside the photo.", "Retake with all four corners of the page in view.", True),
     _e(206, "Glare or shadow", "Glare or a shadow is covering some of the work.", "Move the page out of direct light, avoid your own shadow, and retake.", True),
-    _e(207, "Nothing readable in these files", "We couldn't find any math to work with in these files.", "Check you picked the right slides or pages, or export them again as a PDF."),
+    _e(207, "Nothing readable in these files", "We couldn't find anything to make practice from in these files.", "Check you picked the right slides or pages, or export them again as a PDF."),
     # 3xx: privacy check and storage
     _e(301, "Name check skipped", "The name check could not run, so the top of the page was blurred instead.", "Nothing to do. The upload went ahead.", False, True),
     _e(302, "Photo not saved", "We could not save the photo.", "Please try again in a minute.", False, True),

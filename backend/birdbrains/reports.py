@@ -22,7 +22,7 @@ from .schemas import (
     Stage2GradingAndAffectOutput,
     StudentLedger,
 )
-from .taxonomy import ERROR_CODES
+from .codes import ALL_CODES
 
 # A student is flagged for the teacher when their average mastery is below this,
 # or when the same error code keeps coming back.
@@ -36,7 +36,7 @@ def _pillar_shares(counts: Counter) -> list[ApiPillarErrorShare]:
 
 
 def _code_rows(count: Counter, last_seen: dict[str, str], students: Optional[Counter] = None) -> list[ApiErrorCodeCount]:
-    return [ApiErrorCodeCount(code=c, name=ERROR_CODES[c][0], pillar=PillarEnum(c[:3]), count=n,
+    return [ApiErrorCodeCount(code=c, name=ALL_CODES[c].name, pillar=PillarEnum(c[:3]), count=n,
                               students=students[c] if students else 1, lastSeen=last_seen[c])
             for c, n in sorted(count.items(), key=lambda kv: (-kv[1], kv[0]))]
 
@@ -73,6 +73,7 @@ def progress_report(profile: dict, plan: str, ledger: Optional[StudentLedger], g
         pillarErrorDistribution=_pillar_shares(Counter({p.value: sum(n for c, n in count.items() if c.startswith(p.value))
                                                         for p in PillarEnum})),
         pillarTallies=quirk_tally(quirk_uploads),
+        subjects=sorted({g.get("subject") or "math" for g in gradings}),
     )
 
 

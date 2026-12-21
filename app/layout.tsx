@@ -10,7 +10,7 @@ import CookieConsent from '@/components/CookieConsent';
 
 import { SITE_DESCRIPTION as DESCRIPTION, SITE_URL } from '@/lib/seo';
 
-const TITLE = 'Quark by Boson · See why a math answer went wrong, K–12';
+const TITLE = 'Quark by Boson · See why an answer went wrong, K–12';
 
 export const metadata: Metadata = {
   // Main address (custom domain on boson-quark). The same build is also served at boson-quark.web.app and

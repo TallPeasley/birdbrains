@@ -11,6 +11,9 @@ pillar, of the checks that apply (MET or MISSED):
 
 Checks that don't apply are skipped and the rule scales (Maalik, 2026-11-26). Every
 pillar is shown on every upload, and both quirks and antiquirks are tallied over time.
+Science and written work have their own 24 checks (``quirks_science.json`` and
+``quirks_writing.json``), scored by the same rules.
+
 Quirks never change a mark. Ids are internal; the site imports the same JSON
 (``lib/quirks.ts``) and shows plain names only.
 
@@ -24,12 +27,12 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Iterable, Optional, Sequence
 
-from .codes import CODES, current_code
+from .codes import ALL_CODES, CODES, current_code
 
 if TYPE_CHECKING:  # pragma: no cover
     from .schemas import QuestionGradingOutput
 
-_DATA = json.loads((Path(__file__).with_name("quirks.json")).read_text(encoding="utf-8"))
+_FILES = {"math": "quirks.json", "science": "quirks_science.json", "writing": "quirks_writing.json"}
 
 PILLARS = ("CON", "STR", "PRC", "FAC", "COM", "TST")
 MET, MISSED, NOT_TESTED = "MET", "MISSED", "NOT_TESTED"
@@ -49,16 +52,40 @@ class Quirk:
     opposes: tuple[str, ...]
 
 
-QUIRKS: dict[str, Quirk] = {
-    q["id"]: Quirk(
-        id=q["id"], pillar=q["pillar"], plain_name=q["plain_name"], earned_line=q["earned_line"],
-        how_to_earn=q["how_to_earn"], description=q["description"], opposes=tuple(q["opposes"]),
-    )
-    for q in _DATA["quirks"]
-}
-CHECKS = QUIRKS  # clearer name for new code
+def _load(name: str) -> dict[str, Quirk]:
+    data = json.loads((Path(__file__).with_name(name)).read_text(encoding="utf-8"))
+    return {
+        q["id"]: Quirk(
+            id=q["id"], pillar=q["pillar"], plain_name=q["plain_name"], earned_line=q["earned_line"],
+            how_to_earn=q["how_to_earn"], description=q["description"], opposes=tuple(q["opposes"]),
+        )
+        for q in data["quirks"]
+    }
 
-QUIRK_PATTERN = "^(" + "|".join(QUIRKS) + ")$"
+
+# family (math, science, writing) -> its 24 checks
+CHECK_SETS: dict[str, dict[str, Quirk]] = {family: _load(name) for family, name in _FILES.items()}
+QUIRKS = CHECK_SETS["math"]
+CHECKS = QUIRKS  # clearer name for new code
+ALL_CHECKS: dict[str, Quirk] = {cid: c for checks in CHECK_SETS.values() for cid, c in checks.items()}
+
+
+def checks_pattern(family: str) -> str:
+    return "^(" + "|".join(CHECK_SETS[family]) + ")$"
+
+
+QUIRK_PATTERN = "^(" + "|".join(ALL_CHECKS) + ")$"  # any subject's, for stored gradings
+
+
+def checks_among(ids: Iterable[str]) -> dict[str, Quirk]:
+    """The full check sets that ``ids`` come from (maths when there are none)."""
+    ids = set(ids)
+    out = {cid: c for checks in CHECK_SETS.values() if ids & checks.keys() for cid, c in checks.items()}
+    return out or QUIRKS
+
+
+def checks_for(questions: Sequence["QuestionGradingOutput"]) -> dict[str, Quirk]:
+    return checks_among(c.check_id for q in questions for c in q.requirement_checks)
 
 
 def pillar_status(met: int, tested: int) -> str:
@@ -72,7 +99,7 @@ def pillar_status(met: int, tested: int) -> str:
     return NEUTRAL
 
 
-def clean_requirement_checks(q: "QuestionGradingOutput") -> "QuestionGradingOutput":
+def clean_requirement_checks(q: "QuestionGradingOutput", family: str = "math") -> "QuestionGradingOutput":
     """Exactly one entry per check, in list order, with the rules enforced:
 
     * a missing or unknown entry becomes NOT_TESTED (duplicates keep the first);
@@ -82,20 +109,21 @@ def clean_requirement_checks(q: "QuestionGradingOutput") -> "QuestionGradingOutp
     """
     from .schemas import CheckStatusEnum, RequirementCheck
 
+    checks = CHECK_SETS[family]
     roots = {current_code(e.error_code) for e in q.identified_errors if not e.is_cascading_consequence}
     wrong_steps = {s.step_number for s in q.step_evaluations if not s.is_correct}
     blank = "TST_BLANK" in roots or not q.step_evaluations
     given: dict[str, RequirementCheck] = {}
     for c in q.requirement_checks:
-        if c.check_id in QUIRKS and c.check_id not in given:
+        if c.check_id in checks and c.check_id not in given:
             given[c.check_id] = c
     out = []
-    for check in QUIRKS.values():
+    for check in checks.values():
         c = given.get(check.id) or RequirementCheck(check_id=check.id, status=CheckStatusEnum.NOT_TESTED, evidence="")
         clash = sorted(set(check.opposes) & roots)
         if clash:
             if c.status != MISSED:
-                c = c.model_copy(update={"status": CheckStatusEnum.MISSED, "evidence": CODES[clash[0]].student_help
+                c = c.model_copy(update={"status": CheckStatusEnum.MISSED, "evidence": ALL_CODES[clash[0]].student_help
                                          if not c.evidence or c.status == MET else c.evidence,
                                          "step_number": None if c.status == MET else c.step_number})
         elif c.status == MET and (blank or (c.step_number is not None and c.step_number in wrong_steps)):
@@ -109,7 +137,7 @@ def question_pillars(q: "QuestionGradingOutput") -> dict[str, dict]:
     by_id = {c.check_id: c for c in q.requirement_checks}
     out = {}
     for p in PILLARS:
-        checks = [by_id[c.id] for c in QUIRKS.values() if c.pillar == p and c.id in by_id]
+        checks = [by_id[c.id] for c in ALL_CHECKS.values() if c.pillar == p and c.id in by_id]
         met = sum(1 for c in checks if c.status == MET)
         tested = sum(1 for c in checks if c.status in (MET, MISSED))
         out[p] = dict(status=pillar_status(met, tested), met=met, tested=tested, checks=checks)
@@ -126,7 +154,7 @@ def upload_check_statuses(questions: Sequence["QuestionGradingOutput"]) -> dict[
     """
     multi = len(questions) > 1
     out: dict[str, tuple[str, Optional[str]]] = {}
-    for check in QUIRKS.values():
+    for check in checks_for(questions).values():
         met_q, missed_q = [], []
         for q in questions:
             for c in q.requirement_checks:
@@ -158,7 +186,7 @@ def upload_pillar_statuses(questions: Sequence["QuestionGradingOutput"]) -> dict
     return {p: pillar_status(m, t) for p, (m, t) in upload_pillar_counts(questions).items()}
 
 
-def quirks_text() -> str:
+def quirks_text(family: str = "math", pillar_names: Optional[dict[str, str]] = None) -> str:
     """The checks for the cached grading context."""
     from .taxonomy import PILLAR_NAMES
 
@@ -176,9 +204,9 @@ def quirks_text() -> str:
         "MISSED whenever the question has a root error that check is about. A blank",
         "question has nothing MET. These checks never change the pillar scores.",
     ]
-    for pillar, title in PILLAR_NAMES.items():
+    for pillar, title in (pillar_names or PILLAR_NAMES).items():
         lines += ["", f"## {pillar}: {title}"]
-        for q in QUIRKS.values():
+        for q in CHECK_SETS[family].values():
             if q.pillar == pillar:
                 lines.append(f"- {q.id} ({q.plain_name}): {q.description}")
     return "\n".join(lines) + "\n"
@@ -186,12 +214,15 @@ def quirks_text() -> str:
 
 def tally(uploads: Iterable[tuple[str, dict[str, str], dict[str, tuple[str, Optional[str]]]]]) -> list[dict]:
     """Per-pillar totals over time from (gradedAt, pillar statuses, check statuses), one
-    triple per upload. Every pillar is listed, with every one of its checks."""
+    triple per upload. Every pillar is listed, with every one of its checks for each kind
+    of work the student has sent (maths when they have sent none)."""
+    uploads = sorted(uploads, key=lambda u: u[0])
+    known = checks_among(cid for _, _, checks in uploads for cid in checks)
     rows = {p: dict(pillar=p, quirks=0, antiquirks=0, neutral=0, firstQuirkAt=None, lastStatus=None,
                     lastAt=None, checks={c.id: dict(checkId=c.id, met=0, missed=0)
-                                         for c in QUIRKS.values() if c.pillar == p})
+                                         for c in known.values() if c.pillar == p})
             for p in PILLARS}
-    for graded_at, pillars, checks in sorted(uploads, key=lambda u: u[0]):
+    for graded_at, pillars, checks in uploads:
         for p, status in pillars.items():
             r = rows[p]
             if status == QUIRK:
@@ -204,7 +235,7 @@ def tally(uploads: Iterable[tuple[str, dict[str, str], dict[str, tuple[str, Opti
             if status != NOT_SHOWN:
                 r["lastStatus"], r["lastAt"] = status, graded_at
         for cid, (status, _) in checks.items():
-            r = rows[QUIRKS[cid].pillar]["checks"][cid]
+            r = rows[ALL_CHECKS[cid].pillar]["checks"][cid]
             if status == MET:
                 r["met"] += 1
             elif status == MISSED:
@@ -218,7 +249,8 @@ def upload_summary(questions: Sequence["QuestionGradingOutput"]) -> tuple[dict[s
 
 def _check() -> None:
     """Every `opposes` entry names a real error code (run by the tests)."""
-    for q in QUIRKS.values():
-        for code in q.opposes:
-            if code not in CODES:
-                raise ValueError(f"{q.id} opposes unknown code {code}")
+    for family, checks in CHECK_SETS.items():
+        for q in checks.values():
+            for code in q.opposes:
+                if code not in (CODES if family == "math" else ALL_CODES):
+                    raise ValueError(f"{q.id} opposes unknown code {code}")

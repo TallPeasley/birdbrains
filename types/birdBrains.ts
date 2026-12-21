@@ -236,7 +236,9 @@ export interface Stage2GradingAndAffectOutput {
   gradedAt?: string;
   /** A course id (see GradeCourse). Set by the API (not on older demo data). */
   course?: string | null;
-  /** QUEUED, PENDING, READY, NOT_NEEDED or FAILED (PRO_ONLY on old Free gradings). */
+  /** The error list it was graded with (a subject id; "science" is all four). Missing means math. */
+  subject?: string;
+  /** QUEUED, PENDING, READY, NOT_NEEDED, NOT_OFFERED (not math) or FAILED (PRO_ONLY on old Free gradings). */
   worksheetStatus?: string | null;
 }
 
@@ -307,8 +309,11 @@ export interface ParentProjectionSummary {
   studentId: string;
   studentName: string;
   course: GradeCourse;
-  overallEqaoForecast: EQAOLevel;
+  /** Forecast from math work; null when there is none yet. */
+  overallEqaoForecast: EQAOLevel | null;
   eqaoForecastConfidence: number; // 0 to 100 percentage
+  /** Subjects with graded work, for the pillar names. */
+  subjects?: string[];
   strandMasteries: StrandMastery[];
   pillarErrorDistribution: {
     pillar: PillarCategory;
@@ -425,6 +430,8 @@ export interface CreatePhoneUpload {
   problem?: string;
   classroomCourseId?: string;
   classroomWorkId?: string;
+  /** What the page is about. Left out: the student's own course. */
+  subject?: string;
 }
 
 export interface ApiUploadTicket {
@@ -541,6 +548,8 @@ export interface ProgressReport {
   course: GradeCourse | null;
   plan: PlanTier;
   uploads: number;
+  /** Subjects with graded work, for the pillar names. */
+  subjects?: string[];
   firstUploadAt: string | null;
   lastUploadAt: string | null;
   averageMastery: number | null;

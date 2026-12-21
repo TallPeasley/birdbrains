@@ -1,10 +1,12 @@
 """Deterministic stand-ins for Gemini, used for local runs and tests so the whole
 backend works without a cloud project. Output is the spec's completing-the-square
-example regardless of the photo."""
+example regardless of the photo; other subjects get a short written answer graded with
+that subject's own codes and checks."""
 from __future__ import annotations
 
 from typing import Optional, Sequence
 
+from . import subject_grading, subjects
 from .batch_engine import FlaggedGrading
 from .pipeline import ImageRef, Meter, SubmissionContext, aggregate_question_gradings
 from .schemas import (
@@ -32,7 +34,9 @@ class FakePipeline:
 
         if meter is not None:
             meter.record("stage1", "fake", time.monotonic())
-        n = len(_LINES)
+        prose = _PROSE.get(subjects.family(ctx.course.info.subject))
+        lines = prose["lines"] if prose else _LINES
+        n = len(lines)
         line_dicts = [
             {
                 "line_number": i + 1,
@@ -41,18 +45,18 @@ class FakePipeline:
                 "confidence_score": 0.94,
                 "visual_affect_markers": markers,
             }
-            for i, (latex, markers) in enumerate(_LINES)
+            for i, (latex, markers) in enumerate(lines)
         ]
         return Stage1TranscriptionOutput.model_validate(
             {
                 "submission_id": ctx.submission_id,
                 "overall_ocr_confidence": 0.94,
-                "detected_unit": "Completing the Square",
-                "detected_topic": "Vertex form",
+                "detected_unit": prose["unit"] if prose else "Completing the Square",
+                "detected_topic": prose["topic"] if prose else "Vertex form",
                 "questions": [
                     {
                         "question_number": "1",
-                        "problem_statement": _PROBLEM,
+                        "problem_statement": prose["problem"] if prose else _PROBLEM,
                         "lines": line_dicts,
                     }
                 ],
@@ -69,6 +73,10 @@ class FakePipeline:
             meter.record("stage2", "fake", time.monotonic())
         free = plan == "free"
         questions = stage1.resolved_questions()
+        subject = subject_grading.grading_subject(ctx.course.value, ctx.unit_topic)
+        if subject != "math":
+            return aggregate_question_gradings(
+                ctx.submission_id, [_fake_prose_question(subject, q, free) for q in questions], free=free)
         q0 = questions[0] if questions else None
         q_lines = q0.lines if q0 and q0.lines else stage1.lines
 
@@ -263,6 +271,75 @@ class FakePipeline:
             }
         )
         return aggregate_question_gradings(ctx.submission_id, [q_out], free=free)
+
+
+_PROSE = {
+    "science": {
+        "unit": "", "topic": "Osmosis in cells",
+        "problem": "Explain why a plant cell becomes firm in pure water.",
+        "lines": [("Water moves into the cell by osmosis.", ["CLEAN_CONTINUOUS_FLOW"]),
+                  ("It moves because the cell wants water.", ["REPEATED_REWRITES"]),
+                  ("The vacuole fills up and the cell gets firm.", ["CLEAN_CONTINUOUS_FLOW"])],
+    },
+    "writing": {
+        "unit": "", "topic": "Opinion paragraph",
+        "problem": "Should schools start later? Write a paragraph that gives your opinion and supports it.",
+        "lines": [("Schools should start later because students need more sleep.", ["CLEAN_CONTINUOUS_FLOW"]),
+                  ("Many students are tired, they fall asleep in class.", ["REPEATED_REWRITES"]),
+                  ("This shows that later is better.", ["CLEAN_CONTINUOUS_FLOW"])],
+    },
+}
+
+
+def _fake_prose_question(subject: str, q, free: bool) -> QuestionGradingOutput:
+    """Line 2 is marked with the subject's first Procedure code; everything else is fine."""
+    from .quirks import CHECK_SETS
+
+    code = next(c for c in subjects.load(subject)["codes"] if c["pillar"] == "PRC")
+    checks = CHECK_SETS[subjects.family(subject)].values()
+    first_met = next(c.id for c in checks if c.pillar == "CON")
+    missed = {c.id for c in checks if code["id"] in c.opposes}
+    return QuestionGradingOutput.model_validate({
+        "question_number": q.question_number, "problem_statement": q.problem_statement,
+        "answer_key": {
+            "method_used": "Claim, reason, explanation",
+            "steps": [{"step_number": 1, "description": "Answer the question directly.", "expected_math": "", "is_key_step": True},
+                      {"step_number": 2, "description": "Give a reason and explain it.", "expected_math": "", "is_key_step": True}],
+            "final_answer": "A direct answer with a reason that is explained.",
+            "answer_verification": "The question asks for an answer and support for it.",
+        },
+        "final_answer_verification": {
+            "student_final_answer": q.lines[0].raw_latex if q.lines else "None / incomplete",
+            "resubstitution_check": "The response answers the question, and the reason needs more explanation.",
+            "satisfies_initial_question": False, "discrepancy_note": "The reason is stated but not explained.",
+        },
+        "key_step_checks": [
+            {"key_step_number": 1, "key_step_description": "Answer the question directly.", "expected_math": "",
+             "status": "PRESENT", "matched_student_steps": [1], "note": "Clear first sentence."},
+            {"key_step_number": 2, "key_step_description": "Give a reason and explain it.", "expected_math": "",
+             "status": "PRESENT_WITH_ERROR", "matched_student_steps": [2], "note": "The reason is not explained."}],
+        "step_evaluations": [
+            {"step_number": l.line_number, "student_latex": l.raw_latex, "is_correct": l.line_number != 2,
+             "is_carry_forward_consistent": False, "pillar": "PRC" if l.line_number == 2 else None,
+             "error_code": code["id"] if l.line_number == 2 else None,
+             "explanation": code["student_help"] if l.line_number == 2 else "Clear and on topic."}
+            for l in q.lines],
+        "identified_errors": [{"pillar": "PRC", "error_code": code["id"], "description": code["student_help"],
+                               "target_entity": "explaining a reason", "is_cascading_consequence": False, "severity": "MEDIUM"}],
+        "requirement_checks": [
+            {"check_id": c.id, "status": "MISSED" if c.id in missed else "MET" if c.id == first_met else "NOT_TESTED",
+             "step_number": 1 if c.id == first_met else None,
+             "evidence": c.earned_line if c.id == first_met else c.how_to_earn if c.id in missed else ""} for c in checks],
+        "sentiment_entities": [] if free else [{"entity_name": "explaining a reason", "valence_score": 0.2,
+                                                "friction_intensity": 0.4, "affect_state": "PRODUCTIVE_STRUGGLE"}],
+        "aggregate_valence": 0.0 if free else 0.2, "aggregate_friction": 0.0 if free else 0.4,
+        "recommended_scaffolding_mode": "STANDARD_PROGRESSIVE_FADE",
+        "pillar_scores": [{"pillar": p, "max_score": n, "earned_score": n - 1 if p == "PRC" else n,
+                           "feedback": "One reason needs more explanation." if p == "PRC" else "Solid here."}
+                          for p, n in subjects.pillar_max_scores(subject).items()],
+        "supportive_framing_message": "You answered the question right away. Next, say why your reason matters.",
+        "parent_insight": "Ask 'how do you know?' after each reason.",
+    })
 
 
 def fake_checks(given: dict) -> list[dict]:

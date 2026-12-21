@@ -1,0 +1,643 @@
+{
+ "version": 1,
+ "subject": "history_geography",
+ "name": "History, geography & civics",
+ "review_note": "Draft written for Quark. Grade levels are typical North American placements and vary by curriculum. Needs review by a subject teacher before it is treated as authoritative.",
+ "taxonomy": "history_geography",
+ "topics": [
+  {
+   "id": "soc.family_community",
+   "strand": "Communities",
+   "name": "Families and communities",
+   "levels": [
+    0,
+    3
+   ],
+   "learning_goals": [
+    "Describe roles and rules in a family or community.",
+    "Compare traditions with respect."
+   ],
+   "key_concepts": [
+    "Roles",
+    "Responsibilities",
+    "Traditions"
+   ],
+   "prerequisites": [],
+   "misconceptions": [
+    {
+     "error_code": "CON_UNIFORM_GROUPS",
+     "description": "Thinks every family does things the same way.",
+     "example": "'Everyone eats turkey.'"
+    },
+    {
+     "error_code": "COM_UNSUPPORTED_ANSWER",
+     "description": "Names a rule with no reason.",
+     "example": "'You must not run.'"
+    }
+   ],
+   "example_problems": [
+    {
+     "prompt": "Name a helper in your community and say how they help.",
+     "answer": "A real role with one thing they do for others."
+    }
+   ],
+   "aliases": [
+    "My community",
+    "Rules and responsibilities",
+    "Traditions"
+   ],
+   "review_status": "needs_review"
+  },
+  {
+   "id": "soc.maps_places",
+   "strand": "Geography skills",
+   "name": "Maps and places",
+   "levels": [
+    0,
+    8
+   ],
+   "learning_goals": [
+    "Read and make simple maps.",
+    "Locate places using direction, scale and a legend."
+   ],
+   "key_concepts": [
+    "Legend",
+    "Compass",
+    "Scale",
+    "Latitude and longitude"
+   ],
+   "prerequisites": [],
+   "misconceptions": [
+    {
+     "error_code": "COM_MAP_CONVENTIONS",
+     "description": "Draws a map with no title, legend or compass.",
+     "example": "A treasure map with only an X."
+    },
+    {
+     "error_code": "FAC_MAP_DIRECTION",
+     "description": "Swaps east and west or latitude and longitude.",
+     "example": "'Vancouver is on the east coast.'"
+    }
+   ],
+   "example_problems": [
+    {
+     "prompt": "Use the legend to find the capital city, then say which direction it is from the lake.",
+     "answer": "Names the marked capital and the correct compass direction."
+    }
+   ],
+   "aliases": [
+    "Map skills",
+    "Latitude and longitude",
+    "Canada map",
+    "Continents"
+   ],
+   "review_status": "needs_review"
+  },
+  {
+   "id": "soc.past_present",
+   "strand": "History",
+   "name": "Long ago and today",
+   "levels": [
+    1,
+    4
+   ],
+   "learning_goals": [
+    "Put events in order.",
+    "Say what changed and what stayed the same."
+   ],
+   "key_concepts": [
+    "Timeline",
+    "Change",
+    "Continuity"
+   ],
+   "prerequisites": [],
+   "misconceptions": [
+    {
+     "error_code": "FAC_DATE_CHRONOLOGY",
+     "description": "Puts events out of order.",
+     "example": "Places cars before trains."
+    },
+    {
+     "error_code": "CON_CHANGE_AS_PROGRESS",
+     "description": "Thinks life in the past was only worse.",
+     "example": "'People long ago were sad because they had no TV.'"
+    }
+   ],
+   "example_problems": [
+    {
+     "prompt": "Name one thing about school that has changed in 100 years and one that has not.",
+     "answer": "One believable change and one continuity."
+    }
+   ],
+   "aliases": [
+    "Past and present",
+    "Timelines",
+    "Pioneers"
+   ],
+   "review_status": "needs_review"
+  },
+  {
+   "id": "soc.early_societies",
+   "strand": "History",
+   "name": "Early and ancient societies",
+   "levels": [
+    3,
+    8
+   ],
+   "learning_goals": [
+    "Describe how early societies met their needs.",
+    "Link environment to ways of life."
+   ],
+   "key_concepts": [
+    "Environment",
+    "Government",
+    "Daily life",
+    "Trade"
+   ],
+   "prerequisites": [],
+   "misconceptions": [
+    {
+     "error_code": "CON_ENVIRONMENTAL_DETERMINISM",
+     "description": "Says the land decided everything.",
+     "example": "'Egypt became powerful only because of the Nile.'"
+    },
+    {
+     "error_code": "CON_UNIFORM_GROUPS",
+     "description": "Treats all people in a society as the same.",
+     "example": "'Egyptians were rich.'"
+    }
+   ],
+   "example_problems": [
+    {
+     "prompt": "How did the Nile help ancient Egyptians?",
+     "answer": "At least two linked ways, such as farming after floods and transport."
+    }
+   ],
+   "aliases": [
+    "Ancient civilizations",
+    "Medieval times",
+    "Ancient Egypt"
+   ],
+   "review_status": "needs_review"
+  },
+  {
+   "id": "soc.indigenous_peoples",
+   "strand": "History",
+   "name": "First Nations, Métis and Inuit",
+   "levels": [
+    3,
+    12
+   ],
+   "learning_goals": [
+    "Describe distinct nations and their relationships with land.",
+    "Explain the effects of colonial policies and the importance of treaties."
+   ],
+   "key_concepts": [
+    "Distinct nations",
+    "Treaties",
+    "Residential schools",
+    "Reconciliation"
+   ],
+   "prerequisites": [],
+   "misconceptions": [
+    {
+     "error_code": "CON_UNIFORM_GROUPS",
+     "description": "Writes as if all nations were one group.",
+     "example": "'Indigenous people lived in igloos.'"
+    },
+    {
+     "error_code": "CON_CONTINUITY_MISSED",
+     "description": "Writes as if Indigenous peoples exist only in the past.",
+     "example": "'They used to live in Canada.'"
+    }
+   ],
+   "example_problems": [
+    {
+     "prompt": "Why are treaties still important today?",
+     "answer": "Explains that treaties are continuing agreements with rights and responsibilities on both sides."
+    }
+   ],
+   "aliases": [
+    "Indigenous peoples",
+    "Treaties",
+    "Residential schools",
+    "Reconciliation"
+   ],
+   "review_status": "needs_review"
+  },
+  {
+   "id": "soc.new_france_bna",
+   "strand": "History",
+   "name": "New France and British North America",
+   "levels": [
+    6,
+    9
+   ],
+   "learning_goals": [
+    "Explain causes and effects of conflict in the colonies.",
+    "Describe events from more than one view."
+   ],
+   "key_concepts": [
+    "Colonisation",
+    "Fur trade",
+    "Conflict",
+    "Perspective"
+   ],
+   "prerequisites": [],
+   "misconceptions": [
+    {
+     "error_code": "FAC_GROUP_ROLE_RECALL",
+     "description": "Mixes up which side or colony did what.",
+     "example": "Says the Loyalists fought for American independence."
+    },
+    {
+     "error_code": "STR_ONE_SIDED",
+     "description": "Tells events only from one side.",
+     "example": "Describes 1759 only from the British view."
+    }
+   ],
+   "example_problems": [
+    {
+     "prompt": "Explain two causes of the War of 1812.",
+     "answer": "Two relevant causes, such as impressment and land conflict, each explained."
+    }
+   ],
+   "aliases": [
+    "New France",
+    "Fur trade",
+    "Loyalists",
+    "War of 1812",
+    "Upper and Lower Canada"
+   ],
+   "review_status": "needs_review"
+  },
+  {
+   "id": "soc.confederation",
+   "strand": "History",
+   "name": "Confederation and a growing Canada",
+   "levels": [
+    7,
+    10
+   ],
+   "learning_goals": [
+    "Explain why the colonies united and who was left out.",
+    "Judge significance with reasons."
+   ],
+   "key_concepts": [
+    "Causes",
+    "Significance",
+    "Perspective",
+    "Western expansion"
+   ],
+   "prerequisites": [],
+   "misconceptions": [
+    {
+     "error_code": "CON_SINGLE_CAUSE",
+     "description": "Gives only one cause.",
+     "example": "'Confederation happened because of the railway.'"
+    },
+    {
+     "error_code": "STR_NO_CAUSAL_LINK",
+     "description": "Lists causes with no link.",
+     "example": "'Trade, defence and politics.'"
+    }
+   ],
+   "example_problems": [
+    {
+     "prompt": "Which cause of Confederation mattered most? Explain.",
+     "answer": "A position with a criterion, evidence, and a comparison to another cause."
+    }
+   ],
+   "aliases": [
+    "Confederation",
+    "Canadian Pacific Railway",
+    "Immigration to Canada"
+   ],
+   "review_status": "needs_review"
+  },
+  {
+   "id": "soc.physical_geography",
+   "strand": "Geography",
+   "name": "Physical patterns and climate",
+   "levels": [
+    5,
+    12
+   ],
+   "learning_goals": [
+    "Explain patterns in landforms, climate and vegetation.",
+    "Read climate graphs."
+   ],
+   "key_concepts": [
+    "Climate regions",
+    "Landforms",
+    "Natural hazards",
+    "Climate graphs"
+   ],
+   "prerequisites": [
+    "soc.maps_places"
+   ],
+   "misconceptions": [
+    {
+     "error_code": "PRC_DATA_MISREAD",
+     "description": "Reads the rainfall axis as temperature.",
+     "example": "'It is 80 degrees in July.'"
+    },
+    {
+     "error_code": "CON_ENVIRONMENTAL_DETERMINISM",
+     "description": "Says the environment alone decides how people live.",
+     "example": "'People there are poor because it is hot.'"
+    }
+   ],
+   "example_problems": [
+    {
+     "prompt": "Use the climate graph to describe the wettest season.",
+     "answer": "Names the right months with a value read from the correct axis."
+    }
+   ],
+   "aliases": [
+    "Landforms",
+    "Climate graphs",
+    "Natural hazards",
+    "Regions"
+   ],
+   "review_status": "needs_review"
+  },
+  {
+   "id": "soc.human_geography",
+   "strand": "Geography",
+   "name": "Population, cities and resources",
+   "levels": [
+    6,
+    12
+   ],
+   "learning_goals": [
+    "Explain where people live and why.",
+    "Weigh the effects of resource use."
+   ],
+   "key_concepts": [
+    "Population",
+    "Land use",
+    "Sustainability",
+    "Trade"
+   ],
+   "prerequisites": [
+    "soc.maps_places"
+   ],
+   "misconceptions": [
+    {
+     "error_code": "PRC_DATA_MISREAD",
+     "description": "Misreads a population pyramid.",
+     "example": "Says a wide base shows an ageing population."
+    },
+    {
+     "error_code": "STR_NO_CRITERIA",
+     "description": "Judges a plan with no standard.",
+     "example": "'The new highway is bad.'"
+    }
+   ],
+   "example_problems": [
+    {
+     "prompt": "What does a population pyramid with a wide base tell you about a country?",
+     "answer": "A high birth rate and a young population, with a likely need such as schools."
+    }
+   ],
+   "aliases": [
+    "Population pyramid",
+    "Urbanisation",
+    "Settlement",
+    "Sustainability",
+    "Globalisation"
+   ],
+   "review_status": "needs_review"
+  },
+  {
+   "id": "soc.civics",
+   "strand": "Civics",
+   "name": "Government, rights and citizenship",
+   "levels": [
+    5,
+    12
+   ],
+   "learning_goals": [
+    "Explain how government makes decisions.",
+    "Describe rights and responsibilities."
+   ],
+   "key_concepts": [
+    "Levels of government",
+    "Elections",
+    "Rights and freedoms",
+    "Participation"
+   ],
+   "prerequisites": [],
+   "misconceptions": [
+    {
+     "error_code": "CON_POWER_INSTITUTIONS",
+     "description": "Gives a job to the wrong level of government.",
+     "example": "'The mayor runs the army.'"
+    },
+    {
+     "error_code": "PRC_NO_EVIDENCE",
+     "description": "States a right with no example.",
+     "example": "'We have freedom.'"
+    }
+   ],
+   "example_problems": [
+    {
+     "prompt": "Which level of government looks after garbage collection, and which looks after defence?",
+     "answer": "Municipal for garbage collection; federal for defence."
+    }
+   ],
+   "aliases": [
+    "Civics",
+    "Levels of government",
+    "Charter of Rights",
+    "Elections"
+   ],
+   "review_status": "needs_review"
+  },
+  {
+   "id": "soc.world_wars",
+   "strand": "History",
+   "name": "The World Wars and the years between",
+   "levels": [
+    9,
+    12
+   ],
+   "learning_goals": [
+    "Explain causes and consequences of the wars.",
+    "Use sources to support a view."
+   ],
+   "key_concepts": [
+    "Causes",
+    "Home front",
+    "Conscription",
+    "Human rights"
+   ],
+   "prerequisites": [],
+   "misconceptions": [
+    {
+     "error_code": "CON_PRESENTISM",
+     "description": "Judges people only by today's values.",
+     "example": "'People in 1917 were stupid to support conscription.'"
+    },
+    {
+     "error_code": "PRC_NARRATIVE_NOT_ANALYSIS",
+     "description": "Retells battles instead of answering.",
+     "example": "Describes Vimy Ridge when asked why it mattered."
+    },
+    {
+     "error_code": "PRC_SOURCE_AT_FACE_VALUE",
+     "description": "Takes a recruitment poster as fact.",
+     "example": "'The poster shows that everyone wanted to go.'"
+    }
+   ],
+   "example_problems": [
+    {
+     "prompt": "To what extent was Vimy Ridge a turning point for Canada?",
+     "answer": "A judgement with criteria, specific evidence, and a limit or other view."
+    }
+   ],
+   "aliases": [
+    "World War I",
+    "World War II",
+    "Great Depression",
+    "Canada at war"
+   ],
+   "review_status": "needs_review"
+  },
+  {
+   "id": "soc.modern_canada_world",
+   "strand": "History",
+   "name": "Canada and the world since 1945",
+   "levels": [
+    9,
+    12
+   ],
+   "learning_goals": [
+    "Explain change and continuity since 1945.",
+    "Compare experiences of different groups."
+   ],
+   "key_concepts": [
+    "Cold War",
+    "Rights movements",
+    "Identity",
+    "Globalisation"
+   ],
+   "prerequisites": [],
+   "misconceptions": [
+    {
+     "error_code": "CON_CONTINUITY_MISSED",
+     "description": "Says one event changed everything.",
+     "example": "'After the Charter, discrimination ended.'"
+    },
+    {
+     "error_code": "STR_UNEVEN_COMPARISON",
+     "description": "Compares two groups on different points.",
+     "example": "Compares the laws for one group with the jobs of another."
+    }
+   ],
+   "example_problems": [
+    {
+     "prompt": "How did life change for one group in Canada between 1945 and 1982?",
+     "answer": "At least one change and one continuity, with specific evidence."
+    }
+   ],
+   "aliases": [
+    "Cold War",
+    "Quiet Revolution",
+    "Human rights movements",
+    "Multiculturalism"
+   ],
+   "review_status": "needs_review"
+  },
+  {
+   "id": "soc.revolutions_world",
+   "strand": "History",
+   "name": "Revolutions and world history",
+   "levels": [
+    8,
+    12
+   ],
+   "learning_goals": [
+    "Explain long-term and short-term causes.",
+    "Judge consequences for different people."
+   ],
+   "key_concepts": [
+    "Causation",
+    "Ideas and power",
+    "Industrialisation",
+    "Empire"
+   ],
+   "prerequisites": [],
+   "misconceptions": [
+    {
+     "error_code": "STR_NO_CAUSAL_LINK",
+     "description": "Lists causes with no link between them.",
+     "example": "'Debt, hunger, ideas.'"
+    },
+    {
+     "error_code": "FAC_DATE_CHRONOLOGY",
+     "description": "Puts stages out of order.",
+     "example": "Places Napoleon before the fall of the Bastille."
+    }
+   ],
+   "example_problems": [
+    {
+     "prompt": "Explain how debt helped cause the French Revolution.",
+     "answer": "Links royal debt to higher taxes, calling the Estates-General, and anger at inequality."
+    }
+   ],
+   "aliases": [
+    "French Revolution",
+    "Industrial Revolution",
+    "Imperialism",
+    "Enlightenment"
+   ],
+   "review_status": "needs_review"
+  },
+  {
+   "id": "soc.inquiry_sources",
+   "strand": "Skills",
+   "name": "Historical inquiry and sources",
+   "levels": [
+    6,
+    12
+   ],
+   "learning_goals": [
+    "Ask a good inquiry question.",
+    "Judge a source by its origin, purpose and perspective."
+   ],
+   "key_concepts": [
+    "Primary and secondary sources",
+    "Origin and purpose",
+    "Corroboration"
+   ],
+   "prerequisites": [],
+   "misconceptions": [
+    {
+     "error_code": "PRC_SOURCE_AT_FACE_VALUE",
+     "description": "Ignores who made a source and why.",
+     "example": "'It is true because it is from that time.'"
+    },
+    {
+     "error_code": "STR_WEAK_INQUIRY_QUESTION",
+     "description": "Asks a question with a one-word answer.",
+     "example": "'When did the war start?'"
+    }
+   ],
+   "example_problems": [
+    {
+     "prompt": "Who made this source, when, and why does that matter?",
+     "answer": "Names the origin and purpose and explains how they affect its reliability."
+    }
+   ],
+   "aliases": [
+    "Primary sources",
+    "Source analysis",
+    "Inquiry question",
+    "Bias"
+   ],
+   "review_status": "needs_review"
+  }
+ ]
+}

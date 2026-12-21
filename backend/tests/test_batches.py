@@ -178,10 +178,8 @@ def test_size_limits(client, family, monkeypatch):
 
 def test_topic_and_subject_are_required(client, family):
     assert send(client, family["studentId"], topic="").status_code == 422
-    # Science courses are not gradable yet.
     client.patch("/me", json={"name": "Alex Mercer", "course": "ngss.g8.science"}, headers=auth("alex"))
-    r = send(client, family["studentId"])
-    assert r.status_code == 422 and r.json()["code"] == 109
+    assert send(client, family["studentId"]).status_code == 201
 
 
 def test_only_the_student_and_linked_parent_can_see_a_batch(client, family):

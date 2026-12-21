@@ -160,7 +160,7 @@ function Inside({ s, level, paper, kinds }: { s: HomeSubject; level: LevelId; pa
               <InfoRow term="This sample">Grades {levelName}, {sample.sheet.topic}.</InfoRow>
               <InfoRow term="Covers">{s.covers}.</InfoRow>
               <InfoRow term="Mistakes">{kinds.count} named mistakes, sorted into six kinds.</InfoRow>
-              <InfoRow term="Uploads">{s.live ? 'Open, from kindergarten to Grade 12, in your own curriculum.' : 'Math only for now. Everything on this page is here to try.'}</InfoRow>
+              <InfoRow term="Uploads">Open, from kindergarten to Grade 12, in your own curriculum.</InfoRow>
             </dl>
             <p className="mt-6"><Link href="/subjects" className="qs-link py-2">See every subject and curriculum</Link></p>
           </div>
@@ -171,8 +171,8 @@ function Inside({ s, level, paper, kinds }: { s: HomeSubject; level: LevelId; pa
         <div className="qs-wrap">
           <h2 id="kind-heading" className="qs-h2 max-w-[14em]">Two wrong answers can need very different help.</h2>
           <div className="mt-12 grid gap-12 md:grid-cols-2 md:gap-20">
-            <WrongAnswer title="A slip" example={sample.slip} big={s.live}>You know how to do this and lost it for a second. A quick check is enough.</WrongAnswer>
-            <WrongAnswer title="A real gap" example={sample.gap} big={s.live}>The idea behind it needs another look. More of the same homework won’t fix it.</WrongAnswer>
+            <WrongAnswer title="A slip" example={sample.slip} big={s.id === 'math'}>You know how to do this and lost it for a second. A quick check is enough.</WrongAnswer>
+            <WrongAnswer title="A real gap" example={sample.gap} big={s.id === 'math'}>The idea behind it needs another look. More of the same homework won’t fix it.</WrongAnswer>
           </div>
           <p className="qs-lede mt-12">Quark tells you which one it was, so a careless mistake never looks like you don’t get it.</p>
         </div>
@@ -202,16 +202,16 @@ function Inside({ s, level, paper, kinds }: { s: HomeSubject; level: LevelId; pa
       <section className="qs-section" data-paper={paper} aria-labelledby="sheet-heading">
         <div className="qs-wrap qs-split qs-split--even">
           <div>
-            <h2 id="sheet-heading" className="qs-h2">Then it writes a worksheet from your mistake.</h2>
-            <p className="qs-lede mt-6">{s.live ? 'Every upload with a mistake gets its own worksheet, made overnight. It starts from your own line of working.' : 'It starts from your own words, not a page of random questions.'} This one comes from the problem at the top of the page.</p>
-            {s.live && <p className="qs-body mt-4">Extra practice runs from easy to hard, online or as a PDF.</p>}
+            <h2 id="sheet-heading" className="qs-h2">{s.id === 'math' ? 'Then it writes a worksheet from your mistake.' : 'Practice from your own mistake. Math first.'}</h2>
+            <p className="qs-lede mt-6">{s.id === 'math' ? 'Every upload with a mistake gets its own worksheet, made overnight. It starts from your own line of working. This one comes from the problem at the top of the page.' : `This is what one looks like for ${lower}. For now Quark makes them for math only; ${lower} pages get the full check.`}</p>
+            {s.id === 'math' && <p className="qs-body mt-4">Extra practice runs from easy to hard, online or as a PDF.</p>}
             <p className="mt-6"><Link href="/families" className="qs-link py-1">What students and parents get</Link></p>
           </div>
           <WorksheetTry key={id} {...sample.sheet} wrote={sample.hero.lines[sample.hero.wrong]} />
         </div>
       </section>
 
-      <Section id="hints-heading" title="Stuck on homework? Hints, not answers." sub={s.live ? 'Send up to 10 textbook pages. Quark finds each problem and gives one hint at a time, so you try every step before seeing the next. Textbook help comes with Max.' : 'One hint at a time, so you try every step before seeing the next.'} split>
+      <Section id="hints-heading" title="Stuck on homework? Hints, not answers." sub="Send up to 10 textbook pages. Quark finds each problem and gives one hint at a time, so you try every step before seeing the next. Textbook help comes with Max." split>
         <HintLadder key={id} {...sample.hints} />
       </Section>
 

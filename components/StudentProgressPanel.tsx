@@ -74,7 +74,7 @@ export default function StudentProgressPanel({ report, showReportLink = true }: 
       )}
 
       <div className="mt-5">
-        <PillarTallySummary rows={report.pillarTallies ?? []} name={report.studentName.split(' ')[0]} />
+        <PillarTallySummary rows={report.pillarTallies ?? []} name={report.studentName.split(' ')[0]} subjects={report.subjects} />
       </div>
 
       <div className="mt-5">

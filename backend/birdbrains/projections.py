@@ -7,9 +7,10 @@ from datetime import datetime
 from typing import Optional
 
 from .questions import strip_label, written_label
-from .codes import CODES, LEGACY_CODES
+from . import curricula
+from .codes import ALL_CODES, LEGACY_CODES
 from .plans import has_feature, normalize_plan
-from .quirks import CHECKS, PILLARS, pillar_status, question_pillars, upload_check_statuses, upload_pillar_counts
+from .quirks import PILLARS, checks_for, pillar_status, question_pillars, upload_check_statuses, upload_pillar_counts
 from .schemas import (
     AffectStateEnum,
     ApiGrading,
@@ -38,7 +39,7 @@ MAX_ALERTS = 5
 
 # Student-facing text never shows the internal error codes (PRC-03 ...): the model is
 # told not to write them, and any that slip through are swapped for the plain name.
-PLAIN_MISTAKE_NAMES = {c.id: c.plain_name.lower() for c in CODES.values()}
+PLAIN_MISTAKE_NAMES = {c.id: c.plain_name.lower() for c in ALL_CODES.values()}
 PLAIN_MISTAKE_NAMES.update({old: PLAIN_MISTAKE_NAMES[new] for old, new in LEGACY_CODES.items()})
 # Any current id, any old id, and any leftover dash-style id the model might invent.
 _ANY_CODE = "(?:" + "|".join(sorted(PLAIN_MISTAKE_NAMES, key=len, reverse=True)) + r"|(?:CON|STR|PRC|FAC|COM|TST)-0[1-9])"
@@ -147,7 +148,7 @@ def grading_pillar_quirks(stage2: Stage2GradingAndAffectOutput) -> list[dict]:
     out = []
     for p in PILLARS:
         checks = []
-        for cid, check in CHECKS.items():
+        for cid, check in checks_for(qs).items():
             if check.pillar != p:
                 continue
             status, label = statuses[cid]
@@ -264,6 +265,7 @@ def to_api_grading(record: dict) -> ApiGrading:
         gradedAt=record["gradedAt"],
         plan=plan,
         course=record.get("course"),
+        subject=record.get("subject") or "math",  # gradings made before other subjects existed
         worksheetStatus=record.get("worksheetStatus"),
     ))
 
@@ -311,15 +313,18 @@ def to_api_worksheet(record: dict) -> ApiWorksheet:
     )
 
 
-def eqao_forecast(ledger: StudentLedger) -> tuple[EQAOLevel, float]:
-    """Level from the observation-weighted mean of strand masteries.
+def eqao_forecast(ledger: StudentLedger) -> tuple[Optional[EQAOLevel], float]:
+    """Level from the observation-weighted mean of maths strand masteries (the tests this
+    forecasts are maths tests). None when there is no maths work.
 
     Confidence is a heuristic, not a statistical interval: it grows with the
     number of graded submissions (up to 10) and with distance from the nearest
     level boundary, and is capped at 95.
     """
-    counts = Counter(o.strand for o in ledger.history)
+    counts = Counter(o.strand for o in ledger.history if curricula.strand_subject(o.strand) == "math")
     total = sum(counts.values())
+    if not total:
+        return None, 0.0
     overall = sum(ledger.mastery_by_strand[s] * n for s, n in counts.items()) / total
     level = next((lvl for floor, lvl in LEVEL_FLOORS if overall >= floor), EQAOLevel.LEVEL_1)
     margin = min(abs(overall - floor) for floor, _ in LEVEL_FLOORS)
@@ -343,6 +348,10 @@ def _trajectories(ledger: StudentLedger) -> dict[str, list[dict]]:
         ]
         for strand, weeks in by_strand.items()
     }
+
+
+def graded_subjects(gradings: list[dict]) -> list[str]:
+    return sorted({g.get("subject") or "math" for g in gradings})
 
 
 def parent_summary(profile: dict, ledger: StudentLedger, gradings: list[dict],
@@ -383,6 +392,7 @@ def parent_summary(profile: dict, ledger: StudentLedger, gradings: list[dict],
             dict(strandName=s, currentEWMAMastery=round(m, 3), historicalTrajectory=trajectories.get(s, []))
             for s, m in ledger.mastery_by_strand.items()
         ],
+        subjects=graded_subjects(gradings),
         pillarErrorDistribution=distribution,
         cognitiveFrictionAlerts=alerts,
     )

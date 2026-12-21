@@ -9,7 +9,7 @@
 // this), so the subjects offered for a grade are simply the ones the grade allows.
 import data from '@/backend/birdbrains/curricula/curricula.json';
 
-export type SubjectId = 'math' | 'science' | 'biology' | 'chemistry' | 'physics' | 'earth_science';
+export type SubjectId = 'math' | 'science' | 'biology' | 'chemistry' | 'physics' | 'earth_science' | 'english' | 'history_geography';
 
 export interface CurriculumGrade {
   id: string;
@@ -109,6 +109,21 @@ export function gradeSubjects(curriculumId: string, gradeId: string): Subject[] 
 
 export function isGradable(subjectId: SubjectId): boolean {
   return GRADABLE.has(subjectId);
+}
+
+/**
+ * The subjects a student can pick for one upload: what their curriculum offers in their
+ * grade, plus (for US lists that cover one area, like Common Core math) what the same grade
+ * takes elsewhere. The backend turns the choice into a course (course_for_subject).
+ */
+export function uploadSubjects(course: string | null | undefined): Subject[] {
+  const info = parseCourse(course) ?? parseCourse(DEFAULT_COURSE)!;
+  const own = gradeSubjects(info.curriculum.id, info.grade.id).map((s) => s.id);
+  if (!own.includes('english')) {
+    const same = findCurriculum('us_other')?.grades.find((g) => g.level === info.grade.level);
+    if (same) own.push(...gradeSubjects('us_other', same.id).map((s) => s.id));
+  }
+  return SUBJECTS.filter((s) => own.includes(s.id) && isGradable(s.id));
 }
 
 /** The course id for a picker choice. Ontario Grade 9/10 math keep MTH1W / MPM2D. */

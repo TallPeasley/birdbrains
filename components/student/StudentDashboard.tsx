@@ -43,6 +43,7 @@ const WORKSHEET_NOTES: Record<string, string> = {
   WORKSHEET_QUEUED: 'Your practice worksheet is ready to be made. Make it now, or it will be waiting for you tomorrow morning.',
   WORKSHEET_PENDING: 'Your practice worksheet is in tonight’s batch. Make it now if you don’t want to wait.',
   WORKSHEET_NOT_NEEDED: 'No mistakes to practise from this one. No worksheet needed!',
+  WORKSHEET_NOT_OFFERED: 'Practice worksheets are only made for math so far. Your full check is in the upload history.',
   WORKSHEET_FAILED: 'The last try at this worksheet did not pass our checks. Try making it again.',
 };
 
@@ -414,6 +415,7 @@ export default function StudentDashboard() {
         }
         usage={state.usage}
         quirkRows={quirkRows ?? tallyFromGradings(state.history)}
+        subjects={[...new Set(state.history.map((g) => g.subject ?? 'math'))]}
         newQuirks={firstTimeQuirks(state.history, grading.gradingId)}
       />
     </PanelFrame>
@@ -679,6 +681,7 @@ function View({
   usage,
   quirkRows,
   newQuirks,
+  subjects,
 }: {
   name: string;
   own: boolean;
@@ -695,6 +698,8 @@ function View({
   latest?: boolean;
   /** Quirks and antiquirks per pillar over every upload. */
   quirkRows?: PillarTally[];
+  /** The subjects those uploads cover. */
+  subjects?: string[];
   /** Pillars whose quirk this upload earned for the first time. */
   newQuirks?: Set<PillarCategory>;
 }) {
@@ -756,12 +761,13 @@ function View({
         pillars={grading.pillarQuirks}
         heading={own ? 'Your quirks and antiquirks on this upload' : 'Quirks and antiquirks on this upload'}
         newPillars={newQuirks}
+        subject={grading.subject}
         own={own}
       />
       <AffectCard grading={grading} />
-      <PillarCards pillars={grading.pillarBreakdowns} />
+      <PillarCards pillars={grading.pillarBreakdowns} subject={grading.subject} />
       <StepDiagnostics grading={grading} />
-      {quirkRows && <QuirkTracker rows={quirkRows} own={own} />}
+      {quirkRows && <QuirkTracker rows={quirkRows} own={own} subjects={subjects} />}
 
       <div id="practice-worksheet" className="scroll-mt-24" />
       {worksheet ? (

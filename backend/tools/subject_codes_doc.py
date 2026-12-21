@@ -1,4 +1,4 @@
-"""Write a readable Markdown page for each draft subject taxonomy.
+"""Write a readable Markdown page for each subject taxonomy.
 
     python backend/tools/subject_codes_doc.py
 
@@ -21,7 +21,7 @@ OUT = ROOT / "docs" / "subject-codes"
 def page(subject: str) -> str:
     t = subjects.load(subject)
     lines = [
-        f"# {t['name']} error codes (draft)",
+        f"# {t['name']} error codes",
         "",
         f"Generated from `backend/birdbrains/subjects/{subject}.json` by "
         "`backend/tools/subject_codes_doc.py`. Edit the JSON, not this page.",

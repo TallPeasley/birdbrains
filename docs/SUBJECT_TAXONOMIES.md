@@ -1,16 +1,16 @@
-# Error codes for other subjects (draft)
+# Error codes for other subjects
 
-Quark grades maths today. These are first-draft error-code lists for the other
-core Ontario high-school subjects, so we can review them before building
-grading for those subjects. **They are not used by grading yet.**
+Maths has its own list (`backend/birdbrains/error_codes.json`). These are the lists for
+the other subjects, and how grading uses them.
 
 | Subject | File | Courses | Codes |
 |---|---|---|---|
 | Chemistry | `backend/birdbrains/subjects/chemistry.json` | SNC1W, SNC2D, SCH3U, SCH4U, SCH4C | 49 |
 | Physics | `backend/birdbrains/subjects/physics.json` | SNC1W, SNC2D, SPH3U, SPH4U, SPH4C | 48 |
 | Biology | `backend/birdbrains/subjects/biology.json` | SNC1W, SNC2D, SBI3U, SBI3C, SBI4U | 48 |
+| Earth & space science | `backend/birdbrains/subjects/earth_science.json` | SNC1W, SNC2D, SES4U | 49 |
 | English | `backend/birdbrains/subjects/english.json` | ENL1W, ENG2D, ENG3U/C, ENG4U/C, OLC4O, OSSLT | 49 |
-| History, Geography & Civics | `backend/birdbrains/subjects/history_geography.json` | CGC1W, CHC2D/P, CHV2O, CHA3U, CGG3O, CHY4U, CGW4U | 36 (starter set) |
+| History, Geography & Civics | `backend/birdbrains/subjects/history_geography.json` | CGC1W, CHC2D/P, CHV2O, CHA3U, CGG3O, CHY4U, CGW4U | 48 |
 
 Readable versions of each list are in [docs/subject-codes/](subject-codes/).
 They are generated: edit the JSON, then run
@@ -65,18 +65,37 @@ proposals to review.
 Keeping the same six ids means the dashboards, pillar cards and charts work
 for every subject; only the labels change per subject.
 
+## How grading uses them
+
+Every subject is graded (`gradable_subjects` in `curricula/curricula.json`).
+`backend/birdbrains/subject_grading.py` holds the parts that differ; everything else
+(per-question grading, the repair retry, storage, reports) is shared with maths.
+
+- **Subject of a page.** It starts as the student's own course. The upload window has a
+  subject choice, sent as `subject` on `POST /submissions`, `/submissions/batch` and
+  `/phone-uploads`; `curricula.course_for_subject` turns it into the same grade's course.
+  A general science page uses the list of the topic it matches, or all four science lists.
+- **Two families.** *Science* reads explanations by sentence, calculations by line and
+  describes diagrams. *Writing* (English; history, geography and civics) reads sentence by
+  sentence, accepts any supported view, groups repeated slips, and never writes the essay.
+  Each has its own Stage 1 and Stage 2 instructions. The maths prompts, schema and context
+  are exactly what they were.
+- **What the model may answer.** `response_schema(subject)` offers only that subject's codes
+  and its family's 24 checks. Stored records accept every subject's.
+- **Quirk checks.** `quirks_science.json` and `quirks_writing.json`, 4 per pillar, same rules
+  as maths.
+- **Ledger.** Strand names belong to one subject ("Other English" for unmatched work). The
+  level forecast uses maths strands only and is null without maths work.
+- **Wrong subject.** Stage 1 stops a page from another subject with upload code 203, and the
+  same photo can be sent again under the right one.
+- **Site.** `lib/generated/subjects.json` (made by `python backend/tools/site_subject_data.py`,
+  a test checks it is fresh) holds only the names and help lines people see.
+  `lib/subjectWords.ts` has the wording for steps, lines and sentences.
+
 ## Not done yet
 
-- **Grading.** The pipeline, Stage 1 reading and Stage 2 prompts are
-  maths-only. Course ids now cover every curriculum and science subject (see
-  [CURRICULA.md](CURRICULA.md)), but uploads for a non-math course are refused
-  with upload code 109 until grading is wired. To use a subject: mark it in
-  `gradable_subjects` in `curricula/curricula.json`, pass `subjects.taxonomy_text(subject)` to Stage 2 instead
-  of the maths taxonomy, and teach Stage 1 to read prose answers, not just
-  maths lines. English and history need a different Stage 1 entirely
-  (paragraphs and essays, not numbered steps).
-- **Site.** `lib/errorCodes.ts` only knows maths codes; the site would need to
-  load the subject file to show `plain_name` and `student_help`.
-- **Worksheets.** The worksheet generator and its maths checks are maths-only.
-- **Other subjects.** French (FSF), computer science (ICS), and the Grade 12
-  science/English variants beyond those listed are not started.
+- **Teacher review.** The lists and points were drafted without a subject teacher.
+- **Practice worksheets.** The generator and its checks are maths-only. Other gradings get
+  worksheet status `NOT_OFFERED`.
+- **Gold set.** `ai_eval` has maths pages only, so accuracy in other subjects is not measured.
+- **Other subjects.** French, computer science and others are not started.

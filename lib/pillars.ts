@@ -1,3 +1,4 @@
+import subjectData from '@/lib/generated/subjects.json';
 import type { AffectState, EQAOLevel, PillarCategory } from '@/types/birdBrains';
 
 export const PILLARS: Record<
@@ -48,6 +49,25 @@ export const PILLARS: Record<
     ink: '#475569',
   },
 };
+
+const SUBJECT_PILLARS = subjectData.pillars as Record<string, Record<PillarCategory, string>>;
+
+/**
+ * A pillar with the names its subject uses: English calls Procedure "Evidence & Analysis".
+ * Give every subject the numbers cover; when they span different names, the maths ones
+ * are used, except that "Calculation" becomes "Accuracy" (it then also counts grammar and facts).
+ */
+export function pillarFor(pillar: PillarCategory, subjects?: string | string[] | null) {
+  const base = PILLARS[pillar];
+  const list = Array.isArray(subjects) ? subjects : subjects ? [subjects] : [];
+  const writing = list.filter((s) => SUBJECT_PILLARS[s]);
+  if (writing.length === 0) return base;
+  if (list.length === 1) {
+    const name = SUBJECT_PILLARS[list[0]][pillar];
+    return { ...base, label: name, short: name };
+  }
+  return pillar === 'FAC' ? { ...base, label: 'Accuracy & Recall', short: 'Accuracy' } : base;
+}
 
 export const PILLAR_ORDER: PillarCategory[] = ['CON', 'STR', 'PRC', 'FAC', 'COM', 'TST'];
 

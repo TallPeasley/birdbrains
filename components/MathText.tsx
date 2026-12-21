@@ -116,6 +116,9 @@ function extractBalanced(str: string, start: number, openChar: string, closeChar
 function isMathParenContent(inner: string): boolean {
   const trimmed = inner.trim();
   if (!trimmed) return false;
+  // Two or more ordinary words, like "(swelling and lysis/bursting)", are an aside
+  const words = trimmed.replace(/\\[a-zA-Z]+/g, ' ').match(/\b(?!(?:sin|cos|tan|log|sqrt)\b)[a-zA-Z]{3,}\b/g);
+  if (words && words.length > 1) return false;
   // Contains numbers, math operators, carets, slashes, or single-letter algebra like "x - h" or "4+1"
   if (/[\d^=+*/<>\\]/.test(trimmed)) return true;
   if (/^[a-zA-Z]\s*[-+*/=]\s*[a-zA-Z0-9]/.test(trimmed)) return true;

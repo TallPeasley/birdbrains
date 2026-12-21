@@ -74,7 +74,7 @@ export interface FeatureInfo {
 export const FEATURES: FeatureInfo[] = [
   // ---------------------------------------------------------------- Free
   { id: 'photo_upload', plan: 'free', category: 'Uploads & Ingestion', name: 'Handwritten worksheet photo upload',
-    description: 'Snap or upload 1–6 photos of handwritten math work, with an automatic blur and resolution check.' },
+    description: 'Snap or upload 1–6 photos of handwritten work in any subject, with an automatic blur and resolution check.' },
   { id: 'stage1_transcription', plan: 'free', category: 'AI Diagnostics', name: 'Handwriting to math transcription',
     description: 'Every handwritten step is read and written out as clean math.' },
   { id: 'error_diagnosis', plan: 'free', category: 'AI Diagnostics', name: 'Error diagnosis with official codes',

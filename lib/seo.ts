@@ -4,7 +4,7 @@ import type { Metadata } from 'next';
 export const SITE_URL = 'https://quark.study';
 
 export const SITE_DESCRIPTION =
-  'Step-by-step mistake diagnostics on six pillars and three-stage practice worksheets for students, parents and teachers. Pick your curriculum and grade: math is graded from kindergarten to Grade 12, with sciences, English and history on the way.';
+  'Step-by-step mistake diagnostics on six pillars for students, parents and teachers. Math, sciences, English and history from kindergarten to Grade 12, in your own curriculum, with practice worksheets for math.';
 
 /**
  * Metadata for signed-in screens (dashboards, account, uploads). They show nothing useful to a

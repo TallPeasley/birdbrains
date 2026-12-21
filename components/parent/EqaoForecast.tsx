@@ -15,20 +15,33 @@ export default function EqaoForecast({ summary, tag }: { summary: ParentProjecti
   const scale = forecastScale(summary.course);
   const ontario = isOntarioCourse(summary.course);
   const idxOf = (level: EQAOLevel) => Number(level.split('_')[1]) - 1;
-  const dist = eqaoDistribution(summary.overallEqaoForecast, summary.eqaoForecastConfidence);
+  const title = ontario ? 'EQAO achievement forecast' : `Achievement forecast · ${scale.name}`;
+  const level = summary.overallEqaoForecast;
+  if (!level) {
+    return (
+      <section className="card min-w-0 p-4 sm:p-6">
+        <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
+          <h2 className="text-lg font-semibold text-slate-900">{title}</h2>
+          {tag}
+        </div>
+        <p className="mt-2 text-sm text-slate-600">The forecast uses math work only. It appears after the first graded math page.</p>
+      </section>
+    );
+  }
+  const dist = eqaoDistribution(level, summary.eqaoForecastConfidence);
   return (
     <section className="card min-w-0 p-4 sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
         <h2 className="text-lg font-semibold text-slate-900">
-          {ontario ? 'EQAO achievement forecast' : `Achievement forecast · ${scale.name}`}
+          {title}
         </h2>
         {tag}
       </div>
-      <p className="text-sm text-slate-500">Likely result, based on diagnostic history.</p>
+      <p className="text-sm text-slate-500">Likely math result, based on graded math work.</p>
 
       <div className="mt-4 flex items-baseline gap-2">
         <span className="text-3xl font-bold text-slate-900 sm:text-4xl">
-          {scale.labels[idxOf(summary.overallEqaoForecast)]}
+          {scale.labels[idxOf(level)]}
         </span>
         <span className="text-sm font-medium text-slate-500">
           <MathNumber value={summary.eqaoForecastConfidence} suffix="%" /> likely
@@ -37,7 +50,7 @@ export default function EqaoForecast({ summary, tag }: { summary: ParentProjecti
 
       <ul className="mt-5 space-y-3">
         {[...dist].reverse().map((d) => {
-          const isForecast = d.level === summary.overallEqaoForecast;
+          const isForecast = d.level === level;
           const idx = idxOf(d.level);
           return (
             <li key={d.level}>

@@ -1,0 +1,667 @@
+{
+ "version": 1,
+ "subject": "english",
+ "name": "English",
+ "review_note": "Draft written for Quark. Grade levels are typical North American placements and vary by curriculum. Needs review by a subject teacher before it is treated as authoritative.",
+ "taxonomy": "english",
+ "topics": [
+  {
+   "id": "eng.early_sentences",
+   "strand": "Writing",
+   "name": "First sentences",
+   "levels": [
+    0,
+    2
+   ],
+   "learning_goals": [
+    "Write a complete sentence with a capital letter and end mark.",
+    "Match sounds to letters when spelling."
+   ],
+   "key_concepts": [
+    "Capital letters",
+    "End marks",
+    "Spaces between words",
+    "Sounding out"
+   ],
+   "prerequisites": [],
+   "misconceptions": [
+    {
+     "error_code": "FAC_CAPITALS_TITLES",
+     "description": "Leaves out the capital at the start or uses capitals inside words.",
+     "example": "'the Dog ran.'"
+    },
+    {
+     "error_code": "FAC_FRAGMENT",
+     "description": "Writes part of a sentence as if it were whole.",
+     "example": "'My big red bike.'"
+    }
+   ],
+   "example_problems": [
+    {
+     "prompt": "Write one sentence about your pet or a pet you would like.",
+     "answer": "Any complete sentence with a capital letter and an end mark, e.g. \"My cat sleeps on my bed.\""
+    }
+   ],
+   "aliases": [
+    "Writing sentences",
+    "Printing"
+   ],
+   "review_status": "needs_review"
+  },
+  {
+   "id": "eng.story_understanding",
+   "strand": "Reading",
+   "name": "Understanding a story",
+   "levels": [
+    0,
+    4
+   ],
+   "learning_goals": [
+    "Say who is in a story, where it happens and what happens.",
+    "Answer questions using the words and pictures."
+   ],
+   "key_concepts": [
+    "Characters",
+    "Setting",
+    "Beginning, middle and end"
+   ],
+   "prerequisites": [],
+   "misconceptions": [
+    {
+     "error_code": "TST_TEXT_NOT_REREAD",
+     "description": "Answers from imagination, not the story.",
+     "example": "'The bear was sad because bears are always sad.'"
+    },
+    {
+     "error_code": "CON_LITERAL_MISREAD",
+     "description": "Mixes up who did what.",
+     "example": "Says the fox helped when the rabbit did."
+    }
+   ],
+   "example_problems": [
+    {
+     "prompt": "Who is the story about, and what problem do they have?",
+     "answer": "Names the main character and the problem, with a detail from the story."
+    }
+   ],
+   "aliases": [
+    "Retelling",
+    "Story elements",
+    "Reading response"
+   ],
+   "review_status": "needs_review"
+  },
+  {
+   "id": "eng.grammar_sentences",
+   "strand": "Language conventions",
+   "name": "Sentences and punctuation",
+   "levels": [
+    2,
+    8
+   ],
+   "learning_goals": [
+    "Join and separate ideas with correct punctuation.",
+    "Make verbs agree with their subjects and keep tense steady."
+   ],
+   "key_concepts": [
+    "Sentence boundaries",
+    "Conjunctions",
+    "Commas",
+    "Agreement",
+    "Tense"
+   ],
+   "prerequisites": [
+    "eng.early_sentences"
+   ],
+   "misconceptions": [
+    {
+     "error_code": "FAC_RUN_ON",
+     "description": "Joins two full sentences with only a comma or nothing.",
+     "example": "'I was late, the bus broke down.'"
+    },
+    {
+     "error_code": "FAC_AGREEMENT",
+     "description": "Matches the verb to the nearest noun, not the subject.",
+     "example": "'The box of pens are here.'"
+    },
+    {
+     "error_code": "FAC_VERB_TENSE",
+     "description": "Switches tense partway.",
+     "example": "'He walks in and sat down.'"
+    }
+   ],
+   "example_problems": [
+    {
+     "prompt": "Fix this sentence: The dogs was barking, I could not sleep.",
+     "answer": "The dogs were barking, so I could not sleep. (Other correct joins are fine.)"
+    }
+   ],
+   "aliases": [
+    "Grammar",
+    "Run-on sentences",
+    "Commas",
+    "Subject-verb agreement"
+   ],
+   "review_status": "needs_review"
+  },
+  {
+   "id": "eng.spelling_words",
+   "strand": "Language conventions",
+   "name": "Spelling and word choice",
+   "levels": [
+    1,
+    9
+   ],
+   "learning_goals": [
+    "Spell common words and choose the right homophone.",
+    "Choose exact words."
+   ],
+   "key_concepts": [
+    "Homophones",
+    "Word parts",
+    "Context clues"
+   ],
+   "prerequisites": [],
+   "misconceptions": [
+    {
+     "error_code": "FAC_SPELLING_HOMOPHONE",
+     "description": "Uses the wrong word that sounds the same.",
+     "example": "'There dog is over their.'"
+    },
+    {
+     "error_code": "COM_WORD_CHOICE",
+     "description": "Uses a vague or wrong word.",
+     "example": "'The book was good and had good things.'"
+    }
+   ],
+   "example_problems": [
+    {
+     "prompt": "Choose the right word: The students put (there / their / they’re) books away.",
+     "answer": "their"
+    }
+   ],
+   "aliases": [
+    "Spelling",
+    "Homophones",
+    "Vocabulary"
+   ],
+   "review_status": "needs_review"
+  },
+  {
+   "id": "eng.paragraphs",
+   "strand": "Writing",
+   "name": "Writing a paragraph",
+   "levels": [
+    3,
+    9
+   ],
+   "learning_goals": [
+    "Write a paragraph with one main idea.",
+    "Support the idea with details that belong."
+   ],
+   "key_concepts": [
+    "Topic sentence",
+    "Supporting details",
+    "Closing sentence",
+    "Transitions"
+   ],
+   "prerequisites": [
+    "eng.early_sentences"
+   ],
+   "misconceptions": [
+    {
+     "error_code": "STR_PARAGRAPH_FOCUS",
+     "description": "Puts several unrelated ideas in one paragraph.",
+     "example": "Starts about recess and ends about a trip to the dentist."
+    },
+    {
+     "error_code": "COM_WEAK_TRANSITIONS",
+     "description": "Lists sentences with no link between them.",
+     "example": "'Dogs are loyal. They eat. They are fun.'"
+    }
+   ],
+   "example_problems": [
+    {
+     "prompt": "Write a paragraph explaining why your school should have a garden.",
+     "answer": "One clear reason or main idea, at least two supporting details, and a closing sentence."
+    }
+   ],
+   "aliases": [
+    "Paragraph writing",
+    "Topic sentences",
+    "Supporting details"
+   ],
+   "review_status": "needs_review"
+  },
+  {
+   "id": "eng.narrative",
+   "strand": "Writing",
+   "name": "Stories and personal narratives",
+   "levels": [
+    2,
+    10
+   ],
+   "learning_goals": [
+    "Tell events in an order that makes sense.",
+    "Use detail and dialogue to show what happened."
+   ],
+   "key_concepts": [
+    "Plot",
+    "Character",
+    "Dialogue",
+    "Point of view"
+   ],
+   "prerequisites": [
+    "eng.early_sentences"
+   ],
+   "misconceptions": [
+    {
+     "error_code": "FAC_VERB_TENSE",
+     "description": "Moves between past and present.",
+     "example": "'I opened the door and there is a dog.'"
+    },
+    {
+     "error_code": "STR_ILLOGICAL_ORDER",
+     "description": "Events are out of order so the reader is lost.",
+     "example": "Describes the ending before the problem."
+    }
+   ],
+   "example_problems": [
+    {
+     "prompt": "Write about a time you were surprised.",
+     "answer": "A clear sequence of events with some detail and steady tense."
+    }
+   ],
+   "aliases": [
+    "Narrative writing",
+    "Creative writing",
+    "Short story writing"
+   ],
+   "review_status": "needs_review"
+  },
+  {
+   "id": "eng.reading_inference",
+   "strand": "Reading",
+   "name": "Main idea and inference",
+   "levels": [
+    4,
+    10
+   ],
+   "learning_goals": [
+    "Work out what a text suggests without saying it.",
+    "Support an inference with a line from the text."
+   ],
+   "key_concepts": [
+    "Explicit and implicit meaning",
+    "Main idea",
+    "Evidence"
+   ],
+   "prerequisites": [
+    "eng.story_understanding"
+   ],
+   "misconceptions": [
+    {
+     "error_code": "PRC_NO_EVIDENCE",
+     "description": "Gives an inference with no support.",
+     "example": "'He is lonely.'"
+    },
+    {
+     "error_code": "TST_TEMPTING_OPTION",
+     "description": "Picks an answer that sounds true but is not in the passage.",
+     "example": "Chooses \"exercise is healthy\" for a passage about one runner."
+    }
+   ],
+   "example_problems": [
+    {
+     "prompt": "What can you tell about how the narrator feels? Use a detail from the passage.",
+     "answer": "A reasonable feeling supported by a specific detail that is explained."
+    }
+   ],
+   "aliases": [
+    "Inference",
+    "Main idea",
+    "Reading comprehension"
+   ],
+   "review_status": "needs_review"
+  },
+  {
+   "id": "eng.poetry_devices",
+   "strand": "Reading",
+   "name": "Poetry and literary devices",
+   "levels": [
+    5,
+    12
+   ],
+   "learning_goals": [
+    "Identify a device and explain its effect.",
+    "Read figurative language for meaning."
+   ],
+   "key_concepts": [
+    "Metaphor and simile",
+    "Imagery",
+    "Symbolism",
+    "Tone"
+   ],
+   "prerequisites": [
+    "eng.reading_inference"
+   ],
+   "misconceptions": [
+    {
+     "error_code": "PRC_DEVICE_SPOTTING",
+     "description": "Names a device but not its effect.",
+     "example": "'The poet uses a simile.'"
+    },
+    {
+     "error_code": "CON_FIGURATIVE_AS_LITERAL",
+     "description": "Reads a metaphor as fact.",
+     "example": "'Her heart was actually made of stone.'"
+    },
+    {
+     "error_code": "CON_DEVICE_MISIDENTIFIED",
+     "description": "Gives the wrong name for a device.",
+     "example": "Calls \"like a lion\" a metaphor."
+    }
+   ],
+   "example_problems": [
+    {
+     "prompt": "Explain the effect of the simile \"the fog crept in like a cat\".",
+     "answer": "Names the comparison and explains that the fog arrives quietly and slowly."
+    }
+   ],
+   "aliases": [
+    "Poetry",
+    "Figurative language",
+    "Literary devices",
+    "Metaphor"
+   ],
+   "review_status": "needs_review"
+  },
+  {
+   "id": "eng.informational",
+   "strand": "Reading",
+   "name": "Non-fiction and media texts",
+   "levels": [
+    4,
+    12
+   ],
+   "learning_goals": [
+    "Find the purpose and audience of a text.",
+    "Tell fact from opinion."
+   ],
+   "key_concepts": [
+    "Purpose",
+    "Audience",
+    "Bias",
+    "Fact and opinion"
+   ],
+   "prerequisites": [
+    "eng.story_understanding"
+   ],
+   "misconceptions": [
+    {
+     "error_code": "CON_FACT_VS_OPINION",
+     "description": "Treats an opinion as a fact.",
+     "example": "'It is a fact that this is the best phone.'"
+    },
+    {
+     "error_code": "CON_PURPOSE_AUDIENCE",
+     "description": "Misses what the text is trying to do.",
+     "example": "Says an advertisement is written to inform."
+    }
+   ],
+   "example_problems": [
+    {
+     "prompt": "Who is this advertisement for, and how do you know?",
+     "answer": "A specific audience supported by a detail from the ad."
+    }
+   ],
+   "aliases": [
+    "Informational text",
+    "Media literacy",
+    "Text features"
+   ],
+   "review_status": "needs_review"
+  },
+  {
+   "id": "eng.opinion_writing",
+   "strand": "Writing",
+   "name": "Opinion and persuasive writing",
+   "levels": [
+    4,
+    12
+   ],
+   "learning_goals": [
+    "State a position and support it with reasons.",
+    "Answer the other side."
+   ],
+   "key_concepts": [
+    "Claim",
+    "Reasons",
+    "Evidence",
+    "Counterargument"
+   ],
+   "prerequisites": [
+    "eng.paragraphs"
+   ],
+   "misconceptions": [
+    {
+     "error_code": "PRC_COUNTERARGUMENT_MISSING",
+     "description": "Ignores the other side when asked to address it.",
+     "example": "Argues for uniforms with no mention of objections."
+    },
+    {
+     "error_code": "COM_HEDGED_CLAIMS",
+     "description": "Weakens the claim.",
+     "example": "'I kind of think maybe phones should be allowed.'"
+    }
+   ],
+   "example_problems": [
+    {
+     "prompt": "Should students have homework on weekends? Argue one side.",
+     "answer": "A clear position, at least two supported reasons, and a reply to one objection."
+    }
+   ],
+   "aliases": [
+    "Persuasive writing",
+    "Argument writing",
+    "Letters"
+   ],
+   "review_status": "needs_review"
+  },
+  {
+   "id": "eng.essay",
+   "strand": "Writing",
+   "name": "Essays and thesis statements",
+   "levels": [
+    7,
+    12
+   ],
+   "learning_goals": [
+    "Write an arguable thesis and organise paragraphs to prove it.",
+    "Use quotations and explain them."
+   ],
+   "key_concepts": [
+    "Thesis",
+    "Topic sentences",
+    "Integrated quotations",
+    "Analysis",
+    "Conclusion"
+   ],
+   "prerequisites": [
+    "eng.paragraphs",
+    "eng.reading_inference"
+   ],
+   "misconceptions": [
+    {
+     "error_code": "STR_NO_ARGUABLE_THESIS",
+     "description": "Gives a fact or topic as the thesis.",
+     "example": "'This essay is about Macbeth.'"
+    },
+    {
+     "error_code": "PRC_SUMMARY_NOT_ANALYSIS",
+     "description": "Retells the plot instead of proving a point.",
+     "example": "'Then Macbeth goes to see the witches again.'"
+    },
+    {
+     "error_code": "PRC_EVIDENCE_NOT_EXPLAINED",
+     "description": "Leaves a quotation to speak for itself.",
+     "example": "Ends a paragraph on a quotation."
+    }
+   ],
+   "example_problems": [
+    {
+     "prompt": "How does the author show that power changes the main character?",
+     "answer": "An arguable thesis, specific evidence from the text, and an explanation linking each piece to the thesis."
+    }
+   ],
+   "aliases": [
+    "Essay writing",
+    "Thesis",
+    "Five paragraph essay",
+    "Literary essay"
+   ],
+   "review_status": "needs_review"
+  },
+  {
+   "id": "eng.novel_drama",
+   "strand": "Reading",
+   "name": "Novels, plays and Shakespeare",
+   "levels": [
+    7,
+    12
+   ],
+   "learning_goals": [
+    "Explain how a theme or character develops.",
+    "Separate the narrator or character from the author."
+   ],
+   "key_concepts": [
+    "Theme",
+    "Characterisation",
+    "Conflict",
+    "Dramatic irony"
+   ],
+   "prerequisites": [
+    "eng.reading_inference"
+   ],
+   "misconceptions": [
+    {
+     "error_code": "CON_THEME_AS_TOPIC",
+     "description": "Gives one word as the theme.",
+     "example": "'The theme is love.'"
+    },
+    {
+     "error_code": "CON_NARRATOR_AS_AUTHOR",
+     "description": "Takes a character’s view as the author’s.",
+     "example": "'Shakespeare thinks murder is fine.'"
+    }
+   ],
+   "example_problems": [
+    {
+     "prompt": "State a theme of the play in one sentence and give two moments that show it.",
+     "answer": "A full-sentence message about life, with two relevant moments explained."
+    }
+   ],
+   "aliases": [
+    "Novel study",
+    "Drama",
+    "Shakespeare",
+    "Character analysis",
+    "Theme"
+   ],
+   "review_status": "needs_review"
+  },
+  {
+   "id": "eng.research_citation",
+   "strand": "Writing",
+   "name": "Research and citing sources",
+   "levels": [
+    7,
+    12
+   ],
+   "learning_goals": [
+    "Use sources honestly and cite them.",
+    "Put a source’s ideas in your own words."
+   ],
+   "key_concepts": [
+    "Paraphrase",
+    "Quotation",
+    "In-text citation",
+    "Reliable sources"
+   ],
+   "prerequisites": [
+    "eng.paragraphs"
+   ],
+   "misconceptions": [
+    {
+     "error_code": "COM_CITATION_FORMAT",
+     "description": "Leaves out or misplaces the citation.",
+     "example": "Quotes a website with no source."
+    },
+    {
+     "error_code": "PRC_DROPPED_QUOTE",
+     "description": "Drops in a quotation with no lead-in.",
+     "example": "\"Teens sleep less.\" This is bad."
+    }
+   ],
+   "example_problems": [
+    {
+     "prompt": "Use this sentence from an article in a paragraph of your own and cite it.",
+     "answer": "The quotation or paraphrase is introduced, accurate, cited and explained."
+    }
+   ],
+   "aliases": [
+    "Research essay",
+    "Citations",
+    "MLA",
+    "APA",
+    "Works cited"
+   ],
+   "review_status": "needs_review"
+  },
+  {
+   "id": "eng.literacy_test",
+   "strand": "Reading",
+   "name": "Literacy test tasks",
+   "levels": [
+    9,
+    12
+   ],
+   "learning_goals": [
+    "Write a news report or a series of paragraphs expressing an opinion.",
+    "Answer short questions from a passage."
+   ],
+   "key_concepts": [
+    "News report form",
+    "Main idea",
+    "Following the task"
+   ],
+   "prerequisites": [
+    "eng.paragraphs"
+   ],
+   "misconceptions": [
+    {
+     "error_code": "STR_WRONG_FORM",
+     "description": "Writes a story or opinion instead of a news report.",
+     "example": "'I think the fire was scary.'"
+    },
+    {
+     "error_code": "TST_LENGTH_MISMATCH",
+     "description": "Writes much less than the lines given.",
+     "example": "Two sentences for a one-page task."
+    }
+   ],
+   "example_problems": [
+    {
+     "prompt": "Write a news report based on this headline and picture: \"Students Raise Money for Shelter\".",
+     "answer": "Answers who, what, when, where, why and how, in the third person, in an invented but fitting report."
+    }
+   ],
+   "aliases": [
+    "OSSLT",
+    "News report",
+    "Series of paragraphs"
+   ],
+   "review_status": "needs_review"
+  }
+ ]
+}

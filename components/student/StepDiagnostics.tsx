@@ -18,12 +18,31 @@ import type {
   Stage2GradingAndAffectOutput,
   StepDiagnostic,
 } from '@/types/birdBrains';
-import { PILLARS } from '@/lib/pillars';
+import { pillarFor } from '@/lib/pillars';
+import { RESULT_WORDS, subjectFamily } from '@/lib/subjectWords';
 import { mistakeName } from '@/lib/errorCodes';
 import { errorCodeHelp, errorCodePillar } from '@/components/student/errorCodeHelp';
 import { PillarQuirkChips } from '@/components/student/Quirks';
 import { TierTag } from '@/components/billing/PlanGate';
 import { MathNumber, MathText } from '@/components/MathText';
+
+/** A line the student wrote. Maths is typeset; other subjects are sentences, shown as written. */
+function Written({ text, subject }: { text: string; subject?: string }) {
+  const family = subjectFamily(subject);
+  if (family === 'math') return <MathText mode="math" text={text} />;
+  if (family === 'science') return <MathText text={text} />;
+  // Plain text: a "$5" in an essay is money, not the start of a formula.
+  return (
+    <>
+      {text.split(/(\\cancel\{[^}]*\})/).map((part, i) => {
+        const struck = /^\\cancel\{([^}]*)\}$/.exec(part);
+        return struck ? <s key={i}>{struck[1]}</s> : <span key={i}>{part}</span>;
+      })}
+    </>
+  );
+}
+
+const NEW_PARAGRAPH = /^\s*\[new paragraph\]\s*/i;
 
 const KEY_STEP_BADGE: Record<
   KeyStepCheckStatus,
@@ -53,6 +72,7 @@ const KEY_STEP_BADGE: Record<
 
 export default function StepDiagnostics({ grading }: { grading: Stage2GradingAndAffectOutput }) {
   const questions = grading.questionAnalyses ?? [];
+  const words = RESULT_WORDS[subjectFamily(grading.subject)];
   const [selectedQuestion, setSelectedQuestion] = useState<string>('ALL');
   // Which question cards are open. One question: open. Several: only the first one that
   // needs work starts open, so the page stays short; the rest open with a tap.
@@ -82,10 +102,10 @@ export default function StepDiagnostics({ grading }: { grading: Stage2GradingAnd
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <h2 className="text-lg font-semibold text-slate-900">
-                {questions.length > 1 ? 'Your work, question by question' : 'Your work, step by step'}
+                {questions.length > 1 ? 'Your work, question by question' : `Your work, ${words.one} by ${words.one}`}
               </h2>
               <p className="text-sm text-slate-500">
-                We check every step, then put your final answer back into the question to see if it works.
+                {words.intro}
               </p>
             </div>
             <TierTag feature="error_trace" />
@@ -160,6 +180,7 @@ export default function StepDiagnostics({ grading }: { grading: Stage2GradingAnd
             <QuestionCard
               key={q.questionNumber}
               question={q}
+              subject={grading.subject}
               multi={questions.length > 1}
               open={open.has(q.questionNumber) || selectedQuestion === q.questionNumber}
               onToggle={() => toggle(q.questionNumber)}
@@ -176,15 +197,19 @@ export default function StepDiagnostics({ grading }: { grading: Stage2GradingAnd
 
 function QuestionCard({
   question: q,
+  subject,
   multi,
   open,
   onToggle,
 }: {
   question: QuestionDiagnostic;
+  subject?: string;
   multi: boolean;
   open: boolean;
   onToggle: () => void;
 }) {
+  const words = RESULT_WORDS[subjectFamily(subject)];
+  const maths = subjectFamily(subject) === 'math';
   const errorSteps = q.stepDiagnostics.filter((s) => !s.isCorrect);
   const verified = q.finalAnswerVerification.satisfiesInitialQuestion;
 
@@ -219,11 +244,11 @@ function QuestionCard({
           </span>
           {verified ? (
             <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200">
-              <CheckCircle2 className="h-3.5 w-3.5" aria-hidden /> Answer checks out
+              <CheckCircle2 className="h-3.5 w-3.5" aria-hidden /> {words.passes}
             </span>
           ) : (
             <span className="inline-flex items-center gap-1 rounded-full bg-rose-50 px-2.5 py-0.5 text-xs font-semibold text-rose-700 ring-1 ring-rose-200">
-              <XCircle className="h-3.5 w-3.5" aria-hidden /> Answer doesn’t check out
+              <XCircle className="h-3.5 w-3.5" aria-hidden /> {words.fails}
             </span>
           )}
         </div>
@@ -242,7 +267,7 @@ function QuestionCard({
 
       {!open && (
         <p className="mt-2 text-sm text-slate-500">
-          {q.stepDiagnostics.length} {q.stepDiagnostics.length === 1 ? 'step' : 'steps'}
+          {q.stepDiagnostics.length} {q.stepDiagnostics.length === 1 ? words.one : words.many}
           {errorSteps.length > 0
             ? `, ${errorSteps.length} with a mistake`
             : verified
@@ -268,11 +293,12 @@ function QuestionCard({
 
       {/* This question's quirks and antiquirks on pages with several questions; the whole
           upload's six pillars are shown at the top of the dashboard. */}
-      {multi && <PillarQuirkChips pillars={q.pillarQuirks} className="mt-3" />}
+      {multi && <PillarQuirkChips pillars={q.pillarQuirks} className="mt-3" subject={subject} />}
 
       {/* The mistakes first, once each; the steps below show where they happened. */}
       <MisconceptionList
         items={q.entityExtractions}
+        subject={subject}
         heading={multi ? `What tripped you up in Question ${q.questionNumber}` : 'What tripped you up'}
       />
 
@@ -293,12 +319,12 @@ function QuestionCard({
           />
           <div className="min-w-0 flex-1 space-y-1.5">
             <p className="font-semibold">
-              Does your final answer work?
+              {words.finalTitle}
             </p>
             <div className="grid gap-2 sm:grid-cols-2">
               <div className="rounded-lg bg-white/80 px-2.5 py-1.5 ring-1 ring-slate-200/80">
                 <span className="block text-xs font-semibold uppercase tracking-wider text-slate-500">
-                  Your conclusion
+                  {words.yours}
                 </span>
                 <span className="mt-0.5 block text-sm text-slate-900">
                   <MathText text={q.finalAnswerVerification.studentFinalAnswer || 'None / incomplete'} />
@@ -306,7 +332,7 @@ function QuestionCard({
               </div>
               <div className="rounded-lg bg-white/80 px-2.5 py-1.5 ring-1 ring-slate-200/80">
                 <span className="block text-xs font-semibold uppercase tracking-wider text-slate-500">
-                  Answer key
+                  {words.key}
                 </span>
                 <span className="mt-0.5 block text-sm font-semibold text-slate-900">
                   <MathText text={q.answerKey.finalAnswer} />
@@ -327,10 +353,10 @@ function QuestionCard({
 
       {/* Per-question step-by-step timeline */}
       {q.stepDiagnostics.length > 0 ? (
-        <StepTimeline steps={q.stepDiagnostics} keyPrefix={`q${q.questionNumber}`} />
+        <StepTimeline steps={q.stepDiagnostics} keyPrefix={`q${q.questionNumber}`} subject={subject} />
       ) : (
         <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50/70 p-3.5 text-sm text-amber-900">
-          No written steps were found on the worksheet for Question {q.questionNumber}.
+          No written work was found on the page for Question {q.questionNumber}.
         </div>
       )}
 
@@ -344,13 +370,13 @@ function QuestionCard({
         >
           <span className="inline-flex items-center gap-2">
             <BookOpenCheck className="h-4 w-4 text-indigo-600" aria-hidden />
-            <span>Answer key and the steps we looked for</span>
+            <span>{words.keyToggle}</span>
           </span>
           <span className="inline-flex flex-wrap items-center gap-2 text-xs font-medium text-slate-600">
             {q.keyStepChecks.length > 0 && (
               <span>
-                <MathNumber value={shownCount} />/<MathNumber value={q.keyStepChecks.length} /> key
-                steps matched
+                <MathNumber value={shownCount} />/<MathNumber value={q.keyStepChecks.length} />{' '}
+                {maths ? 'key steps matched' : 'found'}
                 {errorKeyCount > 0 && (
                   <span className="text-rose-700">
                     {' · '}
@@ -380,11 +406,11 @@ function QuestionCard({
               <div>
                 <h3 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500">
                   <ClipboardCheck className="h-3.5 w-3.5 text-indigo-600" aria-hidden />
-                  Steps we looked for
+                  {words.looked}
                 </h3>
                 {!showAllKeySteps && hiddenKeySteps > 0 && (
                   <p className="mt-1 text-xs text-slate-500">
-                    Showing the steps that were skipped. The rest match your steps above.{' '}
+                    {maths ? 'Showing the steps that were skipped. The rest match your steps above.' : 'Showing what was missing. The rest is in your work above.'}{' '}
                     <button type="button" className="font-semibold text-indigo-700 hover:underline" onClick={() => setShowAllKeySteps(true)}>
                       Show all {q.keyStepChecks.length}
                     </button>
@@ -400,16 +426,16 @@ function QuestionCard({
                       >
                         <div className="flex flex-wrap items-center gap-2">
                           <span className="font-bold text-slate-700">
-                            Key step <MathNumber value={check.keyStepNumber} />
+                            {maths ? 'Key step' : 'Point'} <MathNumber value={check.keyStepNumber} />
                           </span>
                           <span
                             className={`rounded-full px-2 py-0.5 text-xs font-semibold ${meta.badgeClass}`}
                           >
-                            {meta.label}
+                            {maths ? meta.label : meta.label.replace(' on worksheet', ' in your work').replace(' from worksheet', '').replace('Equivalent method', 'Done another way')}
                           </span>
                           {check.matchedStudentSteps.length > 0 && (
                             <span className="text-xs font-medium text-slate-500">
-                              Your step{check.matchedStudentSteps.length > 1 ? 's' : ''}{' '}
+                              Your {check.matchedStudentSteps.length > 1 ? words.many : words.one}{' '}
                               <MathText text={check.matchedStudentSteps.join(', ')} />
                             </span>
                           )}
@@ -419,8 +445,8 @@ function QuestionCard({
                         </p>
                         {check.expectedMath && (
                           <div className="mt-1">
-                            <span className="math inline-block rounded bg-white/90 px-2 py-0.5 text-sm text-slate-900 ring-1 ring-slate-200/80">
-                              <MathText mode="math" text={check.expectedMath} />
+                            <span className={`${maths ? 'math ' : ''}inline-block rounded bg-white/90 px-2 py-0.5 text-sm text-slate-900 ring-1 ring-slate-200/80`}>
+                              <MathText mode={maths ? 'math' : undefined} text={check.expectedMath} />
                             </span>
                           </div>
                         )}
@@ -440,11 +466,11 @@ function QuestionCard({
             <div className="border-t border-slate-100 pt-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                  Answer key
+                  {words.keyTitle}
                 </h3>
                 {q.answerKey.methodUsed && (
                   <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-700">
-                    Method: {q.answerKey.methodUsed}
+                    {maths ? 'Method' : 'Approach'}: {q.answerKey.methodUsed}
                   </span>
                 )}
               </div>
@@ -463,7 +489,7 @@ function QuestionCard({
                       </p>
                       {step.expectedMath && (
                         <p className="mt-0.5 text-sm text-slate-900">
-                          <MathText mode="math" text={step.expectedMath} />
+                          <MathText mode={maths ? 'math' : undefined} text={step.expectedMath} />
                         </p>
                       )}
                     </div>
@@ -472,12 +498,12 @@ function QuestionCard({
               </ol>
               <div className="mt-2.5 rounded-lg border border-indigo-200/80 bg-indigo-50/50 px-3 py-2 text-xs text-indigo-950">
                 <p>
-                  <strong>Final answer:</strong>{' '}
+                  <strong>{words.final}:</strong>{' '}
                   <MathText text={q.answerKey.finalAnswer} />
                 </p>
                 {q.answerKey.answerVerification && (
                   <p className="mt-1 text-indigo-900/90">
-                    <strong>Verification:</strong>{' '}
+                    <strong>{words.check}:</strong>{' '}
                     <MathText text={q.answerKey.answerVerification} />
                   </p>
                 )}
@@ -493,7 +519,8 @@ function QuestionCard({
   );
 }
 
-function StepTimeline({ steps, keyPrefix }: { steps: StepDiagnostic[]; keyPrefix: string }) {
+function StepTimeline({ steps, keyPrefix, subject }: { steps: StepDiagnostic[]; keyPrefix: string; subject?: string }) {
+  const maths = subjectFamily(subject) === 'math';
   return (
     <ol className="mt-5 space-y-0">
       {steps.map((s, i) => {
@@ -504,7 +531,7 @@ function StepTimeline({ steps, keyPrefix }: { steps: StepDiagnostic[]; keyPrefix
             ? { dot: 'bg-emerald-500', card: 'border-slate-200 bg-white' }
             : { dot: 'bg-rose-500', card: 'border-rose-200 bg-rose-50/60' };
         const stepPillar =
-          s.pillarImpacted && PILLARS[s.pillarImpacted] ? PILLARS[s.pillarImpacted] : undefined;
+          s.pillarImpacted ? pillarFor(s.pillarImpacted, subject) : undefined;
         return (
           <li key={`${keyPrefix}-${s.stepNumber}-${i}`} className="relative flex gap-3 pb-4 sm:gap-4">
             {!last && (
@@ -516,9 +543,12 @@ function StepTimeline({ steps, keyPrefix }: { steps: StepDiagnostic[]; keyPrefix
               {s.questionStepNumber || s.stepNumber}
             </span>
             <div className={`min-w-0 flex-1 rounded-xl border p-3 ${tone.card}`}>
+              {!maths && i > 0 && NEW_PARAGRAPH.test(s.studentInput) && (
+                <p className="mb-1 text-xs font-semibold text-slate-500">New paragraph</p>
+              )}
               <div className="flex flex-wrap items-center gap-2">
-                <span className="math max-w-full break-words rounded-md bg-slate-900/[0.04] px-2.5 py-1 text-base text-slate-900 [overflow-wrap:anywhere]">
-                  <MathText mode="math" text={s.studentInput} />
+                <span className={`${maths ? 'math ' : ''}max-w-full break-words rounded-md bg-slate-900/[0.04] px-2.5 py-1 text-base text-slate-900 [overflow-wrap:anywhere]`}>
+                  <Written text={maths ? s.studentInput : s.studentInput.replace(NEW_PARAGRAPH, '')} subject={subject} />
                 </span>
                 {s.isCarryForwardProtected ? (
                   <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800">
@@ -568,7 +598,9 @@ const SEVERITY: Record<string, { label: string; cls: string }> = {
 function MisconceptionList({
   items,
   heading,
+  subject,
 }: {
+  subject?: string;
   items: Stage2GradingAndAffectOutput['entityExtractions'];
   heading: string;
 }) {
@@ -588,7 +620,7 @@ function MisconceptionList({
       <ul className="mt-3 space-y-3">
         {Array.from(grouped.entries()).map(([code, g]) => {
           const pillarKey = errorCodePillar(code);
-          const pillar = pillarKey ? PILLARS[pillarKey] : undefined;
+          const pillar = pillarKey ? pillarFor(pillarKey, subject) : undefined;
           const pillarColor = pillar?.color ?? '#64748b';
           const sev = SEVERITY[g.severity] ?? SEVERITY.LOW;
           return (

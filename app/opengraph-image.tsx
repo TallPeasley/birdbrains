@@ -3,7 +3,7 @@ import { ImageResponse } from 'next/og';
 // Link preview card (Google, iMessage, Slack, X, Facebook). Rendered once at build into out/opengraph-image.png,
 // and Next adds the og:image / twitter:image tags for every page.
 export const dynamic = 'force-static';
-export const alt = 'Quark by Boson: see why a math answer went wrong, not just that it did';
+export const alt = 'Quark by Boson: see why an answer went wrong, not just that it did';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 

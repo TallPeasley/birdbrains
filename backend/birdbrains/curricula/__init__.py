@@ -8,7 +8,7 @@ Two kinds of data live next to this module:
   age-equivalent ``level`` (0 = kindergarten, 12 = final year of school). The site
   imports the same file for its curriculum picker.
 * ``topics/<subject>.json``: one catalog per subject (math, biology, chemistry, physics,
-  earth_science). Topics are curriculum-agnostic: each has the grade levels it is
+  earth_science, english, history_geography). Topics are curriculum-agnostic: each has the grade levels it is
   usually taught at, a strand, learning goals, key concepts, prerequisites, common
   misconceptions (each mapped to an error code the grader already knows) and example
   problems with answers.
@@ -33,7 +33,7 @@ from pathlib import Path
 from typing import Optional
 
 _DIR = Path(__file__).parent
-CATALOG_SUBJECTS = ("math", "biology", "chemistry", "physics", "earth_science")
+CATALOG_SUBJECTS = ("math", "biology", "chemistry", "physics", "earth_science", "english", "history_geography")
 
 
 def _load(path: Path) -> dict:
@@ -209,9 +209,50 @@ def match_topic(course_id: str, unit_topic: str) -> Optional[dict]:
     return best
 
 
+# Where to look when a curriculum does not teach a subject (Common Core is maths only,
+# NGSS science only, AP one subject per course).
+_OTHER_US = ("ngss", "ccss", "us_other")
+
+
+def course_for_subject(course_id: str, subject: str) -> str:
+    """The same student's course in another subject: same curriculum and grade when it has
+    the subject, otherwise the same grade level in another US curriculum. Raises
+    ValueError for an unknown subject."""
+    if subject not in SUBJECTS:
+        raise ValueError(f"unknown subject {subject!r}")
+    c = parse_course(course_id)
+    if c.subject == subject:
+        return course_id
+    if subject in grade_subjects(c.curriculum, c.grade):
+        return new_course_id(c.curriculum, c.grade, subject)
+    for curriculum in _OTHER_US:
+        for g in CURRICULA[curriculum]["grades"]:
+            if g["level"] == c.level and subject in grade_subjects(curriculum, g["id"]):
+                return new_course_id(curriculum, g["id"], subject)
+    raise ValueError(f"{subject!r} is not offered for {course_id!r}")
+
+
 def strand_for(course_id: str, unit_topic: str) -> str:
+    """The strand a topic tag belongs to. Work that matches no topic is "Other" in maths
+    and "Other English", "Other Biology"... elsewhere, so subjects never share a score."""
     t = match_topic(course_id, unit_topic)
-    return t["strand"] if t else "Other"
+    if t:
+        return t["strand"]
+    subject = parse_course(course_id).subject
+    return "Other" if subject == "math" else f"Other {SUBJECTS[subject]['name']}"
+
+
+@lru_cache(maxsize=1)
+def _strand_subjects() -> dict[str, str]:
+    out = {t["strand"]: t["subject"] for t in all_topics().values()}
+    out.update({f"Other {s['name']}": sid for sid, s in SUBJECTS.items() if sid != "math"})
+    return out
+
+
+def strand_subject(strand: str) -> str:
+    """The subject a ledger strand belongs to. Strand names are unique to one subject
+    (checked by ``validate``); Ontario's own maths strands and "Other" are maths."""
+    return _strand_subjects().get(strand, "math")
 
 
 def unit_names(course_id: str) -> list[str]:
@@ -246,11 +287,11 @@ def validate() -> list[str]:
     """Problems with the registry or catalogs (empty when everything is consistent).
     Run by backend/tests/test_curricula.py."""
     from ..codes import CODES as MATH_CODES
-    from ..subjects import codes_by_id
+    from ..subjects import codes_by_id, subject_ids
 
     problems: list[str] = []
     code_sets = {"math": set(MATH_CODES)}
-    for s in ("biology", "chemistry", "physics"):
+    for s in subject_ids():
         code_sets[s] = set(codes_by_id(s))
 
     seen: set[str] = set()
@@ -278,6 +319,10 @@ def validate() -> list[str]:
             problems.append(f"legacy course {lc['id']} points at a missing grade")
 
     topics = all_topics()
+    owner: dict[str, str] = {}
+    for t in topics.values():
+        if owner.setdefault(t["strand"], t["subject"]) != t["subject"]:
+            problems.append(f"strand {t['strand']!r} is used by two subjects")
     for subject in CATALOG_SUBJECTS:
         ids = [t["id"] for t in catalog(subject)["topics"]]
         if len(ids) != len(set(ids)):

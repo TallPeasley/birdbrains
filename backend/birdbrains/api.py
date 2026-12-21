@@ -100,6 +100,7 @@ from .store import Store
 from . import attribution as attr
 from .documents import DocPart, DocumentEngine, FakeDocumentEngine, pptx_parts, sniff
 from .taxonomy import CURRICULUM, strand_for
+from . import curricula, subject_grading, subjects
 
 log = logging.getLogger(__name__)
 
@@ -716,6 +717,8 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
         # Optional: students just upload. The reading step works out the course, unit
         # and topic from the page (see process_submission).
         course: Annotated[Optional[CourseEnum], Form()] = None,
+        # What this page is about (a subject id), when it is not the student's usual course.
+        subject: Annotated[str, Form(max_length=32)] = "",
         unitTopic: Annotated[str, Form(max_length=200)] = "",
         # Set when the photo is work for one problem of a practice worksheet.
         worksheetGradingId: Annotated[str, Form(max_length=64)] = "",
@@ -728,9 +731,10 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
         if not 1 <= len(files) <= MAX_FILES:
             raise UploadFailure(422, 107, f"Attach between 1 and {MAX_FILES} photos")
         blobs = [upload.file.read(MAX_FILE_BYTES + 1) for upload in files]
-        course = course or CourseEnum(user.get("course") or CourseEnum.MPM2D.value)
+        worksheet = worksheet_context(worksheetGradingId, worksheetProblem, studentId)
+        course = upload_course(user, studentId, course, subject, worksheet)
         return ingest(user["uid"], tenant_of(user), studentId, course, unitTopic, sharpnessScore, blobs,
-                      worksheet=worksheet_context(worksheetGradingId, worksheetProblem, studentId),
+                      worksheet=worksheet,
                       classroom=classroom_context(user, classroomCourseId, classroomWorkId, studentId))
 
     def worksheet_context(grading_id: str, problem: str, student_id: str) -> Optional[dict]:
@@ -742,6 +746,23 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
         if not grading or grading.get("studentId") != student_id:
             raise HTTPException(404, "Not found")
         return {"gradingId": grading_id, "problem": problem.strip()[:PROBLEM_LABEL_MAX]}
+
+    def upload_course(user: dict, student_id: str, course: Optional[CourseEnum] = None,
+                      subject: Optional[str] = None, worksheet: Optional[dict] = None) -> CourseEnum:
+        """The course an upload is graded for: the one sent, else the STUDENT's own (not the
+        parent or teacher sending it), moved to the subject picked for this page."""
+        if course is None:
+            owner = user if user.get("studentId") == student_id else next(
+                iter(d.store.query("users", "studentId", student_id)), {})
+            course = CourseEnum(owner.get("course") or user.get("course") or CourseEnum.MPM2D.value)
+        if worksheet:
+            subject = "math"  # practice worksheets are maths
+        if not subject:
+            return course
+        try:
+            return CourseEnum(curricula.course_for_subject(course.value, subject))
+        except ValueError:
+            raise UploadFailure(422, 109)
 
     def check_photos(blobs: list[bytes], first_index: int = 0):
         """Size, format and resolution checks. Returns (index, bytes, mime, ext, sha256)
@@ -789,7 +810,6 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
         """Shared by the web upload and the extension's one-time upload link: plan
         limit, image checks, duplicate check, privacy scrub, then storage."""
         if not course.info.gradable:
-            # Science courses are in the curriculum catalog but grading is math-only for now.
             raise UploadFailure(422, 109, "Grading is not available for this subject yet")
         if usage(studentId).remaining == 0:
             raise UploadFailure(402, 402, "FREE_LIMIT_REACHED")
@@ -804,7 +824,8 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
         # Testing accounts may resend a photo to grade it again.
         for i, *_, sha in ([] if is_tester(studentId) else stored):
             seen = d.store.get("imagehashes", f"{studentId}_{sha}")
-            if seen:
+            # A page sent under the wrong subject (203) was never graded: it may be sent again.
+            if seen and (d.store.get("submissions", seen["submissionId"]) or {}).get("failureCode") != 203:
                 raise UploadFailure(
                     409, 108, f"Photo {i + 1} was already uploaded. Open your earlier diagnostic instead.",
                     headers={"Location": f"/submissions/{seen['submissionId']}"})
@@ -943,7 +964,7 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
             "expiresAt": expires.isoformat(), "createdAt": now_iso(), "uid": user["uid"],
             "tenantId": tenant_of(user), "studentId": student_id, "kind": body.kind,
             "submissionId": body.submissionId if body.kind == "addPhotos" else None,
-            "course": user.get("course") or CourseEnum.MPM2D.value,
+            "course": upload_course(user, student_id, subject=body.subject, worksheet=worksheet).value,
             "problem": body.problem.strip(), "worksheet": worksheet, "classroom": classroom,
             "maxFiles": max_files, "state": "WAITING", "failureCode": None,
         })
@@ -1053,6 +1074,7 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
         unitTopic: Annotated[str, Form(min_length=1, max_length=200)],
         files: Annotated[list[UploadFile], File()],
         course: Annotated[Optional[CourseEnum], Form()] = None,
+        subject: Annotated[str, Form(max_length=32)] = "",
     ):
         """Store slides or textbook pages for one student. Run them with
         POST /submissions/batch/{batchId}/process. Counts as one upload this month."""
@@ -1063,7 +1085,7 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
         limit = BATCH_MAX_FILES[uploadMode]
         if not 1 <= len(files) <= limit:
             raise UploadFailure(422, 107, f"Attach between 1 and {limit} files")
-        course = course or CourseEnum(user.get("course") or CourseEnum.MPM2D.value)
+        course = upload_course(user, studentId, course, subject)
         if not course.info.gradable:
             raise UploadFailure(422, 109, "This subject is not available yet")
         blobs: list[tuple[str, bytes]] = []
@@ -1302,7 +1324,9 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
                                     (record.get("forClassroom") or {}).get("expectations", ""))
 
             set_status("GRADING")
-            stage1 = segment_questions(stage1)  # two numbered questions read as one are split
+            subject = subject_grading.grading_subject(ctx.course.value, ctx.unit_topic)
+            if subjects.family(subject) != "writing":  # "1. " can start a sentence in an essay plan
+                stage1 = segment_questions(stage1)  # two numbered questions read as one are split
             stage1 = apply_known_worksheet(stage1)  # printed questions of a known BB-W sheet
             stage2 = d.pipeline.run_stage2(ctx, stage1, plan=plan, meter=meter)
             stage2 = split_by_question(stage1, stage2)
@@ -1335,7 +1359,8 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
             stage2 = stage2.model_copy(update={"question_analyses": clean_questions,
                                                "sentiment_entities": [], "aggregate_valence": 0.0,
                                                "aggregate_friction": 0.0})
-        ledger = ledger_engine.apply_observation(before, stage2, strand)
+        slips = ledger_engine.SLIP_PILLARS if subject == "math" else subjects.slip_pillars(subject)
+        ledger = ledger_engine.apply_observation(before, stage2, strand, slip_pillars=slips)
         if not has_feature(plan, "adaptive_scaffolding"):
             ledger = ledger.model_copy(update={"valence_ewma": before.valence_ewma,
                                                "scaffolding_mode": before.scaffolding_mode})
@@ -1348,6 +1373,7 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
             "submissionId": submission_id,
             "studentId": student_id,
             "course": record["course"],
+            "subject": subject,  # the error list it was graded with
             "unitTopic": record["unitTopic"],
             "strand": strand,
             "gradedAt": now_iso(),
@@ -1356,7 +1382,9 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
                                 else "STANDARD_PROGRESSIVE_FADE"),
             "plan": plan,
             "stage2": stage2.model_dump(mode="json"),
-            "worksheetStatus": "QUEUED" if is_flagged(stage2) else "NOT_NEEDED",  # every plan
+            # Every plan. Practice worksheets are maths only so far.
+            "worksheetStatus": ("NOT_NEEDED" if not is_flagged(stage2) else
+                                "QUEUED" if subject == "math" else "NOT_OFFERED"),
             "worksheetAttempts": 0,
             "tenantId": tenant_of(record),
             "cost": meter.summary(),  # internal: never returned by the API
@@ -1422,8 +1450,8 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
         status = grading["worksheetStatus"]
         if status == "READY" and not (remake and is_tester(grading["studentId"])):
             return to_api_worksheet(d.store.get("worksheets", grading_id))  # testers may remake it
-        if status == "NOT_NEEDED":
-            raise HTTPException(409, "WORKSHEET_NOT_NEEDED")
+        if status in ("NOT_NEEDED", "NOT_OFFERED"):
+            raise HTTPException(409, f"WORKSHEET_{status}")
         item = FlaggedGrading(
             grading_id=grading_id,
             course=CourseEnum(grading["course"]),

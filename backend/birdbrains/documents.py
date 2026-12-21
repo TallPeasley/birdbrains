@@ -162,8 +162,14 @@ help the student solve it themselves.
 
 def request_text(course_id: str, unit_topic: str, mode: str) -> str:
     what = "slides or booklet" if mode == "SLIDES_DECK" else "textbook pages"
+    subject = curricula.parse_course(course_id).subject
+    note = "" if subject == "math" else (
+        f"This is {curricula.SUBJECTS[subject]['name']}, so any content for that subject is usable. Ask the kinds of "
+        "questions that subject sets (short answers, explanations, source or passage questions, data), not only "
+        "calculations. When an answer is open, `answer` says in one sentence what a good answer must include. Ask "
+        "only about texts and sources that are in the material.\n")
     return (
-        f"{curricula.course_context_text(course_id, unit_topic)}\n"
+        f"{curricula.course_context_text(course_id, unit_topic)}\n{note}"
         f"Unit / topic the student gave: {unit_topic}\n"
         f"The {what} follow."
     )

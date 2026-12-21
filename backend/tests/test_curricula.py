@@ -81,10 +81,30 @@ def test_course_type_keeps_the_old_enum_interface():
         M(course="MPM3X")
 
 
-def test_only_math_is_gradable_for_now():
+def test_every_subject_is_gradable():
+    assert set(C.REGISTRY["gradable_subjects"]) == set(C.SUBJECTS)
     assert C.parse_course("ccss.g7.math").gradable
-    assert not C.parse_course("ngss.g7.science").gradable
-    assert not C.parse_course("ap.chem.chemistry").gradable
+    assert C.parse_course("ngss.g7.science").gradable
+    assert C.parse_course("ap.chem.chemistry").gradable
+
+
+def test_course_for_subject_keeps_the_curriculum_and_grade():
+    assert C.course_for_subject("MPM2D", "english") == "on.g10.english"
+    assert C.course_for_subject("on.g10.english", "math") == "MPM2D"
+    assert C.course_for_subject("eng.y9.math", "history_geography") == "eng.y9.history_geography"
+    # Common Core has no English list of its own here: same grade, other US curriculum.
+    assert C.course_for_subject("ccss.g8.math", "science") == "ngss.g8.science"
+    assert C.course_for_subject("ngss.g8.science", "english") == "us_other.g8.english"
+    with pytest.raises(ValueError):
+        C.course_for_subject("MPM2D", "cooking")
+
+
+def test_every_student_can_send_every_main_subject():
+    for cur in C.REGISTRY["curricula"]:
+        for g in cur["grades"]:
+            here = C.new_course_id(cur["id"], g["id"], C.grade_subjects(cur["id"], g["id"])[0])
+            for s in ("math", "science", "english", "history_geography"):
+                assert C.parse_course(C.course_for_subject(here, s)).level == g["level"]
 
 
 def test_topic_matching_and_strands():
@@ -171,10 +191,8 @@ def test_upload_for_a_math_course_outside_ontario_is_graded(client):
     assert done["submission"]["course"] == "eng.y10.math"
 
 
-def test_upload_for_a_science_course_is_refused_with_a_code(client):
-    student = client.post("/me", json={"role": "student", "name": "Sam Lee", "course": "ngss.g8.science"},
-                          headers=auth("sam")).json()
-    r = upload(client, student["studentId"], uid="sam", data={"course": "ngss.g8.science"})
+def test_upload_for_an_unknown_subject_is_refused_with_a_code(client, family):
+    r = upload(client, family["studentId"], data={"subject": "cooking"})
     assert r.status_code == 422 and r.json()["code"] == 109
 
 

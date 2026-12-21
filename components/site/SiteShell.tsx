@@ -112,7 +112,7 @@ export function SiteFooter() {
     <footer className="qs-footer no-print">
       <div className="qs-wrap grid gap-10 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr]">
         <div>
-          <p className="text-3xl font-extrabold tracking-tight">Quark by Boson</p>
+          <p className="text-3xl font-extrabold tracking-tight">Quark</p>
           <p className="mt-3 max-w-sm">Results are made automatically and can be wrong. Check anything that matters with a teacher.</p>
         </div>
         <FooterList title="Quark" links={[['/how-it-works', 'Try the sample'], ['/demo', 'Demo dashboard'], ['/subjects', 'Subjects and curricula'], ['/plans', 'Plans']]} />

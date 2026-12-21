@@ -14,6 +14,7 @@
 [data-paper='physics'], .qs:has(.qs-hero[data-paper='physics']) { --paper: #fbefb5; --grid: #dfc766; --grid-fine: #eedd92; }
 [data-paper='biology'], .qs:has(.qs-hero[data-paper='biology']) { --paper: #dff0d8; --grid: #a6cc99; --grid-fine: #c6dfbd; }
 [data-paper='history'], .qs:has(.qs-hero[data-paper='history']) { --paper: #f9dfe1; --grid: #e6acb2; --grid-fine: #f0c9cd; }
+[data-paper='earth'] { --paper: #e6e4f1; --grid: #b9b3d6; --grid-fine: #d3cfe6; }
 [data-paper='english'], .qs:has(.qs-hero[data-paper='english']) { --paper: #d8efec; --grid: #98cbc5; --grid-fine: #bbded9; }
 
 .qs, .qs-app, .qs-cookie { --ink: #14233f; --ink-2: #43506a; --red: #b92c19; --marker: #ffe066; --edge: #14233f33;
