@@ -52,6 +52,12 @@ the Free plan it is not shown and not stored.
 and basic technical logs (time, type of request, errors) needed to run and
 secure the service.
 
+**Bug reports.** If you report a bug, we store your message, the type of problem,
+the page you name, your account's role and plan, and up to 4 screenshots you choose
+to attach. Hidden details such as location are removed from screenshots, but names
+and other details visible in them are not blurred, so please cover anything private.
+The Quark team reads reports, with your account email, to fix the problem.
+
 **How you found us.** [Draft for legal review.] When you arrive, the site notes
 the tags in the link you followed (such as "utm_source" or an invite code), the
 website that linked to us, and the first page you opened. If you choose "Allow"
@@ -109,6 +115,8 @@ their own purposes. We may disclose information if the law requires it.
 ## How long we keep it
 
 - **Photos:** deleted automatically 90 days after upload.
+- **Bug reports:** screenshots are deleted automatically 90 days after they are
+  sent; the written report is kept while the account exists.
 - **Results, progress and worksheets:** kept while the account exists, so that
   progress can be shown over time.
 - **Accounts:** kept until deleted by the user, or after [24] months of no use.
@@ -121,7 +129,7 @@ their own purposes. We may disclose information if the law requires it.
 - **See and correct:** your name and details are in Settings. Ask us for a copy
   of everything we hold.
 - **Delete:** "Delete my data" in Settings removes a student's photos, results,
-  progress, worksheets and account. A linked parent can do this for their child.
+  progress, worksheets, bug reports and account. A linked parent can do this for their child.
 - **Withdraw consent:** you can stop using Quark and delete the account at
   any time.
 - **Ask or complain:** write to our privacy contact below. If you are not
