@@ -125,15 +125,16 @@ def test_engine_error_fails_with_a_5xx_code(client, family, deps):
     done = c.post(f"/submissions/batch/{bid}/process", headers=auth("alex")).json()
     assert done["status"] == "FAILED" and 500 <= done["failureCode"] < 600
 
-    # A failure on our side can be retried on the same batch, at no extra upload.
+    # A failure uses no upload, and can be retried on the same batch: it counts once it works.
     used = c.get(f"/students/{family['studentId']}/usage", headers=auth("alex")).json()["usedThisMonth"]
+    assert used == 0
     from birdbrains.documents import FakeDocumentEngine
 
     deps.documents = FakeDocumentEngine()
     c = TestClient(create_app(deps))
     again = c.post(f"/submissions/batch/{bid}/process", headers=auth("alex")).json()
     assert again["status"] == "READY" and again["failureCode"] is None and again["practice"]["problems"]
-    assert c.get(f"/students/{family['studentId']}/usage", headers=auth("alex")).json()["usedThisMonth"] == used
+    assert c.get(f"/students/{family['studentId']}/usage", headers=auth("alex")).json()["usedThisMonth"] == 1
 
 
 def test_a_run_that_died_part_way_can_be_retried(client, family, deps):
