@@ -1,22 +1,16 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
-import {
-  ArrowLeft,
-  CalendarClock,
-  Camera,
-  ChevronRight,
-  History,
-  Presentation,
-  RefreshCw,
-  Smartphone,
-  Sparkles,
-  UploadCloud,
-} from 'lucide-react';
-import PhoneQrPanel from '@/components/PhoneQrPanel';
-import { useRole } from '@/lib/roleContext';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { UploadCloud } from 'lucide-react';
+import { showStudentTab, useRole } from '@/lib/roleContext';
+import UploadDoor from '@/components/account/UploadDoor';
 import AffectCard from '@/components/student/AffectCard';
+import BatchResult, { demoBatch } from '@/components/student/BatchResult';
+import ClassroomPanel from '@/components/student/ClassroomPanel';
+import Diagnosis, { formatWhen } from '@/components/student/Diagnosis';
+import FixUpload from '@/components/student/FixUpload';
+import HomeBoard, { pastUploads } from '@/components/student/HomeBoard';
 import PillarCards from '@/components/student/PillarCards';
 import StepDiagnostics from '@/components/student/StepDiagnostics';
 import WorksheetViewer from '@/components/student/WorksheetViewer';
@@ -24,113 +18,125 @@ import { PillarQuirks, QuirkTracker } from '@/components/student/Quirks';
 import QuirkCollection from '@/components/student/QuirkCollection';
 import { firstTimeQuirks, tallyFromGradings } from '@/lib/quirks';
 import MakeWorksheetButton, { MAKEABLE } from '@/components/student/MakeWorksheetButton';
-import { LoadError, Loading, NoWorkNotice, useDashboardGate } from '@/components/DashboardStates';
-import {
-  DEMO_PRO_USAGE,
-  LockedProCard,
-  UploadsLeftMeter,
-} from '@/components/PlanUsageBanner';
+import { LoadError, Loading, useDashboardGate } from '@/components/DashboardStates';
+import { DEMO_PRO_USAGE, UploadsLeftMeter } from '@/components/PlanUsageBanner';
 import { api, ApiError } from '@/lib/api';
-import { preparePhoto } from '@/lib/photoPrep';
 import { demoPersonas, gradingOutput, worksheet as demoWorksheet } from '@/lib/mockData';
 import { useSession } from '@/lib/session';
-import { hasFeature } from '@/lib/plans';
-import { UPLOAD_MODE_FEATURE, UPLOAD_MODE_ORDER, UPLOAD_MODES } from '@/lib/uploadModes';
-import { TierTag } from '@/components/billing/PlanGate';
-import { BatchHistoryItem, demoBatch } from '@/components/student/BatchResult';
-import type { ApiBatch, ApiUsage, PillarCategory, PillarTally, Stage2GradingAndAffectOutput, WS_3STAGE_V1 } from '@/types/birdBrains';
+import { UPLOAD_ERRORS } from '@/lib/uploadErrors';
+import type { UploadMode } from '@/lib/uploadModes';
+import type { ApiBatch, ApiUsage, PillarTally, Stage2GradingAndAffectOutput, WS_3STAGE_V1 } from '@/types/birdBrains';
 
 const WORKSHEET_NOTES: Record<string, string> = {
   WORKSHEET_QUEUED: 'Your practice worksheet is ready to be made. Make it now, or it will be waiting for you tomorrow morning.',
   WORKSHEET_PENDING: 'Your practice worksheet is in tonight’s batch. Make it now if you don’t want to wait.',
   WORKSHEET_NOT_NEEDED: 'No mistakes to practise from this one. No worksheet needed!',
-  WORKSHEET_NOT_OFFERED: 'Practice worksheets are only made for math so far. Your full check is in the upload history.',
+  WORKSHEET_NOT_OFFERED: 'Practice worksheets are only made for math so far. Your full check is under Results.',
   WORKSHEET_FAILED: 'The last try at this worksheet did not pass our checks. Try making it again.',
 };
 
-type State =
-  | { kind: 'loading' }
-  | { kind: 'empty'; usage: ApiUsage | null }
-  | { kind: 'error'; message: string }
-  | { kind: 'data'; history: Stage2GradingAndAffectOutput[]; usage: ApiUsage | null };
+const TABS = [
+  ['home', 'Home'],
+  ['upload', 'Upload'],
+  ['results', 'Results'],
+  ['practice', 'Practice'],
+  ['quirks', 'Quirks'],
+] as const;
+type Tab = (typeof TABS)[number][0];
 
-/** The portal opens on the hub; the worksheet and the upload history are one tap away. */
-type Panel = 'hub' | 'worksheet' | 'history';
+interface Data {
+  studentId: string;
+  history: Stage2GradingAndAffectOutput[];
+  batches: ApiBatch[];
+  usage: ApiUsage | null;
+  quirkRows: PillarTally[];
+}
 
 interface WorksheetState {
   gradingId: string;
   worksheet: WS_3STAGE_V1 | null;
   note: string;
-  proOnly: boolean;
   /** Not made yet, and the student can make it now instead of overnight. */
   canMake?: boolean;
 }
 
+/** Sample uploads for the demo: the sample result, dated over the last few weeks. */
+const DEMO_HISTORY: Stage2GradingAndAffectOutput[] = [2, 6, 19].map((daysAgo, i) => ({
+  ...gradingOutput,
+  gradingId: `demo-${i}`,
+  gradedAt: new Date(Date.now() - daysAgo * 86_400_000).toISOString(),
+  pillarQuirks: (gradingOutput.pillarQuirks ?? []).map((p, j) => (p.pillar === 'TST' ? { ...p, status: 'NEUTRAL' as const } : (i + j) % 3 === 0 ? { ...p, status: 'QUIRK' as const } : p)),
+}));
+const DEMO_DATA: Data = {
+  studentId: demoPersonas.student.id,
+  history: DEMO_HISTORY,
+  batches: [demoBatch('SLIDES_DECK', '', 2)],
+  usage: DEMO_PRO_USAGE,
+  quirkRows: tallyFromGradings(DEMO_HISTORY),
+};
+
+/**
+ * The student dashboard: one screen with tabs. Home shows everything at a glance with uploading first; a finished
+ * upload opens its diagnosis under Results. The tab and the open upload are in the address (?tab=results&upload=…).
+ */
 export default function StudentDashboard() {
   const { live, profile, activeStudentId, getToken, dataVersion } = useSession();
+  const { openCapture, openCaptureMode } = useRole();
   const gate = useDashboardGate('student');
+  const params = useSearchParams();
+  const tab: Tab = TABS.find(([id]) => id === params.get('tab'))?.[0] ?? 'home';
+  const openId = params.get('upload');
+
   const [attempt, setAttempt] = useState(0);
-  const [state, setState] = useState<State>({ kind: 'loading' });
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [loaded, setLoaded] = useState<Data | null>(null);
+  const [error, setError] = useState('');
   const [ws, setWs] = useState<WorksheetState | null>(null);
-  const [recheck, setRecheck] = useState<{ busy: boolean; error: string }>({ busy: false, error: '' });
-  // "Add photos of this page" from a phone: the QR code is shown inline.
-  const [addByPhone, setAddByPhone] = useState(false);
-  const known = useRef<Set<string>>(new Set());
-  const [adding, setAdding] = useState<{ busy: boolean; error: string }>({ busy: false, error: '' });
-  const [quirkRows, setQuirkRows] = useState<PillarTally[] | null>(null);
-  const addInput = useRef<HTMLInputElement>(null);
-  const addCamera = useRef<HTMLInputElement>(null);
-  const [panel, setPanel] = useState<Panel>('hub');
-  // Slides and textbook uploads (POST /submissions/batch), shown in the history panel.
-  const [batches, setBatches] = useState<ApiBatch[]>([]);
+  /** The upload that was just checked: its diagnosis opens out once. */
+  const [fresh, setFresh] = useState<string | null>(null);
+  /** Finished while the student was on another tab. */
+  const [readyId, setReadyId] = useState<string | null>(null);
+  const [picked, setPicked] = useState<File[] | undefined>(undefined);
+  const [uploading, setUploading] = useState<'idle' | 'busy' | 'stopped'>('idle');
+  const tabRef = useRef(tab);
+  tabRef.current = tab;
 
   useEffect(() => {
     if (!live || !activeStudentId) return;
     let cancelled = false;
-    setState({ kind: 'loading' });
+    setError('');
     (async () => {
       const token = await getToken();
-      const usagePromise = api.usage(token, activeStudentId).catch(() => null);
-      const quirksPromise = api.quirks(token, activeStudentId).catch(() => null);
-      const batchesPromise = api.studentBatches(token, activeStudentId).catch(() => [] as ApiBatch[]);
-      const history = await api.gradings(token, activeStudentId);
-      const usage = await usagePromise;
-      const quirks = await quirksPromise;
-      const batchList = await batchesPromise;
-      if (cancelled) return;
-      setBatches(batchList);
+      const [history, usage, quirks, batches] = await Promise.all([
+        api.gradings(token, activeStudentId),
+        api.usage(token, activeStudentId).catch(() => null),
+        api.quirks(token, activeStudentId).catch(() => null),
+        api.studentBatches(token, activeStudentId).catch(() => [] as ApiBatch[]),
+      ]);
       // Lifetime counts from the API; if that fails, count the uploads loaded here.
-      setQuirkRows(quirks ?? tallyFromGradings(history));
-      if (history.length === 0) {
-        setState({ kind: 'empty', usage });
-        return;
-      }
-      setState({ kind: 'data', history, usage });
-      // A new upload opens by itself; otherwise keep the one being looked at.
-      const fresh = known.current.size > 0 && !known.current.has(history[0].gradingId);
-      known.current = new Set(history.map((g) => g.gradingId));
-      setSelectedId((id) => (!fresh && id && known.current.has(id) ? id : history[0].gradingId));
-      // A just-finished upload opens its result in the history view.
-      if (fresh) setPanel('history');
+      if (!cancelled) setLoaded({ studentId: activeStudentId, history, usage, batches, quirkRows: quirks ?? tallyFromGradings(history) });
     })().catch((err) => {
-      if (cancelled) return;
-      setState({ kind: 'error', message: err instanceof Error ? err.message : 'Something went wrong.' });
+      if (!cancelled) setError(err instanceof Error ? err.message : 'Something went wrong.');
     });
     return () => {
       cancelled = true;
     };
   }, [live, activeStudentId, getToken, dataVersion, attempt]);
 
+  // Another child's data never shows while the next one's is loading.
+  const data = !live ? DEMO_DATA : loaded?.studentId === activeStudentId ? loaded : null;
+  const history = data?.history ?? [];
+  const openBatch = data?.batches.find((b) => b.batchId === openId);
+  const grading = history.find((g) => g.gradingId === openId) ?? history[0];
+  const sheetFor = grading?.gradingId;
+
   // The practice worksheet of whichever upload is open.
   useEffect(() => {
-    if (!live || !selectedId) return;
+    if (!live || !sheetFor) return;
     let cancelled = false;
     (async () => {
-      const token = await getToken();
-      const next: WorksheetState = { gradingId: selectedId, worksheet: null, note: '', proOnly: false };
+      const next: WorksheetState = { gradingId: sheetFor, worksheet: null, note: '' };
       try {
-        next.worksheet = await api.worksheet(token, selectedId);
+        next.worksheet = await api.worksheet(await getToken(), sheetFor);
       } catch (err) {
         if (!(err instanceof ApiError) || err.status !== 404) throw err;
         // Worksheets are on every plan; WORKSHEET_PRO_ONLY (older Free gradings) can be made now too.
@@ -139,529 +145,247 @@ export default function StudentDashboard() {
       }
       if (!cancelled) setWs(next);
     })().catch(() => {
-      if (!cancelled) setWs({ gradingId: selectedId, worksheet: null, note: WORKSHEET_NOTES.WORKSHEET_FAILED, proOnly: false });
+      if (!cancelled) setWs({ gradingId: sheetFor, worksheet: null, note: WORKSHEET_NOTES.WORKSHEET_FAILED });
     });
     return () => {
       cancelled = true;
     };
-  }, [live, selectedId, getToken]);
+  }, [live, sheetFor, getToken]);
 
-  if (!live) {
-    if (panel === 'worksheet') {
-      return (
-        <PanelFrame title="Today’s worksheet" onBack={() => setPanel('hub')}>
-          <WorksheetViewer worksheet={demoWorksheet} steps={gradingOutput.stepDiagnostics} />
-        </PanelFrame>
-      );
+  const show = useCallback((next: Tab, uploadId?: string) => {
+    showStudentTab(next, uploadId);
+    setReadyId((id) => (id && id === uploadId ? null : id));
+    // Keep the tabs in view when the last tab was scrolled down.
+    const top = document.getElementById('student-tabs');
+    if (top && top.getBoundingClientRect().top < 0) top.scrollIntoView();
+  }, []);
+
+  const onDone = useCallback((done: Stage2GradingAndAffectOutput) => {
+    const id = live ? done.gradingId : DEMO_HISTORY[0].gradingId;
+    // Shown at once from the answer in hand; the refresh behind it fills in counts and quirks.
+    if (live) {
+      setLoaded((d) => d && { ...d, history: [done, ...d.history.filter((g) => g.gradingId !== id)] });
     }
-    if (panel === 'history') {
-      return (
-        <PanelFrame title="Upload history" onBack={() => setPanel('hub')}>
-          <BatchList batches={[demoBatch('SLIDES_DECK', '', 2), demoBatch('TEXTBOOK_ASSIST', '', 1)]} />
-          <View
-            name={demoPersonas.student.name}
-            own
-            grading={gradingOutput}
-            worksheet={demoWorksheet}
-            worksheetNote=""
-            worksheetProOnly={false}
-            usage={DEMO_PRO_USAGE}
-            quirkRows={tallyFromGradings([gradingOutput])}
-          />
-        </PanelFrame>
-      );
-    }
-    return (
-      <PortalHub
-        name={demoPersonas.student.name}
-        usage={DEMO_PRO_USAGE}
-        live={false}
-        worksheet={{ state: 'ready', line: demoWorksheet.title }}
-        historyCount={3}
-        lastUpload={gradingOutput.topic}
-        collection={DEMO_COLLECTION}
-        onWorksheet={() => setPanel('worksheet')}
-        onHistory={() => setPanel('history')}
-      />
-    );
-  }
-  if (gate) return gate;
-  if (state.kind === 'loading') return <Loading variant="student" />;
-  if (state.kind === 'empty') {
-    if (panel === 'history' && batches.length > 0) {
-      return (
-        <PanelFrame title="Upload history" onBack={() => setPanel('hub')}>
-          <BatchList batches={batches} />
-        </PanelFrame>
-      );
-    }
-    return (
-      <PortalHub
-        name={profile?.name ?? ''}
-        usage={state.usage}
-        live
-        worksheet={{ state: 'none', line: 'Your first practice worksheet is made from your first graded upload.' }}
-        historyCount={batches.length}
-        lastUpload={batches[0]?.unitTopic}
-        onWorksheet={() => undefined}
-        onHistory={() => setPanel('history')}
-        empty={batches.length === 0 ? <NoWorkNotice /> : undefined}
-      />
-    );
-  }
-  if (state.kind === 'error') {
-    return <LoadError title="We couldn’t load your results" message={state.message} onRetry={() => setAttempt((n) => n + 1)} />;
+    setPicked(undefined);
+    setFresh(id);
+    if (tabRef.current === 'upload') show('results', id);
+    else setReadyId(id);
+  }, [live, show]);
+
+  const onExit = useCallback((batchId?: string) => {
+    setPicked(undefined);
+    show(batchId ? 'results' : 'home', batchId);
+  }, [show]);
+
+  if (live && gate) return gate;
+  if (!data) {
+    return error
+      ? <LoadError title="We couldn’t load your results" message={error} onRetry={() => setAttempt((n) => n + 1)} />
+      : <Loading variant="student" />;
   }
 
-  const latestGrading = state.history[0];
-  const grading = state.history.find((g) => g.gradingId === selectedId) ?? latestGrading;
-  const sheet = ws && ws.gradingId === grading.gradingId ? ws : null;
-  const backToHub = () => {
-    setSelectedId(latestGrading.gradingId);
-    setPanel('hub');
+  const own = !live || profile?.role === 'student';
+  const first = (live ? (own ? profile?.name : '') : demoPersonas.student.name)?.split(' ')[0];
+  const subjects = [...new Set(history.map((g) => g.subject ?? 'math'))];
+  const sheet: WorksheetState | null = !live
+    ? { gradingId: grading.gradingId, worksheet: demoWorksheet, note: '' }
+    : ws && ws.gradingId === sheetFor ? ws : null;
+  const past = pastUploads(history, data.batches);
+  const currentId = openBatch?.batchId ?? grading?.gradingId ?? past[0]?.id;
+  const shownBatch = openBatch ?? (grading ? undefined : data.batches[0]);
+  const startUpload = () => {
+    setPicked(undefined);
+    openCapture();
   };
+  const mountUpload = tab === 'upload' || uploading !== 'idle';
 
-  const runRecheck = async () => {
-    setRecheck({ busy: true, error: '' });
-    try {
-      const token = await getToken();
-      const out = await api.regrade(token, grading.submissionId);
-      if (out.grading) setSelectedId(out.grading.gradingId);
-      setRecheck({ busy: false, error: out.grading ? '' : 'The photo could not be read this time.' });
-      setAttempt((n) => n + 1);
-    } catch (err) {
-      setRecheck({ busy: false, error: err instanceof Error ? err.message : 'The re-check failed.' });
-    }
-  };
-
-  const addPhotos = async (list: FileList | null) => {
-    const picked = Array.from(list ?? []);
-    if (addInput.current) addInput.current.value = '';
-    if (addCamera.current) addCamera.current.value = '';
-    if (!picked.length) return;
-    setAdding({ busy: true, error: '' });
-    try {
-      // HEIC becomes JPEG and oversized camera shots are shrunk, so the API can read them.
-      const files = await Promise.all(picked.map((f) => preparePhoto(f)));
-      const token = await getToken();
-      const out = await api.addPhotos(token, grading.submissionId, files);
-      if (out.grading) setSelectedId(out.grading.gradingId);
-      setAdding({ busy: false, error: out.grading ? '' : 'The photos could not be read. Try a closer, flatter shot.' });
-      setAttempt((n) => n + 1);
-    } catch (err) {
-      setAdding({ busy: false, error: err instanceof Error ? err.message : 'Adding the photos failed.' });
-    }
-  };
-
-  if (panel === 'hub') {
-    // The hub always describes the newest upload's worksheet.
-    const latestSheet = ws && ws.gradingId === latestGrading.gradingId ? ws : null;
-    const worksheetSummary: HubWorksheet = !latestSheet
-      ? { state: 'loading', line: 'Loading your latest practice worksheet…' }
-      : latestSheet.worksheet
-        ? { state: 'ready', line: latestSheet.worksheet.title }
-        : { state: latestSheet.canMake ? 'makeable' : 'waiting', line: latestSheet.note };
-    return (
-      <PortalHub
-        name={profile!.name}
-        usage={state.usage}
-        live
-        worksheet={worksheetSummary}
-        historyCount={state.history.length + batches.length}
-        lastUpload={latestGrading.topic}
-        collection={state.history}
-        onWorksheet={() => {
-          setSelectedId(latestGrading.gradingId);
-          setPanel('worksheet');
-        }}
-        onHistory={() => setPanel('history')}
-      />
-    );
-  }
-
-  if (panel === 'worksheet') {
-    return (
-      <PanelFrame title="Today’s worksheet" subtitle={latestGrading.topic || undefined} onBack={backToHub}>
-        {!sheet ? (
-          <Loading variant="student" />
-        ) : sheet.worksheet ? (
-          <WorksheetViewer worksheet={sheet.worksheet} steps={grading.stepDiagnostics} />
-        ) : sheet.proOnly ? (
-          <LockedProCard
-            title="3-stage practice worksheet"
-            description="A custom practice worksheet is made whenever your work has a mistake to practise."
-            features={[
-              'Stage A · Diagnostic Mirror: your line side-by-side with the corrected step.',
-              'Stage B · Faded Scaffolding: guided practice with fill-in-the-blank checkpoints.',
-              'Stage C · Independent Transfer: a fresh problem with a self-check list.',
-            ]}
-          />
-        ) : (
-          <section className="card flex flex-wrap items-start gap-3 p-6">
-            <CalendarClock className="mt-0.5 h-5 w-5 shrink-0 text-indigo-600" aria-hidden />
-            <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="font-semibold text-slate-900">Practice worksheet</h2>
-                <TierTag feature="worksheets" />
-              </div>
-              <p className="mt-1 text-sm text-slate-600">{sheet.note}</p>
-            </div>
-            {sheet.canMake && (
-              <MakeWorksheetButton
-                gradingId={grading.gradingId}
-                onMade={(made) => setWs({ gradingId: sheet.gradingId, worksheet: made, note: '', proOnly: false })}
-                className=""
-              />
-            )}
-          </section>
-        )}
-      </PanelFrame>
-    );
-  }
+  const nothingYet = (
+    <section className="qs-blank">
+      <h2>Nothing here yet</h2>
+      <p>Upload a photo of your handwritten work and it shows up here.</p>
+      <button type="button" onClick={startUpload} className="btn btn-lg btn-primary"><UploadCloud className="h-5 w-5" aria-hidden /> Upload work</button>
+    </section>
+  );
 
   return (
-    <PanelFrame title="Upload history" subtitle={`${state.history.length} graded`} onBack={backToHub}>
-      <BatchList batches={batches} />
-      <UploadHistory history={state.history} selectedId={grading.gradingId} onSelect={setSelectedId} always />
-      {profile?.role === 'student' && (
-        <div className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm">
-          <div className="min-w-0 flex-1">
-            <p className="font-medium text-slate-800">Something read wrong?</p>
-            <p className="text-slate-600">
-              Add another photo of the same page, or close-ups of single questions. We read them all together
-              and update this result. It doesn’t use another upload.
-            </p>
+    <div>
+      <div className="qs-dashhead">
+        <h1>{first ? `Hi ${first}` : 'Student dashboard'}</h1>
+        {tab !== 'upload' && (
+          <button type="button" onClick={startUpload} className="btn btn-lg btn-primary">
+            <UploadCloud className="h-5 w-5" aria-hidden /> Upload work
+          </button>
+        )}
+      </div>
+      <Tabs tab={tab} onTab={(next) => (next === 'upload' ? startUpload() : show(next))} />
+
+      {tab !== 'upload' && uploading !== 'idle' && (
+        <p role="status" className="qs-uploadnote">
+          <span>{uploading === 'busy' ? 'Your upload is still being checked.' : 'Your upload stopped and needs a look.'}</span>
+          <button type="button" onClick={() => show('upload')} className="btn btn-sm btn-secondary">Go to the upload</button>
+        </p>
+      )}
+      {readyId && (
+        <p role="status" className="qs-uploadnote">
+          <span>Your diagnosis is ready.</span>
+          <button type="button" onClick={() => show('results', readyId)} className="btn btn-sm btn-primary">Open it</button>
+        </p>
+      )}
+
+      <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`} className="qs-panel">
+        {/* Stays on the page while an upload is running, so another tab can be read meanwhile. */}
+        {mountUpload && (
+          <div hidden={tab !== 'upload'}>
+            <UploadDoor initialFiles={picked} onDone={onDone} onExit={onExit} onStatus={setUploading} />
           </div>
-          <input
-            ref={addInput}
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            multiple
-            className="hidden"
-            onChange={(e) => addPhotos(e.target.files)}
-          />
-          {/* Phones and tablets: open the rear camera straight away. */}
-          <input
-            ref={addCamera}
-            type="file"
-            accept="image/*"
-            capture="environment"
-            className="hidden"
-            onChange={(e) => addPhotos(e.target.files)}
-          />
-          <button
-            onClick={() => addCamera.current?.click()}
-            disabled={adding.busy}
-            className="btn btn-sm btn-primary hidden [@media(pointer:coarse)]:inline-flex"
-          >
-            <Camera className="h-4 w-4" aria-hidden /> Take photo
-          </button>
-          <button onClick={() => addInput.current?.click()} disabled={adding.busy} className="btn btn-sm btn-secondary">
-            <Camera className={`h-4 w-4 ${adding.busy ? 'animate-pulse' : ''}`} aria-hidden />
-            {adding.busy ? 'Reading all photos… (about a minute)' : 'Add photos of this page'}
-          </button>
-          <button
-            onClick={() => setAddByPhone((v) => !v)}
-            aria-expanded={addByPhone}
-            className="btn btn-sm btn-secondary hidden [@media(pointer:fine)]:inline-flex"
-          >
-            <Smartphone className="h-4 w-4" aria-hidden /> {addByPhone ? 'Hide phone code' : 'Use my phone'}
-          </button>
-          {adding.error && <span className="w-full text-rose-700">{adding.error}</span>}
-          {addByPhone && (
-            <div className="w-full rounded-xl bg-slate-50 p-3 ring-1 ring-slate-200">
-              <PhoneQrPanel
-                compact
-                request={{ kind: 'addPhotos', submissionId: grading.submissionId }}
-                onUpdate={(s) => {
-                  if (s.state === 'PROCESSING') setAdding({ busy: true, error: '' });
-                  else if (s.state === 'DONE' || s.state === 'FAILED' || s.state === 'NEEDS_RETAKE') {
-                    setAdding({ busy: false, error: s.state === 'DONE' ? '' : 'The photos could not be read. Try a closer, flatter shot.' });
-                    setAddByPhone(false);
-                    setAttempt((n) => n + 1);
-                  }
-                }}
-              />
-            </div>
-          )}
-        </div>
-      )}
-      {profile?.tester && (
-        <div className="flex flex-wrap items-center gap-3 rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-3 text-sm">
-          <span className="font-medium text-slate-700">Test account</span>
-          <button onClick={runRecheck} disabled={recheck.busy} className="btn btn-sm btn-secondary">
-            <RefreshCw className={`h-4 w-4 ${recheck.busy ? 'animate-spin' : ''}`} aria-hidden />
-            {recheck.busy ? 'Re-checking… (about a minute)' : 'Re-check this upload with the latest grader'}
-          </button>
-          {recheck.error && <span className="text-rose-700">{recheck.error}</span>}
-        </div>
-      )}
-      <View
-        name={profile!.name}
-        own={profile!.role === 'student'}
-        latest={grading.gradingId === state.history[0].gradingId}
-        grading={grading}
-        worksheet={sheet?.worksheet ?? null}
-        worksheetNote={sheet ? sheet.note : 'Loading the practice worksheet…'}
-        worksheetProOnly={sheet?.proOnly ?? false}
-        onWorksheetMade={
-          sheet?.canMake
-            ? (made) => {
-                setWs({ gradingId: sheet.gradingId, worksheet: made, note: '', proOnly: false });
-                // Show it straight away: it opens at the bottom of the page, below the diagnostic.
-                window.setTimeout(
-                  () => document.getElementById('practice-worksheet')?.scrollIntoView({ behavior: 'smooth' }),
-                  100,
-                );
-              }
-            : undefined
-        }
-        usage={state.usage}
-        quirkRows={quirkRows ?? tallyFromGradings(state.history)}
-        subjects={[...new Set(state.history.map((g) => g.subject ?? 'math'))]}
-        newQuirks={firstTimeQuirks(state.history, grading.gradingId)}
-      />
-    </PanelFrame>
-  );
-}
-
-/** Sample uploads for the demo collection: the sample result, dated over the last few weeks. */
-const DEMO_COLLECTION: Stage2GradingAndAffectOutput[] = [2, 6, 19].map((daysAgo, i) => ({
-  ...gradingOutput,
-  gradingId: `demo-${i}`,
-  gradedAt: new Date(Date.now() - daysAgo * 86_400_000).toISOString(),
-  pillarQuirks: (gradingOutput.pillarQuirks ?? []).map((p, j) => (p.pillar === 'TST' ? { ...p, status: 'NEUTRAL' as const } : (i + j) % 3 === 0 ? { ...p, status: 'QUIRK' as const } : p)),
-}));
-
-interface HubWorksheet {
-  state: 'ready' | 'makeable' | 'waiting' | 'locked' | 'loading' | 'none';
-  line: string;
-}
-
-
-/**
- * The student portal's home: today's worksheet, the upload history, and the three ways
- * to send work (photo, slides, textbook). Results open from here instead of filling the
- * page by default.
- */
-function PortalHub({
-  name,
-  usage,
-  live,
-  worksheet,
-  historyCount,
-  lastUpload,
-  onWorksheet,
-  onHistory,
-  empty,
-  collection,
-}: {
-  /** Graded uploads, for the quirk collection. */
-  collection?: Stage2GradingAndAffectOutput[];
-  name: string;
-  usage: ApiUsage | null;
-  live: boolean;
-  worksheet: HubWorksheet;
-  historyCount: number;
-  lastUpload?: string;
-  onWorksheet: () => void;
-  onHistory: () => void;
-  /** Shown under the hub when there is nothing graded yet. */
-  empty?: React.ReactNode;
-}) {
-  const { openCaptureMode } = useRole();
-  // The usage carries the plan the student acts on (theirs or a linked parent's); demo shows all.
-  const plan = live ? (usage?.plan ?? 'free') : 'max';
-  const limitReached = usage !== null && !hasFeature(usage.plan, 'unlimited_uploads') && usage.remaining === 0;
-  const first = name.split(' ')[0];
-  const noWorksheet = worksheet.state === 'none';
-  return (
-    <div className="space-y-6">
-      <header className="flex flex-wrap items-end justify-between gap-4 pb-2">
-        <h1>{first ? `Hi ${first}, what are we working on?` : 'What are we working on?'}</h1>
-        {limitReached && (
-          <Link href="/plans" className="btn btn-primary">
-            <Sparkles className="h-4 w-4" aria-hidden /> Upgrade for more uploads
-          </Link>
         )}
-      </header>
 
-      <button type="button" onClick={onWorksheet} disabled={noWorksheet} className="qs-today qs-pad">
-        <span className="flex flex-wrap items-center justify-between gap-2">
-          <span className="font-bold">Today’s worksheet</span>
-          <TierTag feature="worksheets" />
-        </span>
-        <span className={worksheet.state === 'ready' ? 'qs-today__title qs-hand' : 'qs-today__note'}>{worksheet.line}</span>
-        {!noWorksheet && <span className="btn btn-primary">{worksheet.state === 'ready' ? 'Start the worksheet' : 'Open'}</span>}
-      </button>
+        {tab === 'home' && (
+          <>
+            <HomeBoard
+              history={history}
+              batches={data.batches}
+              usage={data.usage}
+              live={live}
+              practice={grading ? { ready: Boolean(sheet?.worksheet), line: sheet ? (sheet.worksheet?.title ?? sheet.note) : 'Loading your practice worksheet…' } : null}
+              onFiles={(files) => {
+                setPicked(files);
+                openCapture();
+              }}
+              onMode={(mode: UploadMode) => {
+                setPicked(undefined);
+                openCaptureMode(mode);
+              }}
+              onOpen={(id) => show('results', id)}
+              onTab={show}
+            />
+            <div className="mt-5 empty:hidden"><ClassroomPanel /></div>
+          </>
+        )}
 
-      {collection && collection.length > 0 && <QuirkCollection history={collection} />}
-
-      <section aria-labelledby="send-work">
-        <h2 id="send-work" className="mb-3 text-xl">Send new work</h2>
-        <div className="qs-ways">
-          {UPLOAD_MODE_ORDER.map((m) => {
-            const cfg = UPLOAD_MODES[m];
-            const soon = live && !cfg.liveReady;
-            const locked = !hasFeature(plan, UPLOAD_MODE_FEATURE[m]);
-            return (
-              <button key={m} type="button" onClick={() => openCaptureMode(m)}>
-                <strong>{cfg.title}</strong>
-                <span className="text-base text-slate-600">{cfg.blurb}</span>
-                <span className="flex flex-wrap items-center gap-2">
-                  <TierTag feature={UPLOAD_MODE_FEATURE[m]} locked={locked} />
-                  {soon && <span className="boson-badge">Coming soon</span>}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      </section>
-
-      <button
-        type="button"
-        onClick={onHistory}
-        disabled={historyCount === 0}
-        className="group card flex w-full items-center gap-4 px-6 py-4 text-left transition hover:border-slate-900 disabled:cursor-not-allowed"
-      >
-        <span className="min-w-0 flex-1">
-          <span className="block text-lg font-extrabold text-slate-900 group-enabled:group-hover:underline">Past uploads</span>
-          <span className="block text-base text-slate-600">
-            {historyCount === 0
-              ? 'Nothing graded yet.'
-              : `${historyCount} upload${historyCount === 1 ? '' : 's'}${lastUpload ? `. Latest: ${lastUpload}` : ''}`}
-          </span>
-        </span>
-        <TierTag feature="upload_history" />
-        {historyCount > 0 && <ChevronRight className="h-5 w-5 shrink-0" aria-hidden />}
-      </button>
-
-      {usage && <UploadsLeftMeter usage={usage} compact />}
-
-      {empty}
-    </div>
-  );
-}
-
-/** Slides and textbook uploads, newest first; each opens its practice set or hints. */
-function BatchList({ batches }: { batches: ApiBatch[] }) {
-  if (batches.length === 0) return null;
-  return (
-    <section className="card p-4 sm:p-5" aria-labelledby="batches-title">
-      <div className="flex items-center justify-between gap-3">
-        <h2 id="batches-title" className="flex items-center gap-2 font-semibold text-slate-900">
-          <Presentation className="h-5 w-5 text-indigo-600" aria-hidden /> Slides &amp; textbook
-        </h2>
-        <TierTag feature="slides_upload" />
-      </div>
-      <ul className="mt-3 space-y-2">
-        {batches.map((b) => (
-          <BatchHistoryItem key={b.batchId} batch={b} />
+        {tab === 'results' && (past.length === 0 ? nothingYet : (
+          <div className="qs-results">
+            <nav aria-label="Past uploads">
+              <h2>{past.length === 1 ? '1 upload' : `${past.length} uploads`}</h2>
+              <ul>
+                {past.map((u) => (
+                  <li key={u.id}>
+                    <button type="button" aria-current={u.id === currentId ? 'true' : undefined} onClick={() => show('results', u.id)}>
+                      <strong className="truncate">{u.title}</strong>
+                      <span className="tabular-nums">{u.result}</span>
+                      <small>{formatWhen(u.when)}</small>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+            <div className="min-w-0">
+              {shownBatch ? (
+                <BatchDetail batch={shownBatch} />
+              ) : (
+                <Diagnosis
+                  key={grading.gradingId}
+                  grading={grading}
+                  fresh={fresh === grading.gradingId}
+                  own={own}
+                  newQuirks={firstTimeQuirks(history, grading.gradingId)}
+                  onPractise={grading.worksheetStatus === 'NOT_NEEDED' || grading.worksheetStatus === 'NOT_OFFERED' ? undefined : () => show('practice', grading.gradingId)}
+                  fix={live && own ? (
+                    <FixUpload
+                      submissionId={grading.submissionId}
+                      onChanged={(id) => {
+                        if (id) setFresh(id);
+                        show('results', id);
+                        setAttempt((n) => n + 1);
+                      }}
+                    />
+                  ) : undefined}
+                />
+              )}
+            </div>
+          </div>
         ))}
-      </ul>
-    </section>
-  );
-}
 
-/** A portal page (worksheet or history) with a way back to the hub. */
-function PanelFrame({
-  title,
-  subtitle,
-  onBack,
-  children,
-}: {
-  title: string;
-  subtitle?: string;
-  onBack: () => void;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-center gap-3">
-        <button type="button" onClick={onBack} className="btn btn-sm btn-secondary">
-          <ArrowLeft className="h-4 w-4" aria-hidden /> Student portal
-        </button>
-        <div className="min-w-0">
-          <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">{title}</h1>
-          {subtitle && <p className="truncate text-sm text-slate-500">{subtitle}</p>}
-        </div>
+        {tab === 'practice' && (!grading ? nothingYet : (
+          <div className="space-y-5">
+            <p className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+              <span>Made from <strong>{grading.topic || 'your upload'}</strong>{grading.gradedAt ? `, ${formatWhen(grading.gradedAt)}` : ''}</span>
+              <button type="button" onClick={() => show('results', grading.gradingId)} className="qs-boardlink">See its diagnosis</button>
+            </p>
+            {!sheet ? (
+              <p role="status">Loading your practice worksheet…</p>
+            ) : sheet.worksheet ? (
+              <WorksheetViewer worksheet={sheet.worksheet} steps={grading.stepDiagnostics} />
+            ) : (
+              <section className="card flex flex-wrap items-center gap-4 p-6">
+                <p className="min-w-0 flex-1 basis-72">{sheet.note}</p>
+                {sheet.canMake && (
+                  <MakeWorksheetButton
+                    gradingId={grading.gradingId}
+                    onMade={(made) => setWs({ gradingId: grading.gradingId, worksheet: made, note: '' })}
+                    className=""
+                  />
+                )}
+              </section>
+            )}
+          </div>
+        ))}
+
+        {tab === 'quirks' && (history.length === 0 ? nothingYet : (
+          <div className="space-y-6">
+            <QuirkCollection history={history} />
+            <QuirkTracker rows={data.quirkRows} own={own} subjects={subjects} />
+          </div>
+        ))}
       </div>
-      {children}
     </div>
   );
 }
 
-/** Every graded upload, newest first. Picking one shows its results below. */
-function UploadHistory({
-  history,
-  selectedId,
-  onSelect,
-  always = false,
-}: {
-  history: Stage2GradingAndAffectOutput[];
-  selectedId: string;
-  onSelect: (id: string) => void;
-  /** Show the list even with one upload (the history page). */
-  always?: boolean;
-}) {
-  const [open, setOpen] = useState(false);
-  if (history.length < (always ? 1 : 2)) return null;
-  const shown = open ? history : history.slice(0, 4);
+/** The dashboard's tabs. Arrow keys move between them. */
+function Tabs({ tab, onTab }: { tab: Tab; onTab: (tab: Tab) => void }) {
+  const move = (e: React.KeyboardEvent) => {
+    const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    if (!step) return;
+    e.preventDefault();
+    const at = TABS.findIndex(([id]) => id === tab);
+    const next = TABS[(at + step + TABS.length) % TABS.length][0];
+    onTab(next);
+    document.getElementById(`tab-${next}`)?.focus();
+  };
   return (
-    <section className="card p-4 sm:p-5" aria-labelledby="history-title">
-      <div className="flex items-center justify-between gap-3">
-        <h2 id="history-title" className="flex items-center gap-2 font-semibold text-slate-900">
-          <History className="h-5 w-5 text-indigo-600" aria-hidden /> Your uploads
-        </h2>
-        <TierTag feature="upload_history" />
-      </div>
-      <ul className="mt-3 grid gap-2 sm:grid-cols-2">
-        {shown.map((g) => {
-          const active = g.gradingId === selectedId;
-          const pct = g.maxPossibleScore ? Math.round((g.totalScore / g.maxPossibleScore) * 100) : 0;
-          const questions = g.questionAnalyses?.length || g.questions?.length || 1;
-          return (
-            <li key={g.gradingId}>
-              <button
-                onClick={() => onSelect(g.gradingId)}
-                aria-current={active ? 'true' : undefined}
-                className={`flex w-full items-center gap-3 rounded-xl border-2 px-3 py-2.5 text-left transition ${
-                  active ? 'border-indigo-600 bg-indigo-50' : 'border-slate-200 bg-white hover:border-slate-300'
-                }`}
-              >
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-semibold text-slate-900">{g.topic || 'Untitled upload'}</span>
-                  <span className="block text-xs text-slate-500">
-                    {formatWhen(g.gradedAt)} · {questions} question{questions === 1 ? '' : 's'}
-                  </span>
-                </span>
-                <span
-                  className={`latex-num shrink-0 rounded-lg px-2 py-1 text-sm font-bold ${
-                    pct >= 80 ? 'bg-emerald-100 text-emerald-800' : pct >= 60 ? 'bg-amber-100 text-amber-900' : 'bg-rose-100 text-rose-800'
-                  }`}
-                >
-                  {pct}%
-                </span>
-              </button>
-            </li>
-          );
-        })}
-      </ul>
-      {history.length > 4 && (
-        <button onClick={() => setOpen((v) => !v)} className="btn btn-link btn-sm mt-2">
-          {open ? 'Show fewer' : `Show all ${history.length}`}
+    <div id="student-tabs" role="tablist" aria-label="Student dashboard" className="qs-tabs" onKeyDown={move}>
+      {TABS.map(([id, label]) => (
+        <button
+          key={id}
+          id={`tab-${id}`}
+          type="button"
+          role="tab"
+          aria-selected={tab === id}
+          aria-controls={tab === id ? `panel-${id}` : undefined}
+          tabIndex={tab === id ? 0 : -1}
+          onClick={() => onTab(id)}
+        >
+          {label}
         </button>
-      )}
-    </section>
+      ))}
+    </div>
   );
 }
 
-function formatWhen(iso?: string): string {
-  if (!iso) return '';
-  const d = new Date(iso);
-  return Number.isNaN(d.getTime())
-    ? ''
-    : d.toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+/** A slides or textbook upload: its practice set or hints, or why there are none. */
+function BatchDetail({ batch }: { batch: ApiBatch }) {
+  const failed = batch.status === 'FAILED' ? UPLOAD_ERRORS[batch.failureCode ?? 900] : undefined;
+  return (
+    <article className="space-y-4">
+      <header>
+        <p className="text-slate-600">{batch.uploadMode === 'SLIDES_DECK' ? 'Practice from slides' : 'Textbook hints'} · {formatWhen(batch.uploadedAt)}</p>
+        <h2 className="text-2xl sm:text-3xl">{batch.unitTopic}</h2>
+      </header>
+      {batch.status === 'READY' ? <BatchResult batch={batch} />
+        : <p className="card p-5">{failed ? `${failed.message} ${failed.action}` : 'Still being read. Check back in a minute.'}</p>}
+    </article>
+  );
 }
 
 /**
@@ -670,146 +394,24 @@ function formatWhen(iso?: string): string {
  */
 export function StudentDemo() {
   return (
-    <View
-      name={demoPersonas.student.name}
-      own
-      sample
-      grading={gradingOutput}
-      worksheet={demoWorksheet}
-      worksheetNote=""
-      worksheetProOnly={false}
-      usage={DEMO_PRO_USAGE}
-      quirkRows={tallyFromGradings([gradingOutput])}
-    />
-  );
-}
-
-function View({
-  name,
-  own,
-  sample = false,
-  latest = true,
-  grading,
-  worksheet,
-  worksheetNote,
-  worksheetProOnly,
-  onWorksheetMade,
-  usage,
-  quirkRows,
-  newQuirks,
-  subjects,
-}: {
-  name: string;
-  own: boolean;
-  grading: Stage2GradingAndAffectOutput;
-  worksheet: WS_3STAGE_V1 | null;
-  worksheetNote: string;
-  worksheetProOnly: boolean;
-  /** Set when the worksheet can be made now; called with the new worksheet. */
-  onWorksheetMade?: (ws: WS_3STAGE_V1) => void;
-  usage: ApiUsage | null;
-  /** Sample data on the How it works page: no upload button. */
-  sample?: boolean;
-  /** False when an older upload from the history is open. */
-  latest?: boolean;
-  /** Quirks and antiquirks per pillar over every upload. */
-  quirkRows?: PillarTally[];
-  /** The subjects those uploads cover. */
-  subjects?: string[];
-  /** Pillars whose quirk this upload earned for the first time. */
-  newQuirks?: Set<PillarCategory>;
-}) {
-  const { openCapture } = useRole();
-  const limitReached = usage !== null && !hasFeature(usage.plan, 'unlimited_uploads') && usage.remaining === 0;
-
-  return (
     <div className="space-y-6">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="eyebrow">Student dashboard</p>
           <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-            {!latest
-              ? `Diagnostic from ${formatWhen(grading.gradedAt) || 'an earlier upload'}`
-              : own
-                ? `Hi ${name.split(' ')[0]}, here’s your latest diagnostic`
-                : 'Latest diagnostic'}
+            Hi {demoPersonas.student.name.split(' ')[0]}, here’s your latest diagnostic
           </h1>
         </div>
-        {sample ? (
-          <span className="boson-badge boson-badge--accent">Sample data</span>
-        ) : limitReached ? (
-          <Link
-            href="/plans"
-            className="btn btn-primary"
-          >
-            <Sparkles className="h-4 w-4" aria-hidden /> Upgrade for more uploads
-          </Link>
-        ) : (
-          <button
-            onClick={() => openCapture()}
-            className="btn btn-primary"
-          >
-            <UploadCloud className="h-4 w-4" aria-hidden /> Upload new work
-          </button>
-        )}
+        <span className="boson-badge boson-badge--accent">Sample data</span>
       </header>
-
-      {/* The practice worksheet, up top so nobody has to scroll past the diagnostic to find it. */}
-      {!sample && (worksheet || onWorksheetMade) && (
-        <div className="card flex flex-wrap items-center justify-between gap-3 p-4">
-          <p className="flex flex-wrap items-center gap-2 text-sm font-medium text-slate-700">
-            <TierTag feature="worksheets" />
-            {worksheet ? 'Your practice worksheet for this upload is ready.' : 'Practice what went wrong on this upload.'}
-          </p>
-          {worksheet ? (
-            <a href="#practice-worksheet" className="btn btn-sm btn-primary">
-              Open practice worksheet
-            </a>
-          ) : (
-            <MakeWorksheetButton gradingId={grading.gradingId} onMade={onWorksheetMade!} className="" />
-          )}
-        </div>
-      )}
-
-      {usage && <UploadsLeftMeter usage={usage} compact />}
-
-      <PillarQuirks
-        pillars={grading.pillarQuirks}
-        heading={own ? 'Your quirks and antiquirks on this upload' : 'Quirks and antiquirks on this upload'}
-        newPillars={newQuirks}
-        subject={grading.subject}
-        own={own}
-      />
-      <AffectCard grading={grading} />
-      <PillarCards pillars={grading.pillarBreakdowns} subject={grading.subject} />
-      <StepDiagnostics grading={grading} />
-      {quirkRows && <QuirkTracker rows={quirkRows} own={own} subjects={subjects} />}
-
+      <UploadsLeftMeter usage={DEMO_PRO_USAGE} compact />
+      <PillarQuirks pillars={gradingOutput.pillarQuirks} heading="Your quirks and antiquirks on this upload" subject={gradingOutput.subject} own />
+      <AffectCard grading={gradingOutput} />
+      <PillarCards pillars={gradingOutput.pillarBreakdowns} subject={gradingOutput.subject} />
+      <StepDiagnostics grading={gradingOutput} />
+      <QuirkTracker rows={tallyFromGradings([gradingOutput])} own />
       <div id="practice-worksheet" className="scroll-mt-24" />
-      {worksheet ? (
-        <WorksheetViewer worksheet={worksheet} steps={grading.stepDiagnostics} />
-      ) : worksheetProOnly ? (
-        <LockedProCard
-          title="3-stage practice worksheet"
-          description="A custom practice worksheet is made whenever your work has a mistake to practise."
-          features={[
-            'Stage A · Diagnostic Mirror: your line side-by-side with the corrected step.',
-            'Stage B · Faded Scaffolding: guided practice with fill-in-the-blank checkpoints.',
-            'Stage C · Independent Transfer: a fresh problem with a self-check list.',
-          ]}
-        />
-      ) : (
-        <section className="card flex items-start gap-3 p-6">
-          <CalendarClock className="mt-0.5 h-5 w-5 shrink-0 text-indigo-600" aria-hidden />
-          <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="font-semibold text-slate-900">Practice worksheet</h2>
-              <TierTag feature="worksheets" />
-            </div>
-            <p className="mt-1 text-sm text-slate-600">{worksheetNote}</p>
-          </div>
-        </section>
-      )}
+      <WorksheetViewer worksheet={demoWorksheet} steps={gradingOutput.stepDiagnostics} />
     </div>
   );
 }

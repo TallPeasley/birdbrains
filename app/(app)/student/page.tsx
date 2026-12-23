@@ -1,14 +1,15 @@
+import { Suspense } from 'react';
 import { appPage } from '@/lib/seo';
+import { Loading } from '@/components/DashboardStates';
 import StudentDashboard from '@/components/student/StudentDashboard';
-import ClassroomPanel from '@/components/student/ClassroomPanel';
 
 export const metadata = appPage('Student Dashboard · Quark');
 
 export default function StudentPage() {
+  // The open tab comes from the address, which is only known in the browser.
   return (
-    <div className="space-y-6">
-      <ClassroomPanel />
+    <Suspense fallback={<Loading variant="student" />}>
       <StudentDashboard />
-    </div>
+    </Suspense>
   );
 }

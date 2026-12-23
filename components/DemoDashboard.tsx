@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, type MouseEvent } from 'react';
+import { Suspense, useEffect, useState, type MouseEvent } from 'react';
 import Link from 'next/link';
 import { AppBarView } from '@/components/AppBar';
 import CaptureModal from '@/components/CaptureModal';
@@ -10,7 +10,7 @@ import ReportsDashboard from '@/components/reports/ReportsDashboard';
 import { SiteFooter, SiteHeader } from '@/components/site/SiteShell';
 import StudentDashboard from '@/components/student/StudentDashboard';
 import { IS_LIVE } from '@/lib/api';
-import { DemoRoleProvider, type Role } from '@/lib/roleContext';
+import { DemoRoleProvider, showStudentTab, type Role } from '@/lib/roleContext';
 import { DemoSessionProvider } from '@/lib/session';
 
 const VIEWS = ['student', 'parent', 'teacher', 'reports', 'upload'] as const;
@@ -29,6 +29,8 @@ export default function DemoDashboard() {
   const show = (next: DemoView) => {
     if (next === 'student' || next === 'parent') setRole(next);
     setView(next);
+    // Another view starts at its beginning: drop the student dashboard's open tab from the address.
+    if (location.search) history.replaceState(null, '', location.pathname);
     scrollTo({ top: 0, behavior: 'instant' });
   };
 
@@ -69,9 +71,15 @@ export default function DemoDashboard() {
           {IS_LIVE && <>{' '}<Link href="/signup" className="qs-link">Create a free account</Link></>}
         </p>
         <DemoSessionProvider>
-          <DemoRoleProvider role={role} onRole={show} onCapture={() => show('upload')} onClose={() => show(role)}>
+          <DemoRoleProvider role={role} onRole={show} onCapture={() => {
+            // The student uploads inside their dashboard; a parent gets the upload page.
+            if (role === 'student') {
+              setView('student');
+              showStudentTab('upload');
+            } else show('upload');
+          }} onClose={() => show(role)}>
             <div onClickCapture={keepInDemo}>
-              {view === 'student' && <StudentDashboard />}
+              {view === 'student' && <Suspense><StudentDashboard /></Suspense>}
               {view === 'parent' && <ParentDashboard />}
               {view === 'teacher' && <TeacherDashboard />}
               {view === 'reports' && <ReportsDashboard />}

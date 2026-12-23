@@ -39,6 +39,8 @@ export class ApiError extends Error {
     public detail: string,
     /** Upload failure code (see lib/uploadErrors.ts), when the API sent one. */
     public code?: number,
+    /** The earlier upload, when this photo was sent before (code 108). */
+    public submissionId?: string,
   ) {
     super(detail);
   }
@@ -63,15 +65,17 @@ async function send<T>(path: string, auth: Record<string, string>, init?: Reques
   if (!res.ok) {
     let detail = res.statusText;
     let code: number | undefined;
+    let submissionId: string | undefined;
     try {
       const body = await res.json();
       if (typeof body.code === 'number') code = body.code;
+      if (typeof body.submissionId === 'string') submissionId = body.submissionId;
       if (typeof body.detail === 'string') detail = body.detail;
       else if (Array.isArray(body.detail)) detail = 'Some of the details entered are not valid.';
     } catch {
       /* non-JSON error body */
     }
-    throw new ApiError(res.status, detail, code);
+    throw new ApiError(res.status, detail, code, submissionId);
   }
   if (res.status === 204) return undefined as T;
   return res.json() as Promise<T>;

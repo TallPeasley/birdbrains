@@ -93,3 +93,36 @@ def test_codes_are_unique_and_in_series():
 def test_frontend_table_matches_backend():
     ts = (Path(__file__).parents[2] / "lib" / "uploadErrors.ts").read_text()
     assert set(map(int, re.findall(r"^\s{2}(\d{3}): \{", ts, re.M))) == set(UPLOAD_ERRORS)
+
+
+def _printed_only(ctx, images, meter=None, reason=None):
+    """Two printed multiple-choice questions, read clearly, with nothing written on them."""
+    return Stage1TranscriptionOutput.model_validate({
+        "submission_id": ctx.submission_id, "overall_ocr_confidence": 0.98, "requires_hitl": True,
+        "unreadable_reason": reason,
+        "questions": [{"question_number": "11", "problem_statement": "Find the line. (A) y = -4x + 2 (B) y = 4x + 2"},
+                      {"question_number": "12", "problem_statement": "Find the perpendicular line."}]})
+
+
+def test_questions_without_student_work_are_208_not_bad_handwriting(client, family, deps):
+    """2026-12-21: a printed test page was called "handwriting unclear" and retaken for nothing."""
+    for reason in (None, "BLANK_PAGE", "HANDWRITING_UNCLEAR"):
+        deps.pipeline = SimpleNamespace(run_stage1=lambda c, i, meter=None, r=reason: _printed_only(c, i, reason=r))
+        sub = upload(client, family["studentId"]).json()
+        done = client.post(f"/submissions/{sub['submissionId']}/process", headers=auth("alex")).json()
+        assert done["submission"]["status"] == "NEEDS_RETAKE" and done["submission"]["failureCode"] == 208, reason
+
+
+def test_a_photo_that_was_never_graded_can_be_sent_again(client, family, deps):
+    sid, same = family["studentId"], [("files", ("a.jpg", photo(), "image/jpeg"))]
+    good = deps.pipeline
+    deps.pipeline = SimpleNamespace(run_stage1=_printed_only)
+    first = upload(client, sid, files=same).json()["submissionId"]
+    client.post(f"/submissions/{first}/process", headers=auth("alex"))
+    deps.pipeline = good
+    again = upload(client, sid, files=same)
+    assert again.status_code == 201
+    second = again.json()["submissionId"]
+    assert client.post(f"/submissions/{second}/process", headers=auth("alex")).json()["submission"]["status"] == "GRADED"
+    dup = upload(client, sid, files=same)
+    assert dup.status_code == 409 and dup.json()["submissionId"] == second  # graded now: open that one

@@ -29,6 +29,7 @@ Source of truth: `backend/birdbrains/upload_errors.py`. `lib/uploadErrors.ts` mi
 | 204 | Questions not visible | We can see the answers but not the questions they belong to. | Include the printed questions in the photo, then retake. | yes |  |
 | 205 | Page cut off | Part of the page is outside the photo. | Retake with all four corners of the page in view. | yes |  |
 | 206 | Glare or shadow | Glare or a shadow is covering some of the work. | Move the page out of direct light, avoid your own shadow, and retake. | yes |  |
+| 208 | No student work found | We can read the questions, but we can't see any answers or working on the page. | Write your working on the page, or circle your answer, then take a new photo. If your work is on another sheet, send that sheet too. |  |  |
 
 ## 3xx Privacy check and storage
 
@@ -70,7 +71,7 @@ Source of truth: `backend/birdbrains/upload_errors.py`. `lib/uploadErrors.ts` mi
 ## Where each comes from
 
 - 101, 102 (also checked in the browser), 104 to 108, 302, 304, 305: upload (`POST /submissions`, extension link, phone QR link).
-- 201 to 206: the reading step. Stage 1 sets `unreadable_reason`; 201 is used when it gives none (low confidence).
+- 201 to 206: the reading step. Stage 1 sets `unreadable_reason`; 201 is used when it gives none (low confidence). 208 is set when the printed questions were read but the page has no student lines.
 - 303: photo fetch after 90 days. 402: Free limit, also on the extension ticket.
 - 501 to 505: the grading call. 404, 403 or a region problem from Google is 501, rate limits and Google outages 502, timeouts 503, an unusable result 504, anything else 505.
 - 401, 403, 404, 405, 900, 901: shown by the site from the HTTP status when the API sent no code.
