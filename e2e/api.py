@@ -1,0 +1,56 @@
+"""The real Quark API with stand-ins for Google: memory storage, dev sign-in and a fake grader.
+
+Used by the browser tests (npm run test:e2e). Never deployed. The colour of a photo's
+top-left corner picks what the fake grader does (see e2e/quark.ts):
+  red    a clear page with printed questions and no student work
+  blue   grading fails the first time, then works
+  other  graded normally
+"""
+import io
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend"))
+
+import uvicorn
+from PIL import Image
+
+from birdbrains.api import Deps, create_app
+from birdbrains.auth import DevAuthenticator
+from birdbrains.fake import FakeBatchEngine, FakePipeline
+from birdbrains.schemas import Stage1TranscriptionOutput
+from birdbrains.storage import LocalStorage
+from birdbrains.store import MemoryStore
+
+STEP_SECONDS = 0.8  # long enough for a test to change tabs while a page is being checked
+
+
+class ScriptedPipeline(FakePipeline):
+    def __init__(self):
+        self.failed_once = set()
+
+    def run_stage1(self, ctx, images, meter=None):
+        time.sleep(STEP_SECONDS)
+        r, g, b = Image.open(io.BytesIO(images[0].data)).convert("RGB").getpixel((20, 20))
+        if r > 180 and g < 90 and b < 90:
+            return Stage1TranscriptionOutput.model_validate({
+                "submission_id": ctx.submission_id, "overall_ocr_confidence": 0.98, "requires_hitl": True,
+                "questions": [{"question_number": "11", "problem_statement": "Which line is parallel? (A) (B) (C) (D)"}]})
+        if b > 180 and r < 90 and g < 90 and ctx.submission_id not in self.failed_once:
+            self.failed_once.add(ctx.submission_id)
+            raise TimeoutError("scripted failure")
+        return super().run_stage1(ctx, images, meter)
+
+    def run_stage2(self, *args, **kwargs):
+        time.sleep(STEP_SECONDS)
+        return super().run_stage2(*args, **kwargs)
+
+
+if __name__ == "__main__":
+    port, site = int(sys.argv[1]), sys.argv[2]
+    app = create_app(Deps(
+        store=MemoryStore(), storage=LocalStorage(tempfile.mkdtemp(prefix="quark-e2e-")), pipeline=ScriptedPipeline(),
+        batch=FakeBatchEngine(), auth=DevAuthenticator(), batch_token="e2e", inline_images=True, cors_origins=[site]))
+    uvicorn.run(app, host="127.0.0.1", port=port, log_level="warning")
