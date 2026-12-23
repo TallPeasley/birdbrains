@@ -345,3 +345,96 @@
 .qs-collection__new { position: absolute; top: .55rem; right: .6rem; padding: .05rem .45rem; border-radius: 999px; font-size: .75rem; font-weight: 700; color: #065f46; background: #d1fae5; }
 @media (prefers-reduced-motion: no-preference) { .qs-collection li.is-have .qs-collection__token { animation: qs-pop .4s ease-out both; } }
 @keyframes qs-pop { from { transform: scale(.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+/* Student dashboard: one screen with folder tabs. */
+.qs-dashhead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1.5rem; margin-bottom: 1rem; }
+.qs-app .qs-dashhead h1 { font-size: clamp(1.75rem, 3vw, 2.4rem); }
+.qs-tabs { display: flex; gap: .35rem; border-bottom: 2px solid var(--ink); overflow-x: auto; scrollbar-width: none; scroll-margin-top: .5rem; }
+.qs-tabs button { flex: none; min-height: 3rem; padding-inline: clamp(.8rem, 2vw, 1.5rem); font-weight: 700; font-size: 1.0625rem; color: var(--ink-2); border: 2px solid transparent; border-bottom: 0; border-radius: .375rem .375rem 0 0; transition: background-color .18s, color .18s; }
+.qs-tabs button:hover { color: var(--ink); background: #ffffff80; }
+.qs-tabs button[aria-selected='true'] { color: #fff; background: var(--ink); border-color: var(--ink); }
+.qs-tabs button:focus-visible { outline-offset: -5px; }
+.qs-tabs button[aria-selected='true']:focus-visible { outline-color: #fff; }
+.qs-panel { padding-top: 1.25rem; }
+.qs-uploadnote { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; margin-top: 1rem; padding: .75rem 1rem; background: #fff; border: 2px solid var(--ink); border-radius: .25rem; font-weight: 700; }
+.qs-blank { display: grid; justify-items: start; gap: .9rem; padding: clamp(1.5rem, 4vw, 3rem); background: #fff; border: 1px solid #b0bdce; border-radius: .25rem; }
+.qs-blank h2 { font-size: 1.6rem; line-height: 1.2; }
+
+/* Home: everything at a glance. Fills the window on a computer, stacks on a phone. */
+.qs-board { display: grid; gap: 1rem; }
+.qs-board > section { display: flex; flex-direction: column; gap: .75rem; min-width: 0; padding: 1.25rem 1.4rem; background-color: #fff; border: 1px solid #b0bdce; border-radius: .25rem; }
+.qs-board h2 { font-size: 1.25rem; line-height: 1.2; }
+.qs-board > .qs-board__upload { justify-content: center; align-items: flex-start; gap: .75rem; padding: 1.25rem clamp(1.25rem, 3vw, 2.25rem); border: 2px solid var(--ink); background-color: #f7fafe; --paper: #f7fafe; }
+.qs-board__upload h2 { font-size: clamp(1.9rem, 3.6vw, 3rem); line-height: 1.05; letter-spacing: -.03em; }
+.qs-board__upload > p { max-width: 34rem; }
+.qs-board__upload[data-dragging] { outline: 4px dashed var(--ink); outline-offset: -12px; }
+.qs-board__list { display: grid; gap: .3rem; } .qs-board__list li { padding-left: .8rem; border-left: 3px solid var(--red); } .qs-board__list li.text-slate-600 { border-color: transparent; }
+.qs-board__rows li + li { border-top: 1px solid var(--edge); }
+.qs-board__rows button { display: flex; justify-content: space-between; gap: 1rem; width: 100%; min-height: 2.75rem; align-items: center; text-align: left; font-weight: 600; }
+.qs-board__rows button:hover > :first-child, .qs-boardlink:hover { text-decoration-thickness: 3px; }
+.qs-board__rows button:hover > :first-child { text-decoration: underline; text-underline-offset: .2em; }
+.qs-boardlink { display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .2em; }
+.qs-tokens { display: flex; flex-wrap: wrap; gap: .5rem; }
+.qs-tokens li { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 50%; font-weight: 800; color: #475569; background: #e2e8f0; }
+.qs-tokens li[data-have='true'] { color: #fff; background: var(--pillar); }
+@media (min-width: 64rem) {
+  .qs-board { grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: minmax(17rem, 1.35fr) minmax(14rem, 1fr); min-height: min(calc(100dvh - 21rem), 46rem); }
+  .qs-board__upload { grid-column: span 8; } .qs-board__latest, .qs-board__third { grid-column: span 4; }
+}
+
+/* Results: past uploads beside the open one. */
+.qs-results { display: grid; gap: 1.25rem; }
+.qs-results > nav { min-width: 0; }
+.qs-results > nav h2 { margin-bottom: .5rem; font-size: 1.0625rem; }
+.qs-results > nav ul { display: flex; gap: .5rem; overflow-x: auto; }
+.qs-results > nav li { flex: 0 0 min(15rem, 72vw); }
+.qs-results > nav button { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 .75rem; width: 100%; min-height: 3.5rem; padding: .6rem .8rem; text-align: left; background: #fff; border: 2px solid #b0bdce; border-radius: .25rem; }
+.qs-results > nav button:hover { border-color: var(--ink); }
+.qs-results > nav button[aria-current] { color: #fff; background: var(--ink); border-color: var(--ink); }
+.qs-results > nav small { font-size: .9375rem; opacity: .85; }
+@media (min-width: 64rem) {
+  .qs-results { grid-template-columns: 15rem minmax(0, 1fr); align-items: start; }
+  .qs-results > nav { position: sticky; top: 1rem; }
+  .qs-results > nav ul { flex-direction: column; max-height: calc(100dvh - 6rem); overflow: hidden auto; } .qs-results > nav li { flex: none; }
+}
+
+/* One diagnosis: the page, and what was found on it. */
+.qs-diagnosis { display: grid; gap: 1.25rem; }
+.qs-diagnosis > * { min-width: 0; }
+.qs-diagnosis__top { display: grid; background: #fff; border: 2px solid var(--ink); border-radius: .25rem; overflow: hidden; }
+.qs-diagnosis__found { display: flex; flex-direction: column; gap: 1.1rem; min-width: 0; padding: clamp(1.1rem, 2.5vw, 1.75rem); }
+.qs-page { position: relative; display: flex; flex-direction: column; justify-content: center; min-width: 0; min-height: 14rem; padding: 1.25rem; border-bottom: 2px solid var(--ink); background-color: var(--paper); }
+.qs-page:has(img) { justify-content: flex-start; padding: 0; }
+.qs-page img { width: 100%; max-height: 38rem; object-fit: contain; object-position: top; }
+.qs-page__lines { display: grid; justify-items: start; gap: .9rem; padding: .5rem 1rem; overflow-x: auto; }
+.qs-page figcaption { margin-top: 1rem; } .qs-page.qs-pad figcaption { width: fit-content; padding: .15rem .4rem; background: var(--paper); }
+.qs-score { white-space: nowrap; } .qs-score strong { font-size: 2.4rem; line-height: 1; font-weight: 800; letter-spacing: -.03em; }
+.qs-found { display: grid; gap: .75rem; margin-top: .6rem; } .qs-found li { padding-left: .9rem; border-left: 4px solid var(--red); }
+.qs-skillbars { display: grid; gap: .35rem 1.5rem; }
+.qs-skillbars li { display: grid; grid-template-columns: minmax(0, 8.5rem) 1fr auto; align-items: center; gap: .75rem; font-size: 1rem; }
+.qs-skillbars__bar { height: .5rem; overflow: hidden; background: #e2e8f0; border-radius: 2px; } .qs-skillbars__bar i { display: block; height: 100%; transform-origin: left; }
+.qs-parts { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; border-bottom: 1px solid var(--edge); }
+.qs-parts button { min-height: 2.75rem; font-weight: 700; color: var(--ink-2); border-bottom: 4px solid transparent; }
+.qs-parts button:is(:hover, [aria-pressed='true']) { color: var(--ink); } .qs-parts button[aria-pressed='true'] { border-bottom-color: var(--ink); }
+@media (min-width: 80rem) { .qs-diagnosis__top { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); } .qs-page { border-bottom: 0; border-right: 2px solid var(--ink); } }
+
+/* A result that has just come in: the page lands, then its findings open out from it. */
+@media (prefers-reduced-motion: no-preference) {
+  .qs-diagnosis[data-fresh] .qs-diagnosis__top { animation: qs-land .5s cubic-bezier(.2,.9,.25,1) both; }
+  .qs-diagnosis[data-fresh] .qs-diagnosis__found > * { animation: qs-open .45s cubic-bezier(.2,.8,.2,1) both; }
+  .qs-diagnosis[data-fresh] .qs-diagnosis__found > :nth-child(1) { animation-delay: .22s; }
+  .qs-diagnosis[data-fresh] .qs-diagnosis__found > :nth-child(2) { animation-delay: .32s; }
+  .qs-diagnosis[data-fresh] .qs-diagnosis__found > :nth-child(n + 3) { animation-delay: .42s; }
+  .qs-diagnosis[data-fresh] .qs-skillbars__bar i { animation: qs-grow .6s .5s cubic-bezier(.2,.8,.2,1) both; }
+  .qs-diagnosis[data-fresh] .qs-ring[data-draw='true'] > svg { animation-delay: .55s; }
+}
+@keyframes qs-land { from { transform: scale(.94); opacity: 0; } }
+@keyframes qs-open { from { transform: translateX(-28px); opacity: 0; } }
+@keyframes qs-grow { from { transform: scaleX(0); } }
+
+@media (max-width: 47.99rem) {
+  /* The photo opens full size when tapped, so the findings can start on the first screen. */
+  .qs-page img { height: 14rem; object-fit: cover; }
+  .qs-results > nav ul { scrollbar-width: none; }
+}
+@media (max-width: 30rem) { .qs-tabs { gap: 0; justify-content: space-between; } .qs-tabs button { padding-inline: .45rem; font-size: .9375rem; } }

@@ -97,7 +97,19 @@ const TIER_STYLE = {
  * handwritten work (graded now), slides and PDF booklets, or textbook pages. Opening it
  * from a worksheet problem or a Classroom assignment always uses photos.
  */
-export default function CaptureModal({ initialMode }: { initialMode?: UploadMode } = {}) {
+export interface CaptureProps {
+  initialMode?: UploadMode;
+  /** Photos already picked or dropped on the dashboard: checked straight away. */
+  initialFiles?: File[];
+  /** Called with the finished diagnosis, which then opens in place of the "All done" screen. */
+  onDone?: (grading: Stage2GradingAndAffectOutput) => void;
+  /** Set when the form is a dashboard tab: called to leave it, with the slides or textbook upload just made. */
+  onExit?: (batchId?: string) => void;
+  /** Tells the dashboard whether an upload is being checked, or has stopped and needs a look. */
+  onStatus?: (status: 'idle' | 'busy' | 'stopped') => void;
+}
+
+export default function CaptureModal({ initialMode, initialFiles, onDone, onExit, onStatus }: CaptureProps = {}) {
   const { closeCapture, captureContext, captureMode, role } = useRole();
   const [mode, setMode] = useState<UploadMode>('WORKSHEET_PHOTO');
   const [unitTopic, setUnitTopic] = useState('');
@@ -136,12 +148,18 @@ export default function CaptureModal({ initialMode }: { initialMode?: UploadMode
   // Set while the result on screen comes from photos sent by a phone (the QR code).
   const phoneRun = useRef(false);
   const phonePoll = useRef<ReturnType<typeof setInterval> | undefined>(undefined);
+  // Photos that reached Quark but were not graded: "Try again" grades them without sending them twice.
+  const sentId = useRef<string | null>(null);
+  // This photo was sent before: its earlier upload can be opened from here.
+  const [earlierId, setEarlierId] = useState<string | null>(null);
 
   const reset = useCallback(() => {
     timers.current.forEach(clearTimeout);
     timers.current = [];
     clearInterval(phonePoll.current);
     phoneRun.current = false;
+    sentId.current = null;
+    setEarlierId(null);
     runId.current++;
     setProblem(null);
     setFiles((prev) => {
@@ -156,9 +174,28 @@ export default function CaptureModal({ initialMode }: { initialMode?: UploadMode
   }, []);
 
   const close = useCallback(() => {
-    closeCapture();
+    if (onExit) onExit(batch?.batchId);
+    else closeCapture();
     reset();
-  }, [closeCapture, reset]);
+  }, [closeCapture, onExit, batch, reset]);
+
+  /** Graded: open the diagnosis, or show the "All done" screen where nothing else will. */
+  const finish = (submission: SubmissionIngestionPayload, result: Stage2GradingAndAffectOutput) => {
+    if (onDone) {
+      onDone(result);
+      reset();
+    } else {
+      setPayload(submission);
+      setGrading(result);
+      setStage('DONE');
+    }
+    if (live) bumpData();
+  };
+
+  const status =
+    stage === 'IDLE' || stage === 'DONE' ? 'idle'
+      : stage === 'DUPLICATE' || stage === 'NEEDS_RETAKE' || stage === 'ERROR' || stage === 'BATCH_DONE' ? 'stopped' : 'busy';
+  useEffect(() => onStatus?.(status), [status, onStatus]);
 
   // Start on the mode the page was opened for (a ?mode= link works too).
   useEffect(() => {
@@ -178,8 +215,9 @@ export default function CaptureModal({ initialMode }: { initialMode?: UploadMode
   // Leaving the page mid-upload stops following it (the server still finishes the work).
   useEffect(() => reset, [reset]);
 
-  const addFiles = async (list: FileList | null) => {
+  const addFiles = async (list: FileList | File[] | null) => {
     if (!list) return;
+    sentId.current = null;
     const raw = Array.from(list); // copy now: the input is cleared right after this call starts
     // Photo modes: HEIC becomes JPEG and oversized camera shots are shrunk, before any check runs.
     const prepared = await Promise.all(
@@ -249,12 +287,23 @@ export default function CaptureModal({ initialMode }: { initialMode?: UploadMode
     });
   };
 
-  const removeFile = (id: string) =>
+  // Photos dropped or picked on the dashboard. Each set is taken once.
+  const taken = useRef<File[] | undefined>(undefined);
+  useEffect(() => {
+    if (!initialFiles?.length || taken.current === initialFiles) return;
+    taken.current = initialFiles;
+    void addFiles(initialFiles);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialFiles]);
+
+  const removeFile = (id: string) => {
+    sentId.current = null;
     setFiles((prev) => {
       const gone = prev.find((f) => f.id === id);
       if (gone) URL.revokeObjectURL(gone.previewUrl);
       return prev.filter((f) => f.id !== id);
     });
+  };
 
   const analyzing = files.some((f) => !f.quality && !f.error && !f.skipCheck);
   const allPassed =
@@ -297,7 +346,7 @@ export default function CaptureModal({ initialMode }: { initialMode?: UploadMode
       Math.min(a.width, a.height) <= Math.min(b.width, b.height) ? a : b,
     );
     if (live) {
-      void submitLive(weakest.sharpnessScore);
+      void submitLive(weakest.sharpnessScore, again ? sentId.current : null);
       return;
     }
     const p: SubmissionIngestionPayload = {
@@ -317,11 +366,8 @@ export default function CaptureModal({ initialMode }: { initialMode?: UploadMode
     steps.forEach((s, i) =>
       timers.current.push(
         setTimeout(() => {
-          setStage(s);
-          if (s === 'DONE') {
-            setPayload(p);
-            setGrading(demoGrading);
-          }
+          if (s === 'DONE') finish(p, demoGrading);
+          else setStage(s);
         }, i * 950),
       ),
     );
@@ -416,7 +462,8 @@ export default function CaptureModal({ initialMode }: { initialMode?: UploadMode
     }
   };
 
-  const submitLive = async (sharpnessScore: number) => {
+  /** Send the photos and follow the grading. With `sent`, those photos already arrived: only grade them. */
+  const submitLive = async (sharpnessScore: number, sent: string | null = null) => {
     const run = ++runId.current;
     const alive = () => run === runId.current;
     let reached = 0;
@@ -429,7 +476,7 @@ export default function CaptureModal({ initialMode }: { initialMode?: UploadMode
     let poll: ReturnType<typeof setInterval> | undefined;
     try {
       const token = await getToken();
-      go('UPLOADING');
+      go(sent ? 'PRE_CHECKING' : 'UPLOADING');
       const form = new FormData();
       form.set('studentId', targetStudentId);
       form.set('sharpnessScore', String(sharpnessScore));
@@ -444,12 +491,14 @@ export default function CaptureModal({ initialMode }: { initialMode?: UploadMode
       }
       files.forEach((f) => form.append('files', f.file));
 
-      const created = await api.createSubmission(token, form);
+      const submissionId = sent ?? (await api.createSubmission(token, form)).submissionId;
+      if (!alive()) return;
+      sentId.current = submissionId;
       go('PRE_CHECKING');
 
       poll = setInterval(() => {
         api
-          .getSubmission(token, created.submissionId)
+          .getSubmission(token, submissionId)
           .then((sub) => {
             if (sub.status === 'TRANSCRIBING') go('INGESTING');
             else if (sub.status === 'GRADING') go('PROCESSING');
@@ -457,7 +506,7 @@ export default function CaptureModal({ initialMode }: { initialMode?: UploadMode
           .catch(() => {});
       }, 1500);
 
-      const result = await api.processSubmission(token, created.submissionId);
+      const result = await api.processSubmission(token, submissionId);
       if (!alive()) return;
       if (result.submission.status === 'NEEDS_RETAKE') {
         const code = result.submission.failureCode && UPLOAD_ERRORS[result.submission.failureCode] ? result.submission.failureCode : 201;
@@ -470,13 +519,11 @@ export default function CaptureModal({ initialMode }: { initialMode?: UploadMode
         setStage('NEEDS_RETAKE');
         return;
       }
-      setPayload(result.submission);
-      setGrading(result.grading);
-      setStage('DONE');
-      bumpData();
+      if (result.grading) finish(result.submission, result.grading);
     } catch (err) {
       if (!alive()) return;
       if (err instanceof ApiError && err.status === 409) {
+        setEarlierId(err.submissionId ?? null);
         setProblem({
           code: uploadErrorCode(409, err.detail, err.code ?? 108),
           message:
@@ -550,10 +597,7 @@ export default function CaptureModal({ initialMode }: { initialMode?: UploadMode
         // Already graded by the phone's request; this returns that result.
         const result = await api.processSubmission(await getToken(), s.submissionId);
         if (run !== runId.current) return;
-        setPayload(result.submission);
-        setGrading(result.grading);
-        setStage('DONE');
-        bumpData();
+        if (result.grading) finish(result.submission, result.grading);
       } catch (err) {
         if (run !== runId.current) return;
         setProblem({ code: 900, message: err instanceof Error ? err.message : 'Could not load the result.', failedAt: 3 });
@@ -580,20 +624,22 @@ export default function CaptureModal({ initialMode }: { initialMode?: UploadMode
 
   return (
     <div className="mx-auto w-full max-w-3xl space-y-4">
-      <button type="button" onClick={close} className="btn btn-sm btn-secondary">
-        <ArrowLeft className="h-4 w-4" aria-hidden /> {role === 'parent' ? 'Parent dashboard' : 'Student portal'}
-      </button>
+      {!onExit && (
+        <button type="button" onClick={close} className="btn btn-sm btn-secondary">
+          <ArrowLeft className="h-4 w-4" aria-hidden /> {role === 'parent' ? 'Parent dashboard' : 'Your dashboard'}
+        </button>
+      )}
       <section
         aria-labelledby="capture-title"
         className="flex w-full flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm"
       >
         <div className="flex items-start justify-between border-b border-slate-200 px-4 py-4 sm:px-6">
           <div>
-            <h1 id="capture-title" className="flex items-center gap-2 text-xl font-bold text-slate-900 sm:text-2xl">
+            <h1 id="capture-title" className="flex items-center gap-2 !text-2xl font-bold text-slate-900">
               {!captureContext && <ModeIcon className="h-5 w-5 text-indigo-600" aria-hidden />}
               {captureContext ? 'Upload your work' : cfg.title}
             </h1>
-            <TierTag feature={UPLOAD_MODE_FEATURE[mode]} locked={modeLocked} className="my-2" />
+            {files.length === 0 && <TierTag feature={UPLOAD_MODE_FEATURE[mode]} locked={modeLocked} className="my-2" />}
             {captureContext ? (
               <p className="text-sm text-slate-600">
                 For{' '}
@@ -603,7 +649,7 @@ export default function CaptureModal({ initialMode }: { initialMode?: UploadMode
                   <MathText text={captureContext.problem} />
                 )}
               </p>
-            ) : (
+            ) : files.length > 0 ? null : (
               <p className="text-sm text-slate-500">
                 {photoMode
                   ? 'We check each photo is big and sharp enough to read before it is sent.'
@@ -614,49 +660,7 @@ export default function CaptureModal({ initialMode }: { initialMode?: UploadMode
         </div>
 
         <div className="flex-1 space-y-5 px-4 py-5 sm:px-6">
-          {stage === 'IDLE' && subjects.length > 1 && !modeLocked && (
-            <fieldset>
-              <legend className="mb-1.5 text-sm font-medium text-slate-700">Subject of this page</legend>
-              <div className="flex flex-wrap gap-2">
-                {subjects.map((s) => (
-                  <label
-                    key={s.id}
-                    className={`inline-flex min-h-[2.5rem] cursor-pointer items-center rounded-lg border px-3 text-sm font-semibold transition focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-indigo-600 ${
-                      subject === s.id ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-300 bg-white text-slate-700 hover:border-slate-900'
-                    }`}
-                  >
-                    <input type="radio" name="upload-subject" value={s.id} checked={subject === s.id} onChange={() => setPickedSubject(s.id)} className="sr-only" />
-                    {s.name}
-                  </label>
-                ))}
-              </div>
-            </fieldset>
-          )}
-          {/* Kept mounted through the progress steps so it keeps watching for the phone's photos. */}
-          {showPhone && (
-            <div className={stage === 'IDLE' ? 'rounded-2xl bg-indigo-50/60 p-3 ring-1 ring-indigo-100' : 'hidden'}>
-              <PhoneQrPanel
-                compact
-                request={{
-                  kind: 'new',
-                  studentId: targetStudentId,
-                  ...(subjects.length ? { subject } : {}),
-                  ...(captureContext?.worksheetGradingId
-                    ? { worksheetGradingId: captureContext.worksheetGradingId, problem: captureContext.problem.slice(0, 500) }
-                    : {}),
-                  ...(captureContext?.classroomCourseId && captureContext.classroomWorkId
-                    ? {
-                        classroomCourseId: captureContext.classroomCourseId,
-                        classroomWorkId: captureContext.classroomWorkId,
-                        problem: captureContext.problem.slice(0, 500),
-                      }
-                    : {}),
-                }}
-                onUpdate={(s) => void onPhoneUpdate(s)}
-              />
-            </div>
-          )}
-          {stage === 'IDLE' && !captureContext && (
+          {stage === 'IDLE' && !captureContext && files.length === 0 && (
             <div role="tablist" aria-label="What are you uploading?" className="grid grid-cols-3 gap-1 rounded-xl bg-slate-100 p-1 text-xs font-medium sm:text-sm">
               {UPLOAD_MODE_ORDER.map((m) => (
                 <button
@@ -720,6 +724,14 @@ export default function CaptureModal({ initialMode }: { initialMode?: UploadMode
                   />
                 </label>
               )}
+              {files.length > 0 && (
+                <ul className="space-y-2">
+                  {files.map((f) => (
+                    <FileRow key={f.id} item={f} onRemove={() => removeFile(f.id)} />
+                  ))}
+                </ul>
+              )}
+
               <div
                 onDragOver={(e) => {
                   e.preventDefault();
@@ -732,15 +744,15 @@ export default function CaptureModal({ initialMode }: { initialMode?: UploadMode
                   addFiles(e.dataTransfer.files);
                 }}
                 onClick={() => inputRef.current?.click()}
-                className={`flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed px-4 py-7 text-center transition sm:px-6 sm:py-8 ${
+                className={`flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed px-4 text-center transition sm:px-6 ${files.length ? 'py-3' : 'py-7 sm:py-8'} ${
                   dragging ? 'border-indigo-500 bg-indigo-50' : 'border-slate-300 hover:border-indigo-400 hover:bg-slate-50'
                 }`}
               >
-                <UploadCloud className="h-9 w-9 text-indigo-500" aria-hidden />
-                <p className="mt-2 text-sm font-semibold text-slate-800">
-                  {photoMode ? 'Drag photos here, or tap to choose' : 'Drag files here, or tap to choose'}
+                {files.length === 0 && <UploadCloud className="mb-2 h-9 w-9 text-indigo-500" aria-hidden />}
+                <p className="text-sm font-semibold text-slate-800">
+                  {files.length ? (photoMode ? 'Add another page' : 'Add another file') : photoMode ? 'Drag photos here, or tap to choose' : 'Drag files here, or tap to choose'}
                 </p>
-                <p className="text-xs text-slate-500">
+                <p className={files.length ? 'hidden' : 'text-xs text-slate-500'}>
                   {photoMode
                     ? `JPEG, PNG or WebP · at least 1080p (shorter side ≥ ${MIN_SHORT_EDGE}px) · up to ${cfg.maxFiles} pages (12 MB each).`
                     : cfg.subtitle}
@@ -788,14 +800,6 @@ export default function CaptureModal({ initialMode }: { initialMode?: UploadMode
                 </span>
               </p>
 
-              {files.length > 0 && (
-                <ul className="space-y-2">
-                  {files.map((f) => (
-                    <FileRow key={f.id} item={f} onRemove={() => removeFile(f.id)} />
-                  ))}
-                </ul>
-              )}
-
               {photoMode && failedCount > 0 && !analyzing && (
                 <RetakeTipsCard
                   title={
@@ -839,9 +843,52 @@ export default function CaptureModal({ initialMode }: { initialMode?: UploadMode
                 }
                 setStage('IDLE');
               }}
+              onOpenEarlier={earlierId ? () => void submitLive(0, earlierId) : undefined}
               resultsHref={`/${role}`}
               onLeave={reset}
             />
+          )}
+          {stage === 'IDLE' && subjects.length > 1 && !modeLocked && (
+            <fieldset>
+              <legend className="mb-1.5 text-sm font-medium text-slate-700">Subject of this page</legend>
+              <div className="flex flex-wrap gap-2">
+                {subjects.map((s) => (
+                  <label
+                    key={s.id}
+                    className={`inline-flex min-h-[2.5rem] cursor-pointer items-center rounded-lg border px-3 text-sm font-semibold transition focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-indigo-600 ${
+                      subject === s.id ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-300 bg-white text-slate-700 hover:border-slate-900'
+                    }`}
+                  >
+                    <input type="radio" name="upload-subject" value={s.id} checked={subject === s.id} onChange={() => setPickedSubject(s.id)} className="sr-only" />
+                    {s.name}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          )}
+          {/* Kept mounted through the progress steps so it keeps watching for the phone's photos. */}
+          {showPhone && (
+            <div className={stage === 'IDLE' && files.length === 0 ? 'rounded-2xl bg-indigo-50/60 p-3 ring-1 ring-indigo-100' : 'hidden'}>
+              <PhoneQrPanel
+                compact
+                request={{
+                  kind: 'new',
+                  studentId: targetStudentId,
+                  ...(subjects.length ? { subject } : {}),
+                  ...(captureContext?.worksheetGradingId
+                    ? { worksheetGradingId: captureContext.worksheetGradingId, problem: captureContext.problem.slice(0, 500) }
+                    : {}),
+                  ...(captureContext?.classroomCourseId && captureContext.classroomWorkId
+                    ? {
+                        classroomCourseId: captureContext.classroomCourseId,
+                        classroomWorkId: captureContext.classroomWorkId,
+                        problem: captureContext.problem.slice(0, 500),
+                      }
+                    : {}),
+                }}
+                onUpdate={(s) => void onPhoneUpdate(s)}
+              />
+            </div>
           )}
         </div>
 
@@ -1132,6 +1179,7 @@ function PipelineView({
   onRetry,
   onRetake,
   onBack,
+  onOpenEarlier,
   resultsHref,
   onLeave,
 }: {
@@ -1143,6 +1191,8 @@ function PipelineView({
   onRetry: () => void;
   onRetake: () => void;
   onBack: () => void;
+  /** Opens the diagnosis this photo already has. Missing when the API did not say which upload it was. */
+  onOpenEarlier?: () => void;
   /** The dashboard the results links open (student or parent). */
   resultsHref: string;
   /** Clears the upload as a results link navigates away. */
@@ -1175,13 +1225,11 @@ function PipelineView({
           >
             <Camera className="h-4 w-4" aria-hidden /> Choose a different photo
           </button>
-          <Link
-            href={resultsHref}
-            onClick={onLeave}
-            className="btn btn-primary"
-          >
-            Open earlier diagnostic
-          </Link>
+          {onOpenEarlier ? (
+            <button type="button" onClick={onOpenEarlier} className="btn btn-primary">Open earlier diagnostic</button>
+          ) : (
+            <Link href={resultsHref} onClick={onLeave} className="btn btn-primary">Open earlier diagnostic</Link>
+          )}
         </div>
       </div>
     );
@@ -1200,6 +1248,27 @@ function PipelineView({
           <ErrorCodeLine code={203} />
         </div>
         <button type="button" onClick={onBack} className="btn btn-primary">Change the subject</button>
+      </div>
+    );
+  }
+
+  // The photo was clear, but there was no work to check on it: tips for a sharper photo would be wrong advice.
+  if (needsRetake && (problem?.code === 202 || problem?.code === 208)) {
+    const info = UPLOAD_ERRORS[problem.code];
+    return (
+      <div className="mx-auto max-w-lg space-y-5 py-2 text-center">
+        <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-amber-50 text-amber-600">
+          <FileText className="h-7 w-7" aria-hidden />
+        </span>
+        <div role="alert">
+          <h3 className="text-lg font-semibold text-slate-900">{info.title}</h3>
+          <p className="mt-2 text-slate-700">{info.message}</p>
+          <p className="mt-2 text-slate-700">{info.action}</p>
+          <p className="mt-2 text-sm text-slate-500">Code {problem.code}</p>
+        </div>
+        <button type="button" onClick={onRetake} className="btn btn-primary">
+          <Camera className="h-4 w-4" aria-hidden /> Choose another photo
+        </button>
       </div>
     );
   }

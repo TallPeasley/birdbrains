@@ -1,20 +1,29 @@
 'use client';
 
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { Loader2 } from 'lucide-react';
-import CaptureModal from '@/components/CaptureModal';
+import CaptureModal, { type CaptureProps } from '@/components/CaptureModal';
 import GradeAreaPicker from '@/components/account/GradeAreaPicker';
 import { api } from '@/lib/api';
 import { useSession } from '@/lib/session';
 
-/** The upload page. A student who has not given a grade and area is asked once, here: grading is pitched to them. */
-export default function UploadDoor() {
+/** The /upload page: when the work is checked, its diagnosis opens on the student or parent dashboard. */
+export function UploadPageDoor() {
+  const router = useRouter();
+  const { profile } = useSession();
+  const home = profile?.role === 'parent' ? '/parent?' : '/student?tab=results&';
+  return <UploadDoor onDone={(g) => router.push(`${home}upload=${encodeURIComponent(g.gradingId)}`)} />;
+}
+
+/** The upload form. A student who has not given a grade and area is asked once, here: grading is pitched to them. */
+export default function UploadDoor(props: CaptureProps) {
   const { live, profile, getToken, refreshProfile } = useSession();
   const [course, setCourse] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
-  if (!live || profile?.role !== 'student' || profile.course) return <CaptureModal />;
+  if (!live || profile?.role !== 'student' || profile.course) return <CaptureModal {...props} />;
 
   const save = async (e: React.FormEvent) => {
     e.preventDefault();

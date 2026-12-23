@@ -27,7 +27,7 @@ from .plans import PAID_PLANS, best_plan, has_feature, normalize_plan, plan_rank
 from .classroom import SCOPES, STUDENT_SCOPES, Classroom, ClassroomError, expectations_text
 from .lms import (LMS_PROVIDERS, SCHOOL_PROVIDERS, LmsError, LmsFactory, LmsProvider, Sealer, expired,
                   normalize_instance_url, school_key, school_provider, sso_uid)
-from .upload_errors import READING_REASON_CODES, UPLOAD_ERRORS, UploadFailure, classify_pipeline_error, failure_body
+from .upload_errors import UPLOAD_ERRORS, UploadFailure, classify_pipeline_error, failure_body, reading_failure_code
 from .auth import Authenticator
 from .batch_engine import BatchEngine, FlaggedGrading, is_flagged
 from .privacy import PhotoScrubber, make_detector
@@ -911,11 +911,14 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
         # Testing accounts may resend a photo to grade it again.
         for i, *_, sha in ([] if is_tester(studentId) else stored):
             seen = d.store.get("imagehashes", f"{studentId}_{sha}")
-            # A page sent under the wrong subject (203) was never graded: it may be sent again.
-            if seen and (d.store.get("submissions", seen["submissionId"]) or {}).get("failureCode") != 203:
+            earlier = (d.store.get("submissions", seen["submissionId"]) or {}) if seen else {}
+            # A photo that never became a diagnostic (unreadable, wrong subject, or grading
+            # failed on our side) has no earlier result to open: it may be sent again.
+            if seen and earlier.get("status") not in ("NEEDS_RETAKE", "FAILED"):
                 raise UploadFailure(
                     409, 108, f"Photo {i + 1} was already uploaded. Open your earlier diagnostic instead.",
-                    headers={"Location": f"/submissions/{seen['submissionId']}"})
+                    headers={"Location": f"/submissions/{seen['submissionId']}"},
+                    submission_id=seen["submissionId"])
 
         # Take this month's slot in one atomic step, so uploads sent at the same
         # instant cannot both squeeze under the Free cap. The slot is given back if
@@ -1400,7 +1403,7 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
                 stage1 = d.pipeline.run_stage1(ctx, images, meter=meter)
                 d.store.put("transcriptions", submission_id, stage1.model_dump(mode="json"))
             if stage1.requires_hitl:
-                set_status("NEEDS_RETAKE", failureCode=READING_REASON_CODES.get(stage1.unreadable_reason or "", 201))
+                set_status("NEEDS_RETAKE", failureCode=reading_failure_code(stage1))
                 return {"submission": submission_payload(record), "grading": None}
             # Fill the course and topic from what the page showed, unless the upload
             # already carried them (extension, Classroom, older clients).

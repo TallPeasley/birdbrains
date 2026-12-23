@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Calendar,
   ChevronRight,
@@ -127,6 +127,19 @@ export default function UploadHistory({ studentId }: { studentId?: string } = {}
   const [course, setCourse] = useState("ALL");
   const [status, setStatus] = useState<StatusFilter>("ALL");
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const section = useRef<HTMLElement>(null);
+
+  // ?upload=grd_… opens that upload: a parent lands here when the photo they sent has been checked.
+  const linked = useRef<string | null>(null);
+  useEffect(() => {
+    linked.current = new URLSearchParams(window.location.search).get('upload');
+  }, []);
+  useEffect(() => {
+    if (!linked.current || !history?.some((g) => g.gradingId === linked.current)) return;
+    setSelectedId(linked.current);
+    linked.current = null;
+    section.current?.scrollIntoView();
+  }, [history]);
 
   useEffect(() => {
     if (!live) {
@@ -200,7 +213,7 @@ export default function UploadHistory({ studentId }: { studentId?: string } = {}
       : 0;
 
   return (
-    <section className="card p-5 sm:p-6" aria-labelledby="history-heading">
+    <section ref={section} className="card scroll-mt-4 p-5 sm:p-6" aria-labelledby="history-heading">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <h2
@@ -512,9 +525,7 @@ function HistoryCard({
 /** The selected upload: practice worksheet in one tab, the full diagnostic and photo in the other. */
 function Inspector({ grading: g }: { grading: Stage2GradingAndAffectOutput }) {
   const { live, getToken } = useSession();
-  const [tab, setTab] = useState<Tab>(
-    g.worksheetStatus === "READY" || !live ? "worksheet" : "diagnostic",
-  );
+  const [tab, setTab] = useState<Tab>("diagnostic");
   const [worksheet, setWorksheet] = useState<WS_3STAGE_V1 | null | undefined>(
     live ? undefined : demoWorksheet,
   );
@@ -576,8 +587,8 @@ function Inspector({ grading: g }: { grading: Stage2GradingAndAffectOutput }) {
         >
           {(
             [
-              ["worksheet", "Practice worksheet", Layers],
               ["diagnostic", "Step-by-step check & photo", FileText],
+              ["worksheet", "Practice worksheet", Layers],
             ] as const
           ).map(([id, label, Icon]) => (
             <button

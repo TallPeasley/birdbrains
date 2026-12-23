@@ -17,6 +17,15 @@ export interface CaptureContext {
   problem: string;
 }
 
+/** Show a tab of the student dashboard. The tab is in the address, so Back and shared links work. */
+export function showStudentTab(tab: string, uploadId?: string) {
+  const q = new URLSearchParams();
+  if (tab !== 'home') q.set('tab', tab);
+  if (uploadId) q.set('upload', uploadId);
+  const qs = q.toString();
+  window.history.pushState(null, '', `${window.location.pathname}${qs ? `?${qs}` : ''}`);
+}
+
 interface RoleContextValue {
   role: Role;
   setRole: (role: Role, navigate?: boolean) => void;
@@ -63,6 +72,12 @@ export function RoleProvider({ children }: { children: React.ReactNode }) {
     [pathname, router],
   );
 
+  // On the student dashboard, uploading is one of its tabs. Everywhere else it is the /upload page.
+  const goUpload = useCallback(() => {
+    if (/^\/student\/?$/.test(pathname)) showStudentTab('upload');
+    else router.push('/upload');
+  }, [pathname, router]);
+
   const value = useMemo(
     () => ({
       role,
@@ -73,13 +88,13 @@ export function RoleProvider({ children }: { children: React.ReactNode }) {
         // Also used straight as an onClick handler, so ignore anything that isn't a context.
         setCaptureContext(context && typeof context === 'object' && 'problem' in context ? context : null);
         setCaptureMode('WORKSHEET_PHOTO');
-        router.push('/upload');
+        goUpload();
       },
       captureMode,
       openCaptureMode: (mode: UploadMode) => {
         setCaptureContext(null);
         setCaptureMode(mode);
-        router.push('/upload');
+        goUpload();
       },
       closeCapture: () => {
         setCaptureContext(null);
@@ -88,7 +103,7 @@ export function RoleProvider({ children }: { children: React.ReactNode }) {
         else router.push(`/${role}`);
       },
     }),
-    [role, setRole, isCaptureOpen, captureContext, captureMode, router],
+    [role, setRole, isCaptureOpen, captureContext, captureMode, router, goUpload],
   );
 
   return <RoleContext.Provider value={value}>{children}</RoleContext.Provider>;

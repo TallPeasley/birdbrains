@@ -110,6 +110,13 @@ export const UPLOAD_ERRORS: Record<number, UploadErrorInfo> = {
     retake: true,
     ours: false,
   },
+  208: {
+    title: "No student work found",
+    message: "We can read the questions, but we can't see any answers or working on the page.",
+    action: "Write your working on the page, or circle your answer, then take a new photo. If your work is on another sheet, send that sheet too.",
+    retake: false,
+    ours: false,
+  },
   207: {
     title: "Nothing readable in these files",
     message: "We couldn't find anything to make practice from in these files.",
