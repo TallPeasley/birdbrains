@@ -172,7 +172,7 @@ to themselves. Tester uploads are left out of `GET /internal/stats` and shown as
 ```bash
 pip install -q httpx
 python tools/set_tester.py \
-  --url https://birdbrains-api-28737473918.northamerica-northeast1.run.app \
+  --url https://quark-api-egtdaut36a-nn.a.run.app \
   --batch-token "$(gcloud secrets versions access latest --secret=birdbrains-batch-token)" \
   --email you@example.com          # --off to undo
 ```
@@ -209,8 +209,8 @@ mk() { printf '%s' "$2" | gcloud secrets create "$1" --data-file=- \
 **Stripe** (sandbox first, then live). One script does the whole Stripe side:
 
 ```bash
-cd backend && python tools/stripe_setup.py --project birdbrain-514606 --premium-price 15 --max-price 29
-./deploy.sh birdbrain-514606   # on the PC, after Maalik's "go"
+cd backend && python tools/stripe_setup.py --project boson-quark --premium-price 15 --max-price 29
+./deploy.sh boson-quark   # on the PC, after Maalik's "go"
 ```
 
 It asks for the secret key without echoing it (Stripe dashboard > Developers > API keys),

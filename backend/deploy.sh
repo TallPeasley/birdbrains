@@ -15,7 +15,8 @@ ORIGIN="${2:-https://quark.study}"
 # first address (<project>.web.app), all still served.
 CORS="$ORIGIN,https://quark.study,https://www.quark.study,https://boson-quark.web.app,https://boson-quark.firebaseapp.com,https://planck.boson.systems,https://boson-planck.web.app,https://boson-planck.firebaseapp.com,https://${PROJECT}.web.app,https://${PROJECT}.firebaseapp.com"
 REGION="northamerica-northeast1"   # PIPEDA: everything stays in Montréal
-SERVICE="birdbrains-api"
+# boson-quark is the live project; its API service is quark-api.
+SERVICE="${SERVICE:-$([ "$PROJECT" = boson-quark ] && echo quark-api || echo birdbrains-api)}"
 BUCKET="${PROJECT}-birdbrains"
 SA="birdbrains-api@${PROJECT}.iam.gserviceaccount.com"
 cd "$(dirname "$0")"

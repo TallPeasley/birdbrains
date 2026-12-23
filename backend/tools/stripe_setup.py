@@ -4,7 +4,7 @@
 Run it on a computer that has ``gcloud`` signed in to the BirdBrains project
 (Maalik's PC, or Cloud Shell), from the ``backend`` folder:
 
-    python tools/stripe_setup.py --project birdbrain-514606            # Premium 15, Max 29 CAD
+    python tools/stripe_setup.py --project boson-quark            # Premium 15, Max 29 CAD
     python tools/stripe_setup.py --premium-price 15 --max-price 29     # same, spelled out
 
 It asks for the Stripe secret key without showing it (or reads STRIPE_SECRET_KEY),
@@ -53,7 +53,7 @@ PLANS = {
             "Everything in Premium, plus textbook assist, Google Classroom sync and teacher class reports."),
 }
 REGION = "northamerica-northeast1"
-DEFAULT_API_URL = "https://birdbrains-api-28737473918.northamerica-northeast1.run.app"
+DEFAULT_API_URL = "https://quark-api-egtdaut36a-nn.a.run.app"
 DEFAULT_SITE_URL = "https://quark.study"
 EVENTS = [
     "checkout.session.completed",
@@ -137,7 +137,7 @@ def ensure_price(s: Stripe, lookup: str, name: str, about: str, cents: int) -> d
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--project", default="birdbrain-514606")
+    ap.add_argument("--project", default="boson-quark")
     ap.add_argument("--premium-price", default="15", help="Premium price per month in CAD (default 15)")
     ap.add_argument("--max-price", default="29", help="Max price per month in CAD (default 29)")
     ap.add_argument("--api-url", default=DEFAULT_API_URL)

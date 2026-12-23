@@ -7,7 +7,7 @@ the school's LMS admin registers Quark on their site (steps to send them are in
 docs/LMS.md) and gives you a client ID and secret. Then:
 
     TOKEN="$(gcloud secrets versions access latest --secret=birdbrains-batch-token)"
-    API=https://birdbrains-api-28737473918.northamerica-northeast1.run.app
+    API=https://quark-api-egtdaut36a-nn.a.run.app
     python tools/lms_schools.py --url $API --batch-token "$TOKEN"                     # waiting requests
     python tools/lms_schools.py --url $API --batch-token "$TOKEN" --all               # every school
     python tools/lms_schools.py --url $API --batch-token "$TOKEN" \\
