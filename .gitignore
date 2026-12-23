@@ -14,3 +14,8 @@ __pycache__
 mlruns
 .firebase
 firebase-debug.log
+
+# browser tests
+e2e/.site
+test-results
+playwright-report
