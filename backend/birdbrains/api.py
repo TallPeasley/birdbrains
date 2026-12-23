@@ -592,13 +592,51 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
         if not has_feature(plan, feature):
             raise HTTPException(402, f"{required_plan(feature).upper()}_ONLY")
 
+    def never_worked(upload: dict) -> bool:
+        """An upload (submission or batch) that gave the student nothing: unreadable, or
+        it failed on our side. These do not use the monthly allowance. An upload that has
+        a diagnostic keeps its slot even when a later re-read of it fails."""
+        return upload["status"] in ("NEEDS_RETAKE", "FAILED") and not upload.get("gradingId")
+
+    def give_slot_back(upload: dict) -> None:
+        """Take a failed upload off the month's counter, once. The caller stores the record."""
+        if upload.get("slotReturned") or not never_worked(upload):
+            return
+        counter_id = f"{upload['studentId']}_{upload['uploadedAt'][:7]}"
+        if d.store.get("usagecounters", counter_id):  # no counter yet: usage() seeds it without failures
+            d.store.add_to_counter("usagecounters", counter_id, -1)
+        upload["slotReturned"] = True
+
+    def take_slot_again(upload: dict) -> None:
+        """Running a failed upload again uses a slot again, so retries can't pass the
+        Free cap. 402 when the allowance has been used since. The caller stores the record."""
+        if not upload.get("slotReturned"):
+            return
+        current = usage(upload["studentId"])
+        month = upload["uploadedAt"][:7]
+        if not d.store.add_to_counter("usagecounters", f"{upload['studentId']}_{month}", 1,
+                                      limit=current.monthlyLimit, seed=current.usedThisMonth,
+                                      fields={"studentId": upload["studentId"], "month": month}):
+            raise UploadFailure(402, 402, "FREE_LIMIT_REACHED")
+        upload.pop("slotReturned")
+
+    def return_old_failures(student_id: str) -> None:
+        """Failures from before failed uploads were free still sit in this month's counter."""
+        month = f"{datetime.now(timezone.utc):%Y-%m}"
+        for collection, key in (("submissions", "submissionId"), ("batches", "batchId")):
+            for upload in d.store.query(collection, "studentId", student_id):
+                if (upload["uploadedAt"].startswith(month) and never_worked(upload)
+                        and not upload.get("slotReturned")):
+                    give_slot_back(upload)
+                    d.store.put(collection, upload[key], upload)
+
     def usage(student_id: str) -> ApiUsage:
         now = datetime.now(timezone.utc)
         month = now.strftime("%Y-%m")
         used = sum(1 for s in d.store.query("submissions", "studentId", student_id)
-                   if s["uploadedAt"].startswith(month))
+                   if s["uploadedAt"].startswith(month) and not never_worked(s))
         used += sum(1 for b in d.store.query("batches", "studentId", student_id)
-                    if b["uploadedAt"].startswith(month))  # a slides or textbook batch is one upload
+                    if b["uploadedAt"].startswith(month) and not never_worked(b))  # a slides or textbook batch is one upload
         plan = effective_plan(student_id)
         # Testers on the Free view see the meter but never hit the cap (see ingest).
         limit = (d.free_monthly_limit if not has_feature(plan, "unlimited_uploads") and not is_tester(student_id)
@@ -923,6 +961,7 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
         # Take this month's slot in one atomic step, so uploads sent at the same
         # instant cannot both squeeze under the Free cap. The slot is given back if
         # the upload fails after this point.
+        return_old_failures(studentId)
         current = usage(studentId)
         counter_id = f"{studentId}_{datetime.now(timezone.utc):%Y-%m}"
         if not d.store.add_to_counter("usagecounters", counter_id, 1, limit=current.monthlyLimit,
@@ -1138,7 +1177,7 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
 
     def submission_payload(record: dict) -> SubmissionIngestionPayload:
         urls = [f"/submissions/{record['submissionId']}/files/{i}" for i in range(len(record["files"]))]
-        return SubmissionIngestionPayload(**{k: v for k, v in record.items() if k not in ("files", "uploadedBy", "tenantId", "source", "forWorksheet")},
+        return SubmissionIngestionPayload(**{k: v for k, v in record.items() if k not in ("files", "uploadedBy", "tenantId", "source", "forWorksheet", "slotReturned")},
                                           fileUrls=urls)
 
     # ------------------------------------------------- batches (slides, textbook pages)
@@ -1197,6 +1236,7 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
                 raise UploadFailure(422, 105, f"File {i + 1} ({name}) can't be used. Use {what}.")
             kinds.append(kind)
 
+        return_old_failures(studentId)
         current = usage(studentId)
         counter_id = f"{studentId}_{datetime.now(timezone.utc):%Y-%m}"
         if not d.store.add_to_counter("usagecounters", counter_id, 1, limit=current.monthlyLimit,
@@ -1258,10 +1298,13 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
             return batch_view(record)  # nothing readable: running it again won't help
         if record["status"] in ("READING", "GENERATING") and not batch_run_stale(record):
             return batch_view(record)  # another request is working on it
-        # FAILED on our side (5xx), or a run that died part-way: try again at no extra cost.
+        # FAILED on our side (5xx), or a run that died part-way: try again. It
+        # uses one upload only if it works this time.
+        take_slot_again(record)
 
         def mark(status: str, **extra):
             record.update(status=status, **extra)
+            give_slot_back(record)
             d.store.put("batches", batch_id, record)
 
         record.pop("failureCode", None)
@@ -1352,7 +1395,7 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
         """Add photos of the same worksheet to an earlier upload: a clearer re-shoot,
         or close-ups of single questions. The page is read again from all of its photos
         together and the grading is replaced. The same photo may be sent again. It
-        does not use a monthly upload, and the ledger is not counted twice."""
+        does not use another monthly upload, and the ledger is not counted twice."""
         record = owned("submissions", submission_id, user)
         check_can_add(record, len(files))
         blobs = [upload.file.read(MAX_FILE_BYTES + 1) for upload in files]
@@ -1362,6 +1405,8 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
     def check_can_add(record: dict, count: int) -> None:
         if record["status"] in ("TRANSCRIBING", "GRADING"):
             raise HTTPException(409, "ALREADY_RUNNING")
+        if record.get("slotReturned") and usage(record["studentId"]).remaining == 0:
+            raise UploadFailure(402, 402, "FREE_LIMIT_REACHED")  # before the photos are stored
         if record.get("addedPhotoRounds", 0) >= MAX_ADD_ROUNDS:
             raise UploadFailure(422, 107, f"This upload already has photos added {MAX_ADD_ROUNDS} times. Start a new upload instead.")
         if not 1 <= count <= MAX_TOTAL_FILES - len(record["files"]):
@@ -1381,9 +1426,11 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
     def run_pipeline(record: dict, regrade: bool = False) -> dict:
         submission_id = record["submissionId"]
         old_grading_id = record.get("gradingId") if regrade else None
+        take_slot_again(record)
 
         def set_status(status: str, **extra):
             record.update(status=status, **extra)
+            give_slot_back(record)
             d.store.put("submissions", submission_id, record)
 
         ctx = SubmissionContext(submission_id, CourseEnum(record["course"]), record["unitTopic"])

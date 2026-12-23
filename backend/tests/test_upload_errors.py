@@ -126,3 +126,72 @@ def test_a_photo_that_was_never_graded_can_be_sent_again(client, family, deps):
     assert client.post(f"/submissions/{second}/process", headers=auth("alex")).json()["submission"]["status"] == "GRADED"
     dup = upload(client, sid, files=same)
     assert dup.status_code == 409 and dup.json()["submissionId"] == second  # graded now: open that one
+
+
+def _process(client, sub):
+    return client.post(f"/submissions/{sub}/process", headers=auth("alex"))
+
+
+def _used(client, sid):
+    return client.get(f"/students/{sid}/usage", headers=auth("alex")).json()["usedThisMonth"]
+
+
+class _Down(FakePipeline):
+    def run_stage2(self, *a, **k):
+        raise TimeoutError("slow")
+
+
+def test_failed_uploads_do_not_use_the_monthly_allowance(client, family, deps):
+    deps.free_monthly_limit = 1
+    sid, good = family["studentId"], deps.pipeline
+    for pipeline in (SimpleNamespace(run_stage1=_printed_only), _Down()):
+        deps.pipeline = pipeline
+        for _ in range(2):
+            r = upload(client, sid)
+            assert r.status_code == 201
+            _process(client, r.json()["submissionId"])
+            _process(client, r.json()["submissionId"])  # failing twice gives one slot back, not two
+            assert _used(client, sid) == 0
+    deps.pipeline = good
+    sub = upload(client, sid).json()["submissionId"]
+    assert _process(client, sub).json()["submission"]["status"] == "GRADED"
+    assert _used(client, sid) == 1
+    assert upload(client, sid).status_code == 402
+    assert [c["count"] for c in deps.store.query("usagecounters", "studentId", sid)] == [1]
+
+
+def test_a_retry_that_works_counts_and_cannot_pass_the_cap(client, family, deps):
+    deps.free_monthly_limit = 1
+    sid, good = family["studentId"], deps.pipeline
+    deps.pipeline = _Down()
+    a = upload(client, sid).json()["submissionId"]
+    assert _process(client, a).status_code == 502
+    b = upload(client, sid).json()["submissionId"]
+    assert _process(client, b).status_code == 502
+    deps.pipeline = good
+    assert _process(client, a).json()["submission"]["status"] == "GRADED"
+    assert _used(client, sid) == 1
+    assert _process(client, b).status_code == 402
+    more = client.post(f"/submissions/{b}/photos", headers=auth("alex"), files=[("files", ("c.jpg", photo(), "image/jpeg"))])
+    assert more.status_code == 402 and len(deps.store.get("submissions", b)["files"]) == 1
+    assert _process(client, a).status_code == 200  # a finished one still opens
+
+
+def test_a_graded_upload_keeps_its_slot_when_added_photos_fail(client, family, deps):
+    deps.free_monthly_limit = 1
+    sid = family["studentId"]
+    sub = upload(client, sid).json()["submissionId"]
+    _process(client, sub)
+    deps.pipeline = SimpleNamespace(run_stage1=_printed_only)
+    client.post(f"/submissions/{sub}/photos", headers=auth("alex"), files=[("files", ("c.jpg", photo(), "image/jpeg"))])
+    assert _used(client, sid) == 1 and upload(client, sid).status_code == 402
+
+
+def test_failures_from_before_the_change_are_given_back(client, family, deps):
+    deps.free_monthly_limit = 1
+    sid = family["studentId"]
+    sub = upload(client, sid).json()["submissionId"]
+    deps.store.put("submissions", sub, deps.store.get("submissions", sub) | {"status": "NEEDS_RETAKE", "failureCode": 201})
+    assert _used(client, sid) == 0
+    assert upload(client, sid).status_code == 201
+    assert upload(client, sid).status_code == 402
