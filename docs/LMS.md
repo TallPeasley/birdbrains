@@ -39,8 +39,8 @@ Code: `backend/birdbrains/lms.py` (providers), the "School LMS" part of
 
 | LMS | Redirect URI |
 | --- | --- |
-| Canvas | `https://birdbrains-api-28737473918.northamerica-northeast1.run.app/lms/canvas/callback` |
-| Brightspace | `https://birdbrains-api-28737473918.northamerica-northeast1.run.app/lms/brightspace/callback` |
+| Canvas | `https://quark-api-egtdaut36a-nn.a.run.app/lms/canvas/callback` |
+| Brightspace | `https://quark-api-egtdaut36a-nn.a.run.app/lms/brightspace/callback` |
 
 These are on the API, not the website, so they do not change when the site address
 does. (If the API ever moves, every school must update its redirect URI.)
@@ -52,7 +52,7 @@ does. (If the API ever moves, every school must update its redirect URI.)
 >
 > 1. **Admin > (your account) > Developer Keys > + Developer Key > + API Key.**
 > 2. Key name: **Quark**. Owner email: (ours). Redirect URIs:
->    `https://birdbrains-api-28737473918.northamerica-northeast1.run.app/lms/canvas/callback`
+>    `https://quark-api-egtdaut36a-nn.a.run.app/lms/canvas/callback`
 > 3. Turn on **Enforce Scopes** and tick only these:
 >    - Courses: `GET /api/v1/courses`
 >    - Assignments: `GET /api/v1/courses/:course_id/assignments`
@@ -71,7 +71,7 @@ If the admin would rather not enforce scopes, store the school with `--unscoped`
 
 > 1. **Admin Tools > Manage Extensibility > OAuth 2.0 > Register an app.**
 > 2. Application name: **Quark**. Redirect URI:
->    `https://birdbrains-api-28737473918.northamerica-northeast1.run.app/lms/brightspace/callback`
+>    `https://quark-api-egtdaut36a-nn.a.run.app/lms/brightspace/callback`
 > 3. Scope (paste exactly):
 >    `enrollment:own_enrollment:read enrollment:orgunit:read dropbox:folders:read dropbox:folders:write users:own_profile:read`
 > 4. Access token lifetime: 3600. Tick **Enable refresh tokens**. Leave "Prompt for user
@@ -86,7 +86,7 @@ teacher still publishes it to students in Brightspace.
 
 ```bash
 TOKEN="$(gcloud secrets versions access latest --secret=birdbrains-batch-token)"
-API=https://birdbrains-api-28737473918.northamerica-northeast1.run.app
+API=https://quark-api-egtdaut36a-nn.a.run.app
 python backend/tools/lms_schools.py --url $API --batch-token "$TOKEN"            # waiting requests
 python backend/tools/lms_schools.py --url $API --batch-token "$TOKEN" --all      # every school
 python backend/tools/lms_schools.py --url $API --batch-token "$TOKEN" \

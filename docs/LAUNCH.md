@@ -9,7 +9,7 @@ Other commands (checks, `gcloud` reads) run from the repo folder on any machine 
 
 ### Deploy and configuration
 - [ ] `main` is deployed from the PC (`bb-deploy-main` at `origin/main`, after Maalik's "go"): `./backend/deploy.sh birdbrain-514606` finished without errors.
-- [ ] `curl https://birdbrains-api-28737473918.northamerica-northeast1.run.app/health` returns `{"ok":true}`.
+- [ ] `curl https://quark-api-egtdaut36a-nn.a.run.app/health` returns `{"ok":true}`.
 - [ ] `quark.study` is connected in Firebase Hosting (project `boson-quark`), `www.quark.study` and `quark.boson.systems` redirect to it, and https://quark.study loads with a valid certificate.
 - [ ] The live site (Firebase Hosting, https://quark.study, plus https://boson-quark.web.app and https://birdbrain-514606.web.app) was published by `./deploy-web.sh` from the latest `main`, on the PC.
 - [ ] Firebase Auth (birdbrain-514606): `quark.study` and `boson-quark.web.app` are in Authorized domains (only the project's own `web.app` is there by default); email sign-up works on a phone.
@@ -64,19 +64,19 @@ Add `--days 7` for the week.
 
 ### Roll back a bad release
 ```bash
-gcloud run revisions list --service birdbrains-api --region northamerica-northeast1 --limit 5
-gcloud run services update-traffic birdbrains-api --region northamerica-northeast1 --to-revisions <previous-revision>=100
+gcloud run revisions list --service quark-api --project boson-quark --region northamerica-northeast1 --limit 5
+gcloud run services update-traffic quark-api --project boson-quark --region northamerica-northeast1 --to-revisions <previous-revision>=100
 ```
 The site (Firebase Hosting): Firebase console > Hosting > Release history > pick the last good release > Roll back.
 
 ### Pause grading (stops model spend, keeps sign-in and results working)
 ```bash
-gcloud run services update birdbrains-api --region northamerica-northeast1 --update-env-vars BIRDBRAINS_FREE_MONTHLY_SUBMISSIONS=0
+gcloud run services update quark-api --project boson-quark --region northamerica-northeast1 --update-env-vars BIRDBRAINS_FREE_MONTHLY_SUBMISSIONS=0
 ```
 That stops new Free uploads with the "limit reached" screen; Pro keeps working. To stop
 all traffic, take away public access (sign-in and results stop too):
 ```bash
-gcloud run services remove-iam-policy-binding birdbrains-api --region northamerica-northeast1 --member=allUsers --role=roles/run.invoker
+gcloud run services remove-iam-policy-binding quark-api --project boson-quark --region northamerica-northeast1 --member=allUsers --role=roles/run.invoker
 ```
 Put it back with `add-iam-policy-binding` and the same arguments.
 

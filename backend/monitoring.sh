@@ -11,7 +11,7 @@ set -uo pipefail
 PROJECT="${1:?usage: ./monitoring.sh <gcp-project-id> <alert-email>}"
 EMAIL="${2:?usage: ./monitoring.sh <gcp-project-id> <alert-email>}"
 REGION="northamerica-northeast1"
-SERVICE="birdbrains-api"
+SERVICE="${SERVICE:-$([ "$PROJECT" = boson-quark ] && echo quark-api || echo birdbrains-api)}"
 HOURLY_USD_ALERT="${HOURLY_USD_ALERT:-2}"   # model spend in one hour, per plan
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
