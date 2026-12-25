@@ -568,3 +568,6 @@
   .qs-results > nav ul { scrollbar-width: none; }
 }
 @media (max-width: 30rem) { .qs-tabs { gap: 0; justify-content: space-between; } .qs-tabs button { padding-inline: .45rem; font-size: .9375rem; } }
+
+/* A page sliding on or off the rings may pass the edge of a phone; it must not make the screen scroll sideways. */
+.qs-app { overflow-x: clip; }
