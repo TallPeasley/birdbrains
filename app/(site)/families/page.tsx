@@ -37,7 +37,10 @@ export default function FamiliesPage() {
         <div className="qs-rows">
           <Row title="Save anything" plan="Free">
             <p>Notes, blank worksheets, old tests, essays and handouts, as photos, PDF, Word or PowerPoint files. Quark keeps them as they are, without checking them.</p>
-            <p className="mt-2">No limit on any plan. It stays until you delete it.</p>
+            <p className="mt-2">No limit on any plan. Keep it until you delete it, or pick 30 days, 90 days or a year. You also choose whether names in photos are blurred.</p>
+          </Row>
+          <Row title="Take pages out" plan="Free">
+            Tick the pages you want and download copies, one or many at once. The originals stay on the rings.
           </Row>
           <Row title="Grade to grade" plan="Free">
             Each page remembers the grade it was filed in. Move up a year and last year’s work is still there, one tap away.

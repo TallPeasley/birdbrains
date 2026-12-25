@@ -5,6 +5,7 @@ import { formatWhen } from '@/components/student/Diagnosis';
 import { api } from '@/lib/api';
 import { savedSubject, shortSubject, type Binder } from '@/lib/binders';
 import type { SubjectId } from '@/lib/curricula';
+import { inDays, KEEP, longDay, type KeepDays } from '@/lib/keep';
 import { useSession } from '@/lib/session';
 import type { ApiSavedWork } from '@/types/birdBrains';
 
@@ -65,9 +66,9 @@ export default function SavedPage({ saved, binders, onChanged, onDeleted, onChec
       setBusy(false);
     }
   };
-  const update = (body: { title?: string; subject?: SubjectId }) => run(async () => {
+  const update = (body: { title?: string; subject?: SubjectId; keepDays?: KeepDays }) => run(async () => {
     if (live) onChanged(await api.updateSaved(await getToken(), savedId, body));
-    else onChanged({ ...saved, title: body.title ?? saved.title, course: body.subject ? saved.course.replace(/[^.]+$/, body.subject) : saved.course });
+    else onChanged({ ...saved, title: body.title ?? saved.title, course: body.subject ? saved.course.replace(/[^.]+$/, body.subject) : saved.course, deleteOn: body.keepDays === undefined ? saved.deleteOn : inDays(body.keepDays) });
   });
 
   const photos = opened?.filter((o) => o.file.type.startsWith('image/')) ?? [];
@@ -76,7 +77,7 @@ export default function SavedPage({ saved, binders, onChanged, onDeleted, onChec
   return (
     <article className="qs-saved">
       <header>
-        <p>Saved {formatWhen(saved.savedAt)}. Not checked.</p>
+        <p>Saved {formatWhen(saved.savedAt)}. Not checked.{saved.deleteOn && ` Deleted on ${longDay(saved.deleteOn)}.`}</p>
         <h2>{saved.title}</h2>
       </header>
       {canCheck && (
@@ -92,10 +93,13 @@ export default function SavedPage({ saved, binders, onChanged, onDeleted, onChec
       ) : (
         <div className="qs-saved__files">
           {opened.map(({ file, url }, i) => file.type.startsWith('image/') ? (
-            <a key={url} href={url} target="_blank" rel="noreferrer" title="Open full size">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={url} alt={`${saved.title}, page ${i + 1}`} />
-            </a>
+            <figure key={url}>
+              <a href={url} target="_blank" rel="noreferrer" title="Open full size">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={url} alt={`${saved.title}, page ${i + 1}`} />
+              </a>
+              <a className="qs-boardlink" href={url} download={file.name} aria-label={`Download ${file.name}`}>Download</a>
+            </figure>
           ) : (
             <p key={url}>
               <strong className="min-w-0 flex-1 truncate">{file.name}</strong>
@@ -118,6 +122,7 @@ export default function SavedPage({ saved, binders, onChanged, onDeleted, onChec
             {[...new Set([subject, ...binders.map((b) => b.subject)])].map((id) => <option key={id} value={id}>{shortSubject(id)}</option>)}
           </select>
         </label>
+        <KeepSelect deleteOn={saved.deleteOn} disabled={busy} onKeep={(keepDays) => void update({ keepDays })} />
       </div>
       {deleting ? (
         <p className="flex flex-wrap items-center gap-x-4 gap-y-2">
@@ -130,5 +135,17 @@ export default function SavedPage({ saved, binders, onChanged, onDeleted, onChec
         </p>
       ) : <button type="button" className="qs-boardlink self-start" onClick={() => setDeleting(true)}>Delete this</button>}
     </article>
+  );
+}
+
+/** How long a file is kept. A date already chosen is its own option, so opening the page never moves it. */
+export function KeepSelect({ deleteOn, disabled, onKeep }: { deleteOn?: string | null; disabled?: boolean; onKeep: (days: KeepDays) => void }) {
+  return (
+    <label className="grid gap-1 font-semibold">Keep it for
+      <select value={deleteOn ? 'date' : 0} disabled={disabled} onChange={(e) => onKeep(Number(e.target.value) as KeepDays)}>
+        {deleteOn && <option value="date">Until {longDay(deleteOn)}</option>}
+        {KEEP.map(([days, label]) => <option key={days} value={days}>{days ? `${label} from today` : label}</option>)}
+      </select>
+    </label>
   );
 }

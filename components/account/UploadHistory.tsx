@@ -739,7 +739,7 @@ function Photo({ submissionId }: { submissionId: string }) {
       <p className="flex items-start gap-1.5 text-xs text-slate-500">
         <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
         Names, emails and phone numbers are blurred before the photo is stored,
-        and location data is removed. The photo stays until you delete it.
+        and location data is removed. The photo stays until you delete it, or until the date you pick.
       </p>
     </div>
   );

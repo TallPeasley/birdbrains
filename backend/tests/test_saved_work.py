@@ -110,3 +110,89 @@ def test_older_checked_work_can_be_read(client, family, deps):
     first, rest = (client.get(f"/students/{sid}/gradings?skip={n}", headers=auth("alex")).json() for n in (0, 50))
     assert (len(first), len(rest)) == (50, 5) and first[0]["gradingId"] == g["gradingId"]
     assert len({x["gradingId"] for x in first + rest}) == 55
+
+
+def later(monkeypatch, days):
+    """Move the API's clock forward."""
+    from datetime import datetime, timedelta
+
+    from birdbrains import api
+
+    class Later(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return datetime.now(tz) + timedelta(days=days)
+
+    monkeypatch.setattr(api, "datetime", Later)
+
+
+NIGHTLY = {"X-Batch-Token": "test-batch-token"}
+
+
+def nightly(client, deps):
+    deps.batch_token = NIGHTLY["X-Batch-Token"]
+    assert client.post("/internal/batch/worksheets/submit", headers=NIGHTLY).status_code == 200
+
+
+def test_saved_work_goes_on_the_date_the_family_chose(client, family, deps, monkeypatch):
+    sid, me = family["studentId"], auth("alex")
+    short = save(client, sid, keepDays=30).json()
+    kept = save(client, sid).json()
+    assert short["deleteOn"] and kept["deleteOn"] is None
+    assert save(client, sid, keepDays=31).status_code == 422
+    later(monkeypatch, 29)
+    nightly(client, deps)
+    assert client.get(f"/saved/{short['savedId']}/files/0", headers=me).status_code == 200
+    later(monkeypatch, 31)
+    # Hidden the moment the date passes, and really deleted that night.
+    assert [w["savedId"] for w in client.get(f"/students/{sid}/saved", headers=me).json()] == [kept["savedId"]]
+    assert client.get(f"/saved/{short['savedId']}/files/0", headers=me).status_code == 404
+    nightly(client, deps)
+    assert deps.store.get("savedwork", short["savedId"]) is None
+    with pytest.raises(Exception):
+        deps.storage.read_bytes(f"binders/{sid}/saved/{short['savedId']}/0.pdf")
+    assert client.get(f"/saved/{kept['savedId']}/files/0", headers=me).status_code == 200
+
+
+def test_the_length_can_be_changed(client, family, deps, monkeypatch):
+    sid, me = family["studentId"], auth("alex")
+    w = save(client, sid, keepDays=30).json()
+    assert client.patch(f"/saved/{w['savedId']}", json={"title": "New"}, headers=me).json()["deleteOn"] == w["deleteOn"]
+    assert client.patch(f"/saved/{w['savedId']}", json={"keepDays": 7}, headers=me).status_code == 422
+    assert client.patch(f"/saved/{w['savedId']}", json={"keepDays": 0}, headers=me).json()["deleteOn"] is None
+    later(monkeypatch, 400)
+    nightly(client, deps)
+    assert client.get(f"/saved/{w['savedId']}/files/0", headers=me).status_code == 200
+
+
+def test_blur_can_be_turned_off_for_saved_photos_only(client, family, deps):
+    from PIL import Image
+
+    seen = []
+    scrub = deps.scrubber.scrub
+    deps.scrubber.scrub = lambda data, fmt: seen.append(fmt) or scrub(data, fmt)
+    img, buf, exif = Image.new("RGB", (400, 300), "white"), io.BytesIO(), Image.Exif()
+    exif[0x010F] = "SecretPhone"
+    img.save(buf, "JPEG", exif=exif)
+    w = save(client, family["studentId"], blurNames="false", files=[("files", ("a.jpg", buf.getvalue(), "image/jpeg"))]).json()
+    assert seen == []
+    got = client.get(f"/saved/{w['savedId']}/files/0", headers=auth("alex")).content
+    assert b"SecretPhone" in buf.getvalue() and b"SecretPhone" not in got
+    assert upload(client, family["studentId"]).status_code == 201 and seen
+
+
+def test_photos_of_checked_work_can_have_a_date(client, family, deps, monkeypatch):
+    sid, me = family["studentId"], auth("alex")
+    sub = upload(client, sid).json()["submissionId"]
+    assert client.patch(f"/submissions/{sub}/files", json={"keepDays": 30}, headers=me).status_code == 409
+    client.post(f"/submissions/{sub}/process", headers=me)
+    got = client.get(f"/submissions/{sub}", headers=me).json()
+    assert got["canKeep"] and got["deleteOn"] is None
+    assert client.patch(f"/submissions/{sub}/files", json={"keepDays": 30}, headers=auth("stranger")).status_code in (403, 404)
+    assert client.patch(f"/submissions/{sub}/files", json={"keepDays": 30}, headers=me).json()["deleteOn"]
+    later(monkeypatch, 31)
+    assert client.get(f"/submissions/{sub}", headers=me).json()["fileUrls"] == []
+    assert client.get(f"/submissions/{sub}/files/0", headers=me).status_code == 410
+    nightly(client, deps)
+    assert deps.store.get("submissions", sub)["files"] == []
+    assert len(client.get(f"/students/{sid}/gradings", headers=me).json()) == 1

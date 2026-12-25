@@ -75,7 +75,7 @@ export interface FeatureInfo {
 export const FEATURES: FeatureInfo[] = [
   // ---------------------------------------------------------------- Free
   { id: 'binders', plan: 'free', category: 'Uploads & Ingestion', name: 'A binder for every subject, with unlimited saving',
-    description: 'Keep notes, worksheets and old tests as photos, PDF, Word or PowerPoint files. Saving never uses an AI check.' },
+    description: 'Keep notes, worksheets and old tests as photos, PDF, Word or PowerPoint files. Choose how long each is kept, and download copies any time. Saving never uses an AI check.' },
   { id: 'photo_upload', plan: 'free', category: 'Uploads & Ingestion', name: 'Handwritten worksheet photo upload',
     description: 'Snap or upload 1–6 photos of handwritten work in any subject, with an automatic blur and resolution check.' },
   { id: 'stage1_transcription', plan: 'free', category: 'AI Diagnostics', name: 'Handwriting to math transcription',
@@ -91,7 +91,7 @@ export const FEATURES: FeatureInfo[] = [
   { id: 'upload_history', plan: 'free', category: 'Worksheets & Practice', name: 'Patterns across your pages',
     description: 'Each binder counts the mistakes that keep coming up and links to the pages they are on.' },
   { id: 'privacy_scrub', plan: 'free', category: 'Uploads & Ingestion', name: 'Name blurring on photos',
-    description: 'Names, emails and phone numbers are blurred before a photo is saved or read. Work stays in Canada until you delete it.' },
+    description: 'Names, emails and phone numbers are blurred before a photo is saved or read. You can turn it off for photos you only save. Work stays in Canada for as long as you choose.' },
   { id: 'parent_dashboard', plan: 'free', category: 'Parent & School', name: 'Parent dashboard and linked accounts',
     description: 'Link a student with a code to follow their progress and error breakdown.' },
   { id: 'worksheets', plan: 'free', category: 'Worksheets & Practice', name: 'Interactive 3-stage practice worksheets',

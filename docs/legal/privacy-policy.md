@@ -12,9 +12,11 @@ and how to delete it. We wrote it to be read by parents and by students.
 - We collect as little as we can: an account, photos of math work, and the
   results we produce from them.
 - Names and other personal details written on a photo are blurred before the
-  photo is saved or analysed. PDF, Word and PowerPoint files are saved as sent.
+  photo is saved or analysed. The family can turn this
+  off for photos they only save. PDF, Word and PowerPoint files are saved as sent.
 - Photos, results and analysis are stored and processed in Canada (Montréal).
-- Work stays in the student's binders until they or a linked parent delete it.
+- Work stays in the student's binders until they or a linked parent delete it, or
+  until a date they choose (30 days, 90 days or 1 year).
 - We do not sell personal information, show ads, or build advertising profiles.
 - You can delete an account and everything in it at any time, from Settings.
 
@@ -38,8 +40,9 @@ No automatic check is perfect. Please do not write personal details in the
 working area of the page.
 
 **Work saved without a check.** Photos, PDF, Word and PowerPoint files a student or parent
-keeps in a binder. Photos are blurred as above; other files are stored as sent. None of it is
-sent to the AI models that mark homework.
+keeps in a binder. Photos are blurred as above unless the student or parent turns that
+off for the photos being saved; other files are stored as sent. None of it is marked. When
+blurring is on, the AI model in Montréal looks at the photo once to find names.
 
 **What we produce from the photo.** A typed copy of the math steps, which steps
 were right or wrong, the type of each mistake, scores, a feedback message, a
@@ -177,6 +180,7 @@ Privacy contact: [name], [email address], [mailing address].
 0. Binders change photo retention from 90 days to "until deleted". Existing families were told
    90 days: tell them before launch, as "Changes" below promises. Decide what happens to
    binders of inactive accounts.
+   Also decide whether a student under 13 may turn name blurring off alone, or only a parent.
 1. Legal business name, privacy contact name, email and mailing address.
 2. Firebase Authentication: confirm where account data is processed. If it is
    the United States, either say so plainly in the table (as drafted) or move

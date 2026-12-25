@@ -7,7 +7,7 @@ import { homeJsonLd } from '@/lib/seo';
 import { SUBJECT_SAMPLES } from '@/lib/subjectSamples';
 
 const FAQ: [q: string, a: string][] = [
-  ['What can I keep in a binder?', 'Notes, worksheets, marked tests, essays and handouts, as photos, PDF, Word or PowerPoint files. There is no limit on how much you save. Work stays until you delete it, and moves up with you when you change grade.'],
+  ['What can I keep in a binder?', 'Notes, worksheets, marked tests, essays and handouts, as photos, PDF, Word or PowerPoint files. There is no limit on how much you save. Work stays until you delete it, or until a date you pick, and moves up with you when you change grade.'],
   [
     'Which courses does Quark cover?',
     'Math, biology, chemistry, physics, Earth science, English, and history, geography and civics, from kindergarten to Grade 12. You pick your curriculum and grade, including Ontario, British Columbia, Alberta, Quebec and other provinces, US Common Core and state standards, the National Curriculum in England and GCSE, IB and AP, and Quark pitches the diagnosis to that level. Ontario Grade 9 (MTH1W) and Grade 10 (MPM2D) math have been tested the longest. The other subjects are newer, so check their results with more care. Practice worksheets are made for math only so far.',
@@ -51,11 +51,12 @@ export default function HomePage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(homeJsonLd(FAQ)).replace(/</g, '\\u003c') }} />
       <HomeBinder kinds={BINDER_KINDS} />
 
-      <Section id="privacy-heading" title="Names are blurred before a photo is saved." split>
+      <Section id="privacy-heading" title="Names are blurred unless you say not to." split>
         <ul className="qs-rows text-xl">
           <li>Location and camera details are removed from every photo.</li>
           <li>Your work, results and analysis stay in Canada.</li>
-          <li>You decide what to delete, and when.</li>
+          <li>You decide how long each page is kept.</li>
+          <li>Photos sent to be checked are always blurred first.</li>
           <li>No ads, and we don’t sell personal information.</li>
         </ul>
         <p className="mt-6"><Link href="/privacy" className="qs-link py-2">Read what happens to a photo</Link></p>

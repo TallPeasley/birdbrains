@@ -24,7 +24,7 @@ export const FAQ: FaqGroup[] = [
       {
         q: 'Are names on the page hidden?',
         a: [
-          'Yes. Before a photo is saved or read, location and camera details are removed from the file, and names, emails and phone numbers written on the page are blurred. A page you have checked is then read under a random student code, never a name.',
+          'Yes. Before a photo is saved or read, location and camera details are removed from the file, and names, emails and phone numbers written on the page are blurred. You can turn the blur off for photos you only want to save; photos sent to be checked are always blurred. A page you have checked is then read under a random student code, never a name.',
           'No automatic check is perfect, so please keep personal details out of the working area of the page. PDF, Word and PowerPoint files are saved exactly as you send them, with no blurring.',
         ],
       },
@@ -32,13 +32,13 @@ export const FAQ: FaqGroup[] = [
         q: 'Where is my information kept, and for how long?',
         a: [
           'Your work, results and the analysis are stored and processed in Canada (Montréal). Sign-in is handled by Google Firebase Authentication, which may process account details outside Canada.',
-          'Work stays in your binders until you delete it, one page at a time or all at once. Photos sent before binders arrived, and hand-ins a teacher imports, are deleted after 90 days. Results and progress stay while the account exists.',
+          'As long as you choose. Work stays in your binders until you delete it, or you can pick 30 days, 90 days or a year, and Quark deletes it the night that runs out. Photos sent before binders arrived, and hand-ins a teacher imports, are deleted after 90 days. Results and progress stay while the account exists.',
         ],
       },
       {
         q: 'Is my child’s work used to train AI?',
         a: [
-          'No. The analysis runs on Google’s Gemini models through Google Cloud in Montréal, and under Google Cloud’s terms Google does not use this data to train its models. Photos reach the model only after names are blurred.',
+          'No. The analysis runs on Google’s Gemini models through Google Cloud in Montréal, and under Google Cloud’s terms Google does not use this data to train its models. Photos are marked only after names are blurred.',
         ],
       },
       {

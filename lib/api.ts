@@ -1,3 +1,4 @@
+import type { KeepDays } from '@/lib/keep';
 import type { TouchPoint } from '@/lib/attribution';
 import type {
   ApiClass,
@@ -152,10 +153,13 @@ export const api = {
     if (!res.ok) throw new ApiError(res.status, 'This file could not be opened.');
     return res.blob();
   },
-  /** Rename saved work, or move it to another subject's binder. */
-  updateSaved: (t: string, savedId: string, body: { title?: string; subject?: string }) =>
+  /** Rename saved work, move it to another subject's binder, or change how long it is kept. */
+  updateSaved: (t: string, savedId: string, body: { title?: string; subject?: string; keepDays?: KeepDays }) =>
     request<ApiSavedWork>(`/saved/${savedId}`, t, { ...json(body), method: 'PATCH' }),
   deleteSaved: (t: string, savedId: string) => request<void>(`/saved/${savedId}`, t, { method: 'DELETE' }),
+  /** How long the photos of a checked page are kept, from today. */
+  keepPhotos: (t: string, submissionId: string, keepDays: KeepDays) =>
+    request<SubmissionIngestionPayload>(`/submissions/${submissionId}/files`, t, { ...json({ keepDays }), method: 'PATCH' }),
   /** Delete the photos of a checked page. Its result stays. */
   deletePhotos: (t: string, submissionId: string) => request<void>(`/submissions/${submissionId}/files`, t, { method: 'DELETE' }),
   /** Slides and textbook batches, newest first (max 200). */

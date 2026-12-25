@@ -1,5 +1,5 @@
 /**
- * Everything the home page shows for each notebook, at each grade level. All of it is sample work.
+ * Everything the home page shows for each binder, at each grade level. All of it is sample work.
  * Quark accepts uploads for every one of them. Practice worksheets are made for math only so far.
  */
 import { biology } from './home/biology';
@@ -12,7 +12,7 @@ import type { Samples } from './home/types';
 
 export { LEVELS, type LevelId, type Sample } from './home/types';
 
-export type HomeSubject = { id: string; name: string; /** What Quark mainly checks for. Short: it has to fit on page 2 of the notebook. */ looksFor: string; covers: string; levels: Samples };
+export type HomeSubject = { id: string; name: string; /** What Quark mainly checks for. Short: it has to fit on the page inside the binder. */ looksFor: string; covers: string; levels: Samples };
 
 export const HOME_SUBJECTS: HomeSubject[] = [
   { id: 'math', name: 'Math', levels: math, looksFor: 'signs and steps', covers: 'Number sense, fractions and ratios, algebra, geometry, functions, statistics and calculus' },

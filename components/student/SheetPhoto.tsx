@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { MathText } from '@/components/MathText';
 import { Ring } from '@/components/site/Hand';
+import { KeepSelect } from '@/components/student/SavedPage';
 import { api, API_URL, ApiError } from '@/lib/api';
 import { useSession } from '@/lib/session';
 import { subjectFamily } from '@/lib/subjectWords';
@@ -28,9 +29,10 @@ function pageLines(g: Stage2GradingAndAffectOutput) {
 export default function SheetPhoto({ grading, draw = false }: { grading: Stage2GradingAndAffectOutput; draw?: boolean }) {
   const { live, getToken } = useSession();
   const { submissionId } = grading;
-  const [photos, setPhotos] = useState<{ urls: string[]; note: string } | null>(live ? null : { urls: [], note: 'Sample page' });
+  const [photos, setPhotos] = useState<{ urls: string[]; note: string; canKeep?: boolean; deleteOn?: string | null } | null>(live ? null : { urls: [], note: 'Sample page' });
   const [at, setAt] = useState(0);
   const [deleting, setDeleting] = useState<'ask' | 'busy' | 'failed' | null>(null);
+  const [keeping, setKeeping] = useState<'busy' | 'failed' | null>(null);
 
   useEffect(() => {
     if (!live) return;
@@ -48,7 +50,7 @@ export default function SheetPhoto({ grading, draw = false }: { grading: Stage2G
         if (cancelled) return;
         made.push(URL.createObjectURL(await res.blob()));
       }
-      if (!cancelled) setPhotos({ urls: made, note: made.length ? '' : DELETED });
+      if (!cancelled) setPhotos({ urls: made, note: made.length ? '' : DELETED, canKeep: sub.canKeep, deleteOn: sub.deleteOn });
     })().catch((err: unknown) => {
       if (cancelled) return;
       const expired = err instanceof ApiError && err.status === 410;
@@ -89,6 +91,21 @@ export default function SheetPhoto({ grading, draw = false }: { grading: Stage2G
                 Page {i + 1}
               </button>
             ))}
+          </figcaption>
+        )}
+        {photos.canKeep && (
+          <figcaption className="qs-page__keep">
+            <KeepSelect deleteOn={photos.deleteOn} disabled={keeping === 'busy'} onKeep={async (days) => {
+              setKeeping('busy');
+              try {
+                const { deleteOn } = await api.keepPhotos(await getToken(), submissionId, days);
+                setPhotos((p) => p && { ...p, deleteOn });
+                setKeeping(null);
+              } catch {
+                setKeeping('failed');
+              }
+            }} />
+            {keeping === 'failed' && <span role="alert">That didn’t change. Please try again.</span>}
           </figcaption>
         )}
         <figcaption className="flex flex-wrap items-center gap-x-4 p-2">

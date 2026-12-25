@@ -5,6 +5,7 @@ import { Camera, FileText, Loader2, UploadCloud } from 'lucide-react';
 import { api } from '@/lib/api';
 import { shortSubject } from '@/lib/binders';
 import { DEFAULT_COURSE, parseCourse, uploadSubjects, type SubjectId } from '@/lib/curricula';
+import { inDays, KEEP, longDay, type KeepDays } from '@/lib/keep';
 import { preparePhoto } from '@/lib/photoPrep';
 import { useSession } from '@/lib/session';
 import type { ApiSavedWork } from '@/types/birdBrains';
@@ -31,6 +32,8 @@ export default function SaveWork({ studentId, course, subject, initialFiles, onS
   const [binder, setBinder] = useState<SubjectId>(subjects.find((s) => s.id === (subject ?? own))?.id ?? subjects[0].id);
   const [files, setFiles] = useState<File[]>([]);
   const [title, setTitle] = useState('');
+  const [keep, setKeep] = useState<KeepDays>(0);
+  const [blur, setBlur] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const picker = useRef<HTMLInputElement>(null);
@@ -73,7 +76,7 @@ export default function SaveWork({ studentId, course, subject, initialFiles, onS
         const base = parseCourse(DEFAULT_COURSE)!;
         onSaved({
           savedId: `demo-saved-${Date.now()}`, studentId, course: `${base.curriculum.id}.${base.grade.id}.${binder}`,
-          title: title.trim() || files[0].name.replace(/\.[^.]+$/, ''), savedAt: new Date().toISOString(),
+          title: title.trim() || files[0].name.replace(/\.[^.]+$/, ''), savedAt: new Date().toISOString(), deleteOn: inDays(keep),
           files: files.map((f) => ({ name: f.name, mimeType: f.type, bytes: f.size })),
         });
         return;
@@ -81,6 +84,8 @@ export default function SaveWork({ studentId, course, subject, initialFiles, onS
       const form = new FormData();
       form.set('subject', binder);
       form.set('title', title.trim());
+      form.set('keepDays', String(keep));
+      form.set('blurNames', String(blur));
       files.forEach((f) => form.append('files', f, f.name));
       onSaved(await api.saveWork(await getToken(), studentId, form));
     } catch (err) {
@@ -127,6 +132,16 @@ export default function SaveWork({ studentId, course, subject, initialFiles, onS
         <label className="grid gap-1 font-semibold">Name (optional)
           <input value={title} maxLength={120} onChange={(e) => setTitle(e.target.value)} placeholder="Unit 3 notes" />
         </label>
+        <label className="grid content-start gap-1 font-semibold">Keep it for
+          <select value={keep} onChange={(e) => setKeep(Number(e.target.value) as KeepDays)}>
+            {KEEP.map(([days, label]) => <option key={days} value={days}>{label}</option>)}
+          </select>
+          <span className="font-normal text-slate-600">{keep ? `Quark deletes it on ${longDay(inDays(keep)!)}.` : 'You can change this later.'}</span>
+        </label>
+        <div className="grid content-start gap-1">
+          <label className="qs-save__blur"><input type="checkbox" checked={blur} onChange={(e) => setBlur(e.target.checked)} /> Blur names in photos</label>
+          <span className="text-slate-600">{blur ? 'Names, dates, emails and phone numbers are blurred for good.' : 'Photos are saved with any names showing. Location details still come off.'}</span>
+        </div>
       </div>
       {(problem || error) && <p role="alert" className="qs-red font-semibold">{problem || error}</p>}
       <div className="flex flex-wrap gap-3">
@@ -135,7 +150,7 @@ export default function SaveWork({ studentId, course, subject, initialFiles, onS
         </button>
         <button type="button" onClick={onCancel} className="btn btn-lg btn-secondary">Cancel</button>
       </div>
-      <p className="text-slate-600">Names, emails and phone numbers in photos are blurred before they are saved. PDF, Word and PowerPoint files are kept exactly as they are.</p>
+      <p className="text-slate-600">PDF, Word and PowerPoint files are kept exactly as they are. Photos you send to be checked are always blurred.</p>
     </form>
   );
 }

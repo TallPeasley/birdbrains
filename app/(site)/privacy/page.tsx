@@ -5,7 +5,7 @@ import { NextStep, PageHead, Section, pageMeta } from '@/components/site/Page';
 export const metadata = pageMeta(
   '/privacy',
   'Privacy and safety',
-  'What happens to work you send Quark: names in photos masked, location data stripped, kept in Canada, and deletable at any time.',
+  'What happens to work you send Quark: names in photos blurred, location data stripped, kept in Canada, and deletable at any time.',
 );
 
 /**
@@ -14,10 +14,10 @@ export const metadata = pageMeta(
  */
 const PHOTO_JOURNEY: [title: string, body: string][] = [
   ['Location data stripped', 'Location, camera and other hidden details are removed from every photo as it arrives.'],
-  ['Names masked', 'Names, emails and phone numbers written on the page are blurred before the photo is saved or read.'],
+  ['Names blurred', 'Names, emails and phone numbers written on the page are blurred before the photo is saved or read. You can turn this off for a photo you only want to save. Photos sent to be checked are always blurred.'],
   ['A code, not a name', 'The page is read under a random student code, never a name.'],
   ['Kept in Canada', 'Photos, results and the analysis are stored and processed in Canada (Montréal).'],
-  ['Kept until you delete it', 'Work stays in your binders so you can look back on it. You can delete any photo or saved page, or everything at once. Photos sent before binders arrived, and hand-ins a teacher imports, are still deleted after 90 days.'],
+  ['Kept as long as you choose', 'Work stays in your binders until you delete it, or for 30 days, 90 days or a year if you pick that. You can delete any photo or saved page, or everything at once. Photos sent before binders arrived, and hand-ins a teacher imports, are still deleted after 90 days.'],
 ];
 
 const PROMISES = [
@@ -70,7 +70,7 @@ export default function PrivacyPage() {
           </div>
         </div>
         <p className="qs-body mt-14">
-          PDF, Word and PowerPoint files are saved exactly as you send them. Quark can’t blur names inside them, so leave out anything private. Work you save without a check is never sent to the AI that marks homework.
+          PDF, Word and PowerPoint files are saved exactly as you send them. Quark can’t blur names inside them, so leave out anything private. Work you save without a check is not marked. If blurring is on, the AI in Montréal looks at a photo once to find the names.
         </p>
         <p className="qs-body mt-6">
           If you report a bug, we keep your message with your account so we can fix the problem. Hidden details such as location are removed from screenshots, but names in them are not blurred, so please cover anything private. The Quark team can open them. Screenshots are deleted after 90 days, and “Delete my data” removes the whole report.

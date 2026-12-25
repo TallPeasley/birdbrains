@@ -78,10 +78,11 @@ own or their linked children's data; anything else is a 404.
 | `GET /submissions/{id}` | owner | `SubmissionIngestionPayload` | 404 |
 | `GET /submissions/{id}/files/{i}` | owner | the image, with names blacked out | 404; 410 `PHOTO_EXPIRED` (class imports and photos from before binders are deleted after 90 days) |
 | `DELETE /submissions/{id}/files` | owner | 204. Deletes a checked page's photos; the result stays | 404; 409 `NOT_CHECKED_YET` |
-| `POST /students/{id}/saved` multipart | student, linked parent | `ApiSavedWork`, 201. Keeps files in a binder without a check (`files` 1 to 25, `subject`, `title`). Never counted | 422 code 105, 107, 109; 413 code 106 (25 MB a file, 30 MB in all); 503 code 302 |
+| `POST /students/{id}/saved` multipart | student, linked parent | `ApiSavedWork`, 201. Keeps files in a binder without a check (`files` 1 to 25, `subject`, `title`, `keepDays` 0, 30, 90 or 365 with 0 for no end date, `blurNames` default true). Never counted | 422 code 105, 107, 109; 413 code 106 (25 MB a file, 30 MB in all); 503 code 302 |
 | `GET /students/{id}/saved` | owner | `ApiSavedWork[]`, newest first | |
 | `GET /saved/{id}/files/{i}` | owner | the file | 404 |
-| `PATCH /saved/{id}` `{title?, subject?}` | owner | `ApiSavedWork`, renamed or moved to another binder | 404, 422 |
+| `PATCH /submissions/{id}/files` `{keepDays}` | owner | `SubmissionIngestionPayload`. How long a checked page's photos are kept, from today | 404; 409 `NOT_CHECKED_YET`; 410 `PHOTO_EXPIRED` |
+| `PATCH /saved/{id}` `{title?, subject?, keepDays?}` | owner | `ApiSavedWork`, renamed, moved to another binder or kept for longer or shorter. Past `deleteOn` it is hidden at once and deleted by the nightly job | 404, 422 |
 | `DELETE /saved/{id}` | owner | 204 | 404 |
 | `POST /submissions/{id}/process` | owner | `{submission, grading}`; `grading` is null when `status` is `NEEDS_RETAKE` | 502 pipeline failed (show "try again") |
 | `POST /submissions/batch` multipart | student, linked parent | `ApiBatch`, 201, status `UPLOADED`. Slides (`uploadMode` `SLIDES_DECK`: `.pptx`, PDF, images, 1 to 25 files) or textbook pages (`TEXTBOOK_ASSIST`: PDF, images, 1 to 10). See "Slides and textbook pages" below | 422 code 105 bad type, 107 count or no topic, 109 subject not available; 413 code 106 (25 MB a file, 30 MB in all); 402 `FREE_LIMIT_REACHED`; 503 code 302 |

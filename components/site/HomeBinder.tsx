@@ -6,7 +6,7 @@ import { HOME_SUBJECTS as SUBJECTS, LEVELS, type HomeSubject, type LevelId } fro
 import FindTheStep from './FindTheStep';
 import { Arrow, Hand, Ring } from './Hand';
 import HintLadder from './HintLadder';
-import Notebook from './Notebook';
+import HeroBinder from './HeroBinder';
 import { Section } from './Page';
 import WorksheetTry from './WorksheetTry';
 
@@ -19,8 +19,8 @@ const SEEN = 'qs-intro-seen';
 const FADE_MS = 140;
 
 /**
- * The notebooks at the top of the home page, and everything that changes with them. On a first visit
- * the page flips through every notebook, comes back to math, and only then shows the headline. Any key,
+ * The binders at the top of the home page, and everything that changes with them. On a first visit
+ * the page flips through every binder, comes back to math, and only then shows the headline. Any key,
  * tap or scroll skips to the end; repeat visits and reduced motion start there.
  */
 export default function HomeBinder({ kinds }: { kinds: Kinds }) {
@@ -40,7 +40,7 @@ export default function HomeBinder({ kinds }: { kinds: Kinds }) {
     if (seen) { setPhase('done'); return; }
     let n = 0;
     const finish = () => { window.clearInterval(timer); setIndex(0); setPhase('done'); };
-    // Pressing a notebook stops the flipping and leaves the rest to its click; finishing here would move it out from under the pointer.
+    // Pressing a binder stops the flipping and leaves the rest to its click; finishing here would move it out from under the pointer.
     const skip = (e: Event) => {
       if (e.type === 'pointerdown' && e.target instanceof Element && e.target.closest('.qs-binders, .qs-levels')) window.clearInterval(timer);
       else finish();
@@ -84,7 +84,7 @@ export default function HomeBinder({ kinds }: { kinds: Kinds }) {
         <div className="qs-wrap qs-binders" role="group" aria-labelledby="binders-label" aria-describedby="binders-help">
           {SUBJECTS.map((s, i) => (
             <button key={s.id} type="button" data-paper={s.id} aria-pressed={i === index} onClick={() => { setPhase('done'); setIndex(i); setPicked(true); }}>
-              <Notebook name={s.name} looksFor={s.looksFor} />
+              <HeroBinder name={s.name} looksFor={s.looksFor} />
             </button>
           ))}
         </div>
