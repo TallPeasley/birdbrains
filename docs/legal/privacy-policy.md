@@ -180,7 +180,6 @@ Privacy contact: [name], [email address], [mailing address].
 0. Binders change photo retention from 90 days to "until deleted". Existing families were told
    90 days: tell them before launch, as "Changes" below promises. Decide what happens to
    binders of inactive accounts.
-   Also decide whether a student under 13 may turn name blurring off alone, or only a parent.
 1. Legal business name, privacy contact name, email and mailing address.
 2. Firebase Authentication: confirm where account data is processed. If it is
    the United States, either say so plainly in the table (as drafted) or move
