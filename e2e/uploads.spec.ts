@@ -2,7 +2,7 @@ import { expect, photo, test } from './quark';
 
 test('an upload opens straight into its diagnosis', async ({ page, student }) => {
   await student.upload(await photo(page));
-  await expect(student.tab('Results')).toHaveAttribute('aria-selected', 'true');
+  await expect(student.tab('Binders')).toHaveAttribute('aria-selected', 'true');
   await expect(student.diagnosis).toBeVisible();
   await expect(page).toHaveURL(/tab=results&upload=grd_/);
   await expect(page.getByText('Just checked')).toBeVisible();
@@ -52,10 +52,14 @@ test('past uploads open their own details, and Back returns', async ({ page, stu
     ids.push(new URL(page.url()).searchParams.get('upload'));
   }
   await student.home();
+  await page.getByRole('button', { name: /^Math/ }).click();
+  await expect(page.getByRole('heading', { name: 'Math binder' })).toBeVisible();
   // Newest first, so the second row is the first upload.
-  await page.getByRole('region', { name: 'Past uploads' }).getByRole('listitem').nth(1).getByRole('button').click();
+  await page.getByRole('region', { name: 'Checked work' }).getByRole('listitem').nth(1).getByRole('button').click();
   await expect(page).toHaveURL(new RegExp(`upload=${ids[0]}`));
   await expect(student.diagnosis).toBeVisible();
+  await page.goBack();
+  await expect(page.getByRole('heading', { name: 'Math binder' })).toBeVisible();
   await page.goBack();
   await expect(student.tab('Home')).toHaveAttribute('aria-selected', 'true');
   await expect(page.getByRole('heading', { name: 'Upload your work' })).toBeVisible();

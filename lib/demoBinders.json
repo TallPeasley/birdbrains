@@ -1,0 +1,1362 @@
+[
+ {
+  "gradingId": "demo",
+  "submissionId": "sub_demo",
+  "studentId": "stu_alexmercer99",
+  "topic": "Osmosis in cells",
+  "totalScore": 9.0,
+  "maxPossibleScore": 10.0,
+  "affectState": null,
+  "supportiveFramingMessage": "You answered the question right away. Next, say why your reason matters.",
+  "pillarBreakdowns": [
+   {
+    "pillar": "CON",
+    "maxScore": 2.0,
+    "earnedScore": 2.0,
+    "errorCount": 0,
+    "feedback": "Solid here."
+   },
+   {
+    "pillar": "STR",
+    "maxScore": 2.0,
+    "earnedScore": 2.0,
+    "errorCount": 0,
+    "feedback": "Solid here."
+   },
+   {
+    "pillar": "PRC",
+    "maxScore": 2.0,
+    "earnedScore": 1.0,
+    "errorCount": 1,
+    "feedback": "One reason needs more explanation."
+   },
+   {
+    "pillar": "FAC",
+    "maxScore": 2.0,
+    "earnedScore": 2.0,
+    "errorCount": 0,
+    "feedback": "Solid here."
+   },
+   {
+    "pillar": "COM",
+    "maxScore": 1.0,
+    "earnedScore": 1.0,
+    "errorCount": 0,
+    "feedback": "Solid here."
+   },
+   {
+    "pillar": "TST",
+    "maxScore": 1.0,
+    "earnedScore": 1.0,
+    "errorCount": 0,
+    "feedback": "Solid here."
+   }
+  ],
+  "questionAnalyses": [
+   {
+    "questionNumber": "1",
+    "problemStatement": "Explain why a plant cell becomes firm in pure water.",
+    "totalScore": 9.0,
+    "maxPossibleScore": 10.0,
+    "answerKey": {
+     "methodUsed": "Claim, reason, explanation",
+     "steps": [
+      {
+       "stepNumber": 1,
+       "description": "Answer the question directly.",
+       "expectedMath": "",
+       "isKeyStep": true
+      },
+      {
+       "stepNumber": 2,
+       "description": "Give a reason and explain it.",
+       "expectedMath": "",
+       "isKeyStep": true
+      }
+     ],
+     "finalAnswer": "A direct answer with a reason that is explained.",
+     "answerVerification": "The question asks for an answer and support for it."
+    },
+    "finalAnswerVerification": {
+     "studentFinalAnswer": "Water moves into the cell by osmosis.",
+     "resubstitutionCheck": "The response answers the question, and the reason needs more explanation.",
+     "satisfiesInitialQuestion": false,
+     "discrepancyNote": "The reason is stated but not explained."
+    },
+    "keyStepChecks": [
+     {
+      "keyStepNumber": 1,
+      "keyStepDescription": "Answer the question directly.",
+      "expectedMath": "",
+      "status": "PRESENT",
+      "matchedStudentSteps": [
+       1
+      ],
+      "note": "Clear first sentence."
+     },
+     {
+      "keyStepNumber": 2,
+      "keyStepDescription": "Give a reason and explain it.",
+      "expectedMath": "",
+      "status": "PRESENT_WITH_ERROR",
+      "matchedStudentSteps": [
+       2
+      ],
+      "note": "The reason is not explained."
+     }
+    ],
+    "stepDiagnostics": [
+     {
+      "stepNumber": 1,
+      "questionLabel": "1",
+      "questionStepNumber": 1,
+      "studentInput": "Water moves into the cell by osmosis.",
+      "isCorrect": true,
+      "pillarImpacted": null,
+      "isCarryForwardProtected": false,
+      "explanation": "Clear and on topic."
+     },
+     {
+      "stepNumber": 2,
+      "questionLabel": "1",
+      "questionStepNumber": 2,
+      "studentInput": "It moves because the cell wants water.",
+      "isCorrect": false,
+      "pillarImpacted": "PRC",
+      "isCarryForwardProtected": false,
+      "explanation": "A needed step in the method was skipped."
+     },
+     {
+      "stepNumber": 3,
+      "questionLabel": "1",
+      "questionStepNumber": 3,
+      "studentInput": "The vacuole fills up and the cell gets firm.",
+      "isCorrect": true,
+      "pillarImpacted": null,
+      "isCarryForwardProtected": false,
+      "explanation": "Clear and on topic."
+     }
+    ],
+    "entityExtractions": [
+     {
+      "misconceptionId": "PRC_STEP_OMITTED",
+      "description": "A needed step in the method was skipped.",
+      "severity": "MEDIUM"
+     }
+    ],
+    "pillarBreakdowns": [
+     {
+      "pillar": "CON",
+      "maxScore": 2.0,
+      "earnedScore": 2.0,
+      "errorCount": 0,
+      "feedback": "Solid here."
+     },
+     {
+      "pillar": "STR",
+      "maxScore": 2.0,
+      "earnedScore": 2.0,
+      "errorCount": 0,
+      "feedback": "Solid here."
+     },
+     {
+      "pillar": "PRC",
+      "maxScore": 2.0,
+      "earnedScore": 1.0,
+      "errorCount": 1,
+      "feedback": "One reason needs more explanation."
+     },
+     {
+      "pillar": "FAC",
+      "maxScore": 2.0,
+      "earnedScore": 2.0,
+      "errorCount": 0,
+      "feedback": "Solid here."
+     },
+     {
+      "pillar": "COM",
+      "maxScore": 1.0,
+      "earnedScore": 1.0,
+      "errorCount": 0,
+      "feedback": "Solid here."
+     },
+     {
+      "pillar": "TST",
+      "maxScore": 1.0,
+      "earnedScore": 1.0,
+      "errorCount": 0,
+      "feedback": "Solid here."
+     }
+    ],
+    "supportiveFramingMessage": "You answered the question right away. Next, say why your reason matters.",
+    "pillarQuirks": [
+     {
+      "pillar": "CON",
+      "status": "QUIRK",
+      "met": 1,
+      "tested": 1,
+      "checks": [
+       {
+        "checkId": "QK_SCI_CON_IDEA_APPLIED",
+        "status": "MET",
+        "questionLabel": "",
+        "stepNumber": 1,
+        "evidence": "You used the main science idea correctly in a spot where it is easy to slip."
+       },
+       {
+        "checkId": "QK_SCI_CON_EXPLAINED_WHY",
+        "status": "NOT_TESTED",
+        "questionLabel": "",
+        "stepNumber": null,
+        "evidence": ""
+       },
+       {
+        "checkId": "QK_SCI_CON_CONSERVED",
+        "status": "NOT_TESTED",
+        "questionLabel": "",
+        "stepNumber": null,
+        "evidence": ""
+       },
+       {
+        "checkId": "QK_SCI_CON_SCALE_RIGHT",
+        "status": "NOT_TESTED",
+        "questionLabel": "",
+        "stepNumber": null,
+        "evidence": ""
+       }
+      ]
+     },
+     {
+      "pillar": "STR",
+      "status": "NOT_SHOWN",
+      "met": 0,
+      "tested": 0,
+      "checks": [
+       {
+        "checkId": "QK_SCI_STR_CLEAR_SETUP",
+        "status": "NOT_TESTED",
+        "questionLabel": "",
+        "stepNumber": null,
+        "evidence": ""
+       },
+       {
+        "checkId": "QK_SCI_STR_RIGHT_RELATIONSHIP",
+        "status": "NOT_TESTED",
+        "questionLabel": "",
+        "stepNumber": null,
+        "evidence": ""
+       },
+       {
+        "checkId": "QK_SCI_STR_FAIR_TEST",
+        "status": "NOT_TESTED",
+        "questionLabel": "",
+        "stepNumber": null,
+        "evidence": ""
+       },
+       {
+        "checkId": "QK_SCI_STR_CAREFUL_CLAIM",
+        "status": "NOT_TESTED",
+        "questionLabel": "",
+        "stepNumber": null,
+        "evidence": ""
+       }
+      ]
+     },
+     {
+      "pillar": "PRC",
+      "status": "ANTIQUIRK",
+      "met": 0,
+      "tested": 1,
+      "checks": [
+       {
+        "checkId": "QK_SCI_PRC_EVERY_STEP_SHOWN",
+        "status": "MISSED",
+        "questionLabel": "",
+        "stepNumber": null,
+        "evidence": "Write each step on its own line."
+       },
+       {
+        "checkId": "QK_SCI_PRC_METHOD_DONE_RIGHT",
+        "status": "NOT_TESTED",
+        "questionLabel": "",
+        "stepNumber": null,
+        "evidence": ""
+       },
+       {
+        "checkId": "QK_SCI_PRC_DATA_HANDLED",
+        "status": "NOT_TESTED",
+        "questionLabel": "",
+        "stepNumber": null,
+        "evidence": ""
+       },
+       {
+        "checkId": "QK_SCI_PRC_FINISHED",
+        "status": "NOT_TESTED",
+        "questionLabel": "",
+        "stepNumber": null,
+        "evidence": ""
+       }
+      ]
+     },
+     {
+      "pillar": "FAC",
+      "status": "NOT_SHOWN",
+      "met": 0,
+      "tested": 0,
+      "checks": [
+       {
+        "checkId": "QK_SCI_FAC_ACCURATE_NUMBERS",
+        "status": "NOT_TESTED",
+        "questionLabel": "",
+        "stepNumber": null,
+        "evidence": ""
+       },
+       {
+        "checkId": "QK_SCI_FAC_UNITS_CONVERTED",
+        "status": "NOT_TESTED",
+        "questionLabel": "",
+        "stepNumber": null,
+        "evidence": ""
+       },
+       {
+        "checkId": "QK_SCI_FAC_FACTS_KNOWN",
+        "status": "NOT_TESTED",
+        "questionLabel": "",
+        "stepNumber": null,
+        "evidence": ""
+       },
+       {
+        "checkId": "QK_SCI_FAC_RIGHT_PRECISION",
+        "status": "NOT_TESTED",
+        "questionLabel": "",
+        "stepNumber": null,
+        "evidence": ""
+       }
+      ]
+     },
+     {
+      "pillar": "COM",
+      "status": "NOT_SHOWN",
+      "met": 0,
+      "tested": 0,
+      "checks": [
+       {
+        "checkId": "QK_SCI_COM_UNITS_INCLUDED",
+        "status": "NOT_TESTED",
+        "questionLabel": "",
+        "stepNumber": null,
+        "evidence": ""
+       },
+       {
+        "checkId": "QK_SCI_COM_SCIENCE_WORDS",
+        "status": "NOT_TESTED",
+        "questionLabel": "",
+        "stepNumber": null,
+        "evidence": ""
+       },
+       {
+        "checkId": "QK_SCI_COM_CLEAR_LABELS",
+        "status": "NOT_TESTED",
+        "questionLabel": "",
+        "stepNumber": null,
+        "evidence": ""
+       },
+       {
+        "checkId": "QK_SCI_COM_ANSWERED_ASK",
+        "status": "NOT_TESTED",
+        "questionLabel": "",
+        "stepNumber": null,
+        "evidence": ""
+       }
+      ]
+     },
+     {
+      "pillar": "TST",
+      "status": "NOT_SHOWN",
+      "met": 0,
+      "tested": 0,
+      "checks": [
+       {
+        "checkId": "QK_SCI_TST_SENSE_CHECK",
+        "status": "NOT_TESTED",
+        "questionLabel": "",
+        "stepNumber": null,
+        "evidence": ""
+       },
+       {
+        "checkId": "QK_SCI_TST_ANSWERED_ALL_PARTS",
+        "status": "NOT_TESTED",
+        "questionLabel": "",
+        "stepNumber": null,
+        "evidence": ""
+       },
+       {
+        "checkId": "QK_SCI_TST_KEPT_GOING",
+        "status": "NOT_TESTED",
+        "questionLabel": "",
+        "stepNumber": null,
+        "evidence": ""
+       },
+       {
+        "checkId": "QK_SCI_TST_USED_WHAT_WAS_GIVEN",
+        "status": "NOT_TESTED",
+        "questionLabel": "",
+        "stepNumber": null,
+        "evidence": ""
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "stepDiagnostics": [
+   {
+    "stepNumber": 1,
+    "questionLabel": "",
+    "questionStepNumber": 1,
+    "studentInput": "Water moves into the cell by osmosis.",
+    "isCorrect": true,
+    "pillarImpacted": null,
+    "isCarryForwardProtected": false,
+    "explanation": "Clear and on topic."
+   },
+   {
+    "stepNumber": 2,
+    "questionLabel": "",
+    "questionStepNumber": 2,
+    "studentInput": "It moves because the cell wants water.",
+    "isCorrect": false,
+    "pillarImpacted": "PRC",
+    "isCarryForwardProtected": false,
+    "explanation": "A needed step in the method was skipped."
+   },
+   {
+    "stepNumber": 3,
+    "questionLabel": "",
+    "questionStepNumber": 3,
+    "studentInput": "The vacuole fills up and the cell gets firm.",
+    "isCorrect": true,
+    "pillarImpacted": null,
+    "isCarryForwardProtected": false,
+    "explanation": "Clear and on topic."
+   }
+  ],
+  "questions": [
+   {
+    "label": "",
+    "text": "Explain why a plant cell becomes firm in pure water."
+   }
+  ],
+  "entityExtractions": [
+   {
+    "misconceptionId": "PRC_STEP_OMITTED",
+    "description": "A needed step in the method was skipped.",
+    "severity": "MEDIUM"
+   }
+  ],
+  "pillarQuirks": [
+   {
+    "pillar": "CON",
+    "status": "QUIRK",
+    "met": 1,
+    "tested": 1,
+    "checks": [
+     {
+      "checkId": "QK_SCI_CON_IDEA_APPLIED",
+      "status": "MET",
+      "questionLabel": "",
+      "stepNumber": 1,
+      "evidence": "You used the main science idea correctly in a spot where it is easy to slip."
+     },
+     {
+      "checkId": "QK_SCI_CON_EXPLAINED_WHY",
+      "status": "NOT_TESTED",
+      "questionLabel": "",
+      "stepNumber": null,
+      "evidence": ""
+     },
+     {
+      "checkId": "QK_SCI_CON_CONSERVED",
+      "status": "NOT_TESTED",
+      "questionLabel": "",
+      "stepNumber": null,
+      "evidence": ""
+     },
+     {
+      "checkId": "QK_SCI_CON_SCALE_RIGHT",
+      "status": "NOT_TESTED",
+      "questionLabel": "",
+      "stepNumber": null,
+      "evidence": ""
+     }
+    ]
+   },
+   {
+    "pillar": "STR",
+    "status": "NOT_SHOWN",
+    "met": 0,
+    "tested": 0,
+    "checks": [
+     {
+      "checkId": "QK_SCI_STR_CLEAR_SETUP",
+      "status": "NOT_TESTED",
+      "questionLabel": "",
+      "stepNumber": null,
+      "evidence": ""
+     },
+     {
+      "checkId": "QK_SCI_STR_RIGHT_RELATIONSHIP",
+      "status": "NOT_TESTED",
+      "questionLabel": "",
+      "stepNumber": null,
+      "evidence": ""
+     },
+     {
+      "checkId": "QK_SCI_STR_FAIR_TEST",
+      "status": "NOT_TESTED",
+      "questionLabel": "",
+      "stepNumber": null,
+      "evidence": ""
+     },
+     {
+      "checkId": "QK_SCI_STR_CAREFUL_CLAIM",
+      "status": "NOT_TESTED",
+      "questionLabel": "",
+      "stepNumber": null,
+      "evidence": ""
+     }
+    ]
+   },
+   {
+    "pillar": "PRC",
+    "status": "ANTIQUIRK",
+    "met": 0,
+    "tested": 1,
+    "checks": [
+     {
+      "checkId": "QK_SCI_PRC_EVERY_STEP_SHOWN",
+      "status": "MISSED",
+      "questionLabel": "",
+      "stepNumber": null,
+      "evidence": "Write each step on its own line."
+     },
+     {
+      "checkId": "QK_SCI_PRC_METHOD_DONE_RIGHT",
+      "status": "NOT_TESTED",
+      "questionLabel": "",
+      "stepNumber": null,
+      "evidence": ""
+     },
+     {
+      "checkId": "QK_SCI_PRC_DATA_HANDLED",
+      "status": "NOT_TESTED",
+      "questionLabel": "",
+      "stepNumber": null,
+      "evidence": ""
+     },
+     {
+      "checkId": "QK_SCI_PRC_FINISHED",
+      "status": "NOT_TESTED",
+      "questionLabel": "",
+      "stepNumber": null,
+      "evidence": ""
+     }
+    ]
+   },
+   {
+    "pillar": "FAC",
+    "status": "NOT_SHOWN",
+    "met": 0,
+    "tested": 0,
+    "checks": [
+     {
+      "checkId": "QK_SCI_FAC_ACCURATE_NUMBERS",
+      "status": "NOT_TESTED",
+      "questionLabel": "",
+      "stepNumber": null,
+      "evidence": ""
+     },
+     {
+      "checkId": "QK_SCI_FAC_UNITS_CONVERTED",
+      "status": "NOT_TESTED",
+      "questionLabel": "",
+      "stepNumber": null,
+      "evidence": ""
+     },
+     {
+      "checkId": "QK_SCI_FAC_FACTS_KNOWN",
+      "status": "NOT_TESTED",
+      "questionLabel": "",
+      "stepNumber": null,
+      "evidence": ""
+     },
+     {
+      "checkId": "QK_SCI_FAC_RIGHT_PRECISION",
+      "status": "NOT_TESTED",
+      "questionLabel": "",
+      "stepNumber": null,
+      "evidence": ""
+     }
+    ]
+   },
+   {
+    "pillar": "COM",
+    "status": "NOT_SHOWN",
+    "met": 0,
+    "tested": 0,
+    "checks": [
+     {
+      "checkId": "QK_SCI_COM_UNITS_INCLUDED",
+      "status": "NOT_TESTED",
+      "questionLabel": "",
+      "stepNumber": null,
+      "evidence": ""
+     },
+     {
+      "checkId": "QK_SCI_COM_SCIENCE_WORDS",
+      "status": "NOT_TESTED",
+      "questionLabel": "",
+      "stepNumber": null,
+      "evidence": ""
+     },
+     {
+      "checkId": "QK_SCI_COM_CLEAR_LABELS",
+      "status": "NOT_TESTED",
+      "questionLabel": "",
+      "stepNumber": null,
+      "evidence": ""
+     },
+     {
+      "checkId": "QK_SCI_COM_ANSWERED_ASK",
+      "status": "NOT_TESTED",
+      "questionLabel": "",
+      "stepNumber": null,
+      "evidence": ""
+     }
+    ]
+   },
+   {
+    "pillar": "TST",
+    "status": "NOT_SHOWN",
+    "met": 0,
+    "tested": 0,
+    "checks": [
+     {
+      "checkId": "QK_SCI_TST_SENSE_CHECK",
+      "status": "NOT_TESTED",
+      "questionLabel": "",
+      "stepNumber": null,
+      "evidence": ""
+     },
+     {
+      "checkId": "QK_SCI_TST_ANSWERED_ALL_PARTS",
+      "status": "NOT_TESTED",
+      "questionLabel": "",
+      "stepNumber": null,
+      "evidence": ""
+     },
+     {
+      "checkId": "QK_SCI_TST_KEPT_GOING",
+      "status": "NOT_TESTED",
+      "questionLabel": "",
+      "stepNumber": null,
+      "evidence": ""
+     },
+     {
+      "checkId": "QK_SCI_TST_USED_WHAT_WAS_GIVEN",
+      "status": "NOT_TESTED",
+      "questionLabel": "",
+      "stepNumber": null,
+      "evidence": ""
+     }
+    ]
+   }
+  ],
+  "scaffoldingMode": null,
+  "gradedAt": "2026-12-25T10:13:03.136346+00:00",
+  "plan": "free",
+  "course": "on.g10.science",
+  "subject": "biology",
+  "worksheetStatus": "NOT_OFFERED"
+ },
+ {
+  "gradingId": "demo",
+  "submissionId": "sub_demo",
+  "studentId": "stu_alexmercer99",
+  "topic": "Opinion paragraph",
+  "totalScore": 9.0,
+  "maxPossibleScore": 10.0,
+  "affectState": null,
+  "supportiveFramingMessage": "You answered the question right away. Next, say why your reason matters.",
+  "pillarBreakdowns": [
+   {
+    "pillar": "CON",
+    "maxScore": 2.0,
+    "earnedScore": 2.0,
+    "errorCount": 0,
+    "feedback": "Solid here."
+   },
+   {
+    "pillar": "STR",
+    "maxScore": 2.0,
+    "earnedScore": 2.0,
+    "errorCount": 0,
+    "feedback": "Solid here."
+   },
+   {
+    "pillar": "PRC",
+    "maxScore": 2.0,
+    "earnedScore": 1.0,
+    "errorCount": 1,
+    "feedback": "One reason needs more explanation."
+   },
+   {
+    "pillar": "FAC",
+    "maxScore": 1.0,
+    "earnedScore": 1.0,
+    "errorCount": 0,
+    "feedback": "Solid here."
+   },
+   {
+    "pillar": "COM",
+    "maxScore": 2.0,
+    "earnedScore": 2.0,
+    "errorCount": 0,
+    "feedback": "Solid here."
+   },
+   {
+    "pillar": "TST",
+    "maxScore": 1.0,
+    "earnedScore": 1.0,
+    "errorCount": 0,
+    "feedback": "Solid here."
+   }
+  ],
+  "questionAnalyses": [
+   {
+    "questionNumber": "1",
+    "problemStatement": "Should schools start later? Write a paragraph that gives your opinion and supports it.",
+    "totalScore": 9.0,
+    "maxPossibleScore": 10.0,
+    "answerKey": {
+     "methodUsed": "Claim, reason, explanation",
+     "steps": [
+      {
+       "stepNumber": 1,
+       "description": "Answer the question directly.",
+       "expectedMath": "",
+       "isKeyStep": true
+      },
+      {
+       "stepNumber": 2,
+       "description": "Give a reason and explain it.",
+       "expectedMath": "",
+       "isKeyStep": true
+      }
+     ],
+     "finalAnswer": "A direct answer with a reason that is explained.",
+     "answerVerification": "The question asks for an answer and support for it."
+    },
+    "finalAnswerVerification": {
+     "studentFinalAnswer": "Schools should start later because students need more sleep.",
+     "resubstitutionCheck": "The response answers the question, and the reason needs more explanation.",
+     "satisfiesInitialQuestion": false,
+     "discrepancyNote": "The reason is stated but not explained."
+    },
+    "keyStepChecks": [
+     {
+      "keyStepNumber": 1,
+      "keyStepDescription": "Answer the question directly.",
+      "expectedMath": "",
+      "status": "PRESENT",
+      "matchedStudentSteps": [
+       1
+      ],
+      "note": "Clear first sentence."
+     },
+     {
+      "keyStepNumber": 2,
+      "keyStepDescription": "Give a reason and explain it.",
+      "expectedMath": "",
+      "status": "PRESENT_WITH_ERROR",
+      "matchedStudentSteps": [
+       2
+      ],
+      "note": "The reason is not explained."
+     }
+    ],
+    "stepDiagnostics": [
+     {
+      "stepNumber": 1,
+      "questionLabel": "1",
+      "questionStepNumber": 1,
+      "studentInput": "Schools should start later because students need more sleep.",
+      "isCorrect": true,
+      "pillarImpacted": null,
+      "isCarryForwardProtected": false,
+      "explanation": "Clear and on topic."
+     },
+     {
+      "stepNumber": 2,
+      "questionLabel": "1",
+      "questionStepNumber": 2,
+      "studentInput": "Many students are tired, they fall asleep in class.",
+      "isCorrect": false,
+      "pillarImpacted": "PRC",
+      "isCarryForwardProtected": false,
+      "explanation": "After each event you mention, explain why it matters to your point."
+     },
+     {
+      "stepNumber": 3,
+      "questionLabel": "1",
+      "questionStepNumber": 3,
+      "studentInput": "This shows that later is better.",
+      "isCorrect": true,
+      "pillarImpacted": null,
+      "isCarryForwardProtected": false,
+      "explanation": "Clear and on topic."
+     }
+    ],
+    "entityExtractions": [
+     {
+      "misconceptionId": "PRC_SUMMARY_NOT_ANALYSIS",
+      "description": "After each event you mention, explain why it matters to your point.",
+      "severity": "MEDIUM"
+     }
+    ],
+    "pillarBreakdowns": [
+     {
+      "pillar": "CON",
+      "maxScore": 2.0,
+      "earnedScore": 2.0,
+      "errorCount": 0,
+      "feedback": "Solid here."
+     },
+     {
+      "pillar": "STR",
+      "maxScore": 2.0,
+      "earnedScore": 2.0,
+      "errorCount": 0,
+      "feedback": "Solid here."
+     },
+     {
+      "pillar": "PRC",
+      "maxScore": 2.0,
+      "earnedScore": 1.0,
+      "errorCount": 1,
+      "feedback": "One reason needs more explanation."
+     },
+     {
+      "pillar": "FAC",
+      "maxScore": 1.0,
+      "earnedScore": 1.0,
+      "errorCount": 0,
+      "feedback": "Solid here."
+     },
+     {
+      "pillar": "COM",
+      "maxScore": 2.0,
+      "earnedScore": 2.0,
+      "errorCount": 0,
+      "feedback": "Solid here."
+     },
+     {
+      "pillar": "TST",
+      "maxScore": 1.0,
+      "earnedScore": 1.0,
+      "errorCount": 0,
+      "feedback": "Solid here."
+     }
+    ],
+    "supportiveFramingMessage": "You answered the question right away. Next, say why your reason matters.",
+    "pillarQuirks": [
+     {
+      "pillar": "CON",
+      "status": "QUIRK",
+      "met": 1,
+      "tested": 1,
+      "checks": [
+       {
+        "checkId": "QK_WRI_CON_UNDERSTOOD_MATERIAL",
+        "status": "MET",
+        "questionLabel": "",
+        "stepNumber": 1,
+        "evidence": "You understood what the text or event is really about."
+       },
+       {
+        "checkId": "QK_WRI_CON_BEYOND_SURFACE",
+        "status": "NOT_TESTED",
+        "questionLabel": "",
+        "stepNumber": null,
+        "evidence": ""
+       },
+       {
+        "checkId": "QK_WRI_CON_PERSPECTIVE",
+        "status": "NOT_TESTED",
+        "questionLabel": "",
+        "stepNumber": null,
+        "evidence": ""
+       },
+       {
+        "checkId": "QK_WRI_CON_CAUSE_OR_PURPOSE",
+        "status": "NOT_TESTED",
+        "questionLabel": "",
+        "stepNumber": null,
+        "evidence": ""
+       }
+      ]
+     },
+     {
+      "pillar": "STR",
+      "status": "NOT_SHOWN",
+      "met": 0,
+      "tested": 0,
+      "checks": [
+       {
+        "checkId": "QK_WRI_STR_CLEAR_POSITION",
+        "status": "NOT_TESTED",
+        "questionLabel": "",
+        "stepNumber": null,
+        "evidence": ""
+       },
+       {
+        "checkId": "QK_WRI_STR_ON_TOPIC",
+        "status": "NOT_TESTED",
+        "questionLabel": "",
+        "stepNumber": null,
+        "evidence": ""
+       },
+       {
+        "checkId": "QK_WRI_STR_LOGICAL_ORDER",
+        "status": "NOT_TESTED",
+        "questionLabel": "",
+        "stepNumber": null,
+        "evidence": ""
+       },
+       {
+        "checkId": "QK_WRI_STR_FITTING_FORM",
+        "status": "NOT_TESTED",
+        "questionLabel": "",
+        "stepNumber": null,
+        "evidence": ""
+       }
+      ]
+     },
+     {
+      "pillar": "PRC",
+      "status": "ANTIQUIRK",
+      "met": 0,
+      "tested": 1,
+      "checks": [
+       {
+        "checkId": "QK_WRI_PRC_SPECIFIC_EVIDENCE",
+        "status": "NOT_TESTED",
+        "questionLabel": "",
+        "stepNumber": null,
+        "evidence": ""
+       },
+       {
+        "checkId": "QK_WRI_PRC_EVIDENCE_EXPLAINED",
+        "status": "NOT_TESTED",
+        "questionLabel": "",
+        "stepNumber": null,
+        "evidence": ""
+       },
+       {
+        "checkId": "QK_WRI_PRC_ANALYSED",
+        "status": "MISSED",
+        "questionLabel": "",
+        "stepNumber": null,
+        "evidence": "Cut sentences that only say what happened next."
+       },
+       {
+        "checkId": "QK_WRI_PRC_WEIGHED_SOURCES",
+        "status": "NOT_TESTED",
+        "questionLabel": "",
+        "stepNumber": null,
+        "evidence": ""
+       }
+      ]
+     },
+     {
+      "pillar": "FAC",
+      "status": "NOT_SHOWN",
+      "met": 0,
+      "tested": 0,
+      "checks": [
+       {
+        "checkId": "QK_WRI_FAC_SENTENCES_COMPLETE",
+        "status": "NOT_TESTED",
+        "questionLabel": "",
+        "stepNumber": null,
+        "evidence": ""
+       },
+       {
+        "checkId": "QK_WRI_FAC_GRAMMAR_STEADY",
+        "status": "NOT_TESTED",
+        "questionLabel": "",
+        "stepNumber": null,
+        "evidence": ""
+       },
+       {
+        "checkId": "QK_WRI_FAC_SPELLING_PUNCTUATION",
+        "status": "NOT_TESTED",
+        "questionLabel": "",
+        "stepNumber": null,
+        "evidence": ""
+       },
+       {
+        "checkId": "QK_WRI_FAC_DETAILS_RIGHT",
+        "status": "NOT_TESTED",
+        "questionLabel": "",
+        "stepNumber": null,
+        "evidence": ""
+       }
+      ]
+     },
+     {
+      "pillar": "COM",
+      "status": "NOT_SHOWN",
+      "met": 0,
+      "tested": 0,
+      "checks": [
+       {
+        "checkId": "QK_WRI_COM_CLEAR_SENTENCES",
+        "status": "NOT_TESTED",
+        "questionLabel": "",
+        "stepNumber": null,
+        "evidence": ""
+       },
+       {
+        "checkId": "QK_WRI_COM_EXACT_WORDS",
+        "status": "NOT_TESTED",
+        "questionLabel": "",
+        "stepNumber": null,
+        "evidence": ""
+       },
+       {
+        "checkId": "QK_WRI_COM_RIGHT_TONE",
+        "status": "NOT_TESTED",
+        "questionLabel": "",
+        "stepNumber": null,
+        "evidence": ""
+       },
+       {
+        "checkId": "QK_WRI_COM_LINKED_OR_CITED",
+        "status": "NOT_TESTED",
+        "questionLabel": "",
+        "stepNumber": null,
+        "evidence": ""
+       }
+      ]
+     },
+     {
+      "pillar": "TST",
+      "status": "NOT_SHOWN",
+      "met": 0,
+      "tested": 0,
+      "checks": [
+       {
+        "checkId": "QK_WRI_TST_ANSWERED_ALL_PARTS",
+        "status": "NOT_TESTED",
+        "questionLabel": "",
+        "stepNumber": null,
+        "evidence": ""
+       },
+       {
+        "checkId": "QK_WRI_TST_RIGHT_LENGTH",
+        "status": "NOT_TESTED",
+        "questionLabel": "",
+        "stepNumber": null,
+        "evidence": ""
+       },
+       {
+        "checkId": "QK_WRI_TST_USED_THE_TEXT",
+        "status": "NOT_TESTED",
+        "questionLabel": "",
+        "stepNumber": null,
+        "evidence": ""
+       },
+       {
+        "checkId": "QK_WRI_TST_REVISED",
+        "status": "NOT_TESTED",
+        "questionLabel": "",
+        "stepNumber": null,
+        "evidence": ""
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "stepDiagnostics": [
+   {
+    "stepNumber": 1,
+    "questionLabel": "",
+    "questionStepNumber": 1,
+    "studentInput": "Schools should start later because students need more sleep.",
+    "isCorrect": true,
+    "pillarImpacted": null,
+    "isCarryForwardProtected": false,
+    "explanation": "Clear and on topic."
+   },
+   {
+    "stepNumber": 2,
+    "questionLabel": "",
+    "questionStepNumber": 2,
+    "studentInput": "Many students are tired, they fall asleep in class.",
+    "isCorrect": false,
+    "pillarImpacted": "PRC",
+    "isCarryForwardProtected": false,
+    "explanation": "After each event you mention, explain why it matters to your point."
+   },
+   {
+    "stepNumber": 3,
+    "questionLabel": "",
+    "questionStepNumber": 3,
+    "studentInput": "This shows that later is better.",
+    "isCorrect": true,
+    "pillarImpacted": null,
+    "isCarryForwardProtected": false,
+    "explanation": "Clear and on topic."
+   }
+  ],
+  "questions": [
+   {
+    "label": "",
+    "text": "Should schools start later? Write a paragraph that gives your opinion and supports it."
+   }
+  ],
+  "entityExtractions": [
+   {
+    "misconceptionId": "PRC_SUMMARY_NOT_ANALYSIS",
+    "description": "After each event you mention, explain why it matters to your point.",
+    "severity": "MEDIUM"
+   }
+  ],
+  "pillarQuirks": [
+   {
+    "pillar": "CON",
+    "status": "QUIRK",
+    "met": 1,
+    "tested": 1,
+    "checks": [
+     {
+      "checkId": "QK_WRI_CON_UNDERSTOOD_MATERIAL",
+      "status": "MET",
+      "questionLabel": "",
+      "stepNumber": 1,
+      "evidence": "You understood what the text or event is really about."
+     },
+     {
+      "checkId": "QK_WRI_CON_BEYOND_SURFACE",
+      "status": "NOT_TESTED",
+      "questionLabel": "",
+      "stepNumber": null,
+      "evidence": ""
+     },
+     {
+      "checkId": "QK_WRI_CON_PERSPECTIVE",
+      "status": "NOT_TESTED",
+      "questionLabel": "",
+      "stepNumber": null,
+      "evidence": ""
+     },
+     {
+      "checkId": "QK_WRI_CON_CAUSE_OR_PURPOSE",
+      "status": "NOT_TESTED",
+      "questionLabel": "",
+      "stepNumber": null,
+      "evidence": ""
+     }
+    ]
+   },
+   {
+    "pillar": "STR",
+    "status": "NOT_SHOWN",
+    "met": 0,
+    "tested": 0,
+    "checks": [
+     {
+      "checkId": "QK_WRI_STR_CLEAR_POSITION",
+      "status": "NOT_TESTED",
+      "questionLabel": "",
+      "stepNumber": null,
+      "evidence": ""
+     },
+     {
+      "checkId": "QK_WRI_STR_ON_TOPIC",
+      "status": "NOT_TESTED",
+      "questionLabel": "",
+      "stepNumber": null,
+      "evidence": ""
+     },
+     {
+      "checkId": "QK_WRI_STR_LOGICAL_ORDER",
+      "status": "NOT_TESTED",
+      "questionLabel": "",
+      "stepNumber": null,
+      "evidence": ""
+     },
+     {
+      "checkId": "QK_WRI_STR_FITTING_FORM",
+      "status": "NOT_TESTED",
+      "questionLabel": "",
+      "stepNumber": null,
+      "evidence": ""
+     }
+    ]
+   },
+   {
+    "pillar": "PRC",
+    "status": "ANTIQUIRK",
+    "met": 0,
+    "tested": 1,
+    "checks": [
+     {
+      "checkId": "QK_WRI_PRC_SPECIFIC_EVIDENCE",
+      "status": "NOT_TESTED",
+      "questionLabel": "",
+      "stepNumber": null,
+      "evidence": ""
+     },
+     {
+      "checkId": "QK_WRI_PRC_EVIDENCE_EXPLAINED",
+      "status": "NOT_TESTED",
+      "questionLabel": "",
+      "stepNumber": null,
+      "evidence": ""
+     },
+     {
+      "checkId": "QK_WRI_PRC_ANALYSED",
+      "status": "MISSED",
+      "questionLabel": "",
+      "stepNumber": null,
+      "evidence": "Cut sentences that only say what happened next."
+     },
+     {
+      "checkId": "QK_WRI_PRC_WEIGHED_SOURCES",
+      "status": "NOT_TESTED",
+      "questionLabel": "",
+      "stepNumber": null,
+      "evidence": ""
+     }
+    ]
+   },
+   {
+    "pillar": "FAC",
+    "status": "NOT_SHOWN",
+    "met": 0,
+    "tested": 0,
+    "checks": [
+     {
+      "checkId": "QK_WRI_FAC_SENTENCES_COMPLETE",
+      "status": "NOT_TESTED",
+      "questionLabel": "",
+      "stepNumber": null,
+      "evidence": ""
+     },
+     {
+      "checkId": "QK_WRI_FAC_GRAMMAR_STEADY",
+      "status": "NOT_TESTED",
+      "questionLabel": "",
+      "stepNumber": null,
+      "evidence": ""
+     },
+     {
+      "checkId": "QK_WRI_FAC_SPELLING_PUNCTUATION",
+      "status": "NOT_TESTED",
+      "questionLabel": "",
+      "stepNumber": null,
+      "evidence": ""
+     },
+     {
+      "checkId": "QK_WRI_FAC_DETAILS_RIGHT",
+      "status": "NOT_TESTED",
+      "questionLabel": "",
+      "stepNumber": null,
+      "evidence": ""
+     }
+    ]
+   },
+   {
+    "pillar": "COM",
+    "status": "NOT_SHOWN",
+    "met": 0,
+    "tested": 0,
+    "checks": [
+     {
+      "checkId": "QK_WRI_COM_CLEAR_SENTENCES",
+      "status": "NOT_TESTED",
+      "questionLabel": "",
+      "stepNumber": null,
+      "evidence": ""
+     },
+     {
+      "checkId": "QK_WRI_COM_EXACT_WORDS",
+      "status": "NOT_TESTED",
+      "questionLabel": "",
+      "stepNumber": null,
+      "evidence": ""
+     },
+     {
+      "checkId": "QK_WRI_COM_RIGHT_TONE",
+      "status": "NOT_TESTED",
+      "questionLabel": "",
+      "stepNumber": null,
+      "evidence": ""
+     },
+     {
+      "checkId": "QK_WRI_COM_LINKED_OR_CITED",
+      "status": "NOT_TESTED",
+      "questionLabel": "",
+      "stepNumber": null,
+      "evidence": ""
+     }
+    ]
+   },
+   {
+    "pillar": "TST",
+    "status": "NOT_SHOWN",
+    "met": 0,
+    "tested": 0,
+    "checks": [
+     {
+      "checkId": "QK_WRI_TST_ANSWERED_ALL_PARTS",
+      "status": "NOT_TESTED",
+      "questionLabel": "",
+      "stepNumber": null,
+      "evidence": ""
+     },
+     {
+      "checkId": "QK_WRI_TST_RIGHT_LENGTH",
+      "status": "NOT_TESTED",
+      "questionLabel": "",
+      "stepNumber": null,
+      "evidence": ""
+     },
+     {
+      "checkId": "QK_WRI_TST_USED_THE_TEXT",
+      "status": "NOT_TESTED",
+      "questionLabel": "",
+      "stepNumber": null,
+      "evidence": ""
+     },
+     {
+      "checkId": "QK_WRI_TST_REVISED",
+      "status": "NOT_TESTED",
+      "questionLabel": "",
+      "stepNumber": null,
+      "evidence": ""
+     }
+    ]
+   }
+  ],
+  "scaffoldingMode": null,
+  "gradedAt": "2026-12-25T10:13:03.244227+00:00",
+  "plan": "free",
+  "course": "on.g10.english",
+  "subject": "english",
+  "worksheetStatus": "NOT_OFFERED"
+ }
+]

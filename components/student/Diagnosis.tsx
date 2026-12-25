@@ -11,9 +11,6 @@ import { codePillar, mistakeName, uniqueMistakes } from '@/lib/errorCodes';
 import { pillarFor, PILLAR_ORDER } from '@/lib/pillars';
 import type { PillarCategory, Stage2GradingAndAffectOutput } from '@/types/birdBrains';
 
-export const percent = (g: Stage2GradingAndAffectOutput) =>
-  g.maxPossibleScore ? Math.round((g.totalScore / g.maxPossibleScore) * 100) : 0;
-
 export function formatWhen(iso?: string): string {
   const d = new Date(iso ?? '');
   return Number.isNaN(d.getTime())

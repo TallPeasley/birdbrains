@@ -10,12 +10,15 @@ import BatchResult, { demoBatch } from '@/components/student/BatchResult';
 import ClassroomPanel from '@/components/student/ClassroomPanel';
 import Diagnosis, { formatWhen } from '@/components/student/Diagnosis';
 import FixUpload from '@/components/student/FixUpload';
-import HomeBoard, { pastUploads } from '@/components/student/HomeBoard';
+import BinderView, { Shelf } from '@/components/student/Binders';
+import HomeBoard from '@/components/student/HomeBoard';
 import PillarCards from '@/components/student/PillarCards';
 import StepDiagnostics from '@/components/student/StepDiagnostics';
 import WorksheetViewer from '@/components/student/WorksheetViewer';
 import { PillarQuirks, QuirkTracker } from '@/components/student/Quirks';
 import QuirkCollection from '@/components/student/QuirkCollection';
+import { latestBinder, makeBinders } from '@/lib/binders';
+import demoBinders from '@/lib/demoBinders.json';
 import { firstTimeQuirks, tallyFromGradings } from '@/lib/quirks';
 import MakeWorksheetButton, { MAKEABLE } from '@/components/student/MakeWorksheetButton';
 import { LoadError, Loading, useDashboardGate } from '@/components/DashboardStates';
@@ -31,14 +34,14 @@ const WORKSHEET_NOTES: Record<string, string> = {
   WORKSHEET_QUEUED: 'Your practice worksheet is ready to be made. Make it now, or it will be waiting for you tomorrow morning.',
   WORKSHEET_PENDING: 'Your practice worksheet is in tonight’s batch. Make it now if you don’t want to wait.',
   WORKSHEET_NOT_NEEDED: 'No mistakes to practise from this one. No worksheet needed!',
-  WORKSHEET_NOT_OFFERED: 'Practice worksheets are only made for math so far. Your full check is under Results.',
+  WORKSHEET_NOT_OFFERED: 'Practice worksheets are only made for math so far. Your full check is in its binder.',
   WORKSHEET_FAILED: 'The last try at this worksheet did not pass our checks. Try making it again.',
 };
 
 const TABS = [
   ['home', 'Home'],
   ['upload', 'Upload'],
-  ['results', 'Results'],
+  ['results', 'Binders'],
   ['practice', 'Practice'],
   ['quirks', 'Quirks'],
 ] as const;
@@ -61,12 +64,21 @@ interface WorksheetState {
 }
 
 /** Sample uploads for the demo: the sample result, dated over the last few weeks. */
-const DEMO_HISTORY: Stage2GradingAndAffectOutput[] = [2, 6, 19].map((daysAgo, i) => ({
+const DEMO_MATH: Stage2GradingAndAffectOutput[] = [2, 6, 19].map((daysAgo, i) => ({
   ...gradingOutput,
   gradingId: `demo-${i}`,
   gradedAt: new Date(Date.now() - daysAgo * 86_400_000).toISOString(),
   pillarQuirks: (gradingOutput.pillarQuirks ?? []).map((p, j) => (p.pillar === 'TST' ? { ...p, status: 'NEUTRAL' as const } : (i + j) % 3 === 0 ? { ...p, status: 'QUIRK' as const } : p)),
+  subject: 'math',
+  worksheetStatus: 'READY',
 }));
+/** Pages for the other sample binders, made with the test grader. */
+const DEMO_HISTORY: Stage2GradingAndAffectOutput[] = [
+  ...DEMO_MATH,
+  ...(demoBinders as unknown as Stage2GradingAndAffectOutput[]).map((g, i) => ({
+    ...g, gradingId: `demo-more-${i}`, gradedAt: new Date(Date.now() - (4 + i * 5) * 86_400_000).toISOString(),
+  })),
+];
 const DEMO_DATA: Data = {
   studentId: demoPersonas.student.id,
   history: DEMO_HISTORY,
@@ -77,7 +89,8 @@ const DEMO_DATA: Data = {
 
 /**
  * The student dashboard: one screen with tabs. Home shows everything at a glance with uploading first; a finished
- * upload opens its diagnosis under Results. The tab and the open upload are in the address (?tab=results&upload=…).
+ * upload opens its diagnosis in its subject's binder. The tab, the binder and the open page are in the address
+ * (?tab=results&binder=math, ?tab=results&upload=…; "results" is the Binders tab, kept so older links work).
  */
 export default function StudentDashboard() {
   const { live, profile, activeStudentId, getToken, dataVersion } = useSession();
@@ -86,6 +99,7 @@ export default function StudentDashboard() {
   const params = useSearchParams();
   const tab: Tab = TABS.find(([id]) => id === params.get('tab'))?.[0] ?? 'home';
   const openId = params.get('upload');
+  const binderId = params.get('binder');
 
   const [attempt, setAttempt] = useState(0);
   const [loaded, setLoaded] = useState<Data | null>(null);
@@ -152,8 +166,8 @@ export default function StudentDashboard() {
     };
   }, [live, sheetFor, getToken]);
 
-  const show = useCallback((next: Tab, uploadId?: string) => {
-    showStudentTab(next, uploadId);
+  const show = useCallback((next: Tab, uploadId?: string, binder?: string) => {
+    showStudentTab(next, uploadId, binder);
     setReadyId((id) => (id && id === uploadId ? null : id));
     // Keep the tabs in view when the last tab was scrolled down.
     const top = document.getElementById('student-tabs');
@@ -190,8 +204,12 @@ export default function StudentDashboard() {
   const sheet: WorksheetState | null = !live
     ? { gradingId: grading.gradingId, worksheet: demoWorksheet, note: '' }
     : ws && ws.gradingId === sheetFor ? ws : null;
-  const past = pastUploads(history, data.batches);
-  const currentId = openBatch?.batchId ?? grading?.gradingId ?? past[0]?.id;
+  const course = live ? (profile?.studentId === activeStudentId ? profile?.course : profile?.children?.find((c) => c.studentId === activeStudentId)?.course) : null;
+  const binders = makeBinders(history, data.batches, course);
+  const currentId = openBatch?.batchId ?? grading?.gradingId ?? data.batches[0]?.batchId;
+  // The binder of the open page, else the one asked for, else the one used last.
+  const binder = (openId && binders.find((b) => b.pages.some((p) => p.id === currentId))) || binders.find((b) => b.subject === binderId) || latestBinder(binders);
+  const openBinder = (subject: string) => show('results', undefined, subject);
   const shownBatch = openBatch ?? (grading ? undefined : data.batches[0]);
   const startUpload = () => {
     setPicked(undefined);
@@ -244,7 +262,7 @@ export default function StudentDashboard() {
           <>
             <HomeBoard
               history={history}
-              batches={data.batches}
+              binders={binders}
               usage={data.usage}
               live={live}
               practice={grading ? { ready: Boolean(sheet?.worksheet), line: sheet ? (sheet.worksheet?.title ?? sheet.note) : 'Loading your practice worksheet…' } : null}
@@ -257,18 +275,34 @@ export default function StudentDashboard() {
                 openCaptureMode(mode);
               }}
               onOpen={(id) => show('results', id)}
+              onBinder={openBinder}
               onTab={show}
             />
             <div className="mt-5 empty:hidden"><ClassroomPanel /></div>
           </>
         )}
 
-        {tab === 'results' && (past.length === 0 ? nothingYet : (
+        {tab === 'results' && binder && (!openId || !currentId) && (
+          <div className="qs-binders-tab">
+            <Shelf binders={binders} open={binder.subject} onOpen={openBinder} />
+            <BinderView
+              key={binder.subject}
+              binder={binder}
+              onOpen={(id) => show('results', id)}
+              onPractise={(id) => show('practice', id)}
+              onUpload={() => {
+                setPicked(undefined);
+                openCapture(undefined, binder.subject);
+              }}
+            />
+          </div>
+        )}
+        {tab === 'results' && binder && openId && currentId && (
           <div className="qs-results">
-            <nav aria-label="Past uploads">
-              <h2>{past.length === 1 ? '1 upload' : `${past.length} uploads`}</h2>
+            <nav aria-label={`Pages in your ${binder.name} binder`}>
+              <button type="button" onClick={() => openBinder(binder.subject)} className="qs-boardlink">Back to {binder.name} binder</button>
               <ul>
-                {past.map((u) => (
+                {binder.pages.map((u) => (
                   <li key={u.id}>
                     <button type="button" aria-current={u.id === currentId ? 'true' : undefined} onClick={() => show('results', u.id)}>
                       <strong className="truncate">{u.title}</strong>
@@ -304,7 +338,7 @@ export default function StudentDashboard() {
               )}
             </div>
           </div>
-        ))}
+        )}
 
         {tab === 'practice' && (!grading ? nothingYet : (
           <div className="space-y-5">

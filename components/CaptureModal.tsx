@@ -110,7 +110,7 @@ export interface CaptureProps {
 }
 
 export default function CaptureModal({ initialMode, initialFiles, onDone, onExit, onStatus }: CaptureProps = {}) {
-  const { closeCapture, captureContext, captureMode, role } = useRole();
+  const { closeCapture, captureContext, captureMode, captureSubject, role } = useRole();
   const [mode, setMode] = useState<UploadMode>('WORKSHEET_PHOTO');
   const [unitTopic, setUnitTopic] = useState('');
   const cfg = UPLOAD_MODES[mode];
@@ -119,7 +119,7 @@ export default function CaptureModal({ initialMode, initialFiles, onDone, onExit
   const studentPlan = useStudentPlan();
   const modeLocked = !hasFeature(studentPlan, UPLOAD_MODE_FEATURE[mode]);
   // What this page is about. Starts on the student's own course; practice worksheets are always math.
-  const [pickedSubject, setPickedSubject] = useState<SubjectId | null>(null);
+  const [pickedSubject, setPickedSubject] = useState<SubjectId | null>(captureSubject);
   const studentCourse = profile?.studentId === activeStudentId ? profile?.course : profile?.children?.find((c) => c.studentId === activeStudentId)?.course;
   const subjects = live && !captureContext?.worksheetGradingId ? uploadSubjects(studentCourse) : [];
   const ownSubject = parseCourse(studentCourse)?.subject.id ?? 'math';

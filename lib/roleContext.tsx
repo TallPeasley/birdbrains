@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useMemo, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
+import type { SubjectId } from '@/lib/curricula';
 import type { UploadMode } from '@/lib/uploadModes';
 
 export type Role = 'student' | 'parent';
@@ -18,10 +19,11 @@ export interface CaptureContext {
 }
 
 /** Show a tab of the student dashboard. The tab is in the address, so Back and shared links work. */
-export function showStudentTab(tab: string, uploadId?: string) {
+export function showStudentTab(tab: string, uploadId?: string, binder?: string) {
   const q = new URLSearchParams();
   if (tab !== 'home') q.set('tab', tab);
   if (uploadId) q.set('upload', uploadId);
+  if (binder) q.set('binder', binder);
   const qs = q.toString();
   window.history.pushState(null, '', `${window.location.pathname}${qs ? `?${qs}` : ''}`);
 }
@@ -34,7 +36,9 @@ interface RoleContextValue {
   /** What the upload page is for, when it was opened from a worksheet problem. */
   captureContext: CaptureContext | null;
   /** Go to the upload page (photos), remembering the worksheet problem or assignment if any. */
-  openCapture: (context?: CaptureContext) => void;
+  openCapture: (context?: CaptureContext, subject?: SubjectId) => void;
+  /** The binder an upload was started from: the form opens on that subject. */
+  captureSubject: SubjectId | null;
   /** Which kind of upload the page opens on (photo, slides or textbook). */
   captureMode: UploadMode;
   /** Go to the upload page on a given mode (the student portal's action cards). */
@@ -53,6 +57,7 @@ export function RoleProvider({ children }: { children: React.ReactNode }) {
   );
   const [captureContext, setCaptureContext] = useState<CaptureContext | null>(null);
   const [captureMode, setCaptureMode] = useState<UploadMode>('WORKSHEET_PHOTO');
+  const [captureSubject, setCaptureSubject] = useState<SubjectId | null>(null);
 
   // Keep the toggle honest when someone lands directly on a dashboard URL.
   const isCaptureOpen = pathname === '/upload' || pathname.startsWith('/upload/');
@@ -84,7 +89,9 @@ export function RoleProvider({ children }: { children: React.ReactNode }) {
       setRole,
       isCaptureOpen,
       captureContext,
-      openCapture: (context?: CaptureContext) => {
+      captureSubject,
+      openCapture: (context?: CaptureContext, subject?: SubjectId) => {
+        setCaptureSubject(typeof subject === 'string' ? subject : null);
         // Also used straight as an onClick handler, so ignore anything that isn't a context.
         setCaptureContext(context && typeof context === 'object' && 'problem' in context ? context : null);
         setCaptureMode('WORKSHEET_PHOTO');
@@ -93,6 +100,7 @@ export function RoleProvider({ children }: { children: React.ReactNode }) {
       captureMode,
       openCaptureMode: (mode: UploadMode) => {
         setCaptureContext(null);
+        setCaptureSubject(null);
         setCaptureMode(mode);
         goUpload();
       },
@@ -103,7 +111,7 @@ export function RoleProvider({ children }: { children: React.ReactNode }) {
         else router.push(`/${role}`);
       },
     }),
-    [role, setRole, isCaptureOpen, captureContext, captureMode, router, goUpload],
+    [role, setRole, isCaptureOpen, captureContext, captureMode, captureSubject, router, goUpload],
   );
 
   return <RoleContext.Provider value={value}>{children}</RoleContext.Provider>;
@@ -130,6 +138,7 @@ export function DemoRoleProvider({ role, onRole, onCapture, onClose, children }:
     isCaptureOpen: false,
     captureContext,
     captureMode,
+    captureSubject: null,
     openCapture: (context) => open('WORKSHEET_PHOTO', context && typeof context === 'object' && 'problem' in context ? context : null),
     openCaptureMode: (mode) => open(mode, null),
     closeCapture: onClose,
