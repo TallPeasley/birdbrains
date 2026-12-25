@@ -46,7 +46,7 @@ export default function FixUpload({ submissionId, onChanged }: {
     <section className="card space-y-4 p-5">
       <p className="max-w-2xl">
         Add another photo of the same page, or close-ups of single questions. Quark reads them all together and updates
-        this result. It doesn’t use another upload.
+        this result. It doesn’t use another check.
       </p>
       <input ref={picker} type="file" accept="image/jpeg,image/png,image/webp" multiple className="hidden" aria-label="Add photos of this page"
         onChange={(e) => { addPhotos(e.target.files); e.target.value = ''; }} />

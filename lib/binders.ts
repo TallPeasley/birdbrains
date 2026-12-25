@@ -1,18 +1,20 @@
-// The student's saved work, filed into one binder per subject. Nothing extra is stored: every upload already
-// carries its subject, so a binder is a view of the same records.
+// The student's work, filed into one binder per subject. Every record already carries its subject and grade, so a
+// binder is a view of the same records: checked pages, slides and textbook help, and work saved without a check.
 import { currentCode, errorCodeInfo } from '@/lib/errorCodes';
 import { DEFAULT_COURSE, parseCourse, SUBJECTS, uploadSubjects, type SubjectId } from '@/lib/curricula';
 import { subjectFamily } from '@/lib/subjectWords';
-import type { ApiBatch, Stage2GradingAndAffectOutput } from '@/types/birdBrains';
+import type { ApiBatch, ApiSavedWork, Stage2GradingAndAffectOutput } from '@/types/birdBrains';
 
 export interface BinderPage {
   id: string;
-  kind: 'work' | 'slides' | 'textbook';
+  kind: 'work' | 'slides' | 'textbook' | 'saved';
   title: string;
   when?: string;
   /** Score as a percentage, or what the upload is when it is not graded. */
   result: string;
   worksheetReady: boolean;
+  /** The grade the student was in when it was filed, e.g. "Grade 9". */
+  grade?: string;
 }
 
 export interface Binder {
@@ -41,6 +43,10 @@ const SHORT: Partial<Record<SubjectId, string>> = { science: 'Science', earth_sc
 export const percent = (g: Pick<Stage2GradingAndAffectOutput, 'totalScore' | 'maxPossibleScore'>) =>
   g.maxPossibleScore ? Math.round((g.totalScore / g.maxPossibleScore) * 100) : 0;
 
+export const shortSubject = (id: SubjectId) => SHORT[id] ?? SUBJECTS.find((s) => s.id === id)!.name;
+export const savedSubject = (w: ApiSavedWork): SubjectId => parseCourse(w.course)?.subject.id ?? 'math';
+const gradeOf = (course?: string | null) => parseCourse(course)?.grade.label;
+
 const newestFirst = (a: { when?: string }, b: { when?: string }) => (b.when ?? '').localeCompare(a.when ?? '');
 /**
  * Gradings made before other subjects existed have no subject: they are math. The grader names the exact science
@@ -53,24 +59,27 @@ const subjectOf = (g: Stage2GradingAndAffectOutput): SubjectId =>
  * One binder for every subject the student can upload, plus any other subject they already have work in. A grade
  * that takes general Science gets a Biology, Chemistry, Physics or Earth binder only once there is work for it.
  */
-export function makeBinders(history: Stage2GradingAndAffectOutput[], batches: ApiBatch[], course?: string | null): Binder[] {
+export function makeBinders(history: Stage2GradingAndAffectOutput[], batches: ApiBatch[], saved: ApiSavedWork[], course?: string | null): Binder[] {
   const batchSubject = (b: ApiBatch) => parseCourse(b.course)?.subject.id ?? 'math';
   const offered = uploadSubjects(course ?? DEFAULT_COURSE).map((s) => s.id);
   const shown = offered.includes('science') ? offered.filter((id) => id === 'science' || subjectFamily(id) !== 'science') : offered;
-  const used = new Set<SubjectId>([...shown, ...history.map(subjectOf), ...batches.map(batchSubject)]);
+  const used = new Set<SubjectId>([...shown, ...history.map(subjectOf), ...batches.map(batchSubject), ...saved.map(savedSubject)]);
   return SUBJECTS.filter((s) => used.has(s.id)).map((s) => {
     const graded = history.filter((g) => subjectOf(g) === s.id).sort((a, b) => (b.gradedAt ?? '').localeCompare(a.gradedAt ?? ''));
     const pages: BinderPage[] = [
       ...graded.map((g) => ({
         id: g.gradingId, kind: 'work' as const, title: g.topic || 'Untitled page', when: g.gradedAt,
-        result: `${percent(g)}%`, worksheetReady: g.worksheetStatus === 'READY',
+        result: `${percent(g)}%`, worksheetReady: g.worksheetStatus === 'READY', grade: gradeOf(g.course),
       })),
       ...batches.filter((b) => batchSubject(b) === s.id).map((b) => ({
         id: b.batchId, kind: b.uploadMode === 'SLIDES_DECK' ? 'slides' as const : 'textbook' as const, title: b.unitTopic, when: b.uploadedAt,
-        result: b.status === 'FAILED' ? 'Not read' : b.uploadMode === 'SLIDES_DECK' ? 'Slides' : 'Textbook', worksheetReady: false,
+        result: b.status === 'FAILED' ? 'Not read' : b.uploadMode === 'SLIDES_DECK' ? 'Slides' : 'Textbook', worksheetReady: false, grade: gradeOf(b.course),
+      })),
+      ...saved.filter((w) => savedSubject(w) === s.id).map((w) => ({
+        id: w.savedId, kind: 'saved' as const, title: w.title, when: w.savedAt, result: 'Saved', worksheetReady: false, grade: gradeOf(w.course),
       })),
     ].sort(newestFirst);
-    return { subject: s.id, name: SHORT[s.id] ?? s.name, paper: PAPER[s.id] ?? s.id, pages, graded };
+    return { subject: s.id, name: shortSubject(s.id), paper: PAPER[s.id] ?? s.id, pages, graded };
   });
 }
 

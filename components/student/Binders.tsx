@@ -1,10 +1,11 @@
 'use client';
 
+import { useState } from 'react';
 import { UploadCloud } from 'lucide-react';
 import { formatWhen } from '@/components/student/Diagnosis';
 import { findPatterns, type Binder, type BinderPage, type Pattern } from '@/lib/binders';
 
-const day = (iso?: string) => (iso ? new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : '');
+const day = (iso?: string) => (iso ? new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric', ...(new Date(iso).getFullYear() === new Date().getFullYear() ? {} : { year: 'numeric' }) }) : '');
 const count = (n: number) => (n === 0 ? 'Empty' : n === 1 ? '1 page' : `${n} pages`);
 
 /** The student's binders in a row, one per subject. */
@@ -24,28 +25,46 @@ export function Shelf({ binders, open, onOpen }: { binders: Binder[]; open?: str
 }
 
 /** One open binder: what keeps happening in it, then everything filed there. */
-export default function BinderView({ binder, onOpen, onPractise, onUpload }: {
+export default function BinderView({ binder, onOpen, onPractise, onUpload, onSave }: {
   binder: Binder;
   onOpen: (id: string) => void;
   onPractise: (gradingId: string) => void;
+  /** Send work to be checked. */
   onUpload: () => void;
+  /** Keep work here without a check. */
+  onSave: () => void;
 }) {
-  const work = binder.pages.filter((p) => p.kind === 'work');
+  // Newest grade first. The choice shows up once the binder holds more than one.
+  const grades = [...new Set(binder.pages.map((p) => p.grade).filter((g): g is string => Boolean(g)))];
+  const [picked, setPicked] = useState('');
+  const grade = grades.includes(picked) ? picked : '';
+  const pages = grade ? binder.pages.filter((p) => p.grade === grade) : binder.pages;
+  const work = pages.filter((p) => p.kind === 'work');
   const sheets = work.filter((p) => p.worksheetReady);
-  const other = binder.pages.filter((p) => p.kind !== 'work');
+  const other = pages.filter((p) => p.kind === 'slides' || p.kind === 'textbook');
+  const saved = pages.filter((p) => p.kind === 'saved');
   return (
     <section className="qs-binder" data-paper={binder.paper} aria-labelledby="binder-title">
       <header className="qs-pad">
         <h2 id="binder-title" className="qs-clear">{binder.name} binder</h2>
-        <button type="button" onClick={onUpload} className="btn btn-primary"><UploadCloud className="h-5 w-5" aria-hidden /> Add {binder.name} work</button>
+        <div className="flex flex-wrap gap-3">
+          <button type="button" onClick={onSave} className="btn btn-secondary">Save {binder.name} work</button>
+          <button type="button" onClick={onUpload} className="btn btn-primary"><UploadCloud className="h-5 w-5" aria-hidden /> Check {binder.name} work</button>
+        </div>
       </header>
       {binder.pages.length === 0 ? (
-        <p className="qs-binder__empty">Nothing in here yet. Add a photo of your {binder.name} work and Quark checks it, then files it here.</p>
+        <p className="qs-binder__empty">Nothing in here yet. Save notes, worksheets and old tests to keep them, or send a photo of your {binder.name} work to have it checked.</p>
       ) : (
         <div className="qs-binder__open">
           <Patterns binder={binder} onOpen={onOpen} />
           <div className="qs-binder__pages">
+            {grades.length > 1 && (
+              <div role="group" aria-label="Show work from" className="qs-binder__grades">
+                {['', ...grades].map((g) => <button key={g} type="button" aria-pressed={g === grade} onClick={() => setPicked(g)}>{g || 'All grades'}</button>)}
+              </div>
+            )}
             <Pages title="Checked work" pages={work} onOpen={onOpen} />
+            <Pages title="Saved work" pages={saved} onOpen={onOpen} />
             <Pages title="Practice worksheets" pages={sheets} onOpen={onPractise} worksheet />
             <Pages title="Slides and textbook help" pages={other} onOpen={onOpen} />
           </div>

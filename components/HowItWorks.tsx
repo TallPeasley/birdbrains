@@ -127,21 +127,21 @@ export default function HowItWorks() {
 
       <section className="qs-section qs-tint" aria-labelledby="steps-heading">
         <div className="qs-wrap">
-          <h2 id="steps-heading" className="qs-h2 max-w-[14em]">From a photo to the right practice</h2>
-          <p className="qs-lede mt-5">Three steps, shown here with sample work.</p>
+          <h2 id="steps-heading" className="qs-h2 max-w-[14em]">From your bag to your binder</h2>
+          <p className="qs-lede mt-5">Saving is all a binder needs. Checking is there when you want it.</p>
           <ol className="qs-sheet mt-10 grid gap-y-10 lg:grid-cols-3 lg:gap-y-0 lg:divide-x lg:divide-[color:var(--edge)]">
-            <Step n={1} title="Take a photo" work={<Hand>y = 2(x + 3)^2 − 9 + 5</Hand>}>
-              A test, quiz or homework page, handwriting and all.
+            <Step n={1} title="Save your work" work={<Hand>y = 2(x + 3)^2 − 9 + 5</Hand>}>
+              Notes, tests, worksheets and handouts go in that subject’s binder. Save as much as you like.
             </Step>
-            <Step n={2} title="Every step is checked" work={<Ring><Hand>y = 2(x + 3)^2 − 9 + 5</Hand></Ring>}>
-              Each mistake is sorted into one of six kinds. This one is procedure.
+            <Step n={2} title="Have a page checked" work={<Ring><Hand>y = 2(x + 3)^2 − 9 + 5</Hand></Ring>}>
+              Quark finds the line that went wrong and what kind of mistake it was. This one is procedure.
             </Step>
             <Step
               n={3}
               title="Practise what went wrong"
               work={<><Hand>y = 3(x + 2)^2 −</Hand> <span className="inline-block h-[1em] w-[2em] rounded border-2 border-[color:var(--ink)] align-[-.15em]"><span className="sr-only">blank</span></span> + 1</>}
             >
-              A worksheet aimed at exactly that mistake.
+              Math pages get a worksheet aimed at that mistake, and it’s filed in the binder too.
             </Step>
           </ol>
         </div>

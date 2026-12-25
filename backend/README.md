@@ -70,7 +70,7 @@ To exercise real Gemini from your machine, keep `BIRDBRAINS_BACKEND=local`, set
 | `POST/GET/DELETE /phone-uploads[/{id}]` | owner | Phone camera link for a QR code (15 minutes, one upload; `kind` new or addPhotos), watched by the computer that made it. See docs/PHONE_UPLOAD.md |
 | `GET /phone/{id}`, `POST /phone/{id}/photos` | link holder (`X-Upload-Token`) | The phone reads what the link is for, then sends photos; they are read and graded in that request |
 | `GET /gradings/{id}/worksheet.pdf` | owner | Worksheet PDF (WeasyPrint, template in `worksheet_pdf.py`) |
-| `GET /students/{id}/usage` | owner | Plan and uploads left this month (Free: 402 `FREE_LIMIT_REACHED` when 0) |
+| `GET /students/{id}/usage` | owner | Plan and AI checks left this month (Free: 402 `FREE_LIMIT_REACHED` when 0) |
 | `GET /billing/price` | public | Premium and Max prices for the Plans page (`configured: false` when Stripe is off) |
 | `POST /billing/checkout`, `/billing/portal`, `/billing/webhook` | signed-in; Stripe | Stripe Checkout (`{"plan": "premium"|"max"}`; a paying account is switched in place) and portal links; the signed webhook sets the plan (`billing.py`) |
 | `/classroom/*`, `GET /teacher/students` | Max teacher | Google Classroom connect, courses, assignments, import handed-in photos (`classroom.py`) |
@@ -129,9 +129,9 @@ plan (the site mirrors it in `lib/plans.ts`); routes call `plan_gate`, which ans
 `PREMIUM_ONLY` or `MAX_ONLY`. A student acts on the best plan among themselves, linked
 parents and the teacher who imported them. Accounts stored as `pro` are Premium.
 
-- Free: 10 uploads a month, Stage 1 + error codes, worksheets (online, nightly, PDF), parent dashboard,
+- Free: binders with unlimited saving, 10 AI checks a month, Stage 1 + error codes, worksheets (online, nightly, PDF), parent dashboard,
   mastery charts.
-- Premium: unlimited uploads, deep diagnosis, mood/affect and scaffolding tiers 1-7, level
+- Premium: unlimited AI checks, deep diagnosis, mood/affect and scaffolding tiers 1-7, level
   forecast, parent friction alerts, slides and bulk uploads (`/submissions/batch`
   `SLIDES_DECK`), the Chrome extension (`POST /uploads`), Canvas / Brightspace / Microsoft LMS.
 - Max: textbook assist (`TEXTBOOK_ASSIST`), Google Classroom, teacher class reports.

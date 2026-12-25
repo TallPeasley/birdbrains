@@ -15,7 +15,10 @@ export function formatWhen(iso?: string): string {
   const d = new Date(iso ?? '');
   return Number.isNaN(d.getTime())
     ? ''
-    : d.toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+    : d.toLocaleString(undefined, {
+        month: 'short', day: 'numeric',
+        ...(d.getFullYear() === new Date().getFullYear() ? { hour: 'numeric', minute: '2-digit' } : { year: 'numeric' }),
+      });
 }
 
 const points = (n: number) => String(Math.round(n * 10) / 10);

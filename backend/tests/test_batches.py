@@ -226,4 +226,4 @@ def test_deleting_the_student_removes_batches(client, family, deps):
     assert client.delete(f"/students/{sid}", headers=auth("jordan")).status_code == 204
     assert deps.store.get("batches", bid) is None
     with pytest.raises(Exception):
-        deps.storage.read_bytes(f"submissions/{sid}/batches/{bid}/0.pdf")
+        deps.storage.read_bytes(f"binders/{sid}/batches/{bid}/0.pdf")

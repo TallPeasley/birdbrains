@@ -16,7 +16,7 @@ export const FAQ: FaqGroup[] = [
       {
         q: 'What does Quark collect?',
         a: [
-          'As little as it can: an account (email, display name, student or parent, and a student’s course or grade), the photos of schoolwork you upload, and the results made from them.',
+          'As little as it can: an account (email, display name, student or parent, and a student’s course or grade), the schoolwork you upload, and the results made from it.',
           'Quark does not ask for home addresses, phone numbers, government ID numbers or payment card numbers. Card payments are handled by Stripe, and Quark only receives the plan and payment status.',
         ],
         link: { href: '/privacy', label: 'Read what happens to a photo' },
@@ -24,15 +24,15 @@ export const FAQ: FaqGroup[] = [
       {
         q: 'Are names on the page hidden?',
         a: [
-          'Yes. Before a photo is saved or read, location and camera details are removed from the file, and names, emails and phone numbers written on the page are blurred. The page is then read under a random student code, never a name.',
-          'No automatic check is perfect, so please keep personal details out of the working area of the page.',
+          'Yes. Before a photo is saved or read, location and camera details are removed from the file, and names, emails and phone numbers written on the page are blurred. A page you have checked is then read under a random student code, never a name.',
+          'No automatic check is perfect, so please keep personal details out of the working area of the page. PDF, Word and PowerPoint files are saved exactly as you send them, with no blurring.',
         ],
       },
       {
         q: 'Where is my information kept, and for how long?',
         a: [
-          'Photos, results and the analysis are stored and processed in Canada (Montréal). Sign-in is handled by Google Firebase Authentication, which may process account details outside Canada.',
-          'Photos are deleted automatically 90 days after upload. Results and progress stay while the account exists, so you can see change over time.',
+          'Your work, results and the analysis are stored and processed in Canada (Montréal). Sign-in is handled by Google Firebase Authentication, which may process account details outside Canada.',
+          'Work stays in your binders until you delete it, one page at a time or all at once. Photos sent before binders arrived, and hand-ins a teacher imports, are deleted after 90 days. Results and progress stay while the account exists.',
         ],
       },
       {
@@ -57,7 +57,7 @@ export const FAQ: FaqGroup[] = [
       {
         q: 'How do I delete my data or get a copy of it?',
         a: [
-          '“Delete my data” in Settings removes a student’s photos, results, progress, worksheets and account. A linked parent can do this for their child.',
+          '“Delete my data” in Settings removes a student’s photos, saved files, results, progress, worksheets and account. A linked parent can do this for their child.',
           'To ask for a copy of everything we hold about you, send us a message with the form at the bottom of this page. Copies are prepared by hand for now.',
         ],
         link: { href: '/account', label: 'Open Settings' },
@@ -122,7 +122,7 @@ export const FAQ: FaqGroup[] = [
       {
         q: 'What does Quark do?',
         a: [
-          'You take a photo of a quiz or homework page. Quark reads your work, finds where each answer went wrong and says what kind of mistake it was. It covers math, the sciences, English, and history, geography and civics, from kindergarten to Grade 12. For math it also makes a practice worksheet.',
+          'Quark gives you one binder per subject for all your schoolwork, and keeps it as you move from grade to grade. Save anything you like. When you want a page checked, Quark reads your work, finds where each answer went wrong and says what kind of mistake it was. It covers math, the sciences, English, and history, geography and civics, from kindergarten to Grade 12. For math it also makes a practice worksheet.',
         ],
         link: { href: '/how-it-works', label: 'Try it with a sample quiz' },
       },
@@ -134,7 +134,7 @@ export const FAQ: FaqGroup[] = [
       },
       {
         q: 'How much does it cost?',
-        a: ['Quark is free for 10 uploads a month. Premium and Max add more uploads and features. Paid plans can be cancelled any time from your account page.'],
+        a: ['Binders are free and saving is unlimited. Only AI homework checks are limited: 10 a month on Free, unlimited on Premium and Max, which also add more features. Paid plans can be cancelled any time from your account page.'],
         link: { href: '/plans', label: 'See plans' },
       },
       {

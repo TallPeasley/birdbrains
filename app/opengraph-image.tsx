@@ -3,7 +3,7 @@ import { ImageResponse } from 'next/og';
 // Link preview card (Google, iMessage, Slack, X, Facebook). Rendered once at build into out/opengraph-image.png,
 // and Next adds the og:image / twitter:image tags for every page.
 export const dynamic = 'force-static';
-export const alt = 'Quark by Boson: see why an answer went wrong, not just that it did';
+export const alt = 'Quark by Boson: binders that grow with you, from kindergarten to Grade 12';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
@@ -27,7 +27,7 @@ export default function OpengraphImage() {
         <div style={{ position: 'absolute', left: 90, top: 178, display: 'flex', fontSize: 44 }}>y = 2(x + 3)² − 9 + 5</div>
         <div style={{ position: 'absolute', left: 640, top: 182, display: 'flex', fontSize: 38, color: RED }}>−9 × 2 = −18. A slip.</div>
         <div style={{ position: 'absolute', left: 86, top: 320, display: 'flex', fontSize: 96, fontWeight: 800, lineHeight: 1, letterSpacing: -4, width: 900 }}>
-          See the step that went wrong.
+          Binders that grow with you.
         </div>
         <div style={{ position: 'absolute', left: 90, right: 90, top: 552, display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 30 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>

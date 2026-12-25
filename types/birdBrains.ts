@@ -79,6 +79,17 @@ export interface ApiBatchFile {
   bytes: number;
 }
 
+/** Work kept in a binder without being checked (POST /students/{id}/saved). */
+export interface ApiSavedWork {
+  savedId: string;
+  studentId: string;
+  /** Its subject is the binder it is in. */
+  course: GradeCourse;
+  title: string;
+  files: ApiBatchFile[];
+  savedAt: string;
+}
+
 /** Slides or textbook pages (POST /submissions/batch, then .../process). */
 export interface ApiBatch {
   batchId: string;

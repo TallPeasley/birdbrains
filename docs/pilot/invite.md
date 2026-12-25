@@ -21,7 +21,7 @@ What I'm asking:
 What to know:
 - It covers Ontario Grade 9 (MTH1W) and Grade 10 (MPM2D) math for now.
 - It is free during the pilot. [Your account will be on Pro, which adds mood tracking and a practice worksheet the morning after an upload with a mistake. / Free accounts can upload [10] pages a month.]
-- Privacy: names, dates and class details on the page are blurred before the photo is stored, photos are deleted after 90 days, data is kept in Canada [see the note on sign-in in the privacy policy], and you can delete everything from the account page at any time. Privacy policy: [link].
+- Privacy: names, dates and class details on the page are blurred before the photo is stored, work stays until you delete it, data is kept in Canada [see the note on sign-in in the privacy policy], and you can delete everything from the account page at any time. Privacy policy: [link].
 - It does not replace a teacher or tutor, and it does not give marks that count for anything.
 
 If anything is confusing or broken, reply to this email or text me at [number].

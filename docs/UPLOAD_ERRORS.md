@@ -37,7 +37,7 @@ Source of truth: `backend/birdbrains/upload_errors.py`. `lib/uploadErrors.ts` mi
 |---|---|---|---|---|---|
 | 301 | Name check skipped | The name check could not run, so the top of the page was blurred instead. | Nothing to do. The upload went ahead. |  | yes |
 | 302 | Photo not saved | We could not save the photo. | Please try again in a minute. |  | yes |
-| 303 | Photo expired | Photos are deleted after 90 days. | The diagnostic is still there. Upload the page again if you need the photo. |  |  |
+| 303 | Photo expired | This photo is no longer stored. | The diagnostic is still there. Upload the page again if you need the photo. |  |  |
 | 304 | Upload link expired | The upload link only works once, for 15 minutes. | Start the upload again from the extension, or make a new QR code. |  |  |
 | 305 | Phone link already used | Photos were already sent with this QR code. | Make a new QR code on your computer to send more. |  |  |
 
@@ -46,7 +46,7 @@ Source of truth: `backend/birdbrains/upload_errors.py`. `lib/uploadErrors.ts` mi
 | Code | Title | What the student sees | What to do | Retake | Ours |
 |---|---|---|---|---|---|
 | 401 | Signed out | You need to sign in again. | Sign in and retry. |  |  |
-| 402 | Free limit reached | All Free uploads for this month are used. | The allowance resets on the 1st, or upgrade to Pro. |  |  |
+| 402 | Free limit reached | All Free AI checks for this month are used. | The allowance resets on the 1st, or upgrade to Pro. |  |  |
 | 403 | Not allowed | This account can't upload for that student. | Switch to the right student or account. |  |  |
 | 404 | Finish account setup | The account setup isn't finished. | Complete your profile, then upload. |  |  |
 | 405 | Pro feature | That feature needs a Pro plan. | Upgrade to Pro to use it. |  |  |
@@ -72,7 +72,7 @@ Source of truth: `backend/birdbrains/upload_errors.py`. `lib/uploadErrors.ts` mi
 
 - 101, 102 (also checked in the browser), 104 to 108, 302, 304, 305: upload (`POST /submissions`, extension link, phone QR link).
 - 201 to 206: the reading step. Stage 1 sets `unreadable_reason`; 201 is used when it gives none (low confidence). 208 is set when the printed questions were read but the page has no student lines.
-- 303: photo fetch after 90 days. 402: Free limit, also on the extension ticket.
+- 303: the photo was deleted (class imports and older uploads: after 90 days). 402: Free limit, also on the extension ticket.
 - 501 to 505: the grading call. 404, 403 or a region problem from Google is 501, rate limits and Google outages 502, timeouts 503, an unusable result 504, anything else 505.
 - 401, 403, 404, 405, 900, 901: shown by the site from the HTTP status when the API sent no code.
 - 301 is informational: the name check failed and the top of the page was blurred instead. It is not shown as an error.

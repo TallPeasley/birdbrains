@@ -13,7 +13,7 @@ import { UPLOAD_MODE_FEATURE, UPLOAD_MODES, type UploadMode } from '@/lib/upload
 import type { ApiUsage, Stage2GradingAndAffectOutput } from '@/types/birdBrains';
 
 /** The student's home: their binders, then a place to add work, the newest result and practice. */
-export default function HomeBoard({ history, binders, usage, live, practice, onFiles, onMode, onOpen, onBinder, onTab }: {
+export default function HomeBoard({ history, binders, usage, live, practice, onFiles, onSave, onMode, onOpen, onBinder, onTab }: {
   history: Stage2GradingAndAffectOutput[];
   binders: Binder[];
   usage: ApiUsage | null;
@@ -21,6 +21,8 @@ export default function HomeBoard({ history, binders, usage, live, practice, onF
   practice: { line: string; ready: boolean } | null;
   /** Photos picked or dropped here: they open in the Upload tab, already being checked. */
   onFiles: (files: File[]) => void;
+  /** Keep work in a binder without a check. */
+  onSave: (files?: File[]) => void;
   onMode: (mode: UploadMode) => void;
   onOpen: (uploadId: string) => void;
   onBinder: (subject: string) => void;
@@ -37,7 +39,7 @@ export default function HomeBoard({ history, binders, usage, live, practice, onF
   const latest = history[0];
   const mistakes = latest ? uniqueMistakes(latest.entityExtractions) : [];
   const take = (list: FileList | null) => {
-    if (list?.length) onFiles(Array.from(list));
+    if (list?.length) (limitReached ? onSave : onFiles)(Array.from(list));
   };
 
   return (
@@ -51,7 +53,6 @@ export default function HomeBoard({ history, binders, usage, live, practice, onF
         className="qs-board__upload qs-pad"
         data-dragging={dragging || undefined}
         onDragOver={(e) => {
-          if (limitReached) return;
           e.preventDefault();
           setDragging(true);
         }}
@@ -59,21 +60,23 @@ export default function HomeBoard({ history, binders, usage, live, practice, onF
           if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDragging(false);
         }}
         onDrop={(e) => {
-          if (limitReached) return;
           e.preventDefault();
           setDragging(false);
           take(e.dataTransfer.files);
         }}
       >
-        <h2 id="board-upload" className="qs-clear">{dragging ? 'Drop it here' : 'Upload your work'}</h2>
+        <h2 id="board-upload" className="qs-clear">{dragging ? 'Drop it here' : 'Add your work'}</h2>
         {limitReached ? (
           <>
-            <p className="qs-clear">You’ve used all your Free uploads this month. They reset on the 1st.</p>
-            <Link href="/plans" className="btn btn-lg btn-primary">Upgrade for more uploads</Link>
+            <p className="qs-clear">You’ve used all {usage.monthlyLimit} AI checks this month. They reset on the 1st. You can still save as much work as you like.</p>
+            <div className="flex flex-wrap gap-3">
+              <button type="button" onClick={() => onSave()} className="btn btn-lg btn-primary">Save work</button>
+              <Link href="/plans" className="btn btn-lg btn-secondary">Get more checks</Link>
+            </div>
           </>
         ) : (
           <>
-            <p className="qs-clear">Send a photo of your handwritten work. Quark checks every line, shows you where it went wrong and files it in that subject’s binder.</p>
+            <p className="qs-clear">Send a photo and Quark checks every line, then files it in that subject’s binder. Or save anything to keep it.</p>
             <div className="flex flex-wrap gap-3">
               {touch && (
                 <button type="button" onClick={() => camera.current?.click()} className="btn btn-lg btn-primary">
@@ -86,6 +89,7 @@ export default function HomeBoard({ history, binders, usage, live, practice, onF
               {!touch && (
                 <button type="button" onClick={() => onMode('WORKSHEET_PHOTO')} className="btn btn-lg btn-secondary">Use my phone</button>
               )}
+              <button type="button" onClick={() => onSave()} className="btn btn-lg btn-secondary">Save without checking</button>
             </div>
             <p className="qs-clear flex flex-wrap items-center gap-x-5 gap-y-1">
               {(['SLIDES_DECK', 'TEXTBOOK_ASSIST'] as const).map((m) => (
@@ -94,7 +98,7 @@ export default function HomeBoard({ history, binders, usage, live, practice, onF
                   <TierTag feature={UPLOAD_MODE_FEATURE[m]} locked={!hasFeature(plan, UPLOAD_MODE_FEATURE[m])} className="ml-2" />
                 </button>
               ))}
-              {usage && usage.remaining !== null && <span>{usage.remaining} of {usage.monthlyLimit} uploads left this month</span>}
+              {usage && usage.remaining !== null && <span>{usage.remaining} of {usage.monthlyLimit} AI checks left this month. Saving is unlimited.</span>}
             </p>
           </>
         )}

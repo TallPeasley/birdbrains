@@ -6,7 +6,7 @@ import { NextStep, PageHead, Row, Section, pageMeta } from '@/components/site/Pa
 export const metadata = pageMeta(
   '/families',
   'For students and parents',
-  'The Quark student portal, practice worksheets, textbook help and the parent view: what each one does and which plan it comes with.',
+  'One binder per subject that keeps a student’s work from grade to grade, with AI homework checks, practice worksheets and a parent view. What each part does and which plan it comes with.',
 );
 
 /** Sample only: the check names are the real ones from quirks.json. Three of four met earns the quirk. */
@@ -27,20 +27,27 @@ const ADAPTS: [when: string, then: string][] = [
 export default function FamiliesPage() {
   return (
     <>
-      <PageHead title="Know what to practise tonight." lede="Students get a diagnosis of their own work and a worksheet built from it. Parents get a clear view of progress without sitting over the homework.">
-        <Link href="/how-it-works" className="qs-btn">Try the sample</Link>
+      <PageHead title="All their schoolwork, in binders that grow with them." lede="Students keep their notes, tests and worksheets in one binder per subject, and get their work checked when they want it. Parents see progress without sitting over the homework.">
+        <Link href="/demo" className="qs-btn">Open the sample binders</Link>
         <Link href="/plans" className="qs-btn qs-btn--line">Compare plans</Link>
         <a href="#parents-heading" className="qs-link py-2">Skip to the parent part</a>
       </PageHead>
 
-      <Section id="portal-heading" title="The student portal" sub="It opens on today’s worksheet. Everything else is one tap away." split>
+      <Section id="portal-heading" title="The binders" sub="They open first when a student signs in. Everything else is one tap away." split>
         <div className="qs-rows">
-          <Row title="Grade a worksheet photo" plan="Free">
-            <p>Snap up to 6 pages of handwritten work. Quark checks each photo is sharp enough, reads every step and sorts each mistake into the six pillars. Later steps keep their credit when an early slip carries through.</p>
-            <p className="mt-2">10 uploads a month on Free, unlimited on Premium.</p>
+          <Row title="Save anything" plan="Free">
+            <p>Notes, blank worksheets, old tests, essays and handouts, as photos, PDF, Word or PowerPoint files. Quark keeps them as they are, without checking them.</p>
+            <p className="mt-2">No limit on any plan. It stays until you delete it.</p>
           </Row>
-          <Row title="Upload history" plan="Free">
-            Every past upload and its diagnosis, newest first. Something read wrong? Add another photo of the same page and Quark updates the result without using another upload.
+          <Row title="Grade to grade" plan="Free">
+            Each page remembers the grade it was filed in. Move up a year and last year’s work is still there, one tap away.
+          </Row>
+          <Row title="Have homework checked" plan="Free">
+            <p>Snap up to 6 pages of handwritten work. Quark checks each photo is sharp enough, reads every step and sorts each mistake into the six pillars. Later steps keep their credit when an early slip carries through.</p>
+            <p className="mt-2">10 AI checks a month on Free, unlimited on Premium.</p>
+          </Row>
+          <Row title="What keeps coming up" plan="Free">
+            Quark compares your last five checked pages in a binder and shows any mistake that is on more than one, with links to the pages. Something read wrong? Add another photo of the same page and it updates the result without using another check.
           </Row>
           <Row title="Phone or computer" plan="Free">
             On a computer, scan a QR code to take the photos with your phone. You can also add Quark to your phone’s home screen like an app.
@@ -137,7 +144,7 @@ export default function FamiliesPage() {
             </div>
           </div>
           <div className="qs-rows mt-16">
-            <ParentRow title="Progress and mistakes" plan="Free">See every upload, the mistakes broken down by pillar, and the worksheet made from it.</ParentRow>
+            <ParentRow title="Progress and mistakes" plan="Free">See every checked page, the mistakes broken down by pillar, and the worksheet made from it.</ParentRow>
             <ParentRow title="Mastery charts" plan="Free">Mastery per strand over time, from every graded upload.</ParentRow>
             <ParentRow title="Level forecast" plan="Premium">A forecast named in your curriculum, like EQAO Levels 1 to 4 in Ontario.</ParentRow>
             <ParentRow title="Frustration alerts and home tips" plan="Premium">Find out which topics are frustrating, with one simple way to help at home.</ParentRow>

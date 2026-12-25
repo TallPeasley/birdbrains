@@ -41,9 +41,9 @@ export function UploadsLeftMeter({
         <div className="flex flex-wrap items-center gap-2.5">
           <TierTag tier={plan} />
           <p className="text-sm font-medium text-slate-800">
-            Unlimited uploads this month ·{' '}
+            Unlimited AI checks ·{' '}
             <span className="text-slate-500">
-              <MathNumber value={usage.usedThisMonth} /> uploaded
+              <MathNumber value={usage.usedThisMonth} /> this month
             </span>
           </p>
         </div>
@@ -72,7 +72,7 @@ export function UploadsLeftMeter({
         <div className="flex flex-wrap items-center gap-2">
           <TierTag tier="free" />
           <p className="text-sm font-semibold text-slate-900">
-            <MathNumber value={exhausted ? 0 : remaining} /> of <MathNumber value={limit} /> uploads left this month
+            <MathNumber value={exhausted ? 0 : remaining} /> of <MathNumber value={limit} /> AI checks left this month
           </p>
         </div>
         <Link
@@ -90,7 +90,7 @@ export function UploadsLeftMeter({
         aria-valuenow={usage.usedThisMonth}
         aria-valuemin={0}
         aria-valuemax={limit}
-        aria-label="Uploads used this month"
+        aria-label="AI checks used this month"
       >
         <div
           className={`h-full rounded-full ${exhausted ? 'bg-rose-500' : 'bg-indigo-600'}`}
@@ -103,8 +103,8 @@ export function UploadsLeftMeter({
           <MathText
             text={
               exhausted
-                ? 'You have reached the Free monthly upload limit. Premium gives unlimited uploads, deep diagnosis, mood insights and level forecasts.'
-                : 'Free includes 10 uploads per calendar month. Premium adds unlimited uploads, deep diagnosis, mood & friction insights and level forecasts.'
+                ? 'You have used your Free AI checks for this month. You can still save work to your binders. Premium gives unlimited checks, deep diagnosis, mood insights and level forecasts.'
+                : 'Free includes 10 AI homework checks per calendar month. Saving work is always unlimited. Premium adds unlimited checks, deep diagnosis, mood & friction insights and level forecasts.'
             }
           />
         </p>

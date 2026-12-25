@@ -5,7 +5,7 @@ import { NextStep, PageHead, Section, pageMeta } from '@/components/site/Page';
 export const metadata = pageMeta(
   '/privacy',
   'Privacy and safety',
-  'What happens to a photo you send Quark: names masked, location data stripped, kept in Canada, deleted after 90 days, and deletable at any time.',
+  'What happens to work you send Quark: names in photos masked, location data stripped, kept in Canada, and deletable at any time.',
 );
 
 /**
@@ -17,13 +17,13 @@ const PHOTO_JOURNEY: [title: string, body: string][] = [
   ['Names masked', 'Names, emails and phone numbers written on the page are blurred before the photo is saved or read.'],
   ['A code, not a name', 'The page is read under a random student code, never a name.'],
   ['Kept in Canada', 'Photos, results and the analysis are stored and processed in Canada (Montréal).'],
-  ['Deleted after 90 days', 'Photos are deleted automatically 90 days after upload. Results and progress stay so you can see change over time.'],
+  ['Kept until you delete it', 'Work stays in your binders so you can look back on it. You can delete any photo or saved page, or everything at once. Photos sent before binders arrived, and hand-ins a teacher imports, are still deleted after 90 days.'],
 ];
 
 const PROMISES = [
   'No ads, and no advertising profiles.',
   'We do not sell personal information.',
-  'Photos open only for the signed-in student and their linked parent.',
+  'Your work opens only for the signed-in student and their linked parent.',
   'Information is encrypted in transit and at rest.',
   'Each family’s and each school’s records are kept separate.',
 ];
@@ -33,7 +33,7 @@ export default function PrivacyPage() {
     <>
       <PageHead
         title="Private by design."
-        lede="Quark is built for students, so it collects as little as it can: an account, photos of schoolwork, and the results made from them. Here is what happens to a photo, step by step."
+        lede="Quark is built for students, so it collects as little as it can: an account, the schoolwork you choose to keep, and the results made from it. Here is what happens to a photo, step by step."
       />
 
       <Section id="sample-heading" title="The math gets read. The name doesn’t." tint>
@@ -59,7 +59,7 @@ export default function PrivacyPage() {
           <div>
             <h3 className="qs-h3">Delete everything, any time</h3>
             <p className="qs-lede mt-3">
-              “Delete my data” in Settings removes a student’s photos, results, progress, worksheets and account. A linked parent can do this for their child.
+              “Delete my data” in Settings removes a student’s photos, saved files, results, progress, worksheets and account. A linked parent can do this for their child.
             </p>
           </div>
           <div>
@@ -70,6 +70,9 @@ export default function PrivacyPage() {
           </div>
         </div>
         <p className="qs-body mt-14">
+          PDF, Word and PowerPoint files are saved exactly as you send them. Quark can’t blur names inside them, so leave out anything private. Work you save without a check is never sent to the AI that marks homework.
+        </p>
+        <p className="qs-body mt-6">
           If you report a bug, we keep your message with your account so we can fix the problem. Hidden details such as location are removed from screenshots, but names in them are not blurred, so please cover anything private. The Quark team can open them. Screenshots are deleted after 90 days, and “Delete my data” removes the whole report.
         </p>
         <p className="qs-body mt-6">

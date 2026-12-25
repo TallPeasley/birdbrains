@@ -82,6 +82,8 @@ from .schemas import (
     ClickRequest,
     ApiBatch,
     ApiBatchFile,
+    ApiSavedWork,
+    UpdateSavedWorkRequest,
     ApiPracticeProblem,
     ApiSlidesPractice,
     ApiTextbookProblem,
@@ -98,7 +100,7 @@ from .schemas import (
 from .storage import BlobStorage
 from .store import Store
 from . import attribution as attr
-from .documents import DocPart, DocumentEngine, FakeDocumentEngine, pptx_parts, sniff
+from .documents import DocPart, DocumentEngine, FakeDocumentEngine, pptx_parts, sniff, sniff_saved
 from .taxonomy import CURRICULUM, strand_for
 from . import curricula, subject_grading, subjects
 
@@ -114,7 +116,10 @@ CLICKS_PER_DAY_CAP = 50_000  # anonymous tagged-link clicks per day (see record_
 BATCH_MAX_FILES: dict[str, int] = {"SLIDES_DECK": 25, "TEXTBOOK_ASSIST": 10}
 BATCH_MAX_FILE_BYTES = 25 * 1024 * 1024
 BATCH_MAX_TOTAL_BYTES = 30 * 1024 * 1024
-BATCH_HISTORY_LIMIT = 50
+BATCH_HISTORY_LIMIT = 200
+GRADINGS_PAGE = 50
+# Work saved in a binder without being checked: not counted, only limited per request like a batch.
+SAVED_MAX_FILES = 25
 BATCH_RUN_STALE_SECONDS = 360  # longer than the 300 s Cloud Run timeout: a run this old died
 # Extra photos a student adds to an earlier upload (a re-shoot, or close-ups of single
 # questions) are read together with the first ones. Capped so one upload stays one page.
@@ -771,6 +776,10 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
             except BillingError:
                 log.exception("Could not cancel Stripe subscriptions for deleted account %s", profile["uid"])
 
+    def purge_saved(record: dict) -> None:
+        d.storage.delete_prefix(f"binders/{record['studentId']}/saved/{record['savedId']}/")
+        d.store.delete("savedwork", record["savedId"])
+
     def purge_student(student_id: str) -> None:
         """Remove every record and photo for one student, their account and links."""
         for sub in d.store.query("submissions", "studentId", student_id):
@@ -781,7 +790,10 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
             d.store.delete("submissions", sub["submissionId"])
         for b in d.store.query("batches", "studentId", student_id):
             d.store.delete("batches", b["batchId"])
+        for w in d.store.query("savedwork", "studentId", student_id):
+            d.store.delete("savedwork", w["savedId"])
         d.storage.delete_prefix(f"submissions/{student_id}/")  # photos and batch files
+        d.storage.delete_prefix(f"binders/{student_id}/")  # work kept in the binders
         for g in d.store.query("gradings", "studentId", student_id):
             d.store.delete("worksheets", g["gradingId"])
             d.store.delete("gradings", g["gradingId"])
@@ -911,7 +923,14 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
             stored.append((i, data, ALLOWED_TYPES[fmt], fmt.lower(), hashlib.sha256(data).hexdigest()))
         return stored, smallest
 
-    def store_photos(studentId: str, submission_id: str, stored: list) -> list[dict]:
+    def photo_folder(student_id: str, submission_id: str, source: str) -> str:
+        """Where an upload's photos go. The bucket deletes ``submissions/`` after 90 days
+        (deploy.sh). Work a family sends itself is kept in ``binders/`` until they delete it;
+        hand-ins a teacher imports are not the family's upload, so they still expire."""
+        root = "binders" if source in ("web", "phone") else "submissions"
+        return f"{root}/{student_id}/{submission_id}/"
+
+    def store_photos(folder: str, stored: list) -> list[dict]:
         """Straighten, scrub names, then store. Raises UploadFailure on a scrub error."""
         records = []
         for i, data, mime, ext, sha in stored:
@@ -923,7 +942,7 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
             except Exception:
                 log.exception("Photo scrubbing failed")
                 raise UploadFailure(503, 302, "We could not check the photo for names. Please try again.")
-            path = f"submissions/{studentId}/{submission_id}/{i}.{ext}"
+            path = f"{folder}{i}.{ext}"
             uri = d.storage.write_bytes(path, data, mime)
             records.append({"path": path, "uri": uri, "mimeType": mime, "sha256": sha})
         return records
@@ -969,7 +988,7 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
                                       fields={"studentId": studentId, "month": counter_id[-7:]}):
             raise UploadFailure(402, 402, "FREE_LIMIT_REACHED")
         try:
-            file_records = store_photos(studentId, submission_id, stored)
+            file_records = store_photos(photo_folder(studentId, submission_id, source), stored)
         except Exception:
             d.store.add_to_counter("usagecounters", counter_id, -1)
             raise
@@ -1253,13 +1272,13 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
                     except Exception:
                         log.exception("Batch image scrubbing failed")
                         raise UploadFailure(503, 302, "We could not check the pages for names. Please try again.")
-                path = f"submissions/{studentId}/batches/{batch_id}/{i}.{kind.ext}"
+                path = f"binders/{studentId}/batches/{batch_id}/{i}.{kind.ext}"
                 uri = d.storage.write_bytes(path, data, kind.mime)
                 records.append({"name": name, "mimeType": kind.mime, "kind": kind.kind, "bytes": len(data),
                                 "path": path, "uri": uri})
         except Exception:
             d.store.add_to_counter("usagecounters", counter_id, -1)
-            d.storage.delete_prefix(f"submissions/{studentId}/batches/{batch_id}/")
+            d.storage.delete_prefix(f"binders/{studentId}/batches/{batch_id}/")
             raise
         record = {
             "batchId": batch_id, "studentId": studentId, "uploadMode": uploadMode, "course": course.value,
@@ -1358,9 +1377,113 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
         try:
             data = d.storage.read_bytes(f["path"])
         except Exception:
-            raise UploadFailure(410, 303, "PHOTO_EXPIRED")  # raw photos are deleted after 90 days
+            raise UploadFailure(410, 303, "PHOTO_EXPIRED")  # older photos and class imports are deleted after 90 days
         # Photos are only served through this signed-in route; browsers keep them 15 minutes at most.
         return Response(data, media_type=f["mimeType"], headers={"Cache-Control": "private, max-age=900"})
+
+    @app.delete("/submissions/{submission_id}/files", status_code=204)
+    def delete_submission_files(submission_id: str, user: User):
+        """Delete the photos of a checked page. Its result stays."""
+        record = owned("submissions", submission_id, user)
+        if record["status"] != "GRADED":
+            raise HTTPException(409, "NOT_CHECKED_YET")
+        for f in record["files"]:
+            d.storage.delete_prefix(f["path"].rsplit("/", 1)[0] + "/")
+            if f.get("sha256"):
+                d.store.delete("imagehashes", f"{record['studentId']}_{f['sha256']}")
+        record["files"] = []
+        d.store.put("submissions", submission_id, record)
+        return Response(status_code=204)
+
+    # ------------------------------------------------ work saved without a check
+    def saved_view(record: dict) -> ApiSavedWork:
+        return ApiSavedWork(**{k: record[k] for k in ("savedId", "studentId", "course", "title", "savedAt")},
+                            files=[ApiBatchFile(name=f["name"], mimeType=f["mimeType"], bytes=f["bytes"])
+                                   for f in record["files"]])
+
+    @app.post("/students/{student_id}/saved", response_model=ApiSavedWork, status_code=201)
+    def save_work(
+        student_id: str,
+        user: User,
+        files: Annotated[list[UploadFile], File()],
+        subject: Annotated[str, Form(max_length=32)] = "",
+        title: Annotated[str, Form(max_length=120)] = "",
+    ):
+        """Keep notes, worksheets or old work in a subject's binder. Nothing is read or graded,
+        and it never counts toward the monthly limit, which is for AI checks only."""
+        require_student_access(user, student_id)
+        if not 1 <= len(files) <= SAVED_MAX_FILES:
+            raise UploadFailure(422, 107, f"Attach between 1 and {SAVED_MAX_FILES} files")
+        course = upload_course(user, student_id, None, subject)
+        blobs, total = [], 0
+        for i, upload in enumerate(files):
+            data = upload.file.read(BATCH_MAX_FILE_BYTES + 1)
+            total += len(data)
+            if len(data) > BATCH_MAX_FILE_BYTES:
+                raise UploadFailure(413, 106, "Each file must be 25 MB or smaller")
+            if total > BATCH_MAX_TOTAL_BYTES:
+                raise UploadFailure(413, 106, "You can save 30 MB at a time. Save the rest separately.")
+            name = (upload.filename or "file")[:120]
+            kind = sniff_saved(data)
+            if kind is None:
+                raise UploadFailure(422, 105, f"File {i + 1} ({name}) can't be saved. Use a photo, PDF, Word or PowerPoint file.")
+            blobs.append((name, data, kind))
+        saved_id = new_id("sav")
+        folder = f"binders/{student_id}/saved/{saved_id}/"
+        records = []
+        try:
+            for i, (name, data, kind) in enumerate(blobs):
+                if kind.kind == "image":
+                    try:  # the same name blur and location removal as every other photo
+                        data = d.scrubber.scrub(data, kind.ext.upper().replace("JPG", "JPEG"))
+                    except Exception:
+                        log.exception("Saved image scrubbing failed")
+                        raise UploadFailure(503, 302, "We could not check the photo for names. Please try again.")
+                path = f"{folder}{i}.{kind.ext}"
+                d.storage.write_bytes(path, data, kind.mime)
+                records.append({"name": name, "mimeType": kind.mime, "bytes": len(data), "path": path})
+        except Exception:
+            d.storage.delete_prefix(folder)
+            raise
+        record = {
+            "savedId": saved_id, "studentId": student_id, "course": course.value,
+            "title": title.strip() or os.path.splitext(blobs[0][0])[0] or "Saved work",
+            "files": records, "savedAt": now_iso(), "uploadedBy": user["uid"], "tenantId": tenant_of(user),
+        }
+        d.store.put("savedwork", saved_id, record)
+        return saved_view(record)
+
+    @app.get("/students/{student_id}/saved", response_model=list[ApiSavedWork])
+    def list_saved(student_id: str, user: User):
+        require_student_access(user, student_id)
+        rows = sorted(d.store.query("savedwork", "studentId", student_id), key=lambda w: w["savedAt"], reverse=True)
+        return [saved_view(w) for w in rows]
+
+    @app.get("/saved/{saved_id}/files/{index}")
+    def get_saved_file(saved_id: str, index: int, user: User):
+        record = owned("savedwork", saved_id, user)
+        if not 0 <= index < len(record["files"]):
+            raise HTTPException(404, "Not found")
+        f = record["files"][index]
+        return Response(d.storage.read_bytes(f["path"]), media_type=f["mimeType"], headers={
+            "Cache-Control": "private, max-age=900", "X-Content-Type-Options": "nosniff",
+            "Content-Disposition": "attachment"})
+
+    @app.patch("/saved/{saved_id}", response_model=ApiSavedWork)
+    def update_saved(saved_id: str, body: UpdateSavedWorkRequest, user: User):
+        """Rename saved work, or move it to another subject's binder."""
+        record = owned("savedwork", saved_id, user)
+        if body.title and body.title.strip():
+            record["title"] = body.title.strip()
+        if body.subject:
+            record["course"] = upload_course(user, record["studentId"], CourseEnum(record["course"]), body.subject).value
+        d.store.put("savedwork", saved_id, record)
+        return saved_view(record)
+
+    @app.delete("/saved/{saved_id}", status_code=204)
+    def delete_saved(saved_id: str, user: User):
+        purge_saved(owned("savedwork", saved_id, user))
+        return Response(status_code=204)
 
     @app.post("/submissions/{submission_id}/process")
     def process_submission(submission_id: str, user: User):
@@ -1418,7 +1541,10 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
         stored, _ = check_photos(blobs, first_index=len(record["files"]))
         if sharpnessScore is not None and sharpnessScore < MIN_SHARPNESS_SCORE:
             raise UploadFailure(422, 101, "The photo is too blurry. Please retake it.")
-        record["files"] = record["files"] + store_photos(record["studentId"], submission_id, stored)
+        # Beside the first photos, so one page's photos are all kept or all expire together.
+        folder = (record["files"][0]["path"].rsplit("/", 1)[0] + "/" if record["files"]
+                  else photo_folder(record["studentId"], submission_id, record.get("source", "web")))
+        record["files"] = record["files"] + store_photos(folder, stored)
         record["addedPhotoRounds"] = record.get("addedPhotoRounds", 0) + 1
         d.store.put("submissions", submission_id, record)
         d.store.delete("transcriptions", submission_id)
@@ -1543,9 +1669,10 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
         return sorted(d.store.query("gradings", "studentId", student_id), key=lambda g: g["gradedAt"], reverse=True)
 
     @app.get("/students/{student_id}/gradings", response_model=list[ApiGrading])
-    def list_gradings(student_id: str, user: User):
+    def list_gradings(student_id: str, user: User, skip: Annotated[int, Query(ge=0)] = 0):
+        """Checked work, newest first, 50 at a time. ``skip`` reads further back."""
         require_student_access(user, student_id)
-        return [to_api_grading(g) for g in student_gradings(student_id)[:50]]
+        return [to_api_grading(g) for g in student_gradings(student_id)[skip:skip + GRADINGS_PAGE]]
 
     @app.get("/students/{student_id}/quirks", response_model=list[ApiPillarTally])
     def quirk_tallies(student_id: str, user: User):

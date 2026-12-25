@@ -78,8 +78,8 @@ export default function HomeBinder({ kinds }: { kinds: Kinds }) {
       <section className="qs-hero" data-phase={phase} data-paper={SUBJECTS[index].id} aria-labelledby="hero-title">
         <noscript><style>{'.qs-reveal{opacity:1!important;clip-path:none!important;transform:none!important}'}</style></noscript>
         <div className="qs-wrap qs-binders-head">
-          <p id="binders-label" className="qs-binders-title">One notebook for every subject.</p>
-          <p id="binders-help" className="font-semibold">Click one to see what Quark looks for.</p>
+          <p id="binders-label" className="qs-binders-title">One binder for every subject.</p>
+          <p id="binders-help" className="font-semibold">Click one to see what goes in it.</p>
         </div>
         <div className="qs-wrap qs-binders" role="group" aria-labelledby="binders-label" aria-describedby="binders-help">
           {SUBJECTS.map((s, i) => (
@@ -123,10 +123,10 @@ export default function HomeBinder({ kinds }: { kinds: Kinds }) {
               ))}
             </div>
             <div className="qs-hero__foot">
-              <h1 id="hero-title" className="qs-h1 qs-reveal">See the step that went wrong.</h1>
+              <h1 id="hero-title" className="qs-h1 qs-reveal">Binders that grow with you.</h1>
               <div className="flex flex-col-reverse items-start gap-4 lg:flex-col lg:gap-5">
-                <p className="qs-reveal qs-clear">Quark reads a photo of handwritten math, finds the line that broke, and builds practice for it. Try it with no account.</p>
-                <Link href="/how-it-works" className="qs-btn w-full sm:w-auto">Try the sample</Link>
+                <p className="qs-reveal qs-clear">Keep every page you do, from kindergarten to Grade 12. When one went wrong, Quark finds the line that broke and what keeps coming up.</p>
+                <Link href="/demo" className="qs-btn w-full sm:w-auto">Open the sample binders</Link>
               </div>
             </div>
           </div>
@@ -139,7 +139,7 @@ export default function HomeBinder({ kinds }: { kinds: Kinds }) {
   );
 }
 
-/** What's inside the chosen notebook. The exercises are keyed by subject and grade level, so each starts fresh. `paper` changes at once; the words follow. */
+/** What's inside the chosen binder. The exercises are keyed by subject and grade level, so each starts fresh. `paper` changes at once; the words follow. */
 function Inside({ s, level, paper, kinds }: { s: HomeSubject; level: LevelId; paper: string; kinds: Kinds[string] }) {
   const id = s.id + level;
   const levelName = LEVELS.find((l) => l.id === level)!.name;
@@ -153,14 +153,15 @@ function Inside({ s, level, paper, kinds }: { s: HomeSubject; level: LevelId; pa
     <>
       <section className="qs-section border-t-2 border-[color:var(--ink)]" data-paper={paper} aria-labelledby="inside-heading">
         <div className="qs-wrap qs-split">
-          <h2 id="inside-heading" className="qs-h2">Inside the {lower} notebook</h2>
+          <h2 id="inside-heading" className="qs-h2">Inside the {lower} binder</h2>
           <div>
             <dl className="qs-rows">
-              <InfoRow term="Looks for">{s.looksFor[0].toUpperCase() + s.looksFor.slice(1)}.</InfoRow>
+              <InfoRow term="Keeps">Notes, worksheets, tests and handouts. Save as many as you like, as photos, PDF, Word or PowerPoint.</InfoRow>
+              <InfoRow term="Checks for">{s.looksFor[0].toUpperCase() + s.looksFor.slice(1)}.</InfoRow>
               <InfoRow term="This sample">Grades {levelName}, {sample.sheet.topic}.</InfoRow>
               <InfoRow term="Covers">{s.covers}.</InfoRow>
               <InfoRow term="Mistakes">{kinds.count} named mistakes, sorted into six kinds.</InfoRow>
-              <InfoRow term="Uploads">Open, from kindergarten to Grade 12, in your own curriculum.</InfoRow>
+              <InfoRow term="Grows">From kindergarten to Grade 12. Last year’s pages stay when you move up a grade.</InfoRow>
             </dl>
             <p className="mt-6"><Link href="/subjects" className="qs-link py-2">See every subject and curriculum</Link></p>
           </div>
@@ -218,8 +219,8 @@ function Inside({ s, level, paper, kinds }: { s: HomeSubject; level: LevelId; pa
       <section className="qs-section" data-paper={paper} aria-labelledby="pattern-heading">
         <div className="qs-wrap qs-split qs-split--even">
           <div>
-            <h2 id="pattern-heading" className="qs-h2">One test is a mark. Five tests are a pattern.</h2>
-            <p className="qs-lede mt-6">Parents link to a child with a code and see where the mistakes keep coming from. Teachers see the same for a whole class.</p>
+            <h2 id="pattern-heading" className="qs-h2">One test is a mark. A full binder shows the pattern.</h2>
+            <p className="qs-lede mt-6">Each binder counts the mistakes on your checked pages, shows which ones keep coming up, and links back to every page they’re on. Parents can link with a code and follow along.</p>
             <p className="mt-6 flex flex-wrap gap-x-7 gap-y-3">
               <Link href="/families" className="qs-link py-1">For students and parents</Link>
               <Link href="/schools" className="qs-link py-1">For teachers and schools</Link>

@@ -48,7 +48,7 @@ STRIPE_VERSION = "2025-03-31.basil"  # keep in step with birdbrains/billing.py
 # the old Pro product and its subscribers carry over.
 PLANS = {
     "premium": ("birdbrains_pro_monthly", "Quark Premium",
-                "Unlimited uploads, deep diagnosis, mood-aware scaffolding, mastery forecast, slides and bulk uploads."),
+                "Unlimited AI checks, deep diagnosis, mood-aware scaffolding, mastery forecast, slides and bulk uploads."),
     "max": ("quark_max_monthly", "Quark Max",
             "Everything in Premium, plus textbook assist, Google Classroom sync and teacher class reports."),
 }

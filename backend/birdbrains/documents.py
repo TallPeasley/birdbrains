@@ -33,6 +33,7 @@ log = logging.getLogger(__name__)
 
 PDF = "application/pdf"
 PPTX = "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
 IMAGE_TYPES = {"JPEG": ("image/jpeg", "jpg"), "PNG": ("image/png", "png"), "WEBP": ("image/webp", "webp")}
 MAX_DECK_PICTURES = 30  # pictures taken from one .pptx (equations are often pasted in as images)
 DOCUMENT_MODEL = os.environ.get("BIRDBRAINS_DOCUMENT_MODEL", "")  # empty: use the worksheet model
@@ -67,6 +68,19 @@ def sniff(data: bytes) -> Optional[FileKind]:
         mime, ext = IMAGE_TYPES[fmt]
         return FileKind("image", mime, ext)
     return None
+
+
+def sniff_saved(data: bytes) -> Optional[FileKind]:
+    """What can be kept in a binder without being read: everything ``sniff`` takes, and Word files."""
+    kind = sniff(data)
+    if kind is None and data.startswith(b"PK\x03\x04"):
+        try:
+            with zipfile.ZipFile(io.BytesIO(data)) as z:
+                if "word/document.xml" in z.namelist():
+                    return FileKind("docx", DOCX, "docx")
+        except zipfile.BadZipFile:
+            return None
+    return kind
 
 
 @dataclass(frozen=True)

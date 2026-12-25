@@ -4,7 +4,7 @@ test('work added from a binder is filed in that binder', async ({ page, student 
   await page.getByRole('button', { name: /^English/ }).click();
   await expect(page.getByRole('heading', { name: 'English binder' })).toBeVisible();
   await expect(page.getByText('Nothing in here yet.')).toBeVisible();
-  await page.getByRole('button', { name: 'Add English work' }).click();
+  await page.getByRole('button', { name: 'Check English work' }).click();
   await expect(page.getByRole('radio', { name: 'English' })).toBeChecked();
   await page.locator('input[type=file]:not([capture])').first().setInputFiles(await photo(page));
   await page.getByRole('button', { name: 'Submit for diagnosis' }).click();
@@ -51,7 +51,7 @@ test('a finished worksheet is kept in the binder, and a reload keeps the binder 
 
 test('a Science course keeps every science in the Science binder', async ({ page, student }) => {
   await page.getByRole('button', { name: /^Science/ }).click();
-  await page.getByRole('button', { name: 'Add Science work' }).click();
+  await page.getByRole('button', { name: 'Check Science work' }).click();
   await page.locator('input[type=file]:not([capture])').first().setInputFiles(await photo(page));
   await page.getByRole('button', { name: 'Submit for diagnosis' }).click();
   await expect(student.diagnosis).toBeVisible();

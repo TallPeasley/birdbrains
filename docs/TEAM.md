@@ -76,13 +76,19 @@ own or their linked children's data; anything else is a 404.
 | `DELETE /students/{id}` | the student, or a linked parent | 204. Deletes every photo, diagnostic, worksheet and the student's account | 404 |
 | `POST /submissions` multipart | student, linked parent | `SubmissionIngestionPayload`, 201 | 422 bad file, below 1080p or too blurry; 413 over 12 MB; **409 same photo already uploaded** (`Location` header = the earlier submission); 503 privacy check failed, try again |
 | `GET /submissions/{id}` | owner | `SubmissionIngestionPayload` | 404 |
-| `GET /submissions/{id}/files/{i}` | owner | the image, with names blacked out | 404; 410 `PHOTO_EXPIRED` (photos are deleted after 90 days) |
+| `GET /submissions/{id}/files/{i}` | owner | the image, with names blacked out | 404; 410 `PHOTO_EXPIRED` (class imports and photos from before binders are deleted after 90 days) |
+| `DELETE /submissions/{id}/files` | owner | 204. Deletes a checked page's photos; the result stays | 404; 409 `NOT_CHECKED_YET` |
+| `POST /students/{id}/saved` multipart | student, linked parent | `ApiSavedWork`, 201. Keeps files in a binder without a check (`files` 1 to 25, `subject`, `title`). Never counted | 422 code 105, 107, 109; 413 code 106 (25 MB a file, 30 MB in all); 503 code 302 |
+| `GET /students/{id}/saved` | owner | `ApiSavedWork[]`, newest first | |
+| `GET /saved/{id}/files/{i}` | owner | the file | 404 |
+| `PATCH /saved/{id}` `{title?, subject?}` | owner | `ApiSavedWork`, renamed or moved to another binder | 404, 422 |
+| `DELETE /saved/{id}` | owner | 204 | 404 |
 | `POST /submissions/{id}/process` | owner | `{submission, grading}`; `grading` is null when `status` is `NEEDS_RETAKE` | 502 pipeline failed (show "try again") |
 | `POST /submissions/batch` multipart | student, linked parent | `ApiBatch`, 201, status `UPLOADED`. Slides (`uploadMode` `SLIDES_DECK`: `.pptx`, PDF, images, 1 to 25 files) or textbook pages (`TEXTBOOK_ASSIST`: PDF, images, 1 to 10). See "Slides and textbook pages" below | 422 code 105 bad type, 107 count or no topic, 109 subject not available; 413 code 106 (25 MB a file, 30 MB in all); 402 `FREE_LIMIT_REACHED`; 503 code 302 |
 | `POST /submissions/batch/{id}/process` | owner | `ApiBatch` `READY` with `practice` (slides) or `textbookHints` (textbook), or `FAILED` with `failureCode` (207 nothing readable, 5xx ours). Synchronous (about 20 to 60 s), idempotent | 404 |
 | `GET /submissions/batch/{id}` | owner | `ApiBatch` (poll `status`: `UPLOADED → READING → GENERATING → READY`/`FAILED` while processing) | 404 |
-| `GET /students/{id}/batches` | owner | `ApiBatch[]`, newest first, max 50 | |
-| `GET /students/{id}/gradings` | owner | `Stage2GradingAndAffectOutput[]`, newest first, max 50 | |
+| `GET /students/{id}/batches` | owner | `ApiBatch[]`, newest first, max 200 | |
+| `GET /students/{id}/gradings` | owner | `Stage2GradingAndAffectOutput[]`, newest first, 50 at a time (`?skip=50` for the next) | |
 | `GET /students/{id}/gradings/latest` | owner | `Stage2GradingAndAffectOutput` | 404 `NO_GRADED_WORK` (empty state) |
 | `GET /gradings/{id}` | owner | `Stage2GradingAndAffectOutput` | 404 |
 | `GET /gradings/{id}/worksheet` | owner | `WS_3STAGE_V1` | 404 `WORKSHEET_QUEUED` / `WORKSHEET_PENDING` (made overnight), `WORKSHEET_NOT_NEEDED` (no errors), `WORKSHEET_FAILED` |
@@ -112,7 +118,7 @@ and poll `GET /submissions/batch/{id}` for progress, the same pattern as photos.
   specific), check}]`: hints per problem on the pages, never the final answer.
 - Privacy: screenshots and page images get the same name blur as photos before they are
   stored; PDFs and `.pptx` are stored as sent. Everything is under
-  `submissions/{studentId}/`, so it is deleted after 90 days and with "delete my data".
+  `binders/{studentId}/`, so it is kept until the family deletes it or uses "delete my data".
 - `SubmissionIngestionPayload.uploadMode` is always `WORKSHEET_PHOTO`; batches are
   their own type (`ApiBatch` in `types/birdBrains.ts`).
 
@@ -128,8 +134,8 @@ Upload form fields for `POST /submissions`: `studentId`, `course` (`MTH1W` or
 **Privacy, for UI copy:** before a photo is stored or analysed, BirdBrains
 finds the name, date, class, period, teacher and student-number fields on the
 page and blurs what is written in them, blurs any other names, dates, emails or
-phone numbers it finds, and removes location data from the photo. Photos are
-deleted after 90 days; diagnostics stay until the family deletes them.
+phone numbers it finds, and removes location data from the photo. Work a family
+sends stays until they delete it; class imports are deleted after 90 days.
 
 ### Plans (Free and Pro)
 
@@ -147,12 +153,12 @@ are set with the admin route below.
 | Mastery chart, EQAO forecast, error distribution | yes | yes |
 
 - `GET /students/{id}/usage` → `ApiUsage {studentId, plan, monthlyLimit, usedThisMonth, remaining, resetsAt}`
-  (`monthlyLimit`/`remaining` are `null` on Pro). Show "3 of 10 uploads left this month".
+  (`monthlyLimit`/`remaining` are `null` on Pro). Show "3 of 10 AI checks left this month".
 - Upload when nothing is left: **402 `FREE_LIMIT_REACHED`**. Show the upgrade screen.
 - Each grading has `plan` (the plan it was graded under), so old Free results stay
   without mood even after upgrading.
 - Paywall screens: show what Pro adds (mood and friction insights, worksheets,
-  unlimited uploads). There is no checkout yet; "Upgrade" can say "coming soon"
+  unlimited AI checks). There is no checkout yet; "Upgrade" can say "coming soon"
   or collect interest.
 - Human review of grades is **not** part of launch: there is no review queue.
   Unreadable pages come back as `NEEDS_RETAKE`; ask for a clearer photo.

@@ -4,7 +4,7 @@ import type { Metadata } from 'next';
 export const SITE_URL = 'https://quark.study';
 
 export const SITE_DESCRIPTION =
-  'Step-by-step mistake diagnostics on six pillars for students, parents and teachers. Math, sciences, English and history from kindergarten to Grade 12, in your own curriculum, with practice worksheets for math.';
+  'Binders that grow with you: one per subject, for all your schoolwork from kindergarten to Grade 12. Save as much as you like, and have homework checked line by line in math, sciences, English and history.';
 
 /**
  * Metadata for signed-in screens (dashboards, account, uploads). They show nothing useful to a

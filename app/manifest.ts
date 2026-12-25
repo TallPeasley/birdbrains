@@ -9,7 +9,7 @@ export default function manifest(): MetadataRoute.Manifest {
     id: '/',
     name: 'Quark',
     short_name: 'Quark',
-    description: 'Six-pillar mistake diagnostics for students, parents and teachers.',
+    description: 'Binders that grow with you: keep all your schoolwork and have homework checked.',
     start_url: '/?source=pwa',
     scope: '/',
     display: 'standalone',
@@ -24,7 +24,7 @@ export default function manifest(): MetadataRoute.Manifest {
       { src: '/icons/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
     ],
     shortcuts: [
-      { name: 'Upload work', short_name: 'Upload', url: '/student?capture=1', icons: [{ src: '/icons/icon-192.png', sizes: '192x192' }] },
+      { name: 'Add work', short_name: 'Add work', url: '/student?capture=1', icons: [{ src: '/icons/icon-192.png', sizes: '192x192' }] },
       { name: 'Parent dashboard', short_name: 'Parent', url: '/parent', icons: [{ src: '/icons/icon-192.png', sizes: '192x192' }] },
     ],
   };

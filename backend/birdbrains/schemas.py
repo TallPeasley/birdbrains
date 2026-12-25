@@ -1244,6 +1244,22 @@ class ApiBatchFile(Api):
     bytes: int
 
 
+class ApiSavedWork(Api):
+    """Work kept in a binder without being checked (POST /students/{id}/saved)."""
+
+    savedId: str
+    studentId: str
+    course: CourseEnum  # its subject is the binder; its grade is the year it was filed in
+    title: str
+    files: List[ApiBatchFile]
+    savedAt: str
+
+
+class UpdateSavedWorkRequest(Api):
+    title: Optional[str] = Field(default=None, max_length=120)
+    subject: Optional[str] = Field(default=None, max_length=32)
+
+
 class ApiBatch(Api):
     """Slides or textbook pages sent from the student portal (POST /submissions/batch)."""
 

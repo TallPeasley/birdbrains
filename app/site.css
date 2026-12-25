@@ -407,6 +407,30 @@
   .qs-binder__pages { border-top: 0; border-left: 1px solid var(--edge); }
 }
 
+.qs-binder__pages .qs-binder__grades { display: flex; flex-wrap: wrap; gap: .5rem; }
+.qs-binder__pages .qs-binder__grades button { display: inline-flex; align-items: center; width: auto; min-height: 2.75rem; padding: 0 .9rem; font-weight: 700; border: 2px solid var(--ink); border-radius: .375rem; }
+.qs-binder__pages .qs-binder__grades [aria-pressed='true'] { color: #fff; background: var(--ink); }
+
+/* Upload tab: check it, or just keep it. */
+.qs-choice { display: grid; gap: .75rem; max-width: 48rem; margin: 0 auto 1.25rem; }
+.qs-choice button { display: grid; align-content: start; gap: .15rem; padding: .9rem 1.1rem; text-align: left; background: #fff; border: 2px solid var(--ink); border-radius: .25rem; }
+.qs-choice strong { font-size: 1.25rem; line-height: 1.2; }
+.qs-choice [aria-pressed='true'] { color: #fff; background: var(--ink); }
+@media (min-width: 40rem) { .qs-choice { grid-template-columns: 1fr 1fr; } }
+.qs-save { display: grid; gap: 1.25rem; max-width: 48rem; margin: 0 auto; padding: clamp(1.1rem, 3vw, 1.75rem); background: #fff; border: 2px solid var(--ink); border-radius: .25rem; }
+.qs-save h2 { margin-bottom: .4rem; font-size: 1.75rem; line-height: 1.15; }
+.qs-save__drop { display: grid; gap: .9rem; min-width: 0; padding: 1.1rem; border: 2px dashed var(--ink-2); border-radius: .25rem; }
+.qs-save__drop li { display: flex; align-items: center; gap: .75rem; border-bottom: 1px solid var(--edge); }
+.qs-app :is(.qs-save, .qs-saved) :is(input, select) { width: 100%; min-width: 0; padding: 0 .75rem; background: #fff; font-weight: 400; }
+
+/* Work that was saved without a check. */
+.qs-saved { display: grid; gap: 1.25rem; min-width: 0; }
+.qs-saved > header h2 { font-size: clamp(1.6rem, 3vw, 2.25rem); line-height: 1.1; overflow-wrap: anywhere; }
+.qs-saved__files { display: grid; gap: 1rem; } .qs-saved__files img { width: 100%; border: 1px solid var(--ink-2); background: #fff; }
+.qs-saved__files p { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.25rem; padding: .5rem 1rem; background: #fff; border: 1px solid var(--ink-2); border-radius: .25rem; }
+.qs-saved__tools { display: grid; gap: 1rem; padding-top: 1.25rem; border-top: 1px solid var(--edge); }
+@media (min-width: 48rem) { .qs-saved__tools { grid-template-columns: 3fr 2fr; } }
+
 /* An open page, beside the others in its binder. */
 .qs-results { display: grid; gap: 1.25rem; }
 .qs-results > nav { min-width: 0; }

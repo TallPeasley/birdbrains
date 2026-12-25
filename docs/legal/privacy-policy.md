@@ -12,9 +12,9 @@ and how to delete it. We wrote it to be read by parents and by students.
 - We collect as little as we can: an account, photos of math work, and the
   results we produce from them.
 - Names and other personal details written on a photo are blurred before the
-  photo is saved or analysed.
+  photo is saved or analysed. PDF, Word and PowerPoint files are saved as sent.
 - Photos, results and analysis are stored and processed in Canada (Montréal).
-- Photos are deleted automatically after 90 days.
+- Work stays in the student's binders until they or a linked parent delete it.
 - We do not sell personal information, show ads, or build advertising profiles.
 - You can delete an account and everything in it at any time, from Settings.
 
@@ -36,6 +36,10 @@ photo is stored:
 
 No automatic check is perfect. Please do not write personal details in the
 working area of the page.
+
+**Work saved without a check.** Photos, PDF, Word and PowerPoint files a student or parent
+keeps in a binder. Photos are blurred as above; other files are stored as sent. None of it is
+sent to the AI models that mark homework.
 
 **What we produce from the photo.** A typed copy of the math steps, which steps
 were right or wrong, the type of each mistake, scores, a feedback message, a
@@ -114,7 +118,11 @@ their own purposes. We may disclose information if the law requires it.
 
 ## How long we keep it
 
-- **Photos:** deleted automatically 90 days after upload.
+- **Work in binders (photos and files):** kept until the student or a linked parent
+  deletes the page or the account. [Applies to work sent on or after the binder launch
+  date.]
+- **Photos sent before that date, and hand-ins a teacher imports:** deleted automatically
+  90 days after upload.
 - **Bug reports:** screenshots are deleted automatically 90 days after they are
   sent; the written report is kept while the account exists.
 - **Results, progress and worksheets:** kept while the account exists, so that
@@ -166,6 +174,9 @@ Privacy contact: [name], [email address], [mailing address].
 ---
 
 *Open points for Maalik before publishing (delete this section):*
+0. Binders change photo retention from 90 days to "until deleted". Existing families were told
+   90 days: tell them before launch, as "Changes" below promises. Decide what happens to
+   binders of inactive accounts.
 1. Legal business name, privacy contact name, email and mailing address.
 2. Firebase Authentication: confirm where account data is processed. If it is
    the United States, either say so plainly in the table (as drafted) or move

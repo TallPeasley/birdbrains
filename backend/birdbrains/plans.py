@@ -24,6 +24,7 @@ FEATURES: dict[str, str] = {
     "error_diagnosis": "free",
     "error_trace": "free",
     "carry_forward": "free",
+    "binders": "free",  # unlimited saving without a check
     "upload_history": "free",
     "privacy_scrub": "free",
     "parent_dashboard": "free",
@@ -32,7 +33,7 @@ FEATURES: dict[str, str] = {
     "worksheet_pdf": "free",
     "mastery_charts": "free",
     # Premium
-    "unlimited_uploads": "premium",
+    "unlimited_uploads": "premium",  # unlimited AI checks; saving is unlimited on every plan
     "mastery_forecast": "premium",  # EQAO level forecast
     "deep_diagnosis": "premium",  # Stage 2 on the Pro thinking model
     "affect_telemetry": "premium",

@@ -41,7 +41,7 @@ export class Student {
 
   async home() {
     await this.page.goto('/student');
-    await expect(this.page.getByRole('heading', { name: 'Upload your work' })).toBeVisible();
+    await expect(this.page.getByRole('heading', { name: 'Add your work' })).toBeVisible();
   }
 
   /** Pick a photo on the Home tab and send it. */

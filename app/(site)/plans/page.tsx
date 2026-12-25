@@ -4,7 +4,7 @@ import { pageMeta } from '@/components/site/Page';
 export const metadata = pageMeta(
   '/plans',
   'Plans & Pricing',
-  'Quark is free for 10 uploads a month. Premium ($15/month) adds unlimited uploads and deeper diagnosis; Max ($29/month) adds textbook help, Google Classroom sync and class reports.',
+  'Binders with unlimited saving are free, with 10 AI homework checks a month. Premium ($15/month) adds unlimited checks and deeper diagnosis; Max ($29/month) adds textbook help, Google Classroom sync and class reports.',
 );
 
 export default function PlansRoutePage() {

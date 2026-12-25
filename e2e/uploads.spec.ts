@@ -62,7 +62,7 @@ test('past uploads open their own details, and Back returns', async ({ page, stu
   await expect(page.getByRole('heading', { name: 'Math binder' })).toBeVisible();
   await page.goBack();
   await expect(student.tab('Home')).toHaveAttribute('aria-selected', 'true');
-  await expect(page.getByRole('heading', { name: 'Upload your work' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Add your work' })).toBeVisible();
 });
 
 test('changing tabs while a page is checked keeps the upload going', async ({ page, student }) => {
