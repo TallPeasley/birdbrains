@@ -40,6 +40,10 @@ export interface SubmissionIngestionPayload {
   failureCode?: number | null;
   /** Always WORKSHEET_PHOTO here; slides and textbook pages are ApiBatch. */
   uploadMode?: 'WORKSHEET_PHOTO';
+  /** When its photos are deleted, if the family chose a date. */
+  deleteOn?: string | null;
+  /** False for older photos and class imports, which go after 90 days whatever is chosen. */
+  canKeep?: boolean;
 }
 
 /** The three ways to send work from the student portal (see lib/uploadModes.ts). */
@@ -77,6 +81,19 @@ export interface ApiBatchFile {
   name: string;
   mimeType: string;
   bytes: number;
+}
+
+/** Work kept in a binder without being checked (POST /students/{id}/saved). */
+export interface ApiSavedWork {
+  savedId: string;
+  studentId: string;
+  /** Its subject is the binder it is in. */
+  course: GradeCourse;
+  title: string;
+  files: ApiBatchFile[];
+  savedAt: string;
+  /** When it is deleted, if the family chose a date. */
+  deleteOn?: string | null;
 }
 
 /** Slides or textbook pages (POST /submissions/batch, then .../process). */

@@ -17,11 +17,11 @@ Secondary: teachers who want class-wide patterns and to import work students alr
 
 ## Product Purpose
 
-Quark reads a photo of handwritten schoolwork, checks every step, sorts each mistake into one of six pillars, and builds a three-stage practice worksheet aimed at what went wrong. Success means the student understands the mistake, not just the right answer.
+Quark keeps a student's schoolwork in one binder per subject, from grade to grade, with unlimited saving. When they ask, it checks a page line by line, sorts each mistake into one of six pillars, shows which mistakes keep coming up across the binder, and builds practice from them. Success means the student can find any past page and understands their mistakes.
 
 ## Positioning
 
-Shows why an answer went wrong, not just that it did: it reads the handwritten steps, finds where the working broke, and separates a slip from a real gap. (Confirmed by Maalik, 2026-12-19.)
+"Binders that grow with you." (Maalik, 2026-12-25.) Saving is unlimited on every plan and kept until deleted; only AI homework checks are limited. What sets it apart from plain storage is the check: it finds where the working broke and separates a slip from a real gap.
 
 ## Operating Context
 

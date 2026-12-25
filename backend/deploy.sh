@@ -32,7 +32,8 @@ echo "== Storage bucket and Firestore (both in $REGION)"
 gcloud storage buckets describe "gs://$BUCKET" >/dev/null 2>&1 || \
   gcloud storage buckets create "gs://$BUCKET" --location="$REGION" \
     --uniform-bucket-level-access --public-access-prevention
-# Raw photos and bug-report screenshots are deleted 90 days after upload (spec 3.2).
+# Bug-report screenshots, class imports and photos sent before binders are deleted 90 days after upload.
+# Work a family sends goes under binders/, which has no rule: it is kept until they delete it.
 LIFECYCLE="$(mktemp)"
 cat > "$LIFECYCLE" <<'JSON'
 {"rule": [{"action": {"type": "Delete"}, "condition": {"age": 90, "matchesPrefix": ["submissions/", "bugreports/"]}}]}

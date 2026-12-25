@@ -10,7 +10,7 @@
 > I am this student's parent or guardian. I agree to the Terms of Use and Privacy Policy on their behalf, and I consent to Quark analysing photos of their math work.
 
 **Upload screen, small print under the button**
-> Names and dates on the page are blurred before we save it. Photos are deleted after 90 days.
+> Names and dates on the page are blurred before we save it. It stays in your binder until you delete it, or until a date you pick.
 
 **Pro mood insights, first time shown (parent)**
 > Quark estimates how this work felt for your child from signs on the page, like cross-outs. It's an estimate to guide support, not a diagnosis.

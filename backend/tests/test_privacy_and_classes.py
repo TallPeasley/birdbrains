@@ -115,6 +115,7 @@ def test_parent_deletes_child_data(client, family, deps):
     assert client.get("/me", headers=auth("jordan")).json()["childStudentIds"] == []
     assert client.get("/me", headers=auth("alex")).status_code == 403  # account gone
     assert deps.storage.read_texts(f"submissions/{sid}/", "") == []
+    assert deps.storage.read_texts(f"binders/{sid}/", "") == []
 
 
 def test_delete_me(client, family):

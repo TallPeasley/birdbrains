@@ -50,9 +50,9 @@ competing product. We may suspend accounts that do.
 
 ## 6. Plans
 
-- **Free** includes a limited number of uploads each month and the core
+- **Free** includes unlimited saving, a limited number of AI homework checks each month and the core
   diagnosis and feedback.
-- **Pro** adds unlimited uploads, mood and effort insights, adaptive support
+- **Pro** adds unlimited AI homework checks, mood and effort insights, adaptive support
   and practice worksheets.
 - What each plan includes may change; we will give notice of changes that
   reduce a paid plan. [If paid plans launch: price, billing period, renewal,

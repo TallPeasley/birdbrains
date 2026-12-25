@@ -14,9 +14,9 @@ export const PLAN_NAMES: Record<PlanTier, string> = { free: 'Free', premium: 'Pr
 export const LIST_PRICES: Record<PlanTier, number> = { free: 0, premium: 15, max: 29 };
 
 export const PLAN_TAGLINES: Record<PlanTier, string> = {
-  free: '10 uploads a month',
-  premium: 'Unlimited uploads',
-  max: 'Unlimited, plus bulk and priority',
+  free: 'Unlimited saving, 10 AI checks a month',
+  premium: 'Unlimited AI checks',
+  max: 'Unlimited checks, textbook help and classes',
 };
 
 export type Feature =
@@ -26,6 +26,7 @@ export type Feature =
   | 'error_diagnosis'
   | 'error_trace'
   | 'carry_forward'
+  | 'binders'
   | 'upload_cap'
   | 'upload_history'
   | 'privacy_scrub'
@@ -73,6 +74,8 @@ export interface FeatureInfo {
 /** In the order the Plans page lists them. */
 export const FEATURES: FeatureInfo[] = [
   // ---------------------------------------------------------------- Free
+  { id: 'binders', plan: 'free', category: 'Uploads & Ingestion', name: 'A binder for every subject, with unlimited saving',
+    description: 'Keep notes, worksheets and old tests as photos, PDF, Word or PowerPoint files. Choose how long each is kept, and download copies any time. Saving never uses an AI check.' },
   { id: 'photo_upload', plan: 'free', category: 'Uploads & Ingestion', name: 'Handwritten worksheet photo upload',
     description: 'Snap or upload 1–6 photos of handwritten work in any subject, with an automatic blur and resolution check.' },
   { id: 'stage1_transcription', plan: 'free', category: 'AI Diagnostics', name: 'Handwriting to math transcription',
@@ -83,12 +86,12 @@ export const FEATURES: FeatureInfo[] = [
     description: 'Shows the exact line where things went wrong, in plain, blame-free language.' },
   { id: 'carry_forward', plan: 'free', category: 'AI Diagnostics', name: 'Carry-forward protection',
     description: 'No double penalty when later steps are right given an earlier slip.' },
-  { id: 'upload_cap', plan: 'free', category: 'Uploads & Ingestion', name: 'Monthly upload allowance',
-    description: '10 uploads a month, with a meter showing how many are left.' },
-  { id: 'upload_history', plan: 'free', category: 'Worksheets & Practice', name: 'Upload history',
-    description: 'Every past upload and its diagnosis, newest first.' },
-  { id: 'privacy_scrub', plan: 'free', category: 'Uploads & Ingestion', name: 'Privacy scrubbing and 90-day expiry',
-    description: 'Names, emails and phone numbers are hidden before grading; photos are deleted after 90 days and stay in Canada.' },
+  { id: 'upload_cap', plan: 'free', category: 'Uploads & Ingestion', name: 'Monthly AI checks',
+    description: '10 AI homework checks a month, with a count of how many are left. Only checks count; saving doesn’t.' },
+  { id: 'upload_history', plan: 'free', category: 'Worksheets & Practice', name: 'Patterns across your pages',
+    description: 'Each binder counts the mistakes that keep coming up and links to the pages they are on.' },
+  { id: 'privacy_scrub', plan: 'free', category: 'Uploads & Ingestion', name: 'Name blurring on photos',
+    description: 'Names, emails and phone numbers are blurred before a photo is saved or read. You can turn it off for photos you only save. Work stays in Canada for as long as you choose.' },
   { id: 'parent_dashboard', plan: 'free', category: 'Parent & School', name: 'Parent dashboard and linked accounts',
     description: 'Link a student with a code to follow their progress and error breakdown.' },
   { id: 'worksheets', plan: 'free', category: 'Worksheets & Practice', name: 'Interactive 3-stage practice worksheets',
@@ -100,8 +103,8 @@ export const FEATURES: FeatureInfo[] = [
   { id: 'mastery_charts', plan: 'free', category: 'Parent & School', name: 'Mastery charts',
     description: 'Mastery per strand over time, from every graded upload.' },
   // ------------------------------------------------------------- Premium
-  { id: 'unlimited_uploads', plan: 'premium', category: 'Uploads & Ingestion', name: 'Unlimited uploads',
-    description: 'No monthly cap.' },
+  { id: 'unlimited_uploads', plan: 'premium', category: 'Uploads & Ingestion', name: 'Unlimited AI checks',
+    description: 'No monthly cap on AI homework checks.' },
   { id: 'mastery_forecast', plan: 'premium', category: 'Parent & School', name: 'EQAO level forecast',
     description: 'A Level 1–4 readiness forecast, named for your curriculum.' },
   { id: 'deep_diagnosis', plan: 'premium', category: 'AI Diagnostics', name: 'Deep diagnosis',

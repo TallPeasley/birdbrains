@@ -1,3 +1,4 @@
+import type { KeepDays } from '@/lib/keep';
 import type { TouchPoint } from '@/lib/attribution';
 import type {
   ApiClass,
@@ -25,12 +26,15 @@ import type {
   PillarTally,
   SubmissionIngestionPayload,
   ApiBatch,
+  ApiSavedWork,
   UserProfile,
   WS_3STAGE_V1,
 } from '@/types/birdBrains';
 
 /** Base URL of the Quark API. When unset the app runs on demo data only. */
 export const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? '').replace(/\/$/, '');
+/** How many gradings the API sends at a time. */
+export const GRADINGS_PAGE = 50;
 export const IS_LIVE = API_URL !== '';
 
 export class ApiError extends Error {
@@ -139,13 +143,32 @@ export const api = {
   /** Reads the files and writes the practice set or hints (synchronous, about 20 to 60 s). */
   processBatch: (t: string, id: string) => request<ApiBatch>(`/submissions/batch/${id}/process`, t, { method: 'POST' }),
   getBatch: (t: string, id: string) => request<ApiBatch>(`/submissions/batch/${id}`, t),
-  /** Slides and textbook batches, newest first (max 50). */
+  /** Keep files in a binder without a check. Never counted. Form fields: files, subject, title. */
+  saveWork: (t: string, studentId: string, form: FormData) =>
+    request<ApiSavedWork>(`/students/${studentId}/saved`, t, { method: 'POST', body: form }),
+  /** Everything saved without a check, newest first. */
+  savedWork: (t: string, studentId: string) => request<ApiSavedWork[]>(`/students/${studentId}/saved`, t),
+  savedFile: async (t: string, savedId: string, index: number): Promise<Blob> => {
+    const res = await fetch(`${API_URL}/saved/${savedId}/files/${index}`, { headers: { Authorization: `Bearer ${t}` } });
+    if (!res.ok) throw new ApiError(res.status, 'This file could not be opened.');
+    return res.blob();
+  },
+  /** Rename saved work, move it to another subject's binder, or change how long it is kept. */
+  updateSaved: (t: string, savedId: string, body: { title?: string; subject?: string; keepDays?: KeepDays }) =>
+    request<ApiSavedWork>(`/saved/${savedId}`, t, { ...json(body), method: 'PATCH' }),
+  deleteSaved: (t: string, savedId: string) => request<void>(`/saved/${savedId}`, t, { method: 'DELETE' }),
+  /** How long the photos of a checked page are kept, from today. */
+  keepPhotos: (t: string, submissionId: string, keepDays: KeepDays) =>
+    request<SubmissionIngestionPayload>(`/submissions/${submissionId}/files`, t, { ...json({ keepDays }), method: 'PATCH' }),
+  /** Delete the photos of a checked page. Its result stays. */
+  deletePhotos: (t: string, submissionId: string) => request<void>(`/submissions/${submissionId}/files`, t, { method: 'DELETE' }),
+  /** Slides and textbook batches, newest first (max 200). */
   studentBatches: (t: string, studentId: string) => request<ApiBatch[]>(`/students/${studentId}/batches`, t),
   latestGrading: (t: string, studentId: string) =>
     request<Stage2GradingAndAffectOutput>(`/students/${studentId}/gradings/latest`, t),
-  /** Past uploads, newest first (up to 50). */
-  gradings: (t: string, studentId: string) =>
-    request<Stage2GradingAndAffectOutput[]>(`/students/${studentId}/gradings`, t),
+  /** Checked work, newest first, 50 at a time (GRADINGS_PAGE). `skip` reads further back. */
+  gradings: (t: string, studentId: string, skip = 0) =>
+    request<Stage2GradingAndAffectOutput[]>(`/students/${studentId}/gradings?skip=${skip}`, t),
   /** Quirks and antiquirks per pillar over every upload (all six pillars). */
   quirks: (t: string, studentId: string) => request<PillarTally[]>(`/students/${studentId}/quirks`, t),
   /** Testing accounts: grade an earlier upload again with the current grader. Replaces its old result. */
@@ -280,7 +303,7 @@ export const api = {
   /** Class overview for a Max teacher. 402 MAX_ONLY on other plans. */
   teacherReport: (t: string, googleCourseId?: string) =>
     request<CohortReport>(`/teacher/report${googleCourseId ? `?googleCourseId=${encodeURIComponent(googleCourseId)}` : ''}`, t),
-  /** Plan and uploads left this month. A 402 FREE_LIMIT_REACHED on upload means remaining hit 0. */
+  /** Plan and AI checks left this month. A 402 FREE_LIMIT_REACHED on upload means remaining hit 0. */
   usage: (t: string, studentId: string) => request<ApiUsage>(`/students/${studentId}/usage`, t),
   updateProfile: (t: string, name: string, course?: string) =>
     request<UserProfile>('/me', t, { ...json(course ? { name, course } : { name }), method: 'PATCH' }),

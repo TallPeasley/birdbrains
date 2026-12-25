@@ -653,7 +653,7 @@ function Inspector({ grading: g }: { grading: Stage2GradingAndAffectOutput }) {
   );
 }
 
-/** The uploaded photo, fetched with the signed-in token. Raw photos are deleted after 90 days. */
+/** The uploaded photo, fetched with the signed-in token. Older photos and class imports expire after 90 days. */
 function Photo({ submissionId }: { submissionId: string }) {
   const { live, getToken } = useSession();
   const [state, setState] = useState<{ urls: string[]; note: string } | null>(
@@ -688,7 +688,7 @@ function Photo({ submissionId }: { submissionId: string }) {
       setState({
         urls: [],
         note: expired
-          ? "This photo was deleted after 90 days, as our privacy policy promises."
+          ? "This photo is no longer stored."
           : "The photo could not be loaded.",
       });
     });
@@ -739,7 +739,7 @@ function Photo({ submissionId }: { submissionId: string }) {
       <p className="flex items-start gap-1.5 text-xs text-slate-500">
         <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
         Names, emails and phone numbers are blurred before the photo is stored,
-        location data is removed, and the photo is deleted after 90 days.
+        and location data is removed. The photo stays until you delete it, or until the date you pick.
       </p>
     </div>
   );

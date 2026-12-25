@@ -110,7 +110,7 @@ export interface CaptureProps {
 }
 
 export default function CaptureModal({ initialMode, initialFiles, onDone, onExit, onStatus }: CaptureProps = {}) {
-  const { closeCapture, captureContext, captureMode, role } = useRole();
+  const { closeCapture, captureContext, captureMode, captureSubject, role } = useRole();
   const [mode, setMode] = useState<UploadMode>('WORKSHEET_PHOTO');
   const [unitTopic, setUnitTopic] = useState('');
   const cfg = UPLOAD_MODES[mode];
@@ -119,7 +119,7 @@ export default function CaptureModal({ initialMode, initialFiles, onDone, onExit
   const studentPlan = useStudentPlan();
   const modeLocked = !hasFeature(studentPlan, UPLOAD_MODE_FEATURE[mode]);
   // What this page is about. Starts on the student's own course; practice worksheets are always math.
-  const [pickedSubject, setPickedSubject] = useState<SubjectId | null>(null);
+  const [pickedSubject, setPickedSubject] = useState<SubjectId | null>(captureSubject);
   const studentCourse = profile?.studentId === activeStudentId ? profile?.course : profile?.children?.find((c) => c.studentId === activeStudentId)?.course;
   const subjects = live && !captureContext?.worksheetGradingId ? uploadSubjects(studentCourse) : [];
   const ownSubject = parseCourse(studentCourse)?.subject.id ?? 'math';
@@ -423,7 +423,7 @@ export default function CaptureModal({ initialMode, initialFiles, onDone, onExit
         code: err instanceof ApiError ? uploadErrorCode(err.status, err.detail, err.code) : 900,
         message:
           err instanceof ApiError && err.detail === 'FREE_LIMIT_REACHED'
-            ? 'You have used all your Free uploads for this month. Your allowance resets on the 1st.'
+            ? 'You have used all your Free AI checks for this month. They reset on the 1st. You can still save this in a binder without a check.'
             : err instanceof Error
               ? err.message
               : 'Something went wrong. Please try again.',
@@ -547,7 +547,7 @@ export default function CaptureModal({ initialMode, initialFiles, onDone, onExit
       }
       const message =
         err instanceof ApiError && err.detail === 'FREE_LIMIT_REACHED'
-          ? 'You have used all 10 Free uploads for this calendar month. Your allowance resets on the 1st of next month.'
+          ? 'You have used all your Free AI checks for this month. They reset on the 1st. You can still save this in a binder without a check.'
           : err instanceof Error
             ? err.message
             : 'Something went wrong. Please try again.';
@@ -1325,7 +1325,7 @@ function PipelineView({
             {problem?.status === 503
               ? 'Privacy check couldn’t finish'
               : problem?.status === 402
-                ? 'Monthly Free upload limit reached'
+                ? 'No Free AI checks left this month'
                 : 'That didn’t work'}
           </h3>
         </div>

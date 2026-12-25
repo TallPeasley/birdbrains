@@ -33,15 +33,16 @@ const CATEGORIES: [FeatureCategory, string][] = [
 ];
 
 const SUMMARY: Record<PlanTier, string> = {
-  free: 'Step-by-step diagnosis, error codes and practice worksheets for every student and parent.',
-  premium: 'Everything in Free with no upload cap, deeper diagnosis, mood-aware practice and level forecasts.',
+  free: 'A binder for every subject that keeps all your work, plus 10 AI homework checks a month.',
+  premium: 'Everything in Free with unlimited AI checks, deeper diagnosis, mood-aware practice and level forecasts.',
   max: 'Everything in Premium, plus textbook help, Google Classroom sync and whole-class reports.',
 };
 
 /** The few features each column calls out (the table below lists all of them). */
 const HIGHLIGHTS: Record<PlanTier, string[]> = {
   free: [
-    '10 uploads per student each month',
+    'A binder for every subject, with unlimited saving',
+    '10 AI homework checks per student each month',
     'Handwriting read into clean math, with the exact line of each mistake',
     'Every mistake sorted into six pillars: Concepts, Strategy, Procedure, Calculation, Communication and Test habits',
     '3-stage practice worksheets online, nightly and as PDFs',
@@ -49,7 +50,7 @@ const HIGHLIGHTS: Record<PlanTier, string[]> = {
     'Mastery charts for every strand',
   ],
   premium: [
-    'Unlimited uploads',
+    'Unlimited AI homework checks',
     'Deep diagnosis of why each mistake happened',
     'Mood signals from handwriting, with practice that adapts to them',
     'EQAO level forecast',
@@ -209,7 +210,7 @@ export default function PlansPage() {
       {(loading || effectiveUsage) && (
         <section className="qs-tint py-12 sm:py-16" aria-labelledby="usage-heading">
           <div className="qs-wrap">
-            <h2 id="usage-heading" className="qs-h3 mb-5">This month’s uploads{demo ? ' (sample)' : ''}</h2>
+            <h2 id="usage-heading" className="qs-h3 mb-5">This month’s AI checks{demo ? ' (sample)' : ''}</h2>
             {loading ? (
               <p className="flex items-center gap-3" role="status">
                 <Loader2 className="h-5 w-5 animate-spin" aria-hidden />

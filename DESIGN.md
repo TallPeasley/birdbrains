@@ -130,7 +130,7 @@ Colour comes from the paper, not from decoration. Each page has one paper colour
 
 **Plan tags.** Every panel that shows a feature carries `TierTag` (`components/billing/PlanGate.tsx`): a padlock and the plan name. Open padlock on a solid tag means the panel is open to you; closed padlock on a dashed tag means it needs that plan. Free is white, Premium blue, Max plum. The plan comes from `lib/plans.ts`, never typed by hand. Account settings are not features and carry no tag.
 
-**Signed-in pages.** White sheets on coloured paper: blue for students and shared pages, yellow for parents, green for teachers, matching the public page written for each. Tailwind’s slate and indigo are remapped to ink and blue paper in `tailwind.config.ts`, and the shared Boson tokens are set in `app/globals.css`, so older components follow. Labels are not uppercase and are not pills. The student dashboard is one screen with folder tabs: Home, Upload, Results, Practice and Quirks. Home leads with a squared-paper upload sheet and fits the window on a computer; the tab and the open upload are in the address (`/student?tab=results&upload=…`), so Back and links work. A finished upload opens straight on its diagnosis, with the page beside what was found. Practice shows today’s worksheet, drawn as a sheet of squared paper with its title in handwriting. The six kinds of mistake have their own colours in `lib/pillars.ts`.
+**Signed-in pages.** White sheets on coloured paper: blue for students and shared pages, yellow for parents, green for teachers, matching the public page written for each. Tailwind’s slate and indigo are remapped to ink and blue paper in `tailwind.config.ts`, and the shared Boson tokens are set in `app/globals.css`, so older components follow. Labels are not uppercase and are not pills. The student dashboard is one screen with folder tabs: Home, Upload, Binders, Practice and Quirks. Home leads with the student’s binders, then a squared-paper upload sheet, and fits the window on a computer; the tab and the open upload are in the address (`/student?tab=results&upload=…`), so Back and links work. There is one binder per subject, in that subject’s paper colour, with a two-ring spine and a white label; an empty one is dashed. An open binder shows mistakes that repeat across its pages, each linked to those pages, then checked work, worksheets and slides. A finished upload opens straight on its diagnosis in its binder, with the page beside what was found. Practice shows today’s worksheet, drawn as a sheet of squared paper with its title in handwriting. The six kinds of mistake have their own colours in `lib/pillars.ts`.
 
 **Key Characteristics:**
 - Squared paper in six colours, behind headlines and working.
@@ -173,14 +173,14 @@ Each paper has a fill and two grid lines: one for the 120px blocks and a finer o
 
 Papers have two jobs.
 
-1. **One per subject.** This applies to the notebooks on Home and everything that changes with them, and to the Subjects page.
+1. **One per subject.** This applies to the binders on Home and everything that changes with them, and to the Subjects page.
 2. **One per page.** The page colour fills the header, the page head and any tinted section. The map is `PAPER` in `components/site/SiteShell.tsx`. A page that is not in the map is blue.
 
-On Home, every tinted section down to the grades table takes the colour of the open notebook. The questions section keeps the pink of the Questions page, and the closing section is blue.
+On Home, every tinted section down to the grades table takes the colour of the open binder. The questions section keeps the pink of the Questions page, and the closing section is blue.
 
 In code the papers are named by subject, through `data-paper`. `data-paper="physics"` on Families just means yellow.
 
-On Home the header follows the open notebook.
+On Home the header follows the open binder.
 
 ### Named Rules
 
@@ -200,7 +200,7 @@ Hanken Grotesk is the print. It is heavy and tight in headings, and plain in tex
 Both fonts are open licence and self-hosted in `public/fonts`. Hanken Grotesk is a variable font covering weights 400 to 800. Kalam is 400 only. Pages make no request to a font service.
 
 ### Hierarchy
-- **Display** (800, clamp(min(2.75rem, 12.5vw), 7.4vw, 6rem), 0.95): Page titles and a few big section headings. Class `qs-h1`. The Home title stops at 5rem so the notebooks, the sample and the button share the first screen.
+- **Display** (800, clamp(min(2.75rem, 12.5vw), 7.4vw, 6rem), 0.95): Page titles and a few big section headings. Class `qs-h1`. The Home title stops at 5rem so the binders, the sample and the button share the first screen.
 - **Headline** (800, clamp(min(2.1rem, 10vw), 4.6vw, 3.75rem), 1): Section headings. Class `qs-h2`.
 - **Title** (800, clamp(min(1.3rem, 8vw), 2vw, 1.6rem), 1.2): Row and sheet headings. Class `qs-h3`.
 - **Lede** (450, clamp(1.15rem, 1.7vw, 1.4rem), 1.5): The short text under a heading. At most 38rem wide. Class `qs-lede`.
@@ -224,8 +224,11 @@ Content sits in a wrap up to 84rem wide. The side gutter is clamp(1.25rem, 5vw, 
 - **Split.** From 64rem, a heading sits on the left and content on the right, in a 5 to 7 ratio. The even split is half and half. Below 64rem it is one column.
 - **Page head.** Inner pages open with a title, a lede and up to three actions on squared paper, closed by a 2px ink line. How it works has a shorter head, with the lede beside the title.
 - **Closing pad.** Inner pages end on squared paper with one heading, one button and up to two links.
-- **Notebooks.** At the top of Home, under one line of instruction (`components/site/Notebook.tsx`). Each is wired along the top: a 2px ink outline, a cover in the subject’s colour and a white plate with the subject’s name. That is page 1. Opening one turns the cover up over the wire and down behind the page, like a real notepad. The name goes with it. Page 2, underneath, has scribbled lines at the top, then “Looks for” and what Quark mainly looks for (`looksFor` in `lib/homeSubjects.ts`). The cover never fades; the page hides it. Closing runs the same way back. From 64rem they stand in one row on the ink line, the open one is taller and wider, and its page runs into the pad below. On hover a closed notebook rises and its cover lifts. Below 64rem they are a grid of three by two, and the open one stays the same size.
-- **Grade level.** Four joined squares (K–3, 4–6, 7–8, 9–12) at the top of the pad; the chosen one is filled with ink. It changes the question and every example on the page, and it stays put when the notebook changes. From 64rem it sits on the question’s line, at the right edge. The ink highlight slides to the new level and stretches on the way. The old working fades out before the new one fades in, the paper colour fades across, and the headline and button stay where they are. With reduced motion everything changes at once.
+- **Upload choice.** The Upload tab starts with two ink-ruled buttons, Check my work and Just save it (`.qs-choice`). Saving is plain (`.qs-save`): files, binder, name, how long to keep it, and whether to blur names (on by default; the student can turn it off without a parent, Maalik 2026-12-25). A saved page (`.qs-saved`) says it is not checked. Copy says "AI checks" for what is limited and "save" for what is not; never "uploads left".
+- **Binders on Home.** At the top of Home, under one line of instruction (`components/site/HeroBinder.tsx`). Six ring binders stand on the ink line: a board in the subject’s darker colour, a crease at the spine and a white label with the subject’s name. Opening one widens it, moves the spine in and swings the cover open to the left, where it stands. Inside are three metal rings and a page with scribbled lines, then “Looks for” and what Quark mainly looks for (`looksFor` in `lib/homeSubjects.ts`). From 64rem the page runs into the pad below. On hover a closed binder rises and its cover opens a little. Below 64rem they are a grid of three by two, and the open one stays the same size.
+- **Binders in the dashboard** (`components/student/Binders.tsx`). On the shelf each has a spine with a finger hole; the spine is wider the more pages it holds. Open, it is two boards with a ring plate between them: what keeps coming up on the inside cover, the pages on the rings, and up to three sheet edges showing under them. Taken off the shelf, its cover swings over once (1s). Below 64rem the rings run down the left side.
+- **The rings** (`components/student/Rings.tsx`) only open when a page goes in or comes out: they part, the page slides on or off, and they snap shut (2.1s). In: saving, and once beside a new diagnosis. Out: downloading a copy, and deleting. A line of text always says what happened, so nothing depends on the motion. Metal grey is used only here. With reduced motion there is no cover, page or ring movement.
+- **Grade level.** Four joined squares (K–3, 4–6, 7–8, 9–12) at the top of the pad; the chosen one is filled with ink. It changes the question and every example on the page, and it stays put when the binder changes. From 64rem it sits on the question’s line, at the right edge. The ink highlight slides to the new level and stretches on the way. The old working fades out before the new one fades in, the paper colour fades across, and the headline and button stay where they are. With reduced motion everything changes at once.
 
 The main breakpoint is 64rem. The header folds into a menu and the hero arrow disappears below it. Smaller changes happen at 48rem, 26rem and 23rem. Tailwind's `sm` (640px) and `md` (768px) handle small grids.
 
@@ -256,7 +259,7 @@ The cycle is skipped when:
 - The visitor has asked for reduced motion.
 - The page is already scrolled more than 40px.
 
-Clicking a notebook ends the cycle, opens that notebook and changes the examples on the rest of the page. Each exercise starts fresh. The content is in `lib/homeSubjects.ts` and `lib/home/`, one set per subject and grade level. History and English samples are paragraphs, essays and grammar. The notebooks carry no status labels. Inside each one, an Uploads line says which subjects Quark accepts. The cycle never repeats on its own. The headline is in the page for screen readers from the start. If the script never runs, CSS shows the headline after 9 seconds. With JavaScript turned off it shows at once.
+Clicking a binder ends the cycle, opens that binder and changes the examples on the rest of the page. Each exercise starts fresh. The content is in `lib/homeSubjects.ts` and `lib/home/`, one set per subject and grade level. History and English samples are paragraphs, essays and grammar. The binders carry no status labels. The cycle never repeats on its own. The headline is in the page for screen readers from the start. If the script never runs, CSS shows the headline after 9 seconds. With JavaScript turned off it shows at once.
 
 Other motion:
 - Ring draw: 0.42s, cubic-bezier(.2, .8, .2, 1).

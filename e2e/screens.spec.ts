@@ -1,7 +1,7 @@
 import { expect, photo, test } from './quark';
 import type { Page } from '@playwright/test';
 
-const TABS = ['Home', 'Upload', 'Results', 'Practice', 'Quirks'];
+const TABS = ['Home', 'Upload', 'Binders', 'Practice', 'Quirks'];
 const sidewaysScroll = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
@@ -18,7 +18,9 @@ test('every tab opens and fits the screen width', async ({ page, student }) => {
 test('the demo dashboard opens without an account', async ({ page }) => {
   await page.goto('/demo');
   for (const name of TABS) await expect(page.getByRole('tab', { name, exact: true })).toBeVisible();
-  await page.getByRole('tab', { name: 'Results' }).click();
+  await page.getByRole('tab', { name: 'Binders' }).click();
+  await expect(page.getByRole('heading', { name: 'What keeps coming up' })).toBeVisible();
+  await page.getByRole('region', { name: 'Checked work' }).getByRole('button').first().click();
   await expect(page.locator('#diagnosis-title')).toBeVisible();
 });
 

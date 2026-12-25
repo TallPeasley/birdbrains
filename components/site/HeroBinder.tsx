@@ -1,3 +1,5 @@
+import Rings from '@/components/student/Rings';
+
 /** Made-up handwriting: each word is a run of loops, tall and short. It says nothing on purpose. */
 const LINES = [
   [[9, 4, 4, 8, 4], [4, 4, 9], [4, 8, 4, 4, 4, 9, 4], [9, 4], [4, 4, 8, 4, 4], [9, 4, 4, 4], [4, 4, 4, 8]],
@@ -15,8 +17,8 @@ const PATH = LINES.map((words, row) => {
   }).join('');
 }).join('');
 
-/** A notebook with its wire along the top. Page 1 is the cover with the subject on it. It turns over the wire to the back, name and all, and page 2 says what Quark looks for. */
-export default function Notebook({ name, looksFor }: { name: string; looksFor: string }) {
+/** A ring binder. The cover has the subject on it and swings open on the spine; the page on the rings says what Quark looks for. */
+export default function HeroBinder({ name, looksFor }: { name: string; looksFor: string }) {
   return (
     <>
       <span className="qs-binders__label">
@@ -28,6 +30,7 @@ export default function Notebook({ name, looksFor }: { name: string; looksFor: s
         <span className="sr-only">{name}. </span>
         <span className="qs-binders__topic"><span>Looks for </span><b>{looksFor}</b></span>
       </span>
+      <Rings />
       <span className="qs-binders__cover" aria-hidden="true">
         <span className="qs-binders__plate">
           <span className="qs-binders__name">{name}</span>

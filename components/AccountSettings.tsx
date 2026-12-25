@@ -466,7 +466,7 @@ export default function AccountSettings() {
         {usageLoading ? (
           <p className="mt-3 flex items-center gap-2 text-sm text-slate-500" role="status">
             <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
-            Checking upload allowance…
+            Checking your AI checks…
           </p>
         ) : displayedUsage ? (
           <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50/70 p-4">
@@ -474,7 +474,7 @@ export default function AccountSettings() {
               <>
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <p className="text-sm font-semibold text-slate-900">
-                    {displayedUsage.remaining} of {displayedUsage.monthlyLimit} uploads left this month
+                    {displayedUsage.remaining} of {displayedUsage.monthlyLimit} AI checks left this month
                   </p>
                   <span className="text-xs tabular-nums text-slate-500">
                     {displayedUsage.usedThisMonth} used
@@ -501,13 +501,13 @@ export default function AccountSettings() {
                   />
                 </div>
                 <p className="mt-2 text-xs text-slate-500">
-                  Allowance resets at the start of next month. Premium adds unlimited uploads, deep diagnosis, mood insights and level forecasts.
+                  Allowance resets at the start of next month. Saving to binders is always unlimited. Premium adds unlimited checks, deep diagnosis, mood insights and level forecasts.
                 </p>
               </>
             ) : (
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <p className="text-sm font-semibold text-slate-900">
-                  Unlimited uploads on {PLAN_NAMES[effectivePlan]}
+                  Unlimited AI checks on {PLAN_NAMES[effectivePlan]}
                 </p>
                 <span className="text-xs tabular-nums text-slate-500">
                   {displayedUsage.usedThisMonth} uploaded this month
@@ -518,8 +518,8 @@ export default function AccountSettings() {
         ) : (
           <p className="mt-3 text-sm text-slate-600">
             {isStudent
-              ? 'Free accounts include 10 uploads per calendar month.'
-              : 'Link a child account below to view their monthly upload allowance.'}
+              ? 'Free accounts include 10 AI homework checks per calendar month, and unlimited saving.'
+              : 'Link a child account below to view their AI checks for the month.'}
           </p>
         )}
 

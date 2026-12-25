@@ -2,49 +2,31 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { Camera, Lock, UploadCloud } from 'lucide-react';
-import { formatWhen, percent } from '@/components/student/Diagnosis';
-import { collectQuirks } from '@/components/student/QuirkCollection';
+import { Camera, UploadCloud } from 'lucide-react';
+import { Shelf } from '@/components/student/Binders';
+import { formatWhen } from '@/components/student/Diagnosis';
 import { TierTag } from '@/components/billing/PlanGate';
 import { mistakeName, uniqueMistakes } from '@/lib/errorCodes';
-import { pillarFor } from '@/lib/pillars';
+import { percent, type Binder } from '@/lib/binders';
 import { hasFeature } from '@/lib/plans';
 import { UPLOAD_MODE_FEATURE, UPLOAD_MODES, type UploadMode } from '@/lib/uploadModes';
-import type { ApiBatch, ApiUsage, Stage2GradingAndAffectOutput } from '@/types/birdBrains';
+import type { ApiUsage, Stage2GradingAndAffectOutput } from '@/types/birdBrains';
 
-export interface PastUpload {
-  id: string;
-  title: string;
-  when?: string;
-  /** Score as a percentage, or what the upload is when it is not graded. */
-  result: string;
-}
-
-/** Graded work, slides and textbook pages in one list, newest first. */
-export function pastUploads(history: Stage2GradingAndAffectOutput[], batches: ApiBatch[]): PastUpload[] {
-  return [
-    ...history.map((g) => ({ id: g.gradingId, title: g.topic || 'Untitled upload', when: g.gradedAt, result: `${percent(g)}%` })),
-    ...batches.map((b) => ({
-      id: b.batchId,
-      title: b.unitTopic,
-      when: b.uploadedAt,
-      result: b.status === 'FAILED' ? 'Not read' : b.uploadMode === 'SLIDES_DECK' ? 'Slides' : 'Textbook',
-    })),
-  ].sort((a, b) => (b.when ?? '').localeCompare(a.when ?? ''));
-}
-
-/** The student's home: everything on one screen, each sheet opening its tab. Uploading comes first. */
-export default function HomeBoard({ history, batches, usage, live, practice, onFiles, onMode, onOpen, onTab }: {
+/** The student's home: their binders, then a place to add work, the newest result and practice. */
+export default function HomeBoard({ history, binders, usage, live, practice, onFiles, onSave, onMode, onOpen, onBinder, onTab }: {
   history: Stage2GradingAndAffectOutput[];
-  batches: ApiBatch[];
+  binders: Binder[];
   usage: ApiUsage | null;
   live: boolean;
   practice: { line: string; ready: boolean } | null;
   /** Photos picked or dropped here: they open in the Upload tab, already being checked. */
   onFiles: (files: File[]) => void;
+  /** Keep work in a binder without a check. */
+  onSave: (files?: File[]) => void;
   onMode: (mode: UploadMode) => void;
   onOpen: (uploadId: string) => void;
-  onTab: (tab: 'practice' | 'quirks' | 'results') => void;
+  onBinder: (subject: string) => void;
+  onTab: (tab: 'practice') => void;
 }) {
   const picker = useRef<HTMLInputElement>(null);
   const camera = useRef<HTMLInputElement>(null);
@@ -56,21 +38,21 @@ export default function HomeBoard({ history, batches, usage, live, practice, onF
   const limitReached = usage !== null && !hasFeature(usage.plan, 'unlimited_uploads') && usage.remaining === 0;
   const latest = history[0];
   const mistakes = latest ? uniqueMistakes(latest.entityExtractions) : [];
-  const past = pastUploads(history, batches);
-  const quirks = collectQuirks(history);
-  const subjects = [...new Set(history.map((g) => g.subject ?? 'math'))];
   const take = (list: FileList | null) => {
-    if (list?.length) onFiles(Array.from(list));
+    if (list?.length) (limitReached ? onSave : onFiles)(Array.from(list));
   };
 
   return (
     <div className="qs-board">
+      <section aria-labelledby="board-binders" className="qs-board__binders">
+        <h2 id="board-binders">Your binders</h2>
+        <Shelf binders={binders} onOpen={onBinder} />
+      </section>
       <section
         aria-labelledby="board-upload"
         className="qs-board__upload qs-pad"
         data-dragging={dragging || undefined}
         onDragOver={(e) => {
-          if (limitReached) return;
           e.preventDefault();
           setDragging(true);
         }}
@@ -78,21 +60,23 @@ export default function HomeBoard({ history, batches, usage, live, practice, onF
           if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDragging(false);
         }}
         onDrop={(e) => {
-          if (limitReached) return;
           e.preventDefault();
           setDragging(false);
           take(e.dataTransfer.files);
         }}
       >
-        <h2 id="board-upload" className="qs-clear">{dragging ? 'Drop it here' : 'Upload your work'}</h2>
+        <h2 id="board-upload" className="qs-clear">{dragging ? 'Drop it here' : 'Add your work'}</h2>
         {limitReached ? (
           <>
-            <p className="qs-clear">You’ve used all your Free uploads this month. They reset on the 1st.</p>
-            <Link href="/plans" className="btn btn-lg btn-primary">Upgrade for more uploads</Link>
+            <p className="qs-clear">You’ve used all {usage.monthlyLimit} AI checks this month. They reset on the 1st. You can still save as much work as you like.</p>
+            <div className="flex flex-wrap gap-3">
+              <button type="button" onClick={() => onSave()} className="btn btn-lg btn-primary">Save work</button>
+              <Link href="/plans" className="btn btn-lg btn-secondary">Get more checks</Link>
+            </div>
           </>
         ) : (
           <>
-            <p className="qs-clear">Send a photo of your handwritten work. Quark checks every line and shows you where it went wrong.</p>
+            <p className="qs-clear">Send a photo and Quark checks every line, then files it in that subject’s binder. Or save anything to keep it.</p>
             <div className="flex flex-wrap gap-3">
               {touch && (
                 <button type="button" onClick={() => camera.current?.click()} className="btn btn-lg btn-primary">
@@ -105,6 +89,7 @@ export default function HomeBoard({ history, batches, usage, live, practice, onF
               {!touch && (
                 <button type="button" onClick={() => onMode('WORKSHEET_PHOTO')} className="btn btn-lg btn-secondary">Use my phone</button>
               )}
+              <button type="button" onClick={() => onSave()} className="btn btn-lg btn-secondary">Save without checking</button>
             </div>
             <p className="qs-clear flex flex-wrap items-center gap-x-5 gap-y-1">
               {(['SLIDES_DECK', 'TEXTBOOK_ASSIST'] as const).map((m) => (
@@ -113,7 +98,7 @@ export default function HomeBoard({ history, batches, usage, live, practice, onF
                   <TierTag feature={UPLOAD_MODE_FEATURE[m]} locked={!hasFeature(plan, UPLOAD_MODE_FEATURE[m])} className="ml-2" />
                 </button>
               ))}
-              {usage && usage.remaining !== null && <span>{usage.remaining} of {usage.monthlyLimit} uploads left this month</span>}
+              {usage && usage.remaining !== null && <span>{usage.remaining} of {usage.monthlyLimit} AI checks left this month. Saving is unlimited.</span>}
             </p>
           </>
         )}
@@ -140,27 +125,7 @@ export default function HomeBoard({ history, batches, usage, live, practice, onF
         ) : <p className="text-slate-600">Your first diagnosis opens here as soon as your photo has been checked.</p>}
       </section>
 
-      <section aria-labelledby="board-past" className="qs-board__third">
-        <h2 id="board-past">Past uploads</h2>
-        {past.length ? (
-          <>
-            <ul className="qs-board__rows">
-              {past.slice(0, 3).map((u) => (
-                <li key={u.id}>
-                  <button type="button" onClick={() => onOpen(u.id)}>
-                    <span className="min-w-0 truncate">{u.title}</span><span className="shrink-0 tabular-nums">{u.result}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-            <button type="button" onClick={() => onOpen(past[0].id)} className="qs-boardlink mt-auto self-start">
-              {past.length > 3 ? `See all ${past.length}` : 'See details'}
-            </button>
-          </>
-        ) : <p className="text-slate-600">Nothing yet.</p>}
-      </section>
-
-      <section aria-labelledby="board-practice" className="qs-board__third">
+      <section aria-labelledby="board-practice" className="qs-board__practice">
         <h2 id="board-practice">Practice</h2>
         <p className={practice ? undefined : 'text-slate-600'}>{practice?.line ?? 'Your first practice worksheet is made from your first upload.'}</p>
         {practice && (
@@ -168,23 +133,6 @@ export default function HomeBoard({ history, batches, usage, live, practice, onF
             {practice.ready ? 'Start the worksheet' : 'Open practice'}
           </button>
         )}
-      </section>
-
-      <section aria-labelledby="board-quirks" className="qs-board__third">
-        <h2 id="board-quirks">Quirks</h2>
-        <p className="text-slate-600">{quirks.filter((q) => q.total > 0).length} of 6 collected</p>
-        <ul className="qs-tokens">
-          {quirks.map((q) => {
-            const p = pillarFor(q.pillar, subjects);
-            return (
-              <li key={q.pillar} title={`${p.short}: ${q.total ? 'collected' : 'not yet'}`} data-have={q.total > 0} style={{ '--pillar': p.color } as React.CSSProperties}>
-                <span aria-hidden>{q.total ? p.short.charAt(0) : <Lock className="h-4 w-4" />}</span>
-                <span className="sr-only">{p.short}: {q.total ? 'collected' : 'not yet'}</span>
-              </li>
-            );
-          })}
-        </ul>
-        {history.length > 0 && <button type="button" onClick={() => onTab('quirks')} className="qs-boardlink mt-auto self-start">See your quirks</button>}
       </section>
     </div>
   );

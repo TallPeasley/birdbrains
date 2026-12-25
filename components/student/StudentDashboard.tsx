@@ -10,35 +10,44 @@ import BatchResult, { demoBatch } from '@/components/student/BatchResult';
 import ClassroomPanel from '@/components/student/ClassroomPanel';
 import Diagnosis, { formatWhen } from '@/components/student/Diagnosis';
 import FixUpload from '@/components/student/FixUpload';
-import HomeBoard, { pastUploads } from '@/components/student/HomeBoard';
+import BinderView, { Shelf, type RingMove } from '@/components/student/Binders';
+import { Filed } from '@/components/student/Rings';
+import HomeBoard from '@/components/student/HomeBoard';
 import PillarCards from '@/components/student/PillarCards';
 import StepDiagnostics from '@/components/student/StepDiagnostics';
 import WorksheetViewer from '@/components/student/WorksheetViewer';
 import { PillarQuirks, QuirkTracker } from '@/components/student/Quirks';
+import SavedPage from '@/components/student/SavedPage';
+import SaveWork from '@/components/student/SaveWork';
 import QuirkCollection from '@/components/student/QuirkCollection';
+import { latestBinder, makeBinders, savedSubject, shortSubject, type BinderPage } from '@/lib/binders';
+import { download, pageFiles } from '@/lib/download';
+import { longDay } from '@/lib/keep';
+import demoBinders from '@/lib/demoBinders.json';
 import { firstTimeQuirks, tallyFromGradings } from '@/lib/quirks';
 import MakeWorksheetButton, { MAKEABLE } from '@/components/student/MakeWorksheetButton';
 import { LoadError, Loading, useDashboardGate } from '@/components/DashboardStates';
 import { DEMO_PRO_USAGE, UploadsLeftMeter } from '@/components/PlanUsageBanner';
-import { api, ApiError } from '@/lib/api';
+import type { SubjectId } from '@/lib/curricula';
+import { api, ApiError, GRADINGS_PAGE } from '@/lib/api';
 import { demoPersonas, gradingOutput, worksheet as demoWorksheet } from '@/lib/mockData';
 import { useSession } from '@/lib/session';
 import { UPLOAD_ERRORS } from '@/lib/uploadErrors';
 import type { UploadMode } from '@/lib/uploadModes';
-import type { ApiBatch, ApiUsage, PillarTally, Stage2GradingAndAffectOutput, WS_3STAGE_V1 } from '@/types/birdBrains';
+import type { ApiBatch, ApiSavedWork, ApiUsage, PillarTally, Stage2GradingAndAffectOutput, WS_3STAGE_V1 } from '@/types/birdBrains';
 
 const WORKSHEET_NOTES: Record<string, string> = {
   WORKSHEET_QUEUED: 'Your practice worksheet is ready to be made. Make it now, or it will be waiting for you tomorrow morning.',
   WORKSHEET_PENDING: 'Your practice worksheet is in tonight’s batch. Make it now if you don’t want to wait.',
   WORKSHEET_NOT_NEEDED: 'No mistakes to practise from this one. No worksheet needed!',
-  WORKSHEET_NOT_OFFERED: 'Practice worksheets are only made for math so far. Your full check is under Results.',
+  WORKSHEET_NOT_OFFERED: 'Practice worksheets are only made for math so far. Your full check is in its binder.',
   WORKSHEET_FAILED: 'The last try at this worksheet did not pass our checks. Try making it again.',
 };
 
 const TABS = [
   ['home', 'Home'],
   ['upload', 'Upload'],
-  ['results', 'Results'],
+  ['results', 'Binders'],
   ['practice', 'Practice'],
   ['quirks', 'Quirks'],
 ] as const;
@@ -48,6 +57,7 @@ interface Data {
   studentId: string;
   history: Stage2GradingAndAffectOutput[];
   batches: ApiBatch[];
+  saved: ApiSavedWork[];
   usage: ApiUsage | null;
   quirkRows: PillarTally[];
 }
@@ -61,23 +71,44 @@ interface WorksheetState {
 }
 
 /** Sample uploads for the demo: the sample result, dated over the last few weeks. */
-const DEMO_HISTORY: Stage2GradingAndAffectOutput[] = [2, 6, 19].map((daysAgo, i) => ({
+const DEMO_MATH: Stage2GradingAndAffectOutput[] = [2, 6, 19].map((daysAgo, i) => ({
   ...gradingOutput,
   gradingId: `demo-${i}`,
   gradedAt: new Date(Date.now() - daysAgo * 86_400_000).toISOString(),
   pillarQuirks: (gradingOutput.pillarQuirks ?? []).map((p, j) => (p.pillar === 'TST' ? { ...p, status: 'NEUTRAL' as const } : (i + j) % 3 === 0 ? { ...p, status: 'QUIRK' as const } : p)),
+  subject: 'math',
+  worksheetStatus: 'READY',
 }));
+/** Pages for the other sample binders, made with the test grader. */
+const DEMO_HISTORY: Stage2GradingAndAffectOutput[] = [
+  ...DEMO_MATH,
+  ...(demoBinders as unknown as Stage2GradingAndAffectOutput[]).map((g, i) => ({
+    ...g, gradingId: `demo-more-${i}`, gradedAt: new Date(Date.now() - (4 + i * 5) * 86_400_000).toISOString(),
+  })),
+];
+const demoSaved = (n: number, daysAgo: number, course: string, title: string, file: string): ApiSavedWork => ({
+  savedId: `demo-saved-${n}`, studentId: demoPersonas.student.id, course, title,
+  savedAt: new Date(Date.now() - daysAgo * 86_400_000).toISOString(), files: [{ name: file, mimeType: 'application/pdf', bytes: 240_000 }],
+});
+const DEMO_SAVED: ApiSavedWork[] = [
+  demoSaved(1, 3, 'MPM2D', 'Unit 2 notes: vertex form', 'unit-2-notes.pdf'),
+  demoSaved(2, 9, 'on.g10.english', 'Essay outline', 'essay-outline.pdf'),
+  demoSaved(3, 240, 'MTH1W', 'Linear relations test, marked', 'linear-test.pdf'),
+  demoSaved(4, 262, 'MTH1W', 'Polynomials review sheet', 'polynomials.pdf'),
+];
 const DEMO_DATA: Data = {
   studentId: demoPersonas.student.id,
   history: DEMO_HISTORY,
   batches: [demoBatch('SLIDES_DECK', '', 2)],
+  saved: DEMO_SAVED,
   usage: DEMO_PRO_USAGE,
   quirkRows: tallyFromGradings(DEMO_HISTORY),
 };
 
 /**
  * The student dashboard: one screen with tabs. Home shows everything at a glance with uploading first; a finished
- * upload opens its diagnosis under Results. The tab and the open upload are in the address (?tab=results&upload=…).
+ * upload opens its diagnosis in its subject's binder. The tab, the binder and the open page are in the address
+ * (?tab=results&binder=math, ?tab=results&upload=…; "results" is the Binders tab, kept so older links work).
  */
 export default function StudentDashboard() {
   const { live, profile, activeStudentId, getToken, dataVersion } = useSession();
@@ -86,6 +117,7 @@ export default function StudentDashboard() {
   const params = useSearchParams();
   const tab: Tab = TABS.find(([id]) => id === params.get('tab'))?.[0] ?? 'home';
   const openId = params.get('upload');
+  const binderId = params.get('binder');
 
   const [attempt, setAttempt] = useState(0);
   const [loaded, setLoaded] = useState<Data | null>(null);
@@ -96,6 +128,13 @@ export default function StudentDashboard() {
   /** Finished while the student was on another tab. */
   const [readyId, setReadyId] = useState<string | null>(null);
   const [picked, setPicked] = useState<File[] | undefined>(undefined);
+  /** Set while the Upload tab is saving work without a check. */
+  const [saving, setSaving] = useState<{ files?: File[]; subject?: SubjectId } | null>(null);
+  /** The binder was just taken off the shelf, so its cover swings open. */
+  const [swing, setSwing] = useState(false);
+  /** A page going into or coming out of the rings. */
+  const [move, setMove] = useState<RingMove | null>(null);
+  const [demoData, setDemoData] = useState(DEMO_DATA);
   const [uploading, setUploading] = useState<'idle' | 'busy' | 'stopped'>('idle');
   const tabRef = useRef(tab);
   tabRef.current = tab;
@@ -106,14 +145,22 @@ export default function StudentDashboard() {
     setError('');
     (async () => {
       const token = await getToken();
-      const [history, usage, quirks, batches] = await Promise.all([
+      const [history, usage, quirks, batches, saved] = await Promise.all([
         api.gradings(token, activeStudentId),
         api.usage(token, activeStudentId).catch(() => null),
         api.quirks(token, activeStudentId).catch(() => null),
         api.studentBatches(token, activeStudentId).catch(() => [] as ApiBatch[]),
+        api.savedWork(token, activeStudentId),
       ]);
       // Lifetime counts from the API; if that fails, count the uploads loaded here.
-      if (!cancelled) setLoaded({ studentId: activeStudentId, history, usage, batches, quirkRows: quirks ?? tallyFromGradings(history) });
+      if (!cancelled) setLoaded({ studentId: activeStudentId, history, usage, batches, saved, quirkRows: quirks ?? tallyFromGradings(history) });
+      // Years of work come 50 pages at a time; the rest fills in behind the newest. A failure leaves what is here.
+      for (let page = history, all = history; page.length === GRADINGS_PAGE && !cancelled;) {
+        page = await api.gradings(token, activeStudentId, all.length).catch(() => []);
+        all = [...all, ...page];
+        const older = page;
+        if (!cancelled) setLoaded((d) => d && { ...d, history: [...d.history, ...older.filter((g) => !d.history.some((h) => h.gradingId === g.gradingId))] });
+      }
     })().catch((err) => {
       if (!cancelled) setError(err instanceof Error ? err.message : 'Something went wrong.');
     });
@@ -123,9 +170,10 @@ export default function StudentDashboard() {
   }, [live, activeStudentId, getToken, dataVersion, attempt]);
 
   // Another child's data never shows while the next one's is loading.
-  const data = !live ? DEMO_DATA : loaded?.studentId === activeStudentId ? loaded : null;
+  const data = !live ? demoData : loaded?.studentId === activeStudentId ? loaded : null;
   const history = data?.history ?? [];
   const openBatch = data?.batches.find((b) => b.batchId === openId);
+  const openSaved = data?.saved.find((w) => w.savedId === openId);
   const grading = history.find((g) => g.gradingId === openId) ?? history[0];
   const sheetFor = grading?.gradingId;
 
@@ -152,8 +200,8 @@ export default function StudentDashboard() {
     };
   }, [live, sheetFor, getToken]);
 
-  const show = useCallback((next: Tab, uploadId?: string) => {
-    showStudentTab(next, uploadId);
+  const show = useCallback((next: Tab, uploadId?: string, binder?: string) => {
+    showStudentTab(next, uploadId, binder);
     setReadyId((id) => (id && id === uploadId ? null : id));
     // Keep the tabs in view when the last tab was scrolled down.
     const top = document.getElementById('student-tabs');
@@ -171,6 +219,11 @@ export default function StudentDashboard() {
     if (tabRef.current === 'upload') show('results', id);
     else setReadyId(id);
   }, [live, show]);
+
+  const setSavedWork = useCallback((change: (all: ApiSavedWork[]) => ApiSavedWork[]) => {
+    if (live) setLoaded((d) => d && { ...d, saved: change(d.saved) });
+    else setDemoData((d) => ({ ...d, saved: change(d.saved) }));
+  }, [live]);
 
   const onExit = useCallback((batchId?: string) => {
     setPicked(undefined);
@@ -190,12 +243,37 @@ export default function StudentDashboard() {
   const sheet: WorksheetState | null = !live
     ? { gradingId: grading.gradingId, worksheet: demoWorksheet, note: '' }
     : ws && ws.gradingId === sheetFor ? ws : null;
-  const past = pastUploads(history, data.batches);
-  const currentId = openBatch?.batchId ?? grading?.gradingId ?? past[0]?.id;
+  const course = live ? (profile?.studentId === activeStudentId ? profile?.course : profile?.children?.find((c) => c.studentId === activeStudentId)?.course) : null;
+  const binders = makeBinders(history, data.batches, data.saved, course);
+  const currentId = openBatch?.batchId ?? openSaved?.savedId ?? grading?.gradingId ?? data.batches[0]?.batchId;
+  // The binder of the open page, else the one asked for, else the one used last.
+  const binder = (openId && binders.find((b) => b.pages.some((p) => p.id === currentId))) || binders.find((b) => b.subject === binderId) || latestBinder(binders);
+  const openBinder = (subject: string, opening = false) => {
+    setSwing(opening);
+    setMove(null);
+    show('results', undefined, subject);
+  };
+  const ring = (kind: RingMove['kind'], title: string, note: string, id?: string) => setMove((m) => ({ kind, title, note, id, n: (m?.n ?? 0) + 1 }));
+  const takeOut = async (pages: BinderPage[]) => {
+    const title = pages.length === 1 ? pages[0].title : `${pages.length} pages`;
+    if (!live) {
+      ring('out', title, 'These are sample pages, so there is no file to download. Yours would download now.');
+      return;
+    }
+    const { files, missing } = await pageFiles(await getToken(), pages, data.saved, history);
+    if (!files.length) throw new Error(`${missing === 1 ? 'That photo is' : 'Those photos are'} no longer stored, so there is nothing to download.`);
+    await download(files, `${binder!.name} binder`);
+    ring('out', title, `Downloaded ${files.length === 1 ? files[0].name : `${files.length} files`}. ${missing ? `${missing === 1 ? '1 page has' : `${missing} pages have`} no photo stored any more.` : 'The originals are still in your binder.'}`);
+  };
   const shownBatch = openBatch ?? (grading ? undefined : data.batches[0]);
   const startUpload = () => {
     setPicked(undefined);
+    setSaving(null);
     openCapture();
+  };
+  const startSaving = (files?: File[], subject?: SubjectId) => {
+    setSaving({ files, subject });
+    show('upload');
   };
   const mountUpload = tab === 'upload' || uploading !== 'idle';
 
@@ -217,7 +295,12 @@ export default function StudentDashboard() {
           </button>
         )}
       </div>
-      <Tabs tab={tab} onTab={(next) => (next === 'upload' ? startUpload() : show(next))} />
+      <Tabs tab={tab} onTab={(next) => {
+        if (next === 'upload') return startUpload();
+        setSwing(next === 'results');
+        setMove(null);
+        show(next);
+      }} />
 
       {tab !== 'upload' && uploading !== 'idle' && (
         <p role="status" className="qs-uploadnote">
@@ -234,8 +317,32 @@ export default function StudentDashboard() {
 
       <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`} className="qs-panel">
         {/* Stays on the page while an upload is running, so another tab can be read meanwhile. */}
+        {tab === 'upload' && (
+          <div role="group" aria-label="What do you want to do?" className="qs-choice">
+            <button type="button" aria-pressed={!saving} onClick={() => setSaving(null)}><strong>Check my work</strong><span>Find the step that went wrong. Uses one AI check.</span></button>
+            <button type="button" aria-pressed={Boolean(saving)} onClick={() => setSaving((s) => s ?? {})}><strong>Just save it</strong><span>Keep it in a binder. No limit.</span></button>
+          </div>
+        )}
+        {tab === 'upload' && saving && (
+          <SaveWork
+            studentId={data.studentId}
+            course={course}
+            subject={saving.subject}
+            initialFiles={saving.files}
+            onSaved={(w) => {
+              setSavedWork((all) => [w, ...all]);
+              setSaving(null);
+              openBinder(savedSubject(w), true);
+              ring('in', w.title, `Saved to your ${shortSubject(savedSubject(w))} binder.${w.deleteOn ? ` Quark deletes it on ${longDay(w.deleteOn)}.` : ''}`, w.savedId);
+            }}
+            onCancel={() => {
+              setSaving(null);
+              show('home');
+            }}
+          />
+        )}
         {mountUpload && (
-          <div hidden={tab !== 'upload'}>
+          <div hidden={tab !== 'upload' || Boolean(saving)}>
             <UploadDoor initialFiles={picked} onDone={onDone} onExit={onExit} onStatus={setUploading} />
           </div>
         )}
@@ -244,31 +351,55 @@ export default function StudentDashboard() {
           <>
             <HomeBoard
               history={history}
-              batches={data.batches}
+              binders={binders}
               usage={data.usage}
               live={live}
               practice={grading ? { ready: Boolean(sheet?.worksheet), line: sheet ? (sheet.worksheet?.title ?? sheet.note) : 'Loading your practice worksheet…' } : null}
+              onSave={(files) => startSaving(files)}
               onFiles={(files) => {
+                setSaving(null);
                 setPicked(files);
                 openCapture();
               }}
               onMode={(mode: UploadMode) => {
+                setSaving(null);
                 setPicked(undefined);
                 openCaptureMode(mode);
               }}
               onOpen={(id) => show('results', id)}
+              onBinder={(subject) => openBinder(subject, true)}
               onTab={show}
             />
             <div className="mt-5 empty:hidden"><ClassroomPanel /></div>
           </>
         )}
 
-        {tab === 'results' && (past.length === 0 ? nothingYet : (
+        {tab === 'results' && binder && (!openId || !currentId) && (
+          <div className="qs-binders-tab">
+            <Shelf binders={binders} open={binder.subject} onOpen={(subject) => openBinder(subject, true)} />
+            <BinderView
+              key={binder.subject}
+              binder={binder}
+              swing={swing}
+              move={move}
+              onDownload={takeOut}
+              onOpen={(id) => show('results', id)}
+              onPractise={(id) => show('practice', id)}
+              onSave={() => startSaving(undefined, binder.subject)}
+              onUpload={() => {
+                setSaving(null);
+                setPicked(undefined);
+                openCapture(undefined, binder.subject);
+              }}
+            />
+          </div>
+        )}
+        {tab === 'results' && binder && openId && currentId && (
           <div className="qs-results">
-            <nav aria-label="Past uploads">
-              <h2>{past.length === 1 ? '1 upload' : `${past.length} uploads`}</h2>
+            <nav aria-label={`Pages in your ${binder.name} binder`}>
+              <button type="button" onClick={() => openBinder(binder.subject)} className="qs-boardlink">Back to {binder.name} binder</button>
               <ul>
-                {past.map((u) => (
+                {binder.pages.map((u) => (
                   <li key={u.id}>
                     <button type="button" aria-current={u.id === currentId ? 'true' : undefined} onClick={() => show('results', u.id)}>
                       <strong className="truncate">{u.title}</strong>
@@ -280,7 +411,25 @@ export default function StudentDashboard() {
               </ul>
             </nav>
             <div className="min-w-0">
-              {shownBatch ? (
+              {!openSaved && !shownBatch && fresh === grading.gradingId && <Filed key={fresh} binder={binder.name} paper={binder.paper} title={grading.topic || 'Your page'} />}
+              {openSaved ? (
+                <SavedPage
+                  key={openSaved.savedId}
+                  saved={openSaved}
+                  binders={binders}
+                  onChanged={(w) => setSavedWork((all) => all.map((x) => (x.savedId === w.savedId ? w : x)))}
+                  onDeleted={() => {
+                    openBinder(binder.subject);
+                    ring('out', openSaved.title, `Deleted ${openSaved.title}.`);
+                    setSavedWork((all) => all.filter((x) => x.savedId !== openSaved.savedId));
+                  }}
+                  onCheck={(files, subject) => {
+                    setSaving(null);
+                    setPicked(files);
+                    openCapture(undefined, subject);
+                  }}
+                />
+              ) : shownBatch ? (
                 <BatchDetail batch={shownBatch} />
               ) : (
                 <Diagnosis
@@ -304,7 +453,7 @@ export default function StudentDashboard() {
               )}
             </div>
           </div>
-        ))}
+        )}
 
         {tab === 'practice' && (!grading ? nothingYet : (
           <div className="space-y-5">

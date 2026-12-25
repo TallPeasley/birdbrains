@@ -3,12 +3,14 @@
 import { useEffect, useState } from 'react';
 import { MathText } from '@/components/MathText';
 import { Ring } from '@/components/site/Hand';
+import { KeepSelect } from '@/components/student/SavedPage';
 import { api, API_URL, ApiError } from '@/lib/api';
 import { useSession } from '@/lib/session';
 import { subjectFamily } from '@/lib/subjectWords';
 import type { Stage2GradingAndAffectOutput } from '@/types/birdBrains';
 
 const MAX_LINES = 7;
+const DELETED = 'This photo is no longer stored. This is what Quark read.';
 
 /** The question to show from the page: the first one with a mistake, else the first. */
 function pageLines(g: Stage2GradingAndAffectOutput) {
@@ -21,14 +23,16 @@ function pageLines(g: Stage2GradingAndAffectOutput) {
 }
 
 /**
- * The page that was uploaded. The photo is fetched with the signed-in token. When there is none (sample data, or
- * deleted after 90 days) the lines Quark read are written out instead, with the first mistake ringed.
+ * The page that was uploaded. The photo is fetched with the signed-in token. When there is none (sample data,
+ * or the photo was deleted) the lines Quark read are written out instead, with the first mistake ringed.
  */
 export default function SheetPhoto({ grading, draw = false }: { grading: Stage2GradingAndAffectOutput; draw?: boolean }) {
   const { live, getToken } = useSession();
   const { submissionId } = grading;
-  const [photos, setPhotos] = useState<{ urls: string[]; note: string } | null>(live ? null : { urls: [], note: 'Sample page' });
+  const [photos, setPhotos] = useState<{ urls: string[]; note: string; canKeep?: boolean; deleteOn?: string | null } | null>(live ? null : { urls: [], note: 'Sample page' });
   const [at, setAt] = useState(0);
+  const [deleting, setDeleting] = useState<'ask' | 'busy' | 'failed' | null>(null);
+  const [keeping, setKeeping] = useState<'busy' | 'failed' | null>(null);
 
   useEffect(() => {
     if (!live) return;
@@ -36,6 +40,7 @@ export default function SheetPhoto({ grading, draw = false }: { grading: Stage2G
     const made: string[] = [];
     setPhotos(null);
     setAt(0);
+    setDeleting(null);
     (async () => {
       const token = await getToken();
       const sub = await api.getSubmission(token, submissionId);
@@ -45,13 +50,13 @@ export default function SheetPhoto({ grading, draw = false }: { grading: Stage2G
         if (cancelled) return;
         made.push(URL.createObjectURL(await res.blob()));
       }
-      if (!cancelled) setPhotos({ urls: made, note: '' });
+      if (!cancelled) setPhotos({ urls: made, note: made.length ? '' : DELETED, canKeep: sub.canKeep, deleteOn: sub.deleteOn });
     })().catch((err: unknown) => {
       if (cancelled) return;
       const expired = err instanceof ApiError && err.status === 410;
       setPhotos({
         urls: [],
-        note: expired ? 'Photos are deleted after 90 days. This is what Quark read.' : 'The photo could not be loaded. This is what Quark read.',
+        note: expired ? DELETED : 'The photo could not be loaded. This is what Quark read.',
       });
     });
     return () => {
@@ -61,6 +66,16 @@ export default function SheetPhoto({ grading, draw = false }: { grading: Stage2G
   }, [live, getToken, submissionId]);
 
   if (!photos) return <div className="qs-page qs-pad" role="status"><span className="qs-clear">Loading your page…</span></div>;
+
+  const remove = async () => {
+    setDeleting('busy');
+    try {
+      await api.deletePhotos(await getToken(), submissionId);
+      setPhotos({ urls: [], note: DELETED });
+    } catch {
+      setDeleting('failed');
+    }
+  };
 
   if (photos.urls.length) {
     return (
@@ -78,6 +93,30 @@ export default function SheetPhoto({ grading, draw = false }: { grading: Stage2G
             ))}
           </figcaption>
         )}
+        {photos.canKeep && (
+          <figcaption className="qs-page__keep">
+            <KeepSelect deleteOn={photos.deleteOn} disabled={keeping === 'busy'} onKeep={async (days) => {
+              setKeeping('busy');
+              try {
+                const { deleteOn } = await api.keepPhotos(await getToken(), submissionId, days);
+                setPhotos((p) => p && { ...p, deleteOn });
+                setKeeping(null);
+              } catch {
+                setKeeping('failed');
+              }
+            }} />
+            {keeping === 'failed' && <span role="alert">That didn’t change. Please try again.</span>}
+          </figcaption>
+        )}
+        <figcaption className="flex flex-wrap items-center gap-x-4 p-2">
+          {!deleting ? <button type="button" className="qs-boardlink" onClick={() => setDeleting('ask')}>Delete photo</button> : (
+            <>
+              <span role="status">{deleting === 'failed' ? 'That didn’t work. Try again?' : 'Delete the photo for good? The result stays.'}</span>
+              <button type="button" className="qs-boardlink" disabled={deleting === 'busy'} onClick={() => void remove()}>Delete it</button>
+              <button type="button" className="qs-boardlink" onClick={() => setDeleting(null)}>Keep it</button>
+            </>
+          )}
+        </figcaption>
       </figure>
     );
   }

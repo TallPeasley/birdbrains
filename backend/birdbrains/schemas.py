@@ -505,6 +505,8 @@ class SubmissionIngestionPayload(Api):
     status: SubmissionStatus = "UPLOADED"
     gradingId: Optional[str] = None
     failureCode: Optional[int] = None  # upload failure code (upload_errors.py) when status is NEEDS_RETAKE or FAILED
+    deleteOn: Optional[str] = None  # when its photos are deleted, if the family chose a date
+    canKeep: bool = False  # false for older photos and class imports, which the bucket deletes after 90 days
     # Photos of handwritten work. Slides and textbook pages are batches (ApiBatch).
     uploadMode: Literal["WORKSHEET_PHOTO"] = "WORKSHEET_PHOTO"
 
@@ -1242,6 +1244,31 @@ class ApiBatchFile(Api):
     name: str
     mimeType: str
     bytes: int
+
+
+class ApiSavedWork(Api):
+    """Work kept in a binder without being checked (POST /students/{id}/saved)."""
+
+    savedId: str
+    studentId: str
+    course: CourseEnum  # its subject is the binder; its grade is the year it was filed in
+    title: str
+    files: List[ApiBatchFile]
+    savedAt: str
+    deleteOn: Optional[str] = None  # null: kept until the family deletes it
+
+
+KeepDays = Literal[0, 30, 90, 365]  # 0: until the family deletes it
+
+
+class KeepRequest(Api):
+    keepDays: KeepDays
+
+
+class UpdateSavedWorkRequest(Api):
+    keepDays: Optional[KeepDays] = None  # counted from today
+    title: Optional[str] = Field(default=None, max_length=120)
+    subject: Optional[str] = Field(default=None, max_length=32)
 
 
 class ApiBatch(Api):

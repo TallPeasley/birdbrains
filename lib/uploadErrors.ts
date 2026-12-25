@@ -140,7 +140,7 @@ export const UPLOAD_ERRORS: Record<number, UploadErrorInfo> = {
   },
   303: {
     title: "Photo expired",
-    message: "Photos are deleted after 90 days.",
+    message: "This photo is no longer stored.",
     action: "The diagnostic is still there. Upload the page again if you need the photo.",
     retake: false,
     ours: false,
@@ -168,8 +168,8 @@ export const UPLOAD_ERRORS: Record<number, UploadErrorInfo> = {
   },
   402: {
     title: "Free limit reached",
-    message: "All Free uploads for this month are used.",
-    action: "The allowance resets on the 1st, or upgrade to Premium for unlimited uploads.",
+    message: "All Free AI checks for this month are used.",
+    action: "The allowance resets on the 1st, or upgrade to Premium for unlimited checks. You can still save work to your binders.",
     retake: false,
     ours: false,
   },

@@ -8,7 +8,7 @@ import SubjectMistakes from '@/components/site/SubjectMistakes';
 export const metadata = pageMeta(
   '/subjects',
   'Subjects and curricula',
-  'Quark grades math, biology, chemistry, physics, Earth science, English, and history, geography and civics from kindergarten to Grade 12, in your curriculum.',
+  'A Quark binder for every subject: math, biology, chemistry, physics, Earth science, English, and history, geography and civics from kindergarten to Grade 12, checked to your curriculum.',
 );
 
 /** Each math topic with a line of sample work. */
@@ -46,7 +46,7 @@ const SHEETS = SUBJECT_SAMPLES.map((s) => ({
 export default function SubjectsPage() {
   return (
     <>
-      <PageHead title="From fractions to final essays." lede="Pick your curriculum and grade once. Then choose the subject each time you upload, and Quark pitches the diagnosis to that level.">
+      <PageHead title="From fractions to final essays." lede="One binder for each subject, from kindergarten to Grade 12. Pick your curriculum and grade once, and Quark checks your work to that level.">
         <Link href="/how-it-works" className="qs-btn">Try the sample</Link>
       </PageHead>
 
