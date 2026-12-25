@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import type { Sample } from '@/lib/homeSubjects';
+import type { Sample } from '@/lib/homeSample';
 import { Hand } from './Hand';
 
 export default function HintLadder({ ask, steps }: Sample['hints']) {

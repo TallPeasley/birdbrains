@@ -1,10 +1,10 @@
 import Link from 'next/link';
 import AccountCard from '@/components/AccountCard';
-import HomeBinder, { type Kinds } from '@/components/site/HomeBinder';
+import HomeHero from '@/components/site/HomeHero';
+import HomeSections, { type Kind } from '@/components/site/HomeSections';
 import { Section } from '@/components/site/Page';
 import { IS_LIVE } from '@/lib/api';
 import { homeJsonLd } from '@/lib/seo';
-import { SUBJECT_SAMPLES } from '@/lib/subjectSamples';
 
 const FAQ: [q: string, a: string][] = [
   ['What can I keep in a binder?', 'Notes, worksheets, marked tests, essays and handouts, as photos, PDF, Word or PowerPoint files. There is no limit on how much you save. Work stays until you delete it, or until a date you pick, and moves up with you when you change grade.'],
@@ -13,43 +13,30 @@ const FAQ: [q: string, a: string][] = [
     'Math, biology, chemistry, physics, Earth science, English, and history, geography and civics, from kindergarten to Grade 12. You pick your curriculum and grade, including Ontario, British Columbia, Alberta, Quebec and other provinces, US Common Core and state standards, the National Curriculum in England and GCSE, IB and AP, and Quark pitches the diagnosis to that level. Ontario Grade 9 (MTH1W) and Grade 10 (MPM2D) math have been tested the longest. The other subjects are newer, so check their results with more care. Practice worksheets are made for math only so far.',
   ],
   ['Do I need an account to try it?', 'No. The How it works page has the student and parent screens built in with a sample quiz, so you can click through everything first. Nothing is saved.'],
-  ['Does it give the answers?', 'It shows where the working went off track and what kind of mistake it was, then builds practice to fix it. The goal is understanding, not a finished answer key.'],
+  ['Does it solve my homework for me?', 'It solves the questions you’ve tried. Send a page with your working on it, and Quark works out each question itself, then shows its steps and answer next to yours. A page with no work on it isn’t solved. Textbook help gives hints only, never the answer. For essays, it lists what a strong answer needs and doesn’t write one.'],
+  ['What does the binder do by itself?', 'You pick the subject and send a photo. Quark names the page by its topic, files it, finds the mistakes, counts the ones that keep coming up, and for math makes a practice worksheet overnight. Work you save without a check is filed too, but not read or marked.'],
   [
     'What does it cost?',
     'Binders are free, with unlimited saving. Only AI homework checks are limited: Free includes 10 a month, with practice worksheets and mastery charts. Premium ($15/month) adds unlimited checks, deeper diagnosis, mood-aware practice and level forecasts. Max ($29/month) adds textbook help, Google Classroom sync and class reports. See the plans page for details.',
   ],
 ];
 
-const KINDS: [name: string, ask: string, example: string, kind: 'Slip' | 'Real gap'][] = [
-  ['Concepts', 'Do you get the idea?', 'Thinking a bigger denominator means a bigger fraction.', 'Real gap'],
-  ['Strategy', 'Did you pick the right way in?', 'Adding when the question needed a ratio.', 'Real gap'],
-  ['Procedure', 'Did you follow the steps?', 'Dropping a minus sign halfway through.', 'Slip'],
-  ['Calculation', 'Is the arithmetic right?', 'Writing 7 × 8 = 54.', 'Slip'],
-  ['Communication', 'Did you answer what was asked?', 'A correct number with no units.', 'Slip'],
-  ['Test habits', 'Did you check it makes sense?', 'A ball that ends up below the ground.', 'Real gap'],
+const KINDS: Kind[] = [
+  { name: 'Concepts', ask: 'Do you get the idea?', example: 'Thinking a bigger denominator means a bigger fraction.', tag: 'Real gap' },
+  { name: 'Strategy', ask: 'Did you pick the right way in?', example: 'Adding when the question needed a ratio.', tag: 'Real gap' },
+  { name: 'Procedure', ask: 'Did you follow the steps?', example: 'Dropping a minus sign halfway through.', tag: 'Slip' },
+  { name: 'Calculation', ask: 'Is the arithmetic right?', example: 'Writing 7 × 8 = 54.', tag: 'Slip' },
+  { name: 'Communication', ask: 'Did you answer what was asked?', example: 'A correct number with no units.', tag: 'Slip' },
+  { name: 'Test habits', ask: 'Did you check it makes sense?', example: 'A ball that ends up below the ground.', tag: 'Real gap' },
 ];
-
-/** Math shows hand-picked examples marked slip or gap; the other subjects show one from the grader's own list. */
-const ASK_OTHERS: Record<string, string> = { Calculation: 'Are the facts and numbers right?', 'Test habits': 'Did you finish and check?' };
-/** Essays: these three kinds have names of their own, so the question fits the name. */
-const ASK_WRITING: Record<string, string> = {
-  ...ASK_OTHERS,
-  Strategy: 'Is there a clear point, in a clear order?',
-  Procedure: 'Is it backed up, and is the proof explained?',
-  Calculation: 'Are the small details right?',
-  Communication: 'Is it easy to follow?',
-};
-const BINDER_KINDS: Kinds = Object.fromEntries(SUBJECT_SAMPLES.map((s) => [s.id, {
-  count: s.codeCount,
-  rows: KINDS.map(([name, ask, example, tag], i) => (s.id === 'math' ? { name, ask, example, tag } : { name: s.perPillar[i].kind, ask: (['english', 'history'].includes(s.id) ? ASK_WRITING[name] : ASK_OTHERS[name]) ?? ask, example: `${s.perPillar[i].mistake}.` })),
-}]));
 
 export default function HomePage() {
   return (
     <>
       {/* schema.org data (organization, app, plans, these questions) for search engines. */}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(homeJsonLd(FAQ)).replace(/</g, '\\u003c') }} />
-      <HomeBinder kinds={BINDER_KINDS} />
+      <HomeHero />
+      <HomeSections kinds={KINDS} />
 
       <Section id="privacy-heading" title="Names are blurred unless you say not to." split>
         <ul className="qs-rows text-xl">
@@ -62,7 +49,7 @@ export default function HomePage() {
         <p className="mt-6"><Link href="/privacy" className="qs-link py-2">Read what happens to a photo</Link></p>
       </Section>
 
-      <section className="qs-section" data-paper="history" aria-labelledby="faq-heading">
+      <section className="qs-section" data-paper="math" aria-labelledby="faq-heading">
         <div className="qs-wrap qs-split">
           <h2 id="faq-heading" className="qs-h2">Questions</h2>
           <div>

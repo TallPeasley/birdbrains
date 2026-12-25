@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import type { Sample } from '@/lib/homeSubjects';
+import type { Sample } from '@/lib/homeSample';
 import { Hand, Ring } from './Hand';
 
 /** The visitor does Quark's job once: tap the line where the working breaks. */
