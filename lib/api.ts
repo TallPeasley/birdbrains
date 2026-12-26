@@ -137,6 +137,9 @@ export const api = {
   getSubmission: (t: string, id: string) => request<SubmissionIngestionPayload>(`/submissions/${id}`, t),
   processSubmission: (t: string, id: string) =>
     request<ProcessResult>(`/submissions/${id}/process`, t, { method: 'POST' }),
+  /** Move a checked page to another subject and check it again. ``grading`` is null when it can't be read as that subject. */
+  changeSubject: (t: string, id: string, subject: string) =>
+    request<ProcessResult>(`/submissions/${id}/subject`, t, json({ subject })),
   /** Slides or textbook pages. Form fields: studentId, uploadMode, unitTopic, files (course optional). */
   createBatch: (t: string, form: FormData) =>
     request<ApiBatch>('/submissions/batch', t, { method: 'POST', body: form }),

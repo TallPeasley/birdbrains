@@ -14,9 +14,9 @@ test('work added from a binder is filed in that binder', async ({ page, student 
   // It is in English only.
   await page.getByRole('button', { name: /^Math/ }).click();
   await expect(page.getByText('Nothing in here yet.')).toBeVisible();
-  // An upload started elsewhere goes back to the student's own subject.
+  // An upload started elsewhere leaves the subject to Quark.
   await page.getByRole('button', { name: 'Upload work' }).click();
-  await expect(page.getByRole('radio', { name: 'Math' })).toBeChecked();
+  await expect(page.getByRole('radio', { name: 'Work it out for me' })).toBeChecked();
 });
 
 test('a repeated mistake is counted and links to its pages', async ({ page, student }) => {

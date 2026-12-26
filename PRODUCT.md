@@ -21,7 +21,7 @@ Quark keeps a student's schoolwork in one binder per subject, from grade to grad
 
 ## Positioning
 
-"The binder that builds itself. The solver that shows its work." (Main pitch, Maalik, 2026-12-25; "binders that grow with you" is now a supporting line.) By itself, Quark reads a page, names it by topic, solves each question, finds the mistake, files the page, counts repeats and, for math, writes a worksheet overnight. The student still picks the subject. It solves questions the student has tried, never a blank page; textbook help is hints only; essays get what a strong answer needs, never a written one. Saving is unlimited on every plan and kept until deleted; only AI homework checks are limited. What sets it apart from plain storage is the check: it finds where the working broke and separates a slip from a real gap.
+"The binder that builds itself. The solver that shows its work." (Main pitch, Maalik, 2026-12-25; "binders that grow with you" is now a supporting line.) By itself, Quark reads a page sent for a check, works out its subject, names it by topic, solves each question, finds the mistake, files the page, counts repeats and, for math, writes a worksheet overnight. The student can pick the subject instead, or change it afterwards; work saved without a check is not read, so its binder is picked by hand. It solves questions the student has tried, never a blank page; textbook help is hints only; essays get what a strong answer needs, never a written one. Saving is unlimited on every plan and kept until deleted; only AI homework checks are limited. What sets it apart from plain storage is the check: it finds where the working broke and separates a slip from a real gap.
 
 ## Operating Context
 

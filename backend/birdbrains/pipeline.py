@@ -86,6 +86,7 @@ def thinking_config(model: str, level: str):
 STAGE2_MAX_WORKERS = int(os.environ.get("BIRDBRAINS_STAGE2_MAX_WORKERS", "3"))
 # Busy or Google-side errors are retried after these waits (seconds).
 RETRY_WAITS = (2.0, 6.0, 15.0)
+DETECT_TIMEOUT_MS = 15_000  # sorting a page into a subject must never hold up its check for long
 TRANSIENT_CODES = (429, 500, 502, 503, 504)
 
 
@@ -397,6 +398,13 @@ class ImageRef:
     data: Optional[bytes] = None  # set only in local mode, where there is no GCS
 
 
+def image_part(img: ImageRef):
+    from google.genai import types
+
+    return (types.Part.from_bytes(data=img.data, mime_type=img.mime_type) if img.data is not None
+            else types.Part.from_uri(file_uri=img.uri, mime_type=img.mime_type))
+
+
 @dataclass(frozen=True)
 class SubmissionContext:
     submission_id: str
@@ -408,6 +416,9 @@ class SubmissionContext:
 
 
 class PipelineEngine(Protocol):
+    def detect_subject(self, images: Sequence[ImageRef], options: Sequence[str],
+                       meter: Optional[Meter] = None) -> Optional[str]: ...
+
     def run_stage1(self, ctx: SubmissionContext, images: Sequence[ImageRef],
                    meter: Optional[Meter] = None) -> Stage1TranscriptionOutput: ...
 
@@ -716,6 +727,30 @@ class GeminiPipeline:
                 self._cache_unavailable_until[key] = now + 3600
                 return None
 
+    # ------------------------------------------------------------------ subject
+    def detect_subject(self, images: Sequence[ImageRef], options: Sequence[str],
+                       meter: Optional[Meter] = None) -> Optional[str]:
+        """Which of ``options`` the page is about, or None when it is not clear. One short
+        call with no retries: the caller falls back to the student's own subject."""
+        from google.genai import types
+
+        started = time.monotonic()
+        parts = [image_part(img) for img in images[:2]]
+        parts.append(types.Part.from_text(text="Which subject is this page?"))
+        response = self._client.models.generate_content(
+            model=STAGE1_MODEL, contents=[types.Content(role="user", parts=parts)],
+            config=types.GenerateContentConfig(
+                system_instruction=subject_grading.detect_system(options),
+                temperature=0.0,
+                response_mime_type="application/json",
+                response_schema=subject_grading.detect_schema(options),
+                thinking_config=thinking_config(STAGE1_MODEL, "MINIMAL"),
+                http_options=types.HttpOptions(timeout=DETECT_TIMEOUT_MS)))
+        if meter is not None:
+            meter.record("subject", STAGE1_MODEL, started, response)
+        out = json.loads(response.text)
+        return out["subject"] if out.get("confidence") == "SURE" and out.get("subject") in options else None
+
     # ------------------------------------------------------------------ stage 1
     @mlflow.trace(name="stage1_vision_affect", span_type="LLM")
     def run_stage1(self, ctx: SubmissionContext, images: Sequence[ImageRef],
@@ -725,12 +760,7 @@ class GeminiPipeline:
         started = time.monotonic()
         subject = ctx.course.info.subject
 
-        parts = [
-            types.Part.from_bytes(data=img.data, mime_type=img.mime_type)
-            if img.data is not None
-            else types.Part.from_uri(file_uri=img.uri, mime_type=img.mime_type)
-            for img in images
-        ]
+        parts = [image_part(img) for img in images]
         parts.append(types.Part.from_text(
             text=(
                 (f"submission_id: {ctx.submission_id}. Segment this page by question, transcribe each "

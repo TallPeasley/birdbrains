@@ -4,7 +4,9 @@ Used by the browser tests (npm run test:e2e). Never deployed. The colour of a ph
 top-left corner picks what the fake grader does (see e2e/quark.ts):
   red    a clear page with printed questions and no student work
   blue   grading fails the first time, then works
-  other  graded normally
+  green  Quark works out that it is English work
+  pink   Quark can't tell the subject, and it is not math
+  other  graded normally, and Quark is not sure of the subject
 """
 import io
 import sys
@@ -31,6 +33,11 @@ class ScriptedPipeline(FakePipeline):
     def __init__(self):
         self.failed_once = set()
 
+    def detect_subject(self, images, options, meter=None):
+        time.sleep(STEP_SECONDS)
+        r, g, b = Image.open(io.BytesIO(images[0].data)).convert("RGB").getpixel((20, 20))
+        return "english" if g > 150 and r < 90 and b < 90 else None
+
     def run_stage1(self, ctx, images, meter=None):
         time.sleep(STEP_SECONDS)
         r, g, b = Image.open(io.BytesIO(images[0].data)).convert("RGB").getpixel((20, 20))
@@ -38,6 +45,10 @@ class ScriptedPipeline(FakePipeline):
             return Stage1TranscriptionOutput.model_validate({
                 "submission_id": ctx.submission_id, "overall_ocr_confidence": 0.98, "requires_hitl": True,
                 "questions": [{"question_number": "11", "problem_statement": "Which line is parallel? (A) (B) (C) (D)"}]})
+        if r > 180 and b > 180 and g < 90 and ctx.course.info.subject == "math":
+            return Stage1TranscriptionOutput.model_validate({
+                "submission_id": ctx.submission_id, "overall_ocr_confidence": 0.98, "requires_hitl": True,
+                "unreadable_reason": "NOT_MATH", "questions": []})
         if b > 180 and r < 90 and g < 90 and ctx.submission_id not in self.failed_once:
             self.failed_once.add(ctx.submission_id)
             raise TimeoutError("scripted failure")

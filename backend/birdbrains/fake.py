@@ -28,6 +28,12 @@ _LINES = [
 
 
 class FakePipeline:
+    detected: Optional[str] = None  # what detect_subject answers; None means "not sure"
+
+    def detect_subject(self, images: Sequence[ImageRef], options: Sequence[str],
+                       meter: Optional[Meter] = None) -> Optional[str]:
+        return self.detected if self.detected in options else None
+
     def run_stage1(self, ctx: SubmissionContext, images: Sequence[ImageRef],
                    meter: Optional[Meter] = None) -> Stage1TranscriptionOutput:
         import time
