@@ -25,7 +25,7 @@ export default function HomeSections({ kinds }: { kinds: Kind[] }) {
               <InfoRow term="Reads">Every line you wrote, and names the page by its topic.</InfoRow>
               <InfoRow term="Solves">Each question from scratch. You see its steps and its answer next to yours. For writing, it lists what a strong answer needs.</InfoRow>
               <InfoRow term="Finds">The first line that went wrong, and whether it was a slip or a real gap.</InfoRow>
-              <InfoRow term="Files">The page goes in that subject’s binder: math, sciences, English or history.</InfoRow>
+              <InfoRow term="Files">Works out the subject and puts the page in that binder: math, sciences, English or history. You can change it.</InfoRow>
               <InfoRow term="Remembers">Which mistakes keep coming up, with a link back to every page they’re on.</InfoRow>
               <InfoRow term="Keeps">Notes, tests and handouts too. Saving is unlimited and never uses an AI check.</InfoRow>
             </dl>

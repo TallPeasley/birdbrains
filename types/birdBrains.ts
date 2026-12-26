@@ -38,6 +38,8 @@ export interface SubmissionIngestionPayload {
   gradingId?: string | null;
   /** Upload failure code when status is NEEDS_RETAKE or FAILED (lib/uploadErrors.ts). */
   failureCode?: number | null;
+  /** Quark worked out the subject from the page. */
+  subjectDetected?: boolean;
   /** Always WORKSHEET_PHOTO here; slides and textbook pages are ApiBatch. */
   uploadMode?: 'WORKSHEET_PHOTO';
   /** When its photos are deleted, if the family chose a date. */
@@ -447,7 +449,7 @@ export interface CreatePhoneUpload {
   problem?: string;
   classroomCourseId?: string;
   classroomWorkId?: string;
-  /** What the page is about. Left out: the student's own course. */
+  /** What the page is about, or 'auto' for Quark to work it out. Left out: the student's own course. */
   subject?: string;
 }
 

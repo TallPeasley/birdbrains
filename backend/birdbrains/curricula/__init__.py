@@ -232,6 +232,23 @@ def course_for_subject(course_id: str, subject: str) -> str:
     raise ValueError(f"{subject!r} is not offered for {course_id!r}")
 
 
+def detectable_subjects(course_id: str) -> list[str]:
+    """The subjects a page can be sorted into for this student: the ones the site offers
+    (``uploadSubjects`` in lib/curricula.ts). A grade that takes general science keeps one
+    Science binder, so the single sciences are left out unless the student's course is one."""
+    c = parse_course(course_id)
+    own = grade_subjects(c.curriculum, c.grade)
+    if "english" not in own:
+        for g in CURRICULA["us_other"]["grades"]:
+            if g["level"] == c.level:
+                own = own + grade_subjects("us_other", g["id"])
+    offered = [s for s in SUBJECTS if s in own and s in GRADABLE_SUBJECTS]
+    if "science" in offered:
+        single = catalog_subjects("science")
+        offered = [s for s in offered if s not in single or s == c.subject]
+    return offered
+
+
 def strand_for(course_id: str, unit_topic: str) -> str:
     """The strand a topic tag belongs to. Work that matches no topic is "Other" in maths
     and "Other English", "Other Biology"... elsewhere, so subjects never share a score."""

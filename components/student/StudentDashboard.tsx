@@ -7,6 +7,7 @@ import { showStudentTab, useRole } from '@/lib/roleContext';
 import UploadDoor from '@/components/account/UploadDoor';
 import AffectCard from '@/components/student/AffectCard';
 import BatchResult, { demoBatch } from '@/components/student/BatchResult';
+import ChangeSubject from '@/components/student/ChangeSubject';
 import ClassroomPanel from '@/components/student/ClassroomPanel';
 import Diagnosis, { formatWhen } from '@/components/student/Diagnosis';
 import FixUpload from '@/components/student/FixUpload';
@@ -439,6 +440,16 @@ export default function StudentDashboard() {
                   own={own}
                   newQuirks={firstTimeQuirks(history, grading.gradingId)}
                   onPractise={grading.worksheetStatus === 'NOT_NEEDED' || grading.worksheetStatus === 'NOT_OFFERED' ? undefined : () => show('practice', grading.gradingId)}
+                  filed={live && own ? (
+                    <ChangeSubject
+                      grading={grading}
+                      onChanged={(id) => {
+                        setFresh(id);
+                        show('results', id);
+                        setAttempt((n) => n + 1);
+                      }}
+                    />
+                  ) : undefined}
                   fix={live && own ? (
                     <FixUpload
                       submissionId={grading.submissionId}

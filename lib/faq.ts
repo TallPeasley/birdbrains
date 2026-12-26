@@ -122,7 +122,7 @@ export const FAQ: FaqGroup[] = [
       {
         q: 'What does Quark do?',
         a: [
-          'Quark gives you one binder per subject for all your schoolwork, and keeps it as you move from grade to grade. Save anything you like. The binder builds itself: send a photo of your homework and Quark names the page, solves each question, finds the line that went wrong, says what kind of mistake it was and files it. It covers math, the sciences, English, and history, geography and civics, from kindergarten to Grade 12. For math it also makes a practice worksheet.',
+          'Quark gives you one binder per subject for all your schoolwork, and keeps it as you move from grade to grade. Save anything you like. The binder builds itself: send a photo of your homework and Quark works out the subject, names the page, solves each question, finds the line that went wrong, says what kind of mistake it was and files it. It covers math, the sciences, English, and history, geography and civics, from kindergarten to Grade 12. For math it also makes a practice worksheet.',
         ],
         link: { href: '/how-it-works', label: 'Try it with a sample quiz' },
       },

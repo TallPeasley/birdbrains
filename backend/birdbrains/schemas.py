@@ -506,6 +506,7 @@ class SubmissionIngestionPayload(Api):
     gradingId: Optional[str] = None
     failureCode: Optional[int] = None  # upload failure code (upload_errors.py) when status is NEEDS_RETAKE or FAILED
     deleteOn: Optional[str] = None  # when its photos are deleted, if the family chose a date
+    subjectDetected: bool = False  # Quark worked out the subject from the page
     canKeep: bool = False  # false for older photos and class imports, which the bucket deletes after 90 days
     # Photos of handwritten work. Slides and textbook pages are batches (ApiBatch).
     uploadMode: Literal["WORKSHEET_PHOTO"] = "WORKSHEET_PHOTO"
@@ -1259,6 +1260,10 @@ class ApiSavedWork(Api):
 
 
 KeepDays = Literal[0, 30, 90, 365]  # 0: until the family deletes it
+
+
+class ChangeSubjectRequest(Api):
+    subject: str = Field(min_length=1, max_length=32)
 
 
 class KeepRequest(Api):

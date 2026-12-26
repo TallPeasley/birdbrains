@@ -31,7 +31,7 @@ npm run test:e2e
 
 ## Adding a browser test
 
-Start from `e2e/uploads.spec.ts`. The `student` fixture is a new, signed-in Free student. `photo(page, outcome)` makes a page the fake grader marks as `graded`, `no-work` or `fails-once`.
+Start from `e2e/uploads.spec.ts`. The `student` fixture is a new, signed-in Free student. `photo(page, outcome)` makes a page the fake grader marks as `graded`, `no-work`, `fails-once`, `english` (Quark works out the subject) or `no-subject` (it asks).
 
 ## Not covered
 

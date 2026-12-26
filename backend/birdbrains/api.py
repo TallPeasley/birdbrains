@@ -83,6 +83,7 @@ from .schemas import (
     ApiBatch,
     ApiBatchFile,
     ApiSavedWork,
+    ChangeSubjectRequest,
     UpdateSavedWorkRequest,
     KeepRequest,
     ApiPracticeProblem,
@@ -127,6 +128,8 @@ BATCH_RUN_STALE_SECONDS = 360  # longer than the 300 s Cloud Run timeout: a run 
 # questions) are read together with the first ones. Capped so one upload stays one page.
 MAX_TOTAL_FILES = 10
 MAX_ADD_ROUNDS = 3
+MAX_SUBJECT_CHANGES = 3  # each one reads and grades the page again
+AUTO_SUBJECT = "auto"  # an upload's subject when Quark should work it out from the page
 MAX_FILE_BYTES = 12 * 1024 * 1024
 ALLOWED_TYPES = {"JPEG": "image/jpeg", "PNG": "image/png", "WEBP": "image/webp"}
 MAX_WORKSHEET_ATTEMPTS = 2
@@ -888,6 +891,7 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
         # and topic from the page (see process_submission).
         course: Annotated[Optional[CourseEnum], Form()] = None,
         # What this page is about (a subject id), when it is not the student's usual course.
+        # "auto": Quark works it out from the page (see detect_course).
         subject: Annotated[str, Form(max_length=32)] = "",
         unitTopic: Annotated[str, Form(max_length=200)] = "",
         # Set when the photo is work for one problem of a practice worksheet.
@@ -902,9 +906,10 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
             raise UploadFailure(422, 107, f"Attach between 1 and {MAX_FILES} photos")
         blobs = [upload.file.read(MAX_FILE_BYTES + 1) for upload in files]
         worksheet = worksheet_context(worksheetGradingId, worksheetProblem, studentId)
-        course = upload_course(user, studentId, course, subject, worksheet)
+        detect = subject == AUTO_SUBJECT and not worksheet
+        course = upload_course(user, studentId, course, "" if detect else subject, worksheet)
         return ingest(user["uid"], tenant_of(user), studentId, course, unitTopic, sharpnessScore, blobs,
-                      worksheet=worksheet,
+                      worksheet=worksheet, detect=detect,
                       classroom=classroom_context(user, classroomCourseId, classroomWorkId, studentId))
 
     def worksheet_context(grading_id: str, problem: str, student_id: str) -> Optional[dict]:
@@ -983,7 +988,7 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
     def ingest(uid: str, tenant_id: str, studentId: str, course: CourseEnum, unitTopic: str,
                sharpnessScore: Optional[float], blobs: list[bytes],
                source: str = "web", worksheet: Optional[dict] = None,
-               classroom: Optional[dict] = None) -> SubmissionIngestionPayload:
+               classroom: Optional[dict] = None, detect: bool = False) -> SubmissionIngestionPayload:
         """Shared by the web upload and the extension's one-time upload link: plan
         limit, image checks, duplicate check, privacy scrub, then storage."""
         if not course.info.gradable:
@@ -1041,6 +1046,8 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
             "tenantId": tenant_id,
             "source": source,
         }
+        if detect:
+            record["detectSubject"] = True
         if worksheet:
             record["forWorksheet"] = worksheet
         if classroom:
@@ -1138,6 +1145,7 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
         worksheet = worksheet_context(body.worksheetGradingId or "", body.problem, student_id)
         classroom = (classroom_context(user, body.classroomCourseId or "", body.classroomWorkId or "", student_id)
                      if body.kind == "new" else None)
+        detect = body.subject == AUTO_SUBJECT and body.kind == "new" and not worksheet
         session_id, token = new_id("phn"), secrets.token_urlsafe(32)
         expires = datetime.now(timezone.utc) + timedelta(seconds=PHONE_LINK_SECONDS)
         d.store.put("phoneuploads", session_id, {
@@ -1145,7 +1153,9 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
             "expiresAt": expires.isoformat(), "createdAt": now_iso(), "uid": user["uid"],
             "tenantId": tenant_of(user), "studentId": student_id, "kind": body.kind,
             "submissionId": body.submissionId if body.kind == "addPhotos" else None,
-            "course": upload_course(user, student_id, subject=body.subject, worksheet=worksheet).value,
+            "course": upload_course(user, student_id, subject=None if body.subject == AUTO_SUBJECT else body.subject,
+                                    worksheet=worksheet).value,
+            "detect": detect,
             "problem": body.problem.strip(), "worksheet": worksheet, "classroom": classroom,
             "maxFiles": max_files, "state": "WAITING", "failureCode": None,
         })
@@ -1208,7 +1218,7 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
         else:
             payload = ingest(sess["uid"], sess["tenantId"], sess["studentId"], CourseEnum(sess["course"]),
                              "", sharpnessScore, blobs, source="phone", worksheet=sess.get("worksheet"),
-                             classroom=sess.get("classroom"))
+                             classroom=sess.get("classroom"), detect=sess.get("detect", False))
             record = d.store.get("submissions", payload.submissionId)
             regrade = False
         mark("PROCESSING", submissionId=record["submissionId"], failureCode=None)
@@ -1232,7 +1242,8 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
 
     def submission_payload(record: dict) -> SubmissionIngestionPayload:
         urls = [] if past_date(record) else [f"/submissions/{record['submissionId']}/files/{i}" for i in range(len(record["files"]))]
-        return SubmissionIngestionPayload(**{k: v for k, v in record.items() if k not in ("files", "uploadedBy", "tenantId", "source", "forWorksheet", "slotReturned", "expires")},
+        return SubmissionIngestionPayload(**{k: v for k, v in record.items() if k not in ("files", "uploadedBy", "tenantId", "source", "forWorksheet", "slotReturned", "expires",
+                                                                                      "detectSubject", "subjectChanges")},
                                           fileUrls=urls, canKeep=keepable(record))
 
     # ------------------------------------------------- batches (slides, textbook pages)
@@ -1585,6 +1596,48 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
         append_photos(record, blobs, sharpnessScore)
         return run_pipeline(record, regrade=record.get("gradingId") is not None)
 
+    @app.post("/submissions/{submission_id}/subject")
+    def change_subject(submission_id: str, body: ChangeSubjectRequest, user: User):
+        """Move a checked page to another subject. Each subject has its own mistakes and
+        checks, so the page is read and graded again. It uses no monthly upload, and the
+        old subject's progress is corrected. If the page can't be read as the new subject,
+        everything stays as it was and ``grading`` is null."""
+        record = owned("submissions", submission_id, user)
+        if record["status"] != "GRADED":
+            raise HTTPException(409, "NOT_CHECKED_YET")
+        if record.get("forWorksheet"):
+            raise UploadFailure(422, 109, "This page answers a math worksheet, so it stays in Math.")
+        course = upload_course(user, record["studentId"], CourseEnum(record["course"]), body.subject)
+        if not course.info.gradable:
+            raise UploadFailure(422, 109)
+        if course.value == record["course"]:
+            return {"submission": submission_payload(record),
+                    "grading": to_api_grading(d.store.get("gradings", record["gradingId"]))}
+        if past_date(record) or not record["files"]:
+            raise UploadFailure(410, 303, "PHOTO_EXPIRED")
+        if record.get("subjectChanges", 0) >= MAX_SUBJECT_CHANGES:
+            raise UploadFailure(422, 107, f"This page has already changed subject {MAX_SUBJECT_CHANGES} times.")
+        record["subjectChanges"] = record.get("subjectChanges", 0) + 1
+        before, reading = dict(record), d.store.get("transcriptions", submission_id)
+        record.update(course=course.value, unitTopic="", subjectDetected=False)  # the topic is read again too
+        d.store.delete("transcriptions", submission_id)
+
+        def undo():
+            d.store.put("submissions", submission_id, before)
+            if reading:
+                d.store.put("transcriptions", submission_id, reading)
+            else:
+                d.store.delete("transcriptions", submission_id)
+        try:
+            out = run_pipeline(record, regrade=True, moved=True)
+        except Exception:
+            undo()
+            raise
+        if out["grading"] is None:
+            undo()
+            return {"submission": submission_payload(before), "grading": None}
+        return out
+
     def check_can_add(record: dict, count: int) -> None:
         if record["status"] in ("TRANSCRIBING", "GRADING"):
             raise HTTPException(409, "ALREADY_RUNNING")
@@ -1609,7 +1662,24 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
         d.store.put("submissions", submission_id, record)
         d.store.delete("transcriptions", submission_id)
 
-    def run_pipeline(record: dict, regrade: bool = False) -> dict:
+    def detect_course(record: dict, images: list[ImageRef], meter: Meter) -> None:
+        """Sort a page sent as "auto" into its subject, once. When Quark is not sure, or
+        the call fails, the page stays in the student's own subject: the reading step still
+        turns away a page that clearly belongs elsewhere (code 203), and the student picks."""
+        if not record.pop("detectSubject", False):
+            return
+        own = CourseEnum(record["course"])
+        options = curricula.detectable_subjects(own.value)
+        try:
+            found = d.pipeline.detect_subject(images, options, meter=meter) if len(options) > 1 else None
+            if found:
+                record["course"] = CourseEnum(curricula.course_for_subject(own.value, found)).value
+                record["subjectDetected"] = True
+        except Exception as e:
+            log.warning("Subject detection failed for %s: %s", record["submissionId"], type(e).__name__)
+        d.store.put("submissions", record["submissionId"], record)
+
+    def run_pipeline(record: dict, regrade: bool = False, moved: bool = False) -> dict:
         submission_id = record["submissionId"]
         old_grading_id = record.get("gradingId") if regrade else None
         take_slot_again(record)
@@ -1619,7 +1689,6 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
             give_slot_back(record)
             d.store.put("submissions", submission_id, record)
 
-        ctx = SubmissionContext(submission_id, CourseEnum(record["course"]), record["unitTopic"])
         student_id = record["studentId"]
         plan = effective_plan(student_id)
         meter = Meter()
@@ -1633,6 +1702,8 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
                     ImageRef(f["uri"], f["mimeType"], d.storage.read_bytes(f["path"]) if d.inline_images else None)
                     for f in record["files"]
                 ]
+                detect_course(record, images, meter)
+                ctx = SubmissionContext(submission_id, CourseEnum(record["course"]), record["unitTopic"])
                 stage1 = d.pipeline.run_stage1(ctx, images, meter=meter)
                 d.store.put("transcriptions", submission_id, stage1.model_dump(mode="json"))
             if stage1.requires_hitl:
@@ -1683,11 +1754,12 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
                                                "sentiment_entities": [], "aggregate_valence": 0.0,
                                                "aggregate_friction": 0.0})
         slips = ledger_engine.SLIP_PILLARS if subject == "math" else subjects.slip_pillars(subject)
-        ledger = ledger_engine.apply_observation(before, stage2, strand, slip_pillars=slips)
+        ledger = (ledger_engine.replace_observation if moved else ledger_engine.apply_observation)(
+            before, stage2, strand, slip_pillars=slips)
         if not has_feature(plan, "adaptive_scaffolding"):
             ledger = ledger.model_copy(update={"valence_ewma": before.valence_ewma,
                                                "scaffolding_mode": before.scaffolding_mode})
-        if not regrade:
+        if not regrade or moved:
             d.store.put("ledgers", student_id, ledger.model_dump(mode="json"))
 
         grading_id = new_id("grd")

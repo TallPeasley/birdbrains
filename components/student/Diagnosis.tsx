@@ -29,12 +29,14 @@ type Part = 'lines' | 'skills' | 'quirks' | 'fix';
  * One checked upload: the page on the left, what Quark found on the right, and the detail one tap below.
  * `fresh` is an upload that has just been checked: the page lands and its findings open out from it.
  */
-export default function Diagnosis({ grading: g, fresh = false, own, newQuirks, onPractise, fix }: {
+export default function Diagnosis({ grading: g, fresh = false, own, newQuirks, onPractise, filed, fix }: {
   grading: Stage2GradingAndAffectOutput;
   fresh?: boolean;
   own: boolean;
   newQuirks?: Set<PillarCategory>;
   onPractise?: () => void;
+  /** Which binder it is in and a way to move it, for the student's own uploads. */
+  filed?: React.ReactNode;
   /** Ways to correct a misread page, for the student's own uploads. */
   fix?: React.ReactNode;
 }) {
@@ -69,6 +71,7 @@ export default function Diagnosis({ grading: g, fresh = false, own, newQuirks, o
               <strong>{points(g.totalScore)}</strong> out of {points(g.maxPossibleScore)}
             </p>
           </header>
+          {filed}
 
           <section aria-labelledby="found-title">
             <h3 id="found-title" className="text-lg font-extrabold">

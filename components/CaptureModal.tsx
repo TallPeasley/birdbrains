@@ -60,6 +60,9 @@ type Stage =
   | 'BATCH_SENDING'
   | 'BATCH_DONE';
 
+/** The subject to send when Quark should work it out from the page. */
+const AUTO_SUBJECT = 'auto';
+
 const PIPELINE: { stage: Stage; label: string; detail: string }[] = [
   { stage: 'UPLOADING', label: 'Uploading your photos', detail: 'Sending your pages and blurring any names or dates.' },
   { stage: 'PRE_CHECKING', label: 'Checking the photos are clear', detail: 'Confirming size and sharpness.' },
@@ -118,12 +121,19 @@ export default function CaptureModal({ initialMode, initialFiles, onDone, onExit
   const { live, profile, activeStudentId, getToken, bumpData } = useSession();
   const studentPlan = useStudentPlan();
   const modeLocked = !hasFeature(studentPlan, UPLOAD_MODE_FEATURE[mode]);
-  // What this page is about. Starts on the student's own course; practice worksheets are always math.
+  // What this page is about. Quark works it out from a photo unless the student picks; practice worksheets are always math.
   const [pickedSubject, setPickedSubject] = useState<SubjectId | null>(captureSubject);
+  /** Quark could not place the page, so the student has to say what it is. */
+  const [mustPick, setMustPick] = useState(false);
+  const [foundSubject, setFoundSubject] = useState<string | null>(null);
   const studentCourse = profile?.studentId === activeStudentId ? profile?.course : profile?.children?.find((c) => c.studentId === activeStudentId)?.course;
   const subjects = live && !captureContext?.worksheetGradingId ? uploadSubjects(studentCourse) : [];
   const ownSubject = parseCourse(studentCourse)?.subject.id ?? 'math';
-  const subject = subjects.find((s) => s.id === pickedSubject)?.id ?? ownSubject;
+  const canDetect = photoMode && subjects.length > 1;
+  const subject = subjects.find((s) => s.id === pickedSubject)?.id ?? (canDetect ? (mustPick ? null : AUTO_SUBJECT) : ownSubject);
+  const noteSubject = (sub: SubmissionIngestionPayload) => {
+    if (sub.subjectDetected) setFoundSubject(parseCourse(sub.course)?.subject.name ?? null);
+  };
   const [problem, setProblem] = useState<ProblemState | null>(null);
   const runId = useRef(0);
   // Demo uploads use the sample student; live uploads use the signed-in student (never shown).
@@ -162,6 +172,7 @@ export default function CaptureModal({ initialMode, initialFiles, onDone, onExit
     setEarlierId(null);
     runId.current++;
     setProblem(null);
+    setFoundSubject(null);
     setFiles((prev) => {
       prev.forEach((f) => URL.revokeObjectURL(f.previewUrl));
       return [];
@@ -320,6 +331,7 @@ export default function CaptureModal({ initialMode, initialFiles, onDone, onExit
     stage === 'IDLE' &&
     modeAvailable &&
     !modeLocked &&
+    (!photoMode || subject !== null) &&
     (photoMode || unitTopic.trim() !== '');
 
   const failedCount = files.filter((f) => f.error || (f.quality && !f.quality.passed)).length;
@@ -399,7 +411,7 @@ export default function CaptureModal({ initialMode, initialFiles, onDone, onExit
       form.set('studentId', targetStudentId);
       form.set('uploadMode', batchMode);
       form.set('unitTopic', unitTopic.trim());
-      if (subjects.length) form.set('subject', subject);
+      if (subjects.length && subject) form.set('subject', subject);
       files.forEach((f) => form.append('files', f.file, f.file.name));
       const created = await api.createBatch(token, form);
       if (!alive()) return;
@@ -467,6 +479,7 @@ export default function CaptureModal({ initialMode, initialFiles, onDone, onExit
     const run = ++runId.current;
     const alive = () => run === runId.current;
     let reached = 0;
+    setFoundSubject(null);
     const go = (s: Stage) => {
       if (!alive()) return;
       const idx = PIPELINE.findIndex((p) => p.stage === s);
@@ -480,7 +493,7 @@ export default function CaptureModal({ initialMode, initialFiles, onDone, onExit
       const form = new FormData();
       form.set('studentId', targetStudentId);
       form.set('sharpnessScore', String(sharpnessScore));
-      if (subjects.length) form.set('subject', subject);
+      if (subjects.length && subject) form.set('subject', subject);
       if (captureContext?.worksheetGradingId) {
         form.set('worksheetGradingId', captureContext.worksheetGradingId);
         form.set('worksheetProblem', captureContext.problem.slice(0, 500));
@@ -500,6 +513,7 @@ export default function CaptureModal({ initialMode, initialFiles, onDone, onExit
         api
           .getSubmission(token, submissionId)
           .then((sub) => {
+            if (alive()) noteSubject(sub);
             if (sub.status === 'TRANSCRIBING') go('INGESTING');
             else if (sub.status === 'GRADING') go('PROCESSING');
           })
@@ -569,6 +583,7 @@ export default function CaptureModal({ initialMode, initialFiles, onDone, onExit
       const run = ++runId.current;
       phoneRun.current = true;
       setProblem(null);
+      setFoundSubject(null);
       setStage('PRE_CHECKING');
       clearInterval(phonePoll.current);
       const id = s.submissionId;
@@ -576,6 +591,7 @@ export default function CaptureModal({ initialMode, initialFiles, onDone, onExit
         try {
           const sub = await api.getSubmission(await getToken(), id);
           if (run !== runId.current) return;
+          noteSubject(sub);
           if (sub.status === 'TRANSCRIBING') setStage('INGESTING');
           else if (sub.status === 'GRADING') setStage('PROCESSING');
         } catch {
@@ -818,6 +834,8 @@ export default function CaptureModal({ initialMode, initialFiles, onDone, onExit
               payload={payload}
               grading={grading}
               problem={problem}
+              found={foundSubject}
+              guessed={subject === AUTO_SUBJECT}
               onRetry={() => {
                 setProblem(null);
                 if (phoneRun.current) {
@@ -836,6 +854,7 @@ export default function CaptureModal({ initialMode, initialFiles, onDone, onExit
                 setTimeout(() => (touch ? cameraRef : inputRef).current?.click(), 50);
               }}
               onBack={() => {
+                if (problem?.code === 203 && subject === AUTO_SUBJECT) setMustPick(true);
                 setProblem(null);
                 if (phoneRun.current) {
                   reset(); // photos from a phone are not on this computer: start over
@@ -852,22 +871,31 @@ export default function CaptureModal({ initialMode, initialFiles, onDone, onExit
             <fieldset>
               <legend className="mb-1.5 text-sm font-medium text-slate-700">Subject of this page</legend>
               <div className="flex flex-wrap gap-2">
-                {subjects.map((s) => (
+                {[...(canDetect && !mustPick ? [{ id: AUTO_SUBJECT, name: 'Work it out for me' } as const] : []), ...subjects].map((s) => (
                   <label
                     key={s.id}
                     className={`inline-flex min-h-[2.5rem] cursor-pointer items-center rounded-lg border px-3 text-sm font-semibold transition focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-indigo-600 ${
                       subject === s.id ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-300 bg-white text-slate-700 hover:border-slate-900'
                     }`}
                   >
-                    <input type="radio" name="upload-subject" value={s.id} checked={subject === s.id} onChange={() => setPickedSubject(s.id)} className="sr-only" />
+                    <input type="radio" name="upload-subject" value={s.id} checked={subject === s.id} onChange={() => setPickedSubject(s.id === AUTO_SUBJECT ? null : s.id)} className="sr-only" />
                     {s.name}
                   </label>
                 ))}
               </div>
+              {canDetect && (
+                <p className="mt-2 text-sm text-slate-600">
+                  {subject === AUTO_SUBJECT
+                    ? 'Quark reads the page and picks the binder. You can change it afterwards.'
+                    : subject
+                      ? `This page goes in your ${subjects.find((s) => s.id === subject)?.name} binder.`
+                      : 'Pick the subject of this page to go on.'}
+                </p>
+              )}
             </fieldset>
           )}
           {/* Kept mounted through the progress steps so it keeps watching for the phone's photos. */}
-          {showPhone && (
+          {showPhone && subject && (
             <div className={stage === 'IDLE' && files.length === 0 ? 'rounded-2xl bg-indigo-50/60 p-3 ring-1 ring-indigo-100' : 'hidden'}>
               <PhoneQrPanel
                 compact
@@ -913,6 +941,8 @@ export default function CaptureModal({ initialMode, initialFiles, onDone, onExit
                         ? photoMode
                           ? 'Retake or remove the photos that did not pass the check.'
                           : 'Remove the files that can’t be used.'
+                        : !subject
+                          ? 'Pick the subject of this page.'
                         : !photoMode && !unitTopic.trim()
                           ? 'Add the unit or topic.'
                           : `${files.length} ${photoMode ? 'photo' : 'file'}${files.length > 1 ? 's' : ''} ready.`}
@@ -1176,6 +1206,8 @@ function PipelineView({
   payload,
   grading,
   problem,
+  found,
+  guessed,
   onRetry,
   onRetake,
   onBack,
@@ -1188,6 +1220,10 @@ function PipelineView({
   payload: SubmissionIngestionPayload | null;
   grading: Stage2GradingAndAffectOutput | null;
   problem: ProblemState | null;
+  /** The subject Quark worked out from the page. */
+  found: string | null;
+  /** The student left the subject to Quark. */
+  guessed: boolean;
   onRetry: () => void;
   onRetake: () => void;
   onBack: () => void;
@@ -1243,11 +1279,11 @@ function PipelineView({
           <BookOpen className="h-7 w-7" aria-hidden />
         </span>
         <div>
-          <h3 className="text-lg font-semibold text-slate-900">Is this the right subject?</h3>
-          <p className="mt-1 text-sm text-slate-600">{UPLOAD_ERRORS[203].message}</p>
+          <h3 className="text-lg font-semibold text-slate-900">{guessed ? 'Which subject is this?' : 'Is this the right subject?'}</h3>
+          <p className="mt-1 text-sm text-slate-600">{guessed ? 'Quark couldn’t tell what subject this page is.' : UPLOAD_ERRORS[203].message}</p>
           <ErrorCodeLine code={203} />
         </div>
-        <button type="button" onClick={onBack} className="btn btn-primary">Change the subject</button>
+        <button type="button" onClick={onBack} className="btn btn-primary">{guessed ? 'Pick the subject' : 'Change the subject'}</button>
       </div>
     );
   }
@@ -1372,7 +1408,7 @@ function PipelineView({
                 >
                   {p.label}
                 </p>
-                {(active || failed) && <p className="text-xs text-slate-500">{p.detail}</p>}
+                {(active || failed) && <p className="text-xs text-slate-500">{p.stage === 'INGESTING' && found ? `This looks like ${found}. ` : ''}{p.detail}</p>}
               </div>
             </li>
           );

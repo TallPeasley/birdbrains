@@ -4,7 +4,7 @@ import { test as base, expect, type Page } from '@playwright/test';
 const API = 'http://localhost:4681';
 
 /** What the fake grader does with a photo: the colour of its top-left corner (see api.py). */
-const CORNER = { graded: 'white', 'no-work': 'rgb(230,30,30)', 'fails-once': 'rgb(30,30,230)' } as const;
+const CORNER = { graded: 'white', 'no-work': 'rgb(230,30,30)', 'fails-once': 'rgb(30,30,230)', english: 'rgb(30,200,30)', 'no-subject': 'rgb(230,30,230)' } as const;
 type Outcome = keyof typeof CORNER;
 export interface Photo { name: string; mimeType: string; buffer: Buffer }
 

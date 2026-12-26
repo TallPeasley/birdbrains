@@ -74,6 +74,32 @@ def determine_scaffolding_mode(valence_ewma: float, history: list[LedgerObservat
     return ScaffoldingModeEnum.STANDARD_PROGRESSIVE_FADE
 
 
+def replace_observation(
+    ledger: StudentLedger,
+    stage2: Stage2GradingAndAffectOutput,
+    strand: str,
+    slip_pillars: Collection[str] = SLIP_PILLARS,
+) -> StudentLedger:
+    """Swap one submission's result for a new one, as if the page had been graded that way
+    the first time. Used when a page was graded as the wrong subject: its score must leave
+    that subject's strand. A submission that never counted still does not count."""
+    if not any(o.submission_id == stage2.submission_id for o in ledger.history):
+        return ledger
+    roots = root_errors(stage2)
+    changed = dict(strand=strand, score_fraction=score_fraction(stage2), valence=stage2.aggregate_valence,
+                   root_error_count=len(roots), slip_error_count=sum(1 for e in roots if e.pillar in slip_pillars))
+    mastery: dict[str, float] = {}
+    valence, history = None, []
+    for o in ledger.history:
+        if o.submission_id == stage2.submission_id:
+            o = o.model_copy(update=changed)
+        mastery[o.strand] = ewma(mastery.get(o.strand), o.score_fraction, ALPHA_MASTERY)
+        valence = ewma(valence, o.valence, ALPHA_VALENCE)
+        history.append(o.model_copy(update={"mastery_after": mastery[o.strand], "valence_after": valence}))
+    return StudentLedger(student_id=ledger.student_id, mastery_by_strand=mastery, valence_ewma=valence,
+                         scaffolding_mode=determine_scaffolding_mode(valence, history), history=history)
+
+
 def apply_observation(
     ledger: StudentLedger,
     stage2: Stage2GradingAndAffectOutput,
