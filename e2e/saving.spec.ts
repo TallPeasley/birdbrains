@@ -176,3 +176,11 @@ test('with reduced motion the binder is simply open', async ({ page, student }) 
   await expect(page.locator('.qs-binder__cover')).toBeHidden();
   await expect(page.getByText('What keeps coming up')).toBeVisible();
 });
+
+test('a page sliding onto the rings never makes the screen scroll sideways', async ({ page, student }) => {
+  await student.home();
+  await save(page, PDF);
+  await page.getByRole('button', { name: 'Save to Math' }).click();
+  await expect(page.locator('.qs-moving')).toBeAttached();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+});

@@ -9,7 +9,7 @@ export default function manifest(): MetadataRoute.Manifest {
     id: '/',
     name: 'Quark',
     short_name: 'Quark',
-    description: 'Binders that grow with you: keep all your schoolwork and have homework checked.',
+    description: 'The binder that builds itself: send a photo of homework and Quark solves it, finds the mistake and files the page.',
     start_url: '/?source=pwa',
     scope: '/',
     display: 'standalone',

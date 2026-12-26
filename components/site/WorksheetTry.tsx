@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
-import type { Sample } from '@/lib/homeSubjects';
+import type { Sample } from '@/lib/homeSample';
 import { Hand } from './Hand';
 
 /** A small working copy of a Quark worksheet, built from the mistake at the top of the page. */

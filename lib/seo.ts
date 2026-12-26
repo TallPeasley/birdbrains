@@ -4,7 +4,7 @@ import type { Metadata } from 'next';
 export const SITE_URL = 'https://quark.study';
 
 export const SITE_DESCRIPTION =
-  'Binders that grow with you: one per subject, for all your schoolwork from kindergarten to Grade 12. Save as much as you like, and have homework checked line by line in math, sciences, English and history.';
+  'The binder that builds itself. Send a photo of homework: Quark solves each question, finds the line that went wrong and files the page. Math, sciences, English and history, kindergarten to Grade 12.';
 
 /**
  * Metadata for signed-in screens (dashboards, account, uploads). They show nothing useful to a

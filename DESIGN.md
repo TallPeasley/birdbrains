@@ -173,7 +173,7 @@ Each paper has a fill and two grid lines: one for the 120px blocks and a finer o
 
 Papers have two jobs.
 
-1. **One per subject.** This applies to the binders on Home and everything that changes with them, and to the Subjects page.
+1. **One per subject.** This applies to the dashboard’s binders and the Subjects page. Home stays on math’s blue.
 2. **One per page.** The page colour fills the header, the page head and any tinted section. The map is `PAPER` in `components/site/SiteShell.tsx`. A page that is not in the map is blue.
 
 On Home, every tinted section down to the grades table takes the colour of the open binder. The questions section keeps the pink of the Questions page, and the closing section is blue.
@@ -225,14 +225,11 @@ Content sits in a wrap up to 84rem wide. The side gutter is clamp(1.25rem, 5vw, 
 - **Page head.** Inner pages open with a title, a lede and up to three actions on squared paper, closed by a 2px ink line. How it works has a shorter head, with the lede beside the title.
 - **Closing pad.** Inner pages end on squared paper with one heading, one button and up to two links.
 - **Upload choice.** The Upload tab starts with two ink-ruled buttons, Check my work and Just save it (`.qs-choice`). Saving is plain (`.qs-save`): files, binder, name, how long to keep it, and whether to blur names (on by default; the student can turn it off without a parent, Maalik 2026-12-25). A saved page (`.qs-saved`) says it is not checked. Copy says "AI checks" for what is limited and "save" for what is not; never "uploads left".
-- **Binders on Home.** At the top of Home, under one line of instruction (`components/site/HeroBinder.tsx`). Six ring binders stand on the ink line: a board in the subject’s darker colour, a crease at the spine and a white label with the subject’s name. Opening one widens it, moves the spine in and swings the cover open to the left, where it stands. Inside are three metal rings and a page with scribbled lines, then “Looks for” and what Quark mainly looks for (`looksFor` in `lib/homeSubjects.ts`). From 64rem the page runs into the pad below. On hover a closed binder rises and its cover opens a little. Below 64rem they are a grid of three by two, and the open one stays the same size.
+- **Opening of Home** (`components/site/HomeHero.tsx`). One steady page on math paper: a two-sentence headline, one line of text, one button and one link, then a single open ring binder. On its rings are a sample page and Quark’s own solution side by side; on the inside cover, what the binder worked out by itself. There is no subject or grade switcher, and the page never changes colour (Maalik, 2026-12-25). The sections below follow the same math example (`lib/homeSample.ts`).
 - **Binders in the dashboard** (`components/student/Binders.tsx`). On the shelf each has a spine with a finger hole; the spine is wider the more pages it holds. Open, it is two boards with a ring plate between them: what keeps coming up on the inside cover, the pages on the rings, and up to three sheet edges showing under them. Taken off the shelf, its cover swings over once (1s). Below 64rem the rings run down the left side.
 - **The rings** (`components/student/Rings.tsx`) only open when a page goes in or comes out: they part, the page slides on or off, and they snap shut (2.1s). In: saving, and once beside a new diagnosis. Out: downloading a copy, and deleting. A line of text always says what happened, so nothing depends on the motion. Metal grey is used only here. With reduced motion there is no cover, page or ring movement.
-- **Grade level.** Four joined squares (K–3, 4–6, 7–8, 9–12) at the top of the pad; the chosen one is filled with ink. It changes the question and every example on the page, and it stays put when the binder changes. From 64rem it sits on the question’s line, at the right edge. The ink highlight slides to the new level and stretches on the way. The old working fades out before the new one fades in, the paper colour fades across, and the headline and button stay where they are. With reduced motion everything changes at once.
 
-The main breakpoint is 64rem. The header folds into a menu and the hero arrow disappears below it. Smaller changes happen at 48rem, 26rem and 23rem. Tailwind's `sm` (640px) and `md` (768px) handle small grids.
-
-On phones the hero puts the button above the supporting text.
+The main breakpoint is 64rem. The header folds into a menu below it, and the binder in the opening stacks, pages first. Smaller changes happen at 48rem, 26rem and 23rem. Tailwind's `sm` (640px) and `md` (768px) handle small grids.
 
 ### Named Rules
 
@@ -249,22 +246,12 @@ Buttons, rows, the header and the cookie bar have no shadow.
 
 ### Motion
 
-Motion is short and has one main job: show the subjects, then the headline.
+Motion is short and has one main job: show the binder filling itself in.
 
-**The subject cycle.** On a first visit, the hero starts on math and shows each of the six subjects for 0.9 seconds: math, chemistry, physics, biology, history, English. The paper changes colour with each one and the red ring draws itself. The pad then returns to math, and the headline and supporting text appear. "Try the sample" is visible and works the whole time.
-
-The cycle is skipped when:
-- The visitor taps, clicks, presses a key, scrolls the wheel or swipes. It jumps straight to the end.
-- It has already been seen in this browser tab session (`qs-intro-seen` in session storage).
-- The visitor has asked for reduced motion.
-- The page is already scrolled more than 40px.
-
-Clicking a binder ends the cycle, opens that binder and changes the examples on the rest of the page. Each exercise starts fresh. The content is in `lib/homeSubjects.ts` and `lib/home/`, one set per subject and grade level. History and English samples are paragraphs, essays and grammar. The binders carry no status labels. The cycle never repeats on its own. The headline is in the page for screen readers from the start. If the script never runs, CSS shows the headline after 9 seconds. With JavaScript turned off it shows at once.
+**The opening.** It plays once when Home loads, in CSS only: the page slides onto the rings and they shut (1.9s), the red ring is drawn round the mistake, the solution appears line by line, then the new page and what it means are written on the inside cover (done by 4.9s). The headline, text and button are there from the start and never move. With reduced motion everything is simply in place.
 
 Other motion:
 - Ring draw: 0.42s, cubic-bezier(.2, .8, .2, 1).
-- Headline reveal: 0.9s, cubic-bezier(.16, 1, .3, 1), with a 0.5s fade.
-- Paper colour change: 0.35s in the hero and header.
 - Button colour: 0.18s.
 - Student and parent views on How it works: they sit side by side and roll across in 0.55s, with the underline sliding along. The new view starts at its top, and nothing moves up or down on the way.
 
@@ -299,7 +286,7 @@ The default way to list things (`qs-rows`). A 2px ink line on top, then a 1px ed
 A white sheet for a sample, a worksheet, a table or a form (`qs-sheet`). Square corners, the loose sheet shadow, and clamp(1.25rem, 3vw, 2.5rem) padding. Place it on a paper colour, not on white. Samples are labelled as samples.
 
 ### Red pencil ring (signature)
-`Ring` in `components/site/Hand.tsx` circles one mistake. In the hero, an arrow points to a two-line red note: what went wrong, then the fix or the idea behind it, in words that fit that one problem (no stock phrase). Below 64rem the arrow goes and the note drops under the line. A hidden "Mistake:" label tells screen readers what the ring means.
+`Ring` in `components/site/Hand.tsx` circles one mistake. In the opening, a short red note sits under the ringed line: what went wrong, in words that fit that one problem (no stock phrase). Below 64rem the arrow goes and the note drops under the line. A hidden "Mistake:" label tells screen readers what the ring means.
 
 ### Real gap and Slip
 "Real gap" has a highlighter stroke behind it (`qs-mark`). "Slip" has a 2px dotted underline (`qs-slip`). The word is always there, so colour is never the only signal.
@@ -341,7 +328,7 @@ A white bar along the bottom with a 2px ink line on top, and two buttons of equa
 - **Do** label every sample as a sample, and say that practice worksheets are math only.
 - **Do** give text on squared paper a clear patch.
 - **Do** set the page's paper in `PAPER` in `components/site/SiteShell.tsx` when you add a public page.
-- **Do** keep "Try the sample" visible and working while the subjects cycle.
+- **Do** keep "Open the sample binders" visible and working from the first moment.
 - **Do** pair colour with words, such as "Mistake:", "Real gap" and "Slip".
 - **Do** keep controls at least 2.75rem tall.
 

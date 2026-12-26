@@ -24,11 +24,3 @@ export function Ring({ children, draw = false }: { children: React.ReactNode; dr
     </span>
   );
 }
-
-export function Arrow() {
-  return (
-    <svg className="qs-arrow" viewBox="0 0 136 26" fill="none" aria-hidden>
-      <path d="M3 16C40 10 88 9 130 13M112 3L131 13L114 24" vectorEffect="non-scaling-stroke" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
