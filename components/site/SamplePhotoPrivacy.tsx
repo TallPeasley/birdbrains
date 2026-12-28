@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-/** One homework page twice: as it is sent, and as Quark reads it. Wording must match docs/legal/privacy-policy.md. */
+/** One homework page twice: as it is sent, and as Quark reads it. Wording must match lib/privacyPolicy.ts. */
 export default function SamplePhotoPrivacy() {
   return (
     <figure>

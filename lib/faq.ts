@@ -1,7 +1,7 @@
 /**
  * Questions for /faq. Answers are plain text so the same words go into the page and into
  * its FAQPage structured data. Every privacy answer must match app/privacy/page.tsx,
- * docs/legal/privacy-policy.md and what lib/attribution.ts and CookieConsent actually do;
+ * lib/privacyPolicy.ts and what lib/attribution.ts and CookieConsent actually do;
  * every accessibility answer must match what the site does today. Change them together.
  */
 export type FaqItem = { q: string; a: string[]; link?: { href: string; label: string }; widget?: 'cookie-choice' };
@@ -31,7 +31,7 @@ export const FAQ: FaqGroup[] = [
       {
         q: 'Where is my information kept, and for how long?',
         a: [
-          'Your work, results and the analysis are stored and processed in Canada (Montréal). Sign-in is handled by Google Firebase Authentication, which may process account details outside Canada.',
+          'Your work, results and the analysis are stored and processed in Canada (Montréal). Sign-in is handled by Google Firebase Authentication, which runs in the United States.',
           'As long as you choose. Work stays in your binders until you delete it, or you can pick 30 days, 90 days or a year, and Quark deletes it the night that runs out. Photos sent before binders arrived, and hand-ins a teacher imports, are deleted after 90 days. Results and progress stay while the account exists.',
         ],
       },
@@ -71,7 +71,7 @@ export const FAQ: FaqGroup[] = [
       {
         q: 'Is Quark for children under 13?',
         a: [
-          'Quark covers kindergarten to Grade 12. A parent or guardian should set up the account with a student under 13 and use it alongside them. Quark does not check ages at sign-up. A parent or guardian can ask to see or delete their child’s information at any time.',
+          'Quark covers kindergarten to Grade 12, but a child under 13 can’t make their own account. A parent or guardian makes one, adds the child to it and uses Quark with them. Students give their birth month and year at sign-up; Quark checks it once and doesn’t keep it. The parent can see, change or delete their child’s information at any time.',
         ],
       },
     ],
@@ -139,7 +139,7 @@ export const FAQ: FaqGroup[] = [
       },
       {
         q: 'How do parents and students link accounts?',
-        a: ['A student shares a link code from their account, and the parent enters it in theirs. The parent can then see that student’s results and progress.'],
+        a: ['For a child under 13, the parent makes an account and adds the child to it. A student of 13 or older makes their own account and shares its link code, and the parent enters it in theirs. The parent can then see that student’s results and progress.'],
         link: { href: '/families', label: 'More for students and parents' },
       },
       {

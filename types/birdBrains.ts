@@ -373,6 +373,8 @@ export interface LinkedStudent {
   studentId: string;
   name: string;
   course?: GradeCourse | null;
+  /** Added by this parent; the child has no sign-in of their own. */
+  managed?: boolean;
 }
 
 /** A class a student joined with a code (GET /me/classes). */

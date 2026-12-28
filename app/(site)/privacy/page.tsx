@@ -1,16 +1,18 @@
 import Link from 'next/link';
 import SamplePhotoPrivacy from '@/components/site/SamplePhotoPrivacy';
+import PolicyText from '@/components/site/PolicyText';
+import { POLICY, POLICY_UPDATED } from '@/lib/privacyPolicy';
 import { NextStep, PageHead, Section, pageMeta } from '@/components/site/Page';
 
 export const metadata = pageMeta(
   '/privacy',
-  'Privacy and safety',
+  'Privacy policy',
   'What happens to work you send Quark: names in photos blurred, location data stripped, kept in Canada, and deletable at any time.',
 );
 
 /**
- * Plain-language summary of how Quark handles student work. Every line here must match
- * docs/legal/privacy-policy.md and what is deployed; the full policy is still a draft.
+ * A plain summary of how Quark handles student work, then the full policy (lib/privacyPolicy.ts).
+ * Every line in both must match what is deployed.
  */
 const PHOTO_JOURNEY: [title: string, body: string][] = [
   ['Location data stripped', 'Location, camera and other hidden details are removed from every photo as it arrives.'],
@@ -23,7 +25,7 @@ const PHOTO_JOURNEY: [title: string, body: string][] = [
 const PROMISES = [
   'No ads, and no advertising profiles.',
   'We do not sell personal information.',
-  'Your work opens only for the signed-in student and their linked parent.',
+  'Your work opens only for the signed-in student, their linked parent, and a teacher who brought it in from class.',
   'Information is encrypted in transit and at rest.',
   'Each family’s and each school’s records are kept separate.',
 ];
@@ -34,7 +36,9 @@ export default function PrivacyPage() {
       <PageHead
         title="Private by design."
         lede="Quark is built for students, so it collects as little as it can: an account, the schoolwork you choose to keep, and the results made from it. Here is what happens to a photo, step by step."
-      />
+      >
+        <Link href="#policy" className="qs-link py-2">Read the full privacy policy</Link>
+      </PageHead>
 
       <Section id="sample-heading" title="The math gets read. The name doesn’t." tint>
         <SamplePhotoPrivacy />
@@ -80,6 +84,10 @@ export default function PrivacyPage() {
           <Link href="/schools" className="qs-link">how school connections are kept safe</Link>. Questions about cookies, your data or accessibility are answered in the{' '}
           <Link href="/faq" className="qs-link">FAQ</Link>, where you can also send us a message.
         </p>
+      </Section>
+
+      <Section id="policy-heading" anchor="policy" title="Privacy policy" sub={`Last updated ${POLICY_UPDATED}.`} split>
+        <PolicyText parts={POLICY} />
       </Section>
 
       <NextStep title="Try it without sending a photo." links={[['/faq#privacy', 'Privacy questions'], ['/families', 'For students and parents']]} />

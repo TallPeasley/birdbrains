@@ -7,8 +7,10 @@ import { api, ApiError } from '@/lib/api';
 import { parseCourse } from '@/lib/curricula';
 import { useSession } from '@/lib/session';
 
-/** A student's grade and area, with a way to change them. */
-export default function CourseSetting({ course, name, live }: { course: string | null; name: string; live: boolean }) {
+/** A student's grade and area, with a way to change them. `save` replaces saving to the signed-in student. */
+export default function CourseSetting({ course, name, live, save: store }: {
+  course: string | null; name: string; live: boolean; save?: (course: string) => Promise<void>;
+}) {
   const { getToken, refreshProfile } = useSession();
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(course);
@@ -23,7 +25,8 @@ export default function CourseSetting({ course, name, live }: { course: string |
     setError('');
     try {
       if (live) {
-        await api.updateProfile(await getToken(), name, draft);
+        if (store) await store(draft);
+        else await api.updateProfile(await getToken(), name, draft);
         await refreshProfile();
       }
       setShown(draft);

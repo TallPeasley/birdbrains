@@ -39,7 +39,7 @@ def main() -> int:
     http = httpx.Client(base_url=args.url.rstrip("/"), headers={"Authorization": f"Bearer {r.json()['idToken']}"}, timeout=180)
     results: list[dict] = []
     try:
-        me = http.post("/me", json={"role": "student", "name": "Grade Test", "course": args.course})
+        me = http.post("/me", json={"role": "student", "birthMonth": "2008-05", "name": "Grade Test", "course": args.course})
         me.raise_for_status()
         profile = me.json()
         sid = profile["studentId"]

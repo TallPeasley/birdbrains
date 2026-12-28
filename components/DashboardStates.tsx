@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { AlertCircle, FileQuestion, RotateCcw, UploadCloud } from 'lucide-react';
 import { useSession } from '@/lib/session';
 import { useRole } from '@/lib/roleContext';
+import AddChildForm from '@/components/account/AddChildForm';
 
 export function Notice({
   title,
@@ -116,14 +117,16 @@ export function NoWorkNotice({ variant = 'student' }: { variant?: 'student' | 'p
   );
 }
 
-/** Parents with no linked student enter the student's link code here. */
+/** Parents add a child under 13 here, or enter the link code of a child with their own account. */
 export function LinkChildForm() {
   const { linkChild } = useSession();
   const [code, setCode] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   return (
-    <Notice title="Link your child’s account">
+    <Notice title="Add your child">
+      <div className="text-left"><AddChildForm /></div>
+      <p className="border-t border-slate-200 pt-4 font-semibold text-slate-900">13 or older, with their own account?</p>
       <p>Ask your child for the parent link code shown on their Quark home page.</p>
       <form
         className="mx-auto flex max-w-xs gap-2"

@@ -65,5 +65,5 @@ if __name__ == "__main__":
     app = create_app(Deps(
         store=MemoryStore(), storage=LocalStorage(tempfile.mkdtemp(prefix="quark-e2e-")), pipeline=ScriptedPipeline(),
         batch=FakeBatchEngine(), auth=DevAuthenticator(), batch_token="e2e", inline_images=True, cors_origins=[site],
-        site_url=site, classroom=DemoClassroom(f"http://localhost:{port}")))
+        site_url=site, classroom=DemoClassroom(site)))
     uvicorn.run(app, host="127.0.0.1", port=port, log_level="warning")

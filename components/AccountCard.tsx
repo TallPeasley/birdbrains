@@ -9,6 +9,7 @@ import { ApiError, api } from '@/lib/api';
 import { hadAccount } from '@/lib/attribution';
 import { useSession } from '@/lib/session';
 import { useRole } from '@/lib/roleContext';
+import { BirthMonthFields, askedForParent, rememberParentNeeded, under13 } from '@/components/account/BirthMonth';
 
 const input = 'w-full rounded-xl border border-slate-300 px-3 py-2 text-sm';
 const fieldLabel = 'mb-1 block text-sm font-medium text-slate-700';
@@ -41,6 +42,9 @@ export default function AccountCard({ signUp = false }: { signUp?: boolean }) {
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
   const [role, setLocalRole] = useState<'student' | 'parent' | 'teacher'>('student');
+  const [birthMonth, setBirthMonth] = useState('');
+  // Someone under 13 tried to sign up here: they get the parent message, even if they change the date.
+  const [parentNeeded, setParentNeeded] = useState(false);
   const [lmsMenu, setLmsMenu] = useState<'brightspace' | 'canvas' | null>(null);
   const [lmsUrl, setLmsUrl] = useState('');
   const [busy, setBusy] = useState(false);
@@ -50,6 +54,7 @@ export default function AccountCard({ signUp = false }: { signUp?: boolean }) {
   // /dashboard#log-in opens straight on the form.
   useEffect(() => {
     if (window.location.hash === '#log-in') setOpen('login');
+    setParentNeeded(askedForParent());
   }, []);
 
   // Coming back from a school LMS sign-in that did not finish (/?ssoError=canvas).
@@ -67,6 +72,7 @@ export default function AccountCard({ signUp = false }: { signUp?: boolean }) {
   // Signed in with Firebase but no Quark profile yet (e.g. sign-up was interrupted).
   const needsProfile = signedIn && !profile;
   const showProfileFields = signingUp || needsProfile;
+  const parentNotice = showProfileFields && role === 'student' && parentNeeded;
 
   const run = async (fn: () => Promise<void>) => {
     setBusy(true);
@@ -126,8 +132,26 @@ export default function AccountCard({ signUp = false }: { signUp?: boolean }) {
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
-    const details = { role, name: name.trim() };
+    if (parentNotice) {
+      setLocalRole('parent');
+      setError('');
+      return;
+    }
+    const details = { role, name: name.trim(), ...(role === 'student' ? { birthMonth } : {}) };
     void run(async () => {
+      if (showProfileFields && role === 'student' && under13(birthMonth)) {
+        rememberParentNeeded();
+        setParentNeeded(true);
+        // Signed in with Google, Microsoft or a school first: the API deletes that sign-in again.
+        if (needsProfile) {
+          await createProfile(details).catch((err) => {
+            if (!(err instanceof ApiError && err.detail === 'PARENT_REQUIRED')) throw err;
+          });
+          setOpen('signup');
+          await signOut();
+        }
+        return;
+      }
       if (needsProfile) await createProfile(details);
       else if (signingUp) await createAccount(email.trim(), password, details);
       else await signIn(email.trim(), password);
@@ -292,14 +316,23 @@ export default function AccountCard({ signUp = false }: { signUp?: boolean }) {
                 </button>
               ))}
             </div>
+            {parentNotice ? (
+              <div role="status" className="space-y-2 rounded-xl bg-slate-50 p-4 text-sm text-slate-700 ring-1 ring-slate-200">
+                <p className="font-semibold text-slate-900">You need a parent or guardian to set up Quark with you.</p>
+                <p>Ask them to make a parent account, then add you to it. You can use Quark together from there. We did not keep your name or birthday.</p>
+              </div>
+            ) : (
             <div>
               <label htmlFor={`${uid}-name`} className={fieldLabel}>Your name</label>
               <input id={`${uid}-name`} required maxLength={80} autoComplete="name" value={name}
                 onChange={(e) => setName(e.target.value)} className={input} />
             </div>
+            )}
+            {role === 'student' && !parentNotice && <BirthMonthFields value={birthMonth} onChange={setBirthMonth} />}
+            {role === 'parent' && <p className="text-sm text-slate-500">Is your child under 13? Make your own account here, then add them from your dashboard.</p>}
           </>
         )}
-        {!needsProfile && (
+        {!needsProfile && !parentNotice && (
           <>
             {emailField}
             <div>
@@ -317,10 +350,15 @@ export default function AccountCard({ signUp = false }: { signUp?: boolean }) {
         <button disabled={busy} data-submit
           className="w-full btn btn-primary">
           {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
-          {needsProfile ? 'Finish' : signingUp ? 'Sign up' : 'Log in'}
+          {parentNotice ? 'I’m a parent or guardian' : needsProfile ? 'Finish' : signingUp ? 'Sign up' : 'Log in'}
         </button>
+        {showProfileFields && !parentNotice && (
+          <p className="text-sm text-slate-500">
+            Read our <Link href="/privacy#policy" className="qs-link">privacy policy</Link> to see what we collect and how to delete it.
+          </p>
+        )}
       </form>
-      {!needsProfile && (
+      {!needsProfile && !parentNotice && (
         <div className="mt-4 space-y-2 border-t border-slate-200 pt-4">
           <p className="text-xs font-medium text-slate-500">Or {signingUp ? 'sign up' : 'log in'} with another account</p>
           <div className="grid grid-cols-2 gap-2">

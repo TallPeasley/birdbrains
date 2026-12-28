@@ -14,9 +14,9 @@ def test_only_the_batch_token_can_grant_it(client, family):
                        headers={"X-Batch-Token": "nope"}).status_code == 401
     # A signed-in user cannot slip the flag in through their own profile routes.
     assert client.patch("/me", json={"name": "Alex", "tester": True}, headers=auth("alex")).json()["tester"] is False
-    assert client.post("/me", json={"role": "student", "name": "A", "course": "MPM2D", "tester": True},
+    assert client.post("/me", json={"role": "student", "birthMonth": "2008-05", "name": "A", "course": "MPM2D", "tester": True},
                        headers=auth("alex")).json()["tester"] is False
-    fresh = client.post("/me", json={"role": "student", "name": "New", "course": "MPM2D", "tester": True},
+    fresh = client.post("/me", json={"role": "student", "birthMonth": "2008-05", "name": "New", "course": "MPM2D", "tester": True},
                         headers=auth("newkid"))
     assert fresh.json()["tester"] is False
 
@@ -102,7 +102,7 @@ def test_tester_switches_view_and_plan_on_the_fly(client, family, deps):
     # Parent view: linked to their own student record, listed by name.
     me = client.post("/me/tester-view", json={"role": "parent", "plan": "premium"}, headers=auth("alex")).json()
     assert me["role"] == "parent" and me["plan"] == "premium" and sid in me["childStudentIds"]
-    assert me["children"] == [{"studentId": sid, "name": "Alex Mercer", "course": "MPM2D"}]
+    assert me["children"] == [{"studentId": sid, "name": "Alex Mercer", "course": "MPM2D", "managed": False}]
     assert client.get(f"/students/{sid}/usage", headers=auth("alex")).json()["plan"] == "premium"
 
     # Teacher view: on their own class list, and the class report works on Max.
