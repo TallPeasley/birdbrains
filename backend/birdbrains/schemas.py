@@ -776,6 +776,7 @@ class UserProfile(Api):
     plan: PlanTier = "free"
     classIds: List[str] = Field(default_factory=list)  # students: classes joined with a code
     tester: bool = False  # testing account: no upload cap, repeat photos allowed (admin-set only)
+    needsGuardian: bool = False  # under 13 and not approved yet: nothing works until a parent links the account
     hasBilling: bool = False  # has a Stripe customer: show "Manage billing"
     children: List[ApiLinkedStudent] = Field(default_factory=list)  # parents: linked students by name
 
@@ -835,6 +836,9 @@ class RegisterRequest(Api):
     role: Literal["student", "parent", "teacher"]
     name: str = Field(..., min_length=1, max_length=80)
     course: Optional[CourseEnum] = None
+    # Students only, and required for them. A group, never a birth date.
+    ageBand: Optional[Literal["under13", "13to17", "18plus"]] = None
+    agreed: bool = False  # ticked the Terms of Use box
     # Where the account came from (only sent when the visitor allowed cookies, or from
     # the link they arrived on in this visit). See attribution.py.
     attribution: Optional[AttributionPayload] = None
@@ -842,6 +846,8 @@ class RegisterRequest(Api):
 
 class LinkChildRequest(Api):
     linkCode: str = Field(..., min_length=6, max_length=12)
+    # "I am this student's parent or guardian…". Needed to approve a student under 13.
+    guardianConsent: bool = False
 
 
 class UpdateProfileRequest(Api):

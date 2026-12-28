@@ -149,6 +149,10 @@ CONSUMER_TENANT = "ten_consumer00"
 _CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"  # no look-alikes
 
 
+TERMS_VERSION = "2026-12-28"  # the date on /terms. Keep in step with lib/terms.ts
+GUARDIAN_DAYS = 30  # an under-13 account no parent approved is deleted after this
+
+
 def new_id(prefix: str) -> str:
     return f"{prefix}_" + "".join(secrets.choice(_ALNUM) for _ in range(12))
 
@@ -333,13 +337,20 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
             raise HTTPException(401, "Sign in required")
         return d.auth.verify(authorization[7:])
 
-    def current_user(uid: Annotated[str, Depends(current_uid)]) -> dict:
+    def any_user(uid: Annotated[str, Depends(current_uid)]) -> dict:
         profile = d.store.get("users", uid)
         if not profile:
             raise HTTPException(403, "PROFILE_REQUIRED")
         return profile
 
+    def current_user(user: Annotated[dict, Depends(any_user)]) -> dict:
+        if user.get("needsGuardian"):
+            raise HTTPException(403, "A parent or guardian needs to approve this account first.")
+        return user
+
     User = Annotated[dict, Depends(current_user)]
+    # Also lets in a student under 13 who is not approved yet. Only for reading or deleting their own account.
+    UserAwaitingApproval = Annotated[dict, Depends(any_user)]
 
     def require_student_access(user: dict, student_id: str) -> None:
         """Students see themselves; parents see linked children. 404, not 403, so
@@ -398,7 +409,7 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
         d.store.put("users", user["uid"], user)
 
     @app.get("/me", response_model=UserProfile)
-    def me(user: User):
+    def me(user: UserAwaitingApproval):
         ensure_referral_code(user)
         return profile_view(user)
 
@@ -440,16 +451,24 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
     def register(body: RegisterRequest, uid: Annotated[str, Depends(current_uid)]):
         existing = d.store.get("users", uid)
         if existing:
-            return existing  # role is fixed once chosen
+            return existing  # role and age group are fixed once chosen
+        if body.role == "student" and not body.ageBand:
+            raise HTTPException(422, "Choose your age to sign up. If you can’t see that question, refresh the page.")
+        if not body.agreed:
+            raise HTTPException(422, "Please agree to the Terms of Use to sign up. If you can’t see that box, refresh the page.")
+        under13 = body.role == "student" and body.ageBand == "under13"
         profile = {"uid": uid, "role": body.role, "name": body.name.strip(), "childStudentIds": [],
-                   "tenantId": CONSUMER_TENANT, "classIds": [], "plan": "free", "createdAt": now_iso()}
+                   "tenantId": CONSUMER_TENANT, "classIds": [], "plan": "free", "createdAt": now_iso(),
+                   "termsAgreed": {"version": TERMS_VERSION, "at": now_iso()}}
         if body.role == "student":
             code = "".join(secrets.choice(_CODE_CHARS) for _ in range(8))
             profile |= {"studentId": new_id("stu"), "linkCode": code,
                         # Not asked at sign-up: the site asks for grade and area before the first upload.
-                        "course": body.course.value if body.course else None}
+                        "course": body.course.value if body.course else None,
+                        "ageBand": body.ageBand, "needsGuardian": under13}
             d.store.put("linkcodes", code, {"studentId": profile["studentId"]})
-        if body.attribution and (body.attribution.first or body.attribution.last):
+        # Nothing about how a child under 13 found Quark is kept.
+        if not under13 and body.attribution and (body.attribution.first or body.attribution.last):
             touches = body.attribution.model_dump(mode="json", exclude_none=True)
             first = touches.get("first") or touches.get("last")
             profile["attribution"] = touches | {"channel": attr.channel(first)}
@@ -544,6 +563,13 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
         link = d.store.get("linkcodes", body.linkCode.strip().upper())
         if not link:
             raise HTTPException(404, "That link code was not recognised")
+        child = next(iter(d.store.query("users", "studentId", link["studentId"])), None)
+        if child and child.get("needsGuardian"):
+            if not body.guardianConsent:
+                raise HTTPException(409, "Please tick the box to confirm you are this student’s parent or guardian.")
+            child["needsGuardian"] = False
+            child["guardianConsent"] = {"uid": user["uid"], "version": TERMS_VERSION, "at": now_iso()}
+            d.store.put("users", child["uid"], child)
         if link["studentId"] not in user["childStudentIds"]:
             user["childStudentIds"].append(link["studentId"])
             d.store.put("users", user["uid"], user)
@@ -818,6 +844,20 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
                     log.exception("Deleting expired files failed")
         return gone
 
+    def purge_unapproved() -> int:
+        """Delete accounts of students under 13 that no parent approved in time."""
+        cutoff = (datetime.now(timezone.utc) - timedelta(days=GUARDIAN_DAYS)).isoformat()
+        gone = 0
+        for user in d.store.query("users", "needsGuardian", True):
+            if user["createdAt"] > cutoff:
+                continue
+            try:
+                delete_account(user)
+                gone += 1
+            except Exception:  # tried again tomorrow
+                log.exception("Deleting an unapproved account failed")
+        return gone
+
     def purge_student(student_id: str) -> None:
         """Remove every record and photo for one student, their account and links."""
         for sub in d.store.query("submissions", "studentId", student_id):
@@ -860,7 +900,7 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
         return Response(status_code=204)
 
     @app.delete("/me", status_code=204)
-    def delete_me(user: User):
+    def delete_me(user: UserAwaitingApproval):
         delete_account(user)
         return Response(status_code=204)
 
@@ -2756,6 +2796,8 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
         if roster and roster.get("teacherUid") != user["uid"]:
             raise HTTPException(409, "That student is already on another teacher's class list")
         student = found[0]
+        if student.get("needsGuardian"):
+            raise HTTPException(409, "A parent or guardian needs to approve this student’s account first")
         d.store.put("rosters", sid, {"studentId": sid, "teacherUid": user["uid"], "name": student["name"],
                                      "course": student.get("course") or "MPM2D", "linkedAccount": True,
                                      "tenantId": tenant_of(user)})
@@ -2815,6 +2857,10 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
             purge_past_date()
         except Exception:
             log.exception("Looking for expired files failed")
+        try:
+            purge_unapproved()
+        except Exception:
+            log.exception("Looking for unapproved accounts failed")
         queued = d.store.query("gradings", "worksheetStatus", "QUEUED")
         items = [
             FlaggedGrading(

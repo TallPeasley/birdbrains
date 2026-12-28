@@ -5,10 +5,12 @@ import { flushSync } from 'react-dom';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ArrowRight, Loader2, School } from 'lucide-react';
+import Consent from '@/components/account/Consent';
 import { ApiError, api } from '@/lib/api';
 import { hadAccount } from '@/lib/attribution';
 import { useSession } from '@/lib/session';
 import { useRole } from '@/lib/roleContext';
+import type { AgeBand } from '@/types/birdBrains';
 
 const input = 'w-full rounded-xl border border-slate-300 px-3 py-2 text-sm';
 const fieldLabel = 'mb-1 block text-sm font-medium text-slate-700';
@@ -41,6 +43,8 @@ export default function AccountCard({ signUp = false }: { signUp?: boolean }) {
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
   const [role, setLocalRole] = useState<'student' | 'parent' | 'teacher'>('student');
+  const [age, setAge] = useState<AgeBand | ''>('');
+  const [agreed, setAgreed] = useState(false);
   const [lmsMenu, setLmsMenu] = useState<'brightspace' | 'canvas' | null>(null);
   const [lmsUrl, setLmsUrl] = useState('');
   const [busy, setBusy] = useState(false);
@@ -67,6 +71,8 @@ export default function AccountCard({ signUp = false }: { signUp?: boolean }) {
   // Signed in with Firebase but no Quark profile yet (e.g. sign-up was interrupted).
   const needsProfile = signedIn && !profile;
   const showProfileFields = signingUp || needsProfile;
+  const under13 = role === 'student' && age === 'under13';
+  const consentFor = role !== 'student' || age === '18plus' ? 'adult' : age === 'under13' ? 'child' : age === '13to17' ? 'teen' : 'student';
 
   const run = async (fn: () => Promise<void>) => {
     setBusy(true);
@@ -126,7 +132,7 @@ export default function AccountCard({ signUp = false }: { signUp?: boolean }) {
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
-    const details = { role, name: name.trim() };
+    const details = { role, name: name.trim(), agreed, ...(role === 'student' && age ? { ageBand: age } : {}) };
     void run(async () => {
       if (needsProfile) await createProfile(details);
       else if (signingUp) await createAccount(email.trim(), password, details);
@@ -284,7 +290,7 @@ export default function AccountCard({ signUp = false }: { signUp?: boolean }) {
           <>
             <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="I am a">
               {(['student', 'parent', 'teacher'] as const).map((r) => (
-                <button key={r} type="button" role="radio" aria-checked={role === r} onClick={() => setLocalRole(r)}
+                <button key={r} type="button" role="radio" aria-checked={role === r} onClick={() => { setLocalRole(r); setAgreed(false); }}
                   className={`rounded-xl border py-2 text-xs font-semibold sm:text-sm ${
                     role === r ? 'border-indigo-500 bg-indigo-50 text-indigo-700' : 'border-slate-300 text-slate-600'
                   }`}>
@@ -292,9 +298,26 @@ export default function AccountCard({ signUp = false }: { signUp?: boolean }) {
                 </button>
               ))}
             </div>
+            {role === 'student' && (
+              <div>
+                <label htmlFor={`${uid}-age`} className={fieldLabel}>How old are you?</label>
+                <select id={`${uid}-age`} required value={age} className={`${input} bg-white`}
+                  onChange={(e) => { setAge(e.target.value as AgeBand | ''); setAgreed(false); }}>
+                  <option value="">Choose your age</option>
+                  <option value="under13">12 or younger</option>
+                  <option value="13to17">13 to 17</option>
+                  <option value="18plus">18 or older</option>
+                </select>
+                {under13 && (
+                  <p role="status" className="mt-2 rounded-xl bg-slate-50 p-3 text-sm text-slate-700 ring-1 ring-slate-200">
+                    You’ll need a parent or guardian. After you sign up, you get a code for them to approve your account. You can’t add work until they do.
+                  </p>
+                )}
+              </div>
+            )}
             <div>
-              <label htmlFor={`${uid}-name`} className={fieldLabel}>Your name</label>
-              <input id={`${uid}-name`} required maxLength={80} autoComplete="name" value={name}
+              <label htmlFor={`${uid}-name`} className={fieldLabel}>{under13 ? 'First name or nickname' : 'Your name'}</label>
+              <input id={`${uid}-name`} required maxLength={80} autoComplete={under13 ? 'given-name' : 'name'} value={name}
                 onChange={(e) => setName(e.target.value)} className={input} />
             </div>
           </>
@@ -313,6 +336,7 @@ export default function AccountCard({ signUp = false }: { signUp?: boolean }) {
             </div>
           </>
         )}
+        {showProfileFields && <Consent who={consentFor} checked={agreed} onChange={setAgreed} />}
         {problem}
         <button disabled={busy} data-submit
           className="w-full btn btn-primary">

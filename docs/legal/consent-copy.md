@@ -1,13 +1,13 @@
 # Consent and notice copy (for the UI)
 
-**Sign-up checkbox (required), age 13 and over**
-> I have read and agree to the [Terms of Use](/terms) and [Privacy Policy](/privacy).
-
-**Sign-up, student under 13** (ask "How old are you?" or grade first)
-> You need a parent or guardian to set up Quark with you. Ask them to create a parent account and add you.
-
-**Parent creating or linking a child's account (required checkbox)**
-> I am this student's parent or guardian. I agree to the Terms of Use and Privacy Policy on their behalf, and I consent to Quark analysing photos of their math work.
+**Sign-up and parent approval:** the wording is in `components/account/Consent.tsx`, `components/AccountCard.tsx`
+and `components/account/GuardianWait.tsx`. How it works:
+- Students choose "12 or younger", "13 to 17" or "18 or older". Only the group is stored.
+- Everyone must agree to the terms. The version and time are stored with the account (`termsAgreed`).
+- A student under 13 is locked by the API (`needsGuardian`) until a parent account enters their code and ticks the
+  consent box. Who approved, when and which version are stored with the student (`guardianConsent`).
+- Accounts nobody approves are deleted by the nightly job after 30 days.
+- Accounts made before this step have no age group and are not locked.
 
 **Upload screen, small print under the button**
 > Names and dates on the page are blurred before we save it. It stays in your binder until you delete it, or until a date you pick.

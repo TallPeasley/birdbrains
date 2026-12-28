@@ -68,7 +68,7 @@ export const test = base.extend<{ student: Student }>({
     const uid = `e2e-${randomUUID()}`;
     const made = await page.request.post(`${API}/me`, {
       headers: { Authorization: `Bearer dev:${uid}` },
-      data: { role: 'student', name: 'Sam Tester', course: 'MPM2D' },
+      data: { role: 'student', ageBand: '13to17', agreed: true, name: 'Sam Tester', course: 'MPM2D' },
     });
     expect(made.ok(), await made.text()).toBeTruthy();
     await page.addInitScript((id) => localStorage.setItem('birdbrains.devUid', id), uid);

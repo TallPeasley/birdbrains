@@ -16,7 +16,7 @@ export const FAQ: FaqGroup[] = [
       {
         q: 'What does Quark collect?',
         a: [
-          'As little as it can: an account (email, display name, student or parent, and a student’s course or grade), the schoolwork you upload, and the results made from it.',
+          'As little as it can: an account (email, display name, student or parent, and a student’s age group and course or grade), the schoolwork you upload, and the results made from it.',
           'Quark does not ask for home addresses, phone numbers, government ID numbers or payment card numbers. Card payments are handled by Stripe, and Quark only receives the plan and payment status.',
         ],
         link: { href: '/privacy', label: 'Read what happens to a photo' },
@@ -71,7 +71,7 @@ export const FAQ: FaqGroup[] = [
       {
         q: 'Is Quark for children under 13?',
         a: [
-          'Quark covers kindergarten to Grade 12. A parent or guardian should set up the account with a student under 13 and use it alongside them. Quark does not check ages at sign-up. A parent or guardian can ask to see or delete their child’s information at any time.',
+          'Yes, with a parent or guardian. Quark covers kindergarten to Grade 12. Students choose their age group when they sign up. If they are under 13, nothing can be uploaded or opened until a parent or guardian approves the account from their own Quark account. An account nobody approves is deleted after 30 days. Accounts made before this step was added were not asked. A parent or guardian can ask to see or delete their child’s information at any time.',
         ],
       },
     ],

@@ -214,7 +214,7 @@ class FakeClassroom:
 
 
 def test_classroom_connect_and_import(client, family, deps):
-    client.post("/me", json={"role": "teacher", "name": "Ms. Rivera"}, headers=auth("rivera"))
+    client.post("/me", json={"role": "teacher", "agreed": True, "name": "Ms. Rivera"}, headers=auth("rivera"))
     assert client.post("/classroom/connect", headers=auth("jordan")).status_code == 403   # parents can't
     assert client.post("/classroom/connect", headers=auth("rivera")).json()["detail"] == "MAX_ONLY"
     client.post("/internal/users/rivera/plan", json={"plan": "max"}, headers=TOKEN)
@@ -276,7 +276,7 @@ def test_google_auth_url():
 
 def test_classroom_grade_sync_is_refused(client, deps):
     """Google only lets the app that created an assignment set its grades."""
-    client.post("/me", json={"role": "teacher", "name": "Ms. Rivera"}, headers=auth("rivera"))
+    client.post("/me", json={"role": "teacher", "agreed": True, "name": "Ms. Rivera"}, headers=auth("rivera"))
     client.post("/internal/users/rivera/plan", json={"plan": "max"}, headers=TOKEN)
     client.post("/classroom/beta", json={"googleEmail": "rivera@school.test"}, headers=auth("rivera"))
     client.post("/internal/classroom-beta", json={"uid": "rivera", "status": "approved"}, headers=TOKEN)
@@ -288,7 +288,7 @@ def test_classroom_grade_sync_is_refused(client, deps):
 def test_classroom_beta_signup_and_approval(client, deps, monkeypatch):
     """Pro teachers sign up; only approved ones (Google Test users) can connect."""
     deps.classroom = FakeClassroom()
-    client.post("/me", json={"role": "teacher", "name": "Ms. Rivera"}, headers=auth("rivera"))
+    client.post("/me", json={"role": "teacher", "agreed": True, "name": "Ms. Rivera"}, headers=auth("rivera"))
     join = {"googleEmail": "Rivera@School.test"}
     assert client.post("/classroom/beta", json=join, headers=auth("rivera")).json()["detail"] == "MAX_ONLY"
     assert client.post("/classroom/beta", json=join, headers=auth("jordan")).status_code == 403  # not a teacher
@@ -318,7 +318,7 @@ def test_classroom_beta_signup_and_approval(client, deps, monkeypatch):
     assert client.post("/classroom/beta", json=join, headers=auth("rivera")).json()["beta"] == "approved"
 
     # The group is capped (Google allows 100 test users).
-    client.post("/me", json={"role": "teacher", "name": "Mr. Lee"}, headers=auth("lee"))
+    client.post("/me", json={"role": "teacher", "agreed": True, "name": "Mr. Lee"}, headers=auth("lee"))
     client.post("/internal/users/lee/plan", json={"plan": "max"}, headers=TOKEN)
     client.post("/classroom/beta", json={"googleEmail": "lee@school.test"}, headers=auth("lee"))
     monkeypatch.setenv("BIRDBRAINS_CLASSROOM_BETA_LIMIT", "1")

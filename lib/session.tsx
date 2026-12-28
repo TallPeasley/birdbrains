@@ -3,7 +3,7 @@
 import { attributionForSignup, rememberAccount } from '@/lib/attribution';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { api, ApiError, IS_LIVE } from '@/lib/api';
-import type { GradeCourse, PlanTier, UserProfile } from '@/types/birdBrains';
+import type { AgeBand, GradeCourse, PlanTier, UserProfile } from '@/types/birdBrains';
 
 /**
  * Sign-in state.
@@ -30,6 +30,10 @@ export interface NewProfile {
   role: 'student' | 'parent' | 'teacher';
   name: string;
   course?: GradeCourse;
+  /** Students only. */
+  ageBand?: AgeBand;
+  /** Ticked the Terms of Use box. */
+  agreed: boolean;
 }
 
 interface SessionValue {
@@ -54,7 +58,8 @@ interface SessionValue {
   signInWithSsoToken: (token: string) => Promise<void>;
   signUp: (email: string, password: string, profile: NewProfile) => Promise<void>;
   createProfile: (profile: NewProfile) => Promise<void>;
-  linkChild: (code: string) => Promise<void>;
+  /** `consent`: the parent or guardian box was ticked. */
+  linkChild: (code: string, consent: boolean) => Promise<void>;
   /** Testing accounts: switch view and plan without signing out. */
   setTesterView: (change: { role?: 'student' | 'parent' | 'teacher'; plan?: PlanTier }) => Promise<void>;
   signOut: () => Promise<void>;
@@ -188,7 +193,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
       setSignedIn(true);
     };
     const createProfile = async (p: NewProfile) => {
-      setProfile(await api.register(await getToken(), { ...p, attribution: attributionForSignup() }));
+      setProfile(await api.register(await getToken(), { ...p, attribution: p.ageBand === 'under13' ? undefined : attributionForSignup() }));
     };
     return {
       live: IS_LIVE && !demoOn,
@@ -286,8 +291,8 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
         await createProfile(p);
       },
       createProfile,
-      linkChild: async (code) => {
-        setProfile(await api.linkChild(await getToken(), code));
+      linkChild: async (code, consent) => {
+        setProfile(await api.linkChild(await getToken(), code, consent));
       },
       setTesterView: async (change) => {
         setProfile(await api.testerView(await getToken(), change));

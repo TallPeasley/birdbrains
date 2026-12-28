@@ -70,6 +70,9 @@ export default function PrivacyPage() {
           </div>
         </div>
         <p className="qs-body mt-14">
+          Students choose their age group at sign-up; we never ask for a birth date. If a student is under 13, nothing can be uploaded or opened until a parent or guardian approves the account. We keep a record of who approved it and when. If nobody does, the account is deleted after 30 days.
+        </p>
+        <p className="qs-body mt-6">
           PDF, Word and PowerPoint files are saved exactly as you send them. Quark can’t blur names inside them, so leave out anything private. Work you save without a check is not marked. If blurring is on, the AI in Montréal looks at a photo once to find the names.
         </p>
         <p className="qs-body mt-6">
@@ -78,7 +81,8 @@ export default function PrivacyPage() {
         <p className="qs-body mt-6">
           Results are made automatically and can be wrong. Teachers using Quark with their school’s systems can read{' '}
           <Link href="/schools" className="qs-link">how school connections are kept safe</Link>. Questions about cookies, your data or accessibility are answered in the{' '}
-          <Link href="/faq" className="qs-link">FAQ</Link>, where you can also send us a message.
+          <Link href="/faq" className="qs-link">FAQ</Link>, where you can also send us a message. The{' '}
+          <Link href="/terms" className="qs-link">Terms of Use</Link> cover everything else.
         </p>
       </Section>
 

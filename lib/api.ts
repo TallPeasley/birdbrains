@@ -28,6 +28,7 @@ import type {
   SubmissionIngestionPayload,
   ApiBatch,
   ApiSavedWork,
+  AgeBand,
   UserProfile,
   WS_3STAGE_V1,
 } from '@/types/birdBrains';
@@ -124,12 +125,13 @@ export const api = {
   me: (t: string) => request<UserProfile>('/me', t),
   register: (
     t: string,
-    body: { role: 'student' | 'parent' | 'teacher'; name: string; course?: string; attribution?: Attribution },
+    body: { role: 'student' | 'parent' | 'teacher'; name: string; course?: string; ageBand?: AgeBand; agreed: boolean; attribution?: Attribution },
   ) => request<UserProfile>('/me', t, json(body)),
   /** One anonymous visit a day, only after the visitor allowed cookies (lib/attribution.ts). */
   recordVisit: (body: { visitorId: string; touch: TouchPoint }) => send<void>('/attribution/visit', {}, json(body)),
   recordClick: (body: { touch: TouchPoint; consented: boolean }) => send<void>('/attribution/click', {}, json(body)),
-  linkChild: (t: string, linkCode: string) => request<UserProfile>('/me/children', t, json({ linkCode })),
+  linkChild: (t: string, linkCode: string, guardianConsent: boolean) =>
+    request<UserProfile>('/me/children', t, json({ linkCode, guardianConsent })),
   /** Form fields: category, message, page, files (up to 4 screenshots). */
   reportBug: (t: string, form: FormData) =>
     request<{ reportId: string; screenshots: number }>('/bug-reports', t, { method: 'POST', body: form }),

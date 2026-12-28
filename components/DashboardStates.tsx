@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { AlertCircle, FileQuestion, RotateCcw, UploadCloud } from 'lucide-react';
+import Consent from '@/components/account/Consent';
 import { useSession } from '@/lib/session';
 import { useRole } from '@/lib/roleContext';
 
@@ -120,22 +121,24 @@ export function NoWorkNotice({ variant = 'student' }: { variant?: 'student' | 'p
 export function LinkChildForm() {
   const { linkChild } = useSession();
   const [code, setCode] = useState('');
+  const [consent, setConsent] = useState(false);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   return (
     <Notice title="Link your child’s account">
-      <p>Ask your child for the parent link code shown on their Quark home page.</p>
+      <p>Enter the code your child sees in Quark. If they are under 13, this also approves their account.</p>
       <form
-        className="mx-auto flex max-w-xs gap-2"
+        className="mx-auto max-w-sm space-y-4"
         onSubmit={(e) => {
           e.preventDefault();
           setBusy(true);
           setError('');
-          linkChild(code)
+          linkChild(code, consent)
             .catch((err: Error) => setError(err.message))
             .finally(() => setBusy(false));
         }}
       >
+        <div className="flex gap-2">
         <input
           required
           value={code}
@@ -148,6 +151,8 @@ export function LinkChildForm() {
         <button disabled={busy} className={`${primary} disabled:opacity-60`}>
           Link
         </button>
+        </div>
+        <Consent who="guardian" checked={consent} onChange={setConsent} />
       </form>
       {error && <p role="alert" className="text-rose-700">{error}</p>}
     </Notice>

@@ -14,9 +14,9 @@ def test_only_the_batch_token_can_grant_it(client, family):
                        headers={"X-Batch-Token": "nope"}).status_code == 401
     # A signed-in user cannot slip the flag in through their own profile routes.
     assert client.patch("/me", json={"name": "Alex", "tester": True}, headers=auth("alex")).json()["tester"] is False
-    assert client.post("/me", json={"role": "student", "name": "A", "course": "MPM2D", "tester": True},
+    assert client.post("/me", json={"role": "student", "ageBand": "13to17", "agreed": True, "name": "A", "course": "MPM2D", "tester": True},
                        headers=auth("alex")).json()["tester"] is False
-    fresh = client.post("/me", json={"role": "student", "name": "New", "course": "MPM2D", "tester": True},
+    fresh = client.post("/me", json={"role": "student", "ageBand": "13to17", "agreed": True, "name": "New", "course": "MPM2D", "tester": True},
                         headers=auth("newkid"))
     assert fresh.json()["tester"] is False
 

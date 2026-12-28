@@ -35,4 +35,4 @@ Start from `e2e/uploads.spec.ts`. The `student` fixture is a new, signed-in Free
 
 ## Not covered
 
-Real sign-in, payments, Classroom, phone QR uploads, slides and textbook uploads, and the parent and teacher dashboards.
+Real sign-in (sign-up, the age question and parent approval are covered with test sign-in), payments, Classroom, phone QR uploads, slides and textbook uploads, and the parent and teacher dashboards.

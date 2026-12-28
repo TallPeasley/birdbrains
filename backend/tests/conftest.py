@@ -48,11 +48,11 @@ def photo(width=1600, height=1200, fmt="JPEG"):
 @pytest.fixture
 def family(client):
     """A registered student, their linked parent, and an unrelated parent."""
-    student = client.post("/me", json={"role": "student", "name": "Alex Mercer", "course": "MPM2D"},
+    student = client.post("/me", json={"role": "student", "ageBand": "13to17", "agreed": True, "name": "Alex Mercer", "course": "MPM2D"},
                           headers=auth("alex")).json()
-    client.post("/me", json={"role": "parent", "name": "Jordan Mercer"}, headers=auth("jordan"))
+    client.post("/me", json={"role": "parent", "agreed": True, "name": "Jordan Mercer"}, headers=auth("jordan"))
     client.post("/me/children", json={"linkCode": student["linkCode"]}, headers=auth("jordan"))
-    client.post("/me", json={"role": "parent", "name": "Stranger"}, headers=auth("stranger"))
+    client.post("/me", json={"role": "parent", "agreed": True, "name": "Stranger"}, headers=auth("stranger"))
     return student
 
 

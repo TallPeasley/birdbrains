@@ -346,6 +346,9 @@ export interface ParentProjectionSummary {
   }[];
 }
 
+/** Asked of students at sign-up. A group, never a birth date. */
+export type AgeBand = 'under13' | '13to17' | '18plus';
+
 export interface UserProfile {
   uid: string;
   role: 'student' | 'parent' | 'teacher';
@@ -363,6 +366,8 @@ export interface UserProfile {
   /** Students: classes joined with a class code. */
   classIds?: string[];
   tester?: boolean; // testing account: no upload cap, repeat photos allowed (set by an admin only)
+  /** Under 13 and waiting for a parent or guardian: the API refuses everything else until then. */
+  needsGuardian?: boolean;
   /** Has a Stripe customer, so "Manage billing" can open Stripe's portal. */
   hasBilling?: boolean;
   /** Parents (and testers): linked students by name, for the child picker. */

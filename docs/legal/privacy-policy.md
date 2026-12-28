@@ -24,7 +24,8 @@ and how to delete it. We wrote it to be read by parents and by students.
 
 **Account details.** Email address and password (the password is handled by our
 sign-in provider; we never see it), a display name, whether the account is a
-student or a parent, and for students their course or grade. Parents and
+student, a parent or a teacher, and for students their age group (never a birth date) and their course or grade.
+We also store when you agreed to the Terms of Use and, for a student under 13, which parent account approved it and when. Parents and
 students are connected with a link code. If a student joins a class, we store
 which class.
 
@@ -149,9 +150,9 @@ their own purposes. We may disclose information if the law requires it.
 
 ## Children and students
 
-Quark is meant for students in grades 3 to 12. A student under 13 may use
-it only if a parent or guardian creates or approves the account and agrees to
-this policy for them. Students aged 13 to 17 should read this page with a
+Quark is meant for students from kindergarten to Grade 12. A student under 13 can start an account with a first
+name and an email address, but nothing else can be uploaded or opened until a parent or guardian approves it from their
+own account and agrees to this policy for them. If nobody approves it, we delete it after 30 days. Students aged 13 to 17 should read this page with a
 parent or guardian. A parent or guardian can ask to see or delete their child's
 information at any time. [If schools sign up: when a school provides Quark
 to its students, the school decides what is collected and authorises its use,
@@ -188,8 +189,8 @@ Privacy contact: [name], [email address], [mailing address].
 3. Retention numbers in brackets (inactive accounts, logs, backups). Automatic
    deletion of inactive accounts is not built yet.
 4. "Ask us for a copy": there is no export button yet; requests would be handled by hand.
-5. Under-13 flow: the product does not yet ask for age or record parental consent
-   (Gemini's Dec 8 consent task).
+5. Under-13 flow: built. A parent approves with a code and a tick box; ask the lawyer if that is enough proof.
+   Accounts made before it were not asked their age.
 6. Now built and not yet reflected above: Stripe payments (remove the brackets around the Stripe
    sentence, add Stripe to the provider table) and Google Classroom import by teachers (Quark
    then stores each imported student's name, their handed-in photos and PDF scans, and, when a teacher

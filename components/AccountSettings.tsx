@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import Consent from '@/components/account/Consent';
 import { useRouter } from 'next/navigation';
 import {
   AlertTriangle,
@@ -114,6 +115,7 @@ export default function AccountSettings() {
 
   // Parent: link another child state
   const [childCode, setChildCode] = useState('');
+  const [consent, setConsent] = useState(false);
   const [linkBusy, setLinkBusy] = useState(false);
   const [linkError, setLinkError] = useState('');
   const [linkSuccess, setLinkSuccess] = useState('');
@@ -252,8 +254,9 @@ export default function AccountSettings() {
 
     setLinkBusy(true);
     try {
-      await linkChild(cleaned);
+      await linkChild(cleaned, consent);
       setChildCode('');
+      setConsent(false);
       setLinkSuccess('Child account linked.');
     } catch (err: unknown) {
       setLinkError(
@@ -646,7 +649,7 @@ export default function AccountSettings() {
               Link another child
             </label>
             <p className="mt-0.5 text-xs text-slate-500">
-              Enter the 8-character parent link code shown on your child&apos;s account screen.
+              Enter the 8-character code your child sees in Quark. If they are under 13, this also approves their account.
             </p>
             <div className="mt-2.5 flex flex-col gap-2 sm:flex-row">
               <input
@@ -669,6 +672,7 @@ export default function AccountSettings() {
                 Link child
               </button>
             </div>
+            <div className="mt-4 max-w-xl"><Consent who="guardian" checked={consent} onChange={setConsent} /></div>
             {linkError && (
               <p role="alert" className="mt-2 rounded-xl bg-rose-50 px-3 py-2 text-sm text-rose-700">
                 {linkError}
