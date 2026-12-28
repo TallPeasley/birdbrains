@@ -5,7 +5,7 @@ import { NextStep, PageHead, Section, pageMeta, type Plan } from '@/components/s
 export const metadata = pageMeta(
   '/schools',
   'For teachers and schools',
-  'Class-wide patterns across the six pillars, class reports, and Quark with Google Classroom (beta), Canvas and Brightspace.',
+  'Class-wide patterns across the six pillars, class reports, and Google Classroom import (beta). Canvas and Brightspace are coming soon.',
 );
 
 /** Keep in step with docs/LMS.md, lib/plans.ts and what is deployed. */
@@ -14,10 +14,10 @@ const INTEGRATIONS: { name: string; status: 'Beta' | 'Coming soon' | 'Planned'; 
     name: 'Google Classroom',
     status: 'Beta',
     plan: 'Max',
-    body: 'Connect your classes and Quark pulls in the photos students hand in, with the diagnosis for each one.',
+    body: 'Connect your classes, pick an assignment and import the photos students handed in. Quark checks each one.',
     points: [
       'Students see their Classroom assignments in Quark.',
-      'Grades stay in Classroom for now.',
+      'Grades stay in Classroom. Google doesn’t let Quark send scores back.',
       'Places are limited while Google reviews Quark, so teachers sign up to test.',
     ],
   },

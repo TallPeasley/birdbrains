@@ -35,14 +35,14 @@ FEATURES: dict[str, str] = {
     # Premium
     "unlimited_uploads": "premium",  # unlimited AI checks; saving is unlimited on every plan
     "mastery_forecast": "premium",  # EQAO level forecast
-    "deep_diagnosis": "premium",  # Stage 2 on the Pro thinking model
+    "deep_diagnosis": "premium",  # same model as Free, with a higher thinking level
     "affect_telemetry": "premium",
     "adaptive_scaffolding": "premium",  # tiers 5-7: de-escalation, speed bump, progressive fade
     "scaffolding_widgets": "premium",  # tier 1-4 widgets
     "parent_friction_alerts": "premium",
     "slides_upload": "premium",  # .pptx decks and long screenshots
     "bulk_upload": "premium",  # up to 25 files in one batch
-    "chrome_extension": "premium",
+    "chrome_extension": "premium",  # not released, so the site does not list it
     "lms_integration": "premium",  # Canvas / Brightspace / Microsoft Education
     # Max
     "textbook_assist": "max",

@@ -65,13 +65,13 @@ export const FAQ: FaqGroup[] = [
       {
         q: 'Who can see a student’s photos and results?',
         a: [
-          'Only the signed-in student and their linked parent. If a teacher brings in class work from Google Classroom, Canvas or Brightspace, that teacher sees the results for their own class. Each family’s and each school’s records are kept separate, and everything is encrypted in transit and at rest.',
+          'Only the signed-in student and their linked parent. If a teacher brings in class work from Google Classroom, that teacher sees the results for their own class. Each family’s and each school’s records are kept separate, and everything is encrypted in transit and at rest.',
         ],
       },
       {
         q: 'Is Quark for children under 13?',
         a: [
-          'Quark is meant for students in grades 3 to 12. A student under 13 should use it with a parent or guardian who creates or approves the account. A parent or guardian can ask to see or delete their child’s information at any time.',
+          'Quark covers kindergarten to Grade 12. A parent or guardian should set up the account with a student under 13 and use it alongside them. Quark does not check ages at sign-up. A parent or guardian can ask to see or delete their child’s information at any time.',
         ],
       },
     ],
@@ -124,7 +124,7 @@ export const FAQ: FaqGroup[] = [
         a: [
           'Quark gives you one binder per subject for all your schoolwork, and keeps it as you move from grade to grade. Save anything you like. The binder builds itself: send a photo of your homework and Quark works out the subject, names the page, solves each question, finds the line that went wrong, says what kind of mistake it was and files it. It covers math, the sciences, English, and history, geography and civics, from kindergarten to Grade 12. For math it also makes a practice worksheet.',
         ],
-        link: { href: '/how-it-works', label: 'Try it with a sample quiz' },
+        link: { href: '/how-it-works', label: 'Try it with sample work' },
       },
       {
         q: 'Can results be wrong?',
@@ -144,7 +144,7 @@ export const FAQ: FaqGroup[] = [
       },
       {
         q: 'Can teachers use Quark with a class?',
-        a: ['Yes. Teachers can bring in hand-ins from Google Classroom, Canvas or Brightspace, see class patterns and send scores back as draft feedback they publish themselves.'],
+        a: ['Yes. Students join with a class code, and the Max plan adds class patterns and reports. Max teachers can also ask to test importing hand-ins from Google Classroom, which is in beta with limited places. Google doesn’t let Quark send scores back to Classroom. Canvas and Brightspace are coming soon.'],
         link: { href: '/schools', label: 'More for teachers and schools' },
       },
     ],

@@ -541,7 +541,7 @@ export default function CaptureModal({ initialMode, initialFiles, onDone, onExit
         setProblem({
           code: uploadErrorCode(409, err.detail, err.code ?? 108),
           message:
-            err.detail || 'This photo was already uploaded earlier. Open your student dashboard to see that diagnostic.',
+            err.detail || 'This photo was already uploaded earlier. Open your student dashboard to see that result.',
           failedAt: 0,
           status: 409,
         });
@@ -1248,7 +1248,7 @@ function PipelineView({
           </span>
           <h3 className="mt-3 text-lg font-semibold text-slate-900">Same photo already uploaded</h3>
           <p className="mt-1 text-sm text-slate-600">
-            {problem?.message ?? 'This photo was already uploaded earlier. Open your earlier diagnostic instead.'}
+            {problem?.message ?? 'This photo was already uploaded earlier. Open your earlier result instead.'}
           </p>
           <ErrorCodeLine code={problem?.code} />
         </div>
@@ -1262,9 +1262,9 @@ function PipelineView({
             <Camera className="h-4 w-4" aria-hidden /> Choose a different photo
           </button>
           {onOpenEarlier ? (
-            <button type="button" onClick={onOpenEarlier} className="btn btn-primary">Open earlier diagnostic</button>
+            <button type="button" onClick={onOpenEarlier} className="btn btn-primary">Open earlier result</button>
           ) : (
-            <Link href={resultsHref} onClick={onLeave} className="btn btn-primary">Open earlier diagnostic</Link>
+            <Link href={resultsHref} onClick={onLeave} className="btn btn-primary">Open earlier result</Link>
           )}
         </div>
       </div>

@@ -28,7 +28,7 @@ Quark keeps a student's schoolwork in one binder per subject, from grade to grad
 - Starts from a phone photo, a QR hand-off from a computer, or a file upload.
 - Students share a link code; parents enter it to follow along.
 - Google Classroom import is in beta. Canvas and Brightspace are marked coming soon on the site.
-- The How it works page is an interactive sample that needs no account and saves nothing.
+- The How it works page explains the three steps, then shows the real student dashboard and the parent view with sample data. It needs no account and saves nothing.
 
 ## Capabilities and Constraints
 
@@ -37,7 +37,8 @@ Quark keeps a student's schoolwork in one binder per subject, from grade to grad
 - Next.js 15 static export, React 19, Tailwind CSS 3, Python API.
 - `app/boson.css` is generated from the shared Boson kit; shared-shell changes belong in the kit.
 - Results are automatic and can be wrong; the site says so.
-- **Open:** the site sells Premium ($15/month) and Max ($29/month), while Maalik's notes say Pro at $10/month. Confirm before writing new pricing copy.
+- Live prices (Stripe, checked 2026-12-28): Premium $15 and Max $29 a month, CAD. The old Pro plan at $10 is now Premium.
+- The Chrome extension is not released (pull request 23), so the site does not list it.
 
 ## Brand Commitments
 
@@ -47,7 +48,7 @@ Quark keeps a student's schoolwork in one binder per subject, from grade to grad
 
 ## Evidence on Hand
 
-- Interactive sample quiz (student and parent views) on `/how-it-works`.
+- The real dashboards with sample data on `/how-it-works` (student, parent) and `/demo` (also teacher and reports).
 - Worked sample diagnoses in the home page preview.
 - No testimonials, usage numbers, school logos or outcome data are on file. Do not invent any.
 

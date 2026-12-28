@@ -35,7 +35,7 @@ const CATEGORIES: [FeatureCategory, string][] = [
 const SUMMARY: Record<PlanTier, string> = {
   free: 'A binder for every subject that keeps all your work, plus 10 AI homework checks a month.',
   premium: 'Everything in Free with unlimited AI checks, deeper diagnosis, mood-aware practice and level forecasts.',
-  max: 'Everything in Premium, plus textbook help, Google Classroom sync and whole-class reports.',
+  max: 'Everything in Premium, plus textbook help, Google Classroom import (beta) and whole-class reports.',
 };
 
 /** The few features each column calls out (the table below lists all of them). */
@@ -45,7 +45,7 @@ const HIGHLIGHTS: Record<PlanTier, string[]> = {
     '10 AI homework checks per student each month',
     'Handwriting read into clean math, with the exact line of each mistake',
     'Every mistake sorted into six pillars: Concepts, Strategy, Procedure, Calculation, Communication and Test habits',
-    '3-stage practice worksheets online, nightly and as PDFs',
+    '3-stage math worksheets online, nightly and as PDFs',
     'Parent dashboard with linked student accounts',
     'Mastery charts for every strand',
   ],
@@ -54,13 +54,13 @@ const HIGHLIGHTS: Record<PlanTier, string[]> = {
     'Deep diagnosis of why each mistake happened',
     'Mood signals from handwriting, with practice that adapts to them',
     'EQAO level forecast',
-    'Slides, bulk uploads (25 files) and Chrome extension',
+    'Slides and bulk uploads (25 files)',
     'Canvas and Brightspace (coming soon)',
   ],
   max: [
     'Everything in Premium',
     'Textbook pages and PDF booklets with hints, not answers',
-    'Google Classroom sync and assignment import',
+    'Google Classroom import (beta, limited places)',
     'Teacher class overview and cohort reports',
   ],
 };
@@ -231,7 +231,7 @@ export default function PlansPage() {
       <section className="qs-section" aria-labelledby="compare-heading">
         <div className="qs-wrap">
           <h2 id="compare-heading" className="qs-h2">Compare every feature</h2>
-          <p className="qs-lede mt-5">Older diagnostics keep the features of the plan they were graded under.</p>
+          <p className="qs-lede mt-5">Older results keep the features of the plan they were checked under.</p>
 
           {/* On phones each feature's name takes the full width with its three answers below, under a header that stays
               in view. Changing a table's display drops its meaning for screen readers, so the roles are written out. */}

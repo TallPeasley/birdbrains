@@ -47,7 +47,6 @@ export type Feature =
   | 'parent_friction_alerts'
   | 'slides_upload'
   | 'bulk_upload'
-  | 'chrome_extension'
   | 'lms_integration'
   // Max
   | 'textbook_assist'
@@ -77,9 +76,9 @@ export const FEATURES: FeatureInfo[] = [
   { id: 'binders', plan: 'free', category: 'Uploads & Ingestion', name: 'A binder for every subject, with unlimited saving',
     description: 'Keep notes, worksheets and old tests as photos, PDF, Word or PowerPoint files. Choose how long each is kept, and download copies any time. Saving never uses an AI check.' },
   { id: 'photo_upload', plan: 'free', category: 'Uploads & Ingestion', name: 'Handwritten worksheet photo upload',
-    description: 'Snap or upload 1–6 photos of handwritten work in any subject, with an automatic blur and resolution check.' },
-  { id: 'stage1_transcription', plan: 'free', category: 'AI Diagnostics', name: 'Handwriting to math transcription',
-    description: 'Every handwritten step is read and written out as clean math.' },
+    description: 'Snap or upload 1–6 photos of handwritten work in any subject, with an automatic blur and resolution check. Quark works out the subject and files the page; you can change it.' },
+  { id: 'stage1_transcription', plan: 'free', category: 'AI Diagnostics', name: 'Handwriting typed out',
+    description: 'Every handwritten line is read and typed out, with the math set properly.' },
   { id: 'error_diagnosis', plan: 'free', category: 'AI Diagnostics', name: 'Error diagnosis with official codes',
     description: 'Mistakes are sorted into six pillars (Concepts, Strategy, Procedure, Calculation, Communication and Test habits), each with a named code.' },
   { id: 'error_trace', plan: 'free', category: 'AI Diagnostics', name: 'Step-by-step error trace',
@@ -95,9 +94,9 @@ export const FEATURES: FeatureInfo[] = [
   { id: 'parent_dashboard', plan: 'free', category: 'Parent & School', name: 'Parent dashboard and linked accounts',
     description: 'Link a student with a code to follow their progress and error breakdown.' },
   { id: 'worksheets', plan: 'free', category: 'Worksheets & Practice', name: 'Interactive 3-stage practice worksheets',
-    description: 'Practice online: see the mistake, fill in guided steps, then solve one on your own.' },
+    description: 'For math. Practise online: see the mistake, fill in guided steps, then solve one on your own.' },
   { id: 'nightly_worksheets', plan: 'free', category: 'Worksheets & Practice', name: 'Nightly worksheets',
-    description: 'A worksheet is made overnight for each upload that had a mistake.' },
+    description: 'A worksheet is made overnight for each math page that had a mistake.' },
   { id: 'worksheet_pdf', plan: 'free', category: 'Worksheets & Practice', name: 'Print-ready PDF worksheets',
     description: 'Download any worksheet as a PDF to print.' },
   { id: 'mastery_charts', plan: 'free', category: 'Parent & School', name: 'Mastery charts',
@@ -108,7 +107,7 @@ export const FEATURES: FeatureInfo[] = [
   { id: 'mastery_forecast', plan: 'premium', category: 'Parent & School', name: 'EQAO level forecast',
     description: 'A Level 1–4 readiness forecast, named for your curriculum.' },
   { id: 'deep_diagnosis', plan: 'premium', category: 'AI Diagnostics', name: 'Deep diagnosis',
-    description: 'A slower, deeper look at why each mistake happened, using our most thorough model.' },
+    description: 'A slower, deeper look at why each mistake happened, with more thinking time on each page.' },
   { id: 'affect_telemetry', plan: 'premium', category: 'Affect & Scaffolding', name: 'Handwriting mood signals',
     description: 'Reads cross-outs, cramped writing and hesitation to spot frustration or rushing.' },
   { id: 'deescalation_mode', plan: 'premium', category: 'Affect & Scaffolding', name: 'High-support mode',
@@ -125,15 +124,13 @@ export const FEATURES: FeatureInfo[] = [
     description: 'Upload PowerPoint decks or long scrolling screenshots and get practice from them.' },
   { id: 'bulk_upload', plan: 'premium', category: 'Uploads & Ingestion', name: 'Bulk upload (up to 25 files)',
     description: 'Drop up to 25 decks, PDFs or screenshots in one go.' },
-  { id: 'chrome_extension', plan: 'premium', category: 'Uploads & Ingestion', name: 'Chrome extension quick-capture',
-    description: 'Capture a digital assignment from the browser in one click.' },
-  { id: 'lms_integration', plan: 'premium', category: 'Parent & School', name: 'Canvas, Brightspace and Teams for Education',
+  { id: 'lms_integration', plan: 'premium', category: 'Parent & School', name: 'Canvas and Brightspace',
     description: 'Connect your school’s learning system.', comingSoon: true },
   // ----------------------------------------------------------------- Max
   { id: 'textbook_assist', plan: 'max', category: 'Uploads & Ingestion', name: 'Textbook pages and PDF booklets',
     description: 'Upload textbook pages for step-by-step hints that don’t give the answer away.' },
-  { id: 'google_classroom', plan: 'max', category: 'Parent & School', name: 'Google Classroom sync',
-    description: 'Connect classes, pull in assignments automatically and see class diagnostics.' },
+  { id: 'google_classroom', plan: 'max', category: 'Parent & School', name: 'Google Classroom import (beta)',
+    description: 'Connect classes, import the photos students hand in and see class results. Places are limited while Google reviews Quark, and scores can’t be sent back to Classroom.' },
   { id: 'teacher_reports', plan: 'max', category: 'Parent & School', name: 'Teacher class overview and cohort reports',
     description: 'Class-wide trends over time, with class join codes.' },
 ];

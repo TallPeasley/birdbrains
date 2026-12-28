@@ -38,7 +38,7 @@ test('a duplicate photo opens the earlier diagnosis', async ({ page, student }) 
   await student.home();
   await student.upload(same);
   await expect(page.getByRole('heading', { name: 'Same photo already uploaded' })).toBeVisible();
-  await page.getByRole('button', { name: 'Open earlier diagnostic' }).click();
+  await page.getByRole('button', { name: 'Open earlier result' }).click();
   await expect(student.diagnosis).toBeVisible();
   expect(new URL(page.url()).searchParams.get('upload')).toBe(first);
   expect(await student.uploadsUsed()).toBe(1);

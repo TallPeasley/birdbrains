@@ -1,4 +1,4 @@
-"""Upload failure codes: why a photo did not become a diagnostic.
+"""Upload failure codes: why a photo did not become a result.
 
 These are separate from the four-pillar error codes (CON-01, PRC-03...), which describe
 a student's maths mistakes. These describe a failed upload, in five series:
@@ -44,7 +44,7 @@ UPLOAD_ERRORS: dict[int, UploadErrorInfo] = dict([
     _e(105, "Wrong file type", "Photos must be JPEG, PNG or WebP.", "Use the camera photo, not a PDF or screenshot of another format.", True),
     _e(106, "File too large", "Each photo must be 12 MB or smaller.", "Lower the camera quality a little and try again.", True),
     _e(107, "Wrong number of photos", "Attach between 1 and 6 photos.", "Add at least one photo, or split a long set into two uploads."),
-    _e(108, "Already uploaded", "This exact photo was uploaded before.", "Open your earlier diagnostic, or upload a different page."),
+    _e(108, "Already uploaded", "This exact photo was uploaded before.", "Open your earlier result, or upload a different page."),
     _e(109, "Subject not available", "Quark can't grade this subject for this grade.", "Pick another subject for this page."),
     # 2xx: reading the page
     _e(201, "Handwriting unclear", "We couldn't read the handwriting clearly enough.", "Retake in good light, flat on a desk, with the whole page in view.", True),
@@ -58,8 +58,8 @@ UPLOAD_ERRORS: dict[int, UploadErrorInfo] = dict([
     # 3xx: privacy check and storage
     _e(301, "Name check skipped", "The name check could not run, so the top of the page was blurred instead.", "Nothing to do. The upload went ahead.", False, True),
     _e(302, "Photo not saved", "We could not save the photo.", "Please try again in a minute.", False, True),
-    _e(303, "Photo expired", "This photo is no longer stored.", "The diagnostic is still there. Upload the page again if you need the photo.", False),
-    _e(304, "Upload link expired", "The upload link only works once, for 15 minutes.", "Start the upload again from the extension, or make a new QR code.", False),
+    _e(303, "Photo expired", "This photo is no longer stored.", "The result is still there. Upload the page again if you need the photo.", False),
+    _e(304, "Upload link expired", "The upload link only works once, for 15 minutes.", "Start the upload again, or make a new QR code.", False),
     _e(305, "Phone link already used", "Photos were already sent with this QR code.", "Make a new QR code on your computer to send more.", False),
     # 4xx: account and plan
     _e(401, "Signed out", "You need to sign in again.", "Sign in and retry."),

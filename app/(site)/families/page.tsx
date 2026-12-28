@@ -46,7 +46,7 @@ export default function FamiliesPage() {
             Each page remembers the grade it was filed in. Move up a year and last year’s work is still there, one tap away.
           </Row>
           <Row title="Have homework checked" plan="Free">
-            <p>Snap up to 6 pages of handwritten work. Quark checks each photo is sharp enough, reads every step and sorts each mistake into the six pillars. Later steps keep their credit when an early slip carries through.</p>
+            <p>Snap up to 6 pages of handwritten work. Quark checks each photo is sharp enough, works out the subject, reads every step and sorts each mistake into the six pillars. Later steps keep their credit when an early slip carries through. The page is filed in that subject’s binder, and you can change the subject if it’s wrong.</p>
             <p className="mt-2">10 AI checks a month on Free, unlimited on Premium.</p>
           </Row>
           <Row title="What keeps coming up" plan="Free">
@@ -64,7 +64,7 @@ export default function FamiliesPage() {
         </div>
       </Section>
 
-      <Section id="worksheet-heading" title="A worksheet built from your mistakes" sub="Every upload with a mistake gets its own worksheet, made overnight. It always starts from your work, not a textbook’s." tint>
+      <Section id="worksheet-heading" title="A worksheet built from your mistakes" sub="Every math page with a mistake gets its own worksheet, made overnight. It always starts from your work, not a textbook’s." tint>
         <div className="qs-sheet">
           <p className="font-semibold">Sample worksheet. The question was: solve <span className="whitespace-nowrap">5 − 2(x − 3) = 1</span>.</p>
           <ol className="mt-5 border-t-2 border-[color:var(--ink)]">
@@ -147,7 +147,7 @@ export default function FamiliesPage() {
             </div>
           </div>
           <div className="qs-rows mt-16">
-            <ParentRow title="Progress and mistakes" plan="Free">See every checked page, the mistakes broken down by pillar, and the worksheet made from it.</ParentRow>
+            <ParentRow title="Progress and mistakes" plan="Free">See every checked page, the mistakes broken down by pillar, and the worksheet made from each math page.</ParentRow>
             <ParentRow title="Mastery charts" plan="Free">Mastery per strand over time, from every graded upload.</ParentRow>
             <ParentRow title="Level forecast" plan="Premium">A forecast named in your curriculum, like EQAO Levels 1 to 4 in Ontario.</ParentRow>
             <ParentRow title="Frustration alerts and home tips" plan="Premium">Find out which topics are frustrating, with one simple way to help at home.</ParentRow>

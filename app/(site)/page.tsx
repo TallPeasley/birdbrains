@@ -12,12 +12,12 @@ const FAQ: [q: string, a: string][] = [
     'Which courses does Quark cover?',
     'Math, biology, chemistry, physics, Earth science, English, and history, geography and civics, from kindergarten to Grade 12. You pick your curriculum and grade, including Ontario, British Columbia, Alberta, Quebec and other provinces, US Common Core and state standards, the National Curriculum in England and GCSE, IB and AP, and Quark pitches the diagnosis to that level. Ontario Grade 9 (MTH1W) and Grade 10 (MPM2D) math have been tested the longest. The other subjects are newer, so check their results with more care. Practice worksheets are made for math only so far.',
   ],
-  ['Do I need an account to try it?', 'No. The How it works page has the student and parent screens built in with a sample quiz, so you can click through everything first. Nothing is saved.'],
+  ['Do I need an account to try it?', 'No. The How it works page has the student and parent screens built in with sample work, so you can click through everything first. Nothing is saved.'],
   ['Does it solve my homework for me?', 'It solves the questions you’ve tried. Send a page with your working on it, and Quark works out each question itself, then shows its steps and answer next to yours. A page with no work on it isn’t solved. Textbook help gives hints only, never the answer. For essays, it lists what a strong answer needs and doesn’t write one.'],
   ['What does the binder do by itself?', 'Send a photo and Quark works out the subject, names the page by its topic, files it, finds the mistakes, counts the ones that keep coming up, and for math makes a practice worksheet overnight. Work you save without a check is filed too, but not read or marked.'],
   [
     'What does it cost?',
-    'Binders are free, with unlimited saving. Only AI homework checks are limited: Free includes 10 a month, with practice worksheets and mastery charts. Premium ($15/month) adds unlimited checks, deeper diagnosis, mood-aware practice and level forecasts. Max ($29/month) adds textbook help, Google Classroom sync and class reports. See the plans page for details.',
+    'Binders are free, with unlimited saving. Only AI homework checks are limited: Free includes 10 a month, with practice worksheets and mastery charts. Premium ($15/month) adds unlimited checks, deeper diagnosis, mood-aware practice and level forecasts. Max ($29/month) adds textbook help, Google Classroom import (beta) and class reports. See the plans page for details.',
   ],
 ];
 

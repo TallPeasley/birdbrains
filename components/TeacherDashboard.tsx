@@ -49,7 +49,7 @@ const DEMO_PROVIDERS: LmsProviderStatus[] = [
   {
     id: 'brightspace',
     name: 'Brightspace (D2L)',
-    configured: true,
+    configured: false,
     connected: false,
     requiresInstanceUrl: true,
     defaultPlaceholder: 'https://school.brightspace.com',
@@ -58,7 +58,7 @@ const DEMO_PROVIDERS: LmsProviderStatus[] = [
   {
     id: 'canvas',
     name: 'Canvas LMS',
-    configured: true,
+    configured: false,
     connected: false,
     requiresInstanceUrl: true,
     defaultPlaceholder: 'https://school.instructure.com',
@@ -67,7 +67,7 @@ const DEMO_PROVIDERS: LmsProviderStatus[] = [
   {
     id: 'microsoft_edu',
     name: 'Microsoft Teams for Education',
-    configured: true,
+    configured: false,
     connected: false,
     requiresInstanceUrl: false,
     defaultPlaceholder: '',
@@ -93,7 +93,7 @@ const DEMO_ROSTER: RosterStudent[] = [
 // The API sends short codes for these; people see plain words instead.
 const PLAIN: Record<string, string> = {
   PRO_ONLY: 'Connecting your school system needs a paid plan.',
-  PREMIUM_ONLY: 'Connecting Canvas, Brightspace or Teams is part of Premium.',
+  PREMIUM_ONLY: 'Connecting Canvas or Brightspace is part of Premium.',
   MAX_ONLY: 'Google Classroom is part of Max.',
   LMS_NOT_CONFIGURED: 'This connection is not switched on yet. Please try again later.',
   LMS_SCHOOL_NOT_SET_UP: 'Your school has not set Quark up for this yet.',
@@ -455,7 +455,7 @@ export default function TeacherDashboard() {
   if (loading) return <Loading />;
 
   const plan = live ? profile?.plan : 'max';
-  // Canvas, Brightspace and Teams are Premium; Google Classroom is Max.
+  // School systems other than Classroom are Premium; Google Classroom is Max.
   const canUse = (id: string) => hasFeature(plan, id === 'google_classroom' ? 'google_classroom' : 'lms_integration');
   const isPro = hasFeature(plan, 'lms_integration');
 
@@ -468,7 +468,7 @@ export default function TeacherDashboard() {
             {profile?.name ? `${profile.name.split(' ')[0]}’s class` : 'Your class'}
           </h1>
           <p className="mt-1 text-sm text-slate-600">
-            Your students’ progress and uploads, plus Google Classroom, Brightspace, Canvas and Microsoft Teams import and grade sync.
+            Your students’ progress and uploads, plus hand-ins from Google Classroom (beta). Canvas and Brightspace are coming soon.
           </p>
         </div>
         <Link
@@ -501,8 +501,8 @@ export default function TeacherDashboard() {
           <div className="flex items-center gap-3">
             <Crown className="h-5 w-5 text-amber-600" aria-hidden />
             <div>
-              <p className="text-sm font-semibold text-amber-950">LMS import &amp; sync needs a paid plan</p>
-              <p className="text-xs text-amber-800">Premium connects Canvas, Brightspace and Teams; Max adds Google Classroom.</p>
+              <p className="text-sm font-semibold text-amber-950">Importing hand-ins needs a paid plan</p>
+              <p className="text-xs text-amber-800">Google Classroom (beta) is part of Max. Canvas and Brightspace are coming soon to Premium.</p>
             </div>
           </div>
           <Link href="/plans" className="rounded-xl bg-amber-600 px-4 py-2 text-xs font-semibold text-white hover:bg-amber-700">
@@ -535,11 +535,11 @@ export default function TeacherDashboard() {
                         : 'bg-amber-50 text-amber-700'
                   }`}
                 >
-                  {p.connected ? 'Connected' : p.configured ? 'Not connected' : 'Not configured'}
+                  {p.connected ? 'Connected' : p.configured ? 'Not connected' : p.id === 'microsoft_edu' ? 'Planned' : 'Coming soon'}
                 </span>
               </div>
 
-              {p.requiresInstanceUrl && !p.connected && (
+              {p.requiresInstanceUrl && p.configured && !p.connected && (
                 <div className="mt-3">
                   <label className="block text-xs font-medium text-slate-600">School LMS URL</label>
                   <input
@@ -620,9 +620,9 @@ export default function TeacherDashboard() {
       <section className="card space-y-4 p-6">
         <div className="flex items-center justify-between gap-2">
           <div>
-            <h2 className="text-lg font-semibold text-slate-900">Import Assignments & Sync Grades</h2>
+            <h2 className="text-lg font-semibold text-slate-900">Import hand-ins</h2>
             <TierTag feature="lms_integration" locked={!isPro} className="my-2" />
-            <p className="text-xs text-slate-500">Pull student photo submissions from your connected LMS, grade with Quark, and push scores back.</p>
+            <p className="text-xs text-slate-500">Import the photos students handed in and check them with Quark. Google Classroom doesn’t accept scores from Quark, so copy those across.</p>
           </div>
           {connectedProviders.length > 0 && (
             <button
