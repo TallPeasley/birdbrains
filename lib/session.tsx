@@ -30,6 +30,8 @@ export interface NewProfile {
   role: 'student' | 'parent' | 'teacher';
   name: string;
   course?: GradeCourse;
+  /** Students: "YYYY-MM". Checked once at sign-up and not kept. */
+  birthMonth?: string;
 }
 
 interface SessionValue {
@@ -55,6 +57,8 @@ interface SessionValue {
   signUp: (email: string, password: string, profile: NewProfile) => Promise<void>;
   createProfile: (profile: NewProfile) => Promise<void>;
   linkChild: (code: string) => Promise<void>;
+  /** Parents: set up a child with no sign-in of their own, and show them on the dashboard. */
+  addChild: (name: string, course: string) => Promise<void>;
   /** Testing accounts: switch view and plan without signing out. */
   setTesterView: (change: { role?: 'student' | 'parent' | 'teacher'; plan?: PlanTier }) => Promise<void>;
   signOut: () => Promise<void>;
@@ -288,6 +292,11 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
       createProfile,
       linkChild: async (code) => {
         setProfile(await api.linkChild(await getToken(), code));
+      },
+      addChild: async (name, course) => {
+        const next = await api.addChild(await getToken(), name, course);
+        setProfile(next);
+        setSelectedChild(next.childStudentIds.at(-1) ?? null);
       },
       setTesterView: async (change) => {
         setProfile(await api.testerView(await getToken(), change));

@@ -14,6 +14,8 @@ export default function CookieConsent() {
   const [ask, setAsk] = useState(false);
 
   useEffect(() => {
+    // A one-second stop on the way back from Google, not an arrival.
+    if (window.location.pathname.startsWith('/classroom/callback')) return;
     captureArrival();
     if (getConsent() !== null) return;
     // On a phone or a short laptop screen the question would cover the main button at the top of the home page, so it waits for the first scroll.

@@ -101,7 +101,7 @@ To exercise real Gemini from your machine, keep `BIRDBRAINS_BACKEND=local`, set
 | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_ID` | unset (upgrades off) | Stripe key, webhook signing secret and the Premium price id (formerly Pro). `deploy.sh` reads them from Secret Manager (`tools/stripe_setup.py` writes them) |
 | `STRIPE_MAX_PRICE_ID` | unset (Max not for sale) | The Max price id (`birdbrains-stripe-max-price-id`) |
 | `STRIPE_PORTAL_CONFIGURATION` | unset (account default) | Customer portal settings id (`bpc_...`) |
-| `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`, `BIRDBRAINS_PUBLIC_URL` | unset (Classroom off) | Google OAuth web client and the API's own URL (for the redirect) |
+| `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`, `BIRDBRAINS_PUBLIC_URL` | unset (Classroom off) | Google OAuth web client and the API's own URL (for Canvas and Brightspace redirects) |
 | `BIRDBRAINS_SITE_URL` | `https://quark.study` | Where Stripe and Google send people back to |
 | `RESEND_API_KEY` | unset (thank-you emails skipped, logged) | Resend key for the one thank-you email sent after a paid Checkout (once per Checkout Session) |
 | `BIRDBRAINS_EMAIL_FROM` | `Quark by Boson <hello@quark.study>` | Sender of that email; its domain must be verified in Resend |
@@ -242,7 +242,7 @@ Test card in the sandbox: `4242 4242 4242 4242`, any future date, any CVC.
    app name BirdBrains, add the five scopes in `SCOPES` and `STUDENT_SCOPES` in `birdbrains/classroom.py`,
    and add your test accounts under Test users.
 2. Credentials > Create credentials > OAuth client ID > Web application. Authorized redirect URI:
-   `<API URL>/classroom/callback`. Copy the client id and secret.
+   `https://quark.study/classroom/callback` (`BIRDBRAINS_SITE_URL` + `/classroom/callback`; the site page passes it on to the API). Copy the client id and secret.
 3. `mk birdbrains-google-oauth-client-id ...`, `mk birdbrains-google-oauth-client-secret ...`, rerun `deploy.sh`.
 
 While the consent screen is in "Testing", only the listed test users can connect (up to 100) and

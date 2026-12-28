@@ -27,6 +27,8 @@ import { forgetAccount } from '@/lib/attribution';
 import { useSession } from '@/lib/session';
 import { Loading, SignInNotice } from '@/components/DashboardStates';
 import UploadHistory from '@/components/account/UploadHistory';
+import AddChildForm from '@/components/account/AddChildForm';
+import ManagedChildGrade from '@/components/account/ManagedChildGrade';
 import CourseSetting from '@/components/account/CourseSetting';
 import InviteLink from '@/components/account/InviteLink';
 import { courseGradeLabel } from '@/lib/curricula';
@@ -591,17 +593,18 @@ export default function AccountSettings() {
             </h2>
           </div>
           <p className="mt-1 text-sm text-slate-600">
-            Students linked to your parent account. Enter a student&apos;s parent link code below to add another child.
+            Add a child under 13 yourself. A child of 13 or older makes their own account and gives you their parent link code.
           </p>
 
           {activeProfile.childStudentIds.length === 0 ? (
             <p className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600">
-              No children linked yet. Ask your child for the parent link code from their account page.
+              No children linked yet. Add your child below, or ask them for the parent link code from their account page.
             </p>
           ) : (
             <ul className="mt-4 space-y-2">
               {activeProfile.childStudentIds.map((childId, idx) => {
                 const isDemoAlex = !live && childId === demoParentSummary.studentId;
+                const child = activeProfile.children?.find((c) => c.studentId === childId);
                 const isSelected = (activeStudentId ?? activeProfile.childStudentIds[0]) === childId;
                 return (
                   <li
@@ -610,12 +613,13 @@ export default function AccountSettings() {
                   >
                     <div className="min-w-0">
                       <p className="font-semibold text-slate-900">
-                        {isDemoAlex ? demoParentSummary.studentName : `Child ${idx + 1}`}
+                        {isDemoAlex ? demoParentSummary.studentName : child?.name ?? `Child ${idx + 1}`}
                       </p>
                       <p className="truncate text-xs text-slate-500">
                         {isDemoAlex ? `${courseGradeLabel(demoParentSummary.course)} · ${demoParentSummary.course} · ` : ''}
                         <span className="font-mono">{childId}</span>
                       </p>
+                      {live && child?.managed && <ManagedChildGrade child={child} />}
                     </div>
                     {activeProfile.childStudentIds.length > 1 ? (
                       <button
@@ -641,9 +645,16 @@ export default function AccountSettings() {
             </ul>
           )}
 
+          {live && (
+            <div className="mt-5 border-t border-slate-200 pt-4">
+              <h3 className="mb-2 text-sm font-semibold text-slate-900">Add a child</h3>
+              <AddChildForm />
+            </div>
+          )}
+
           <form onSubmit={(e) => void handleLinkChild(e)} className="mt-5 border-t border-slate-200 pt-4">
             <label htmlFor="link-child-code" className="block text-sm font-semibold text-slate-900">
-              Link another child
+              Link a child who has their own account
             </label>
             <p className="mt-0.5 text-xs text-slate-500">
               Enter the 8-character parent link code shown on your child&apos;s account screen.

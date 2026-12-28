@@ -1,12 +1,10 @@
-# Legal text (drafts)
+# Legal text
 
-Plain-language drafts for the site's Privacy and Terms pages and the sign-up consent
-box. Written to match what the product does on 2026-11-14. **They are drafts, not
-legal advice: have a lawyer review them before launch**, and fill in every `[...]`.
+**No lawyer has reviewed any of this.** The privacy policy is live; the terms are still a draft
+with `[...]` to fill in.
 
-- `privacy-policy.md`: page at `/privacy`
-- `terms-of-use.md`: page at `/terms`
+- `lib/privacyPolicy.ts`: the policy at `/privacy#policy`. `privacy-policy.md` here holds its open points
+- `terms-of-use.md`: draft for a page at `/terms`, which does not exist yet
 - `consent-copy.md`: the short texts for sign-up and upload
 
-Open points for Maalik are listed at the bottom of `privacy-policy.md`.
 If the product changes (new data, new provider, billing), update these in the same PR.

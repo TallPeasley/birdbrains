@@ -156,5 +156,5 @@ schedule birdbrains-worksheets-collect "*/30 * * * *"    /internal/batch/workshe
 echo
 echo "API is live at: $URL"
 echo "Stripe webhook endpoint:        $URL/billing/webhook"
-echo "Google OAuth redirect URI:      $URL/classroom/callback"
+echo "Google OAuth redirect URI:      https://quark.study/classroom/callback"
 echo "Publish the site with ../deploy-web.sh $PROJECT (it reads this URL itself)."

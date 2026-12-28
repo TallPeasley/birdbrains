@@ -761,6 +761,7 @@ class ApiLinkedStudent(Api):
     studentId: str
     name: str
     course: Optional[CourseEnum] = None
+    managed: bool = False  # added by this parent; the child has no sign-in of their own
 
 
 class UserProfile(Api):
@@ -835,6 +836,8 @@ class RegisterRequest(Api):
     role: Literal["student", "parent", "teacher"]
     name: str = Field(..., min_length=1, max_length=80)
     course: Optional[CourseEnum] = None
+    # Students only, "YYYY-MM". Used once to send under-13s to a parent, and never stored.
+    birthMonth: Optional[str] = Field(None, pattern=r"^(19|20)\d\d-(0[1-9]|1[0-2])$")
     # Where the account came from (only sent when the visitor allowed cookies, or from
     # the link they arrived on in this visit). See attribution.py.
     attribution: Optional[AttributionPayload] = None
@@ -842,6 +845,15 @@ class RegisterRequest(Api):
 
 class LinkChildRequest(Api):
     linkCode: str = Field(..., min_length=6, max_length=12)
+
+
+class AddChildRequest(Api):
+    """A parent sets up a child who has no sign-in of their own (always the case under 13)."""
+
+    model_config = ConfigDict(extra="forbid")
+    name: str = Field(..., min_length=1, max_length=80)
+    course: CourseEnum
+    consent: Literal[True]  # "I am this child's parent or guardian and I agree..."
 
 
 class UpdateProfileRequest(Api):

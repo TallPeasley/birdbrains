@@ -124,12 +124,17 @@ export const api = {
   me: (t: string) => request<UserProfile>('/me', t),
   register: (
     t: string,
-    body: { role: 'student' | 'parent' | 'teacher'; name: string; course?: string; attribution?: Attribution },
+    body: { role: 'student' | 'parent' | 'teacher'; name: string; course?: string; birthMonth?: string; attribution?: Attribution },
   ) => request<UserProfile>('/me', t, json(body)),
   /** One anonymous visit a day, only after the visitor allowed cookies (lib/attribution.ts). */
   recordVisit: (body: { visitorId: string; touch: TouchPoint }) => send<void>('/attribution/visit', {}, json(body)),
   recordClick: (body: { touch: TouchPoint; consented: boolean }) => send<void>('/attribution/click', {}, json(body)),
   linkChild: (t: string, linkCode: string) => request<UserProfile>('/me/children', t, json({ linkCode })),
+  /** A parent sets up a child with no sign-in of their own, and agrees for them. */
+  addChild: (t: string, name: string, course: string) =>
+    request<UserProfile>('/me/children/new', t, json({ name, course, consent: true })),
+  updateChild: (t: string, studentId: string, name: string, course: string) =>
+    request<UserProfile>(`/me/children/${studentId}`, t, { ...json({ name, course }), method: 'PATCH' }),
   /** Form fields: category, message, page, files (up to 4 screenshots). */
   reportBug: (t: string, form: FormData) =>
     request<{ reportId: string; screenshots: number }>('/bug-reports', t, { method: 'POST', body: form }),

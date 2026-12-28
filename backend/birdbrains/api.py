@@ -79,6 +79,7 @@ from .schemas import (
     UpdateProfileRequest,
     CourseEnum,
     LinkChildRequest,
+    AddChildRequest,
     RegisterRequest,
     VisitRequest,
     ClickRequest,
@@ -146,6 +147,17 @@ PHONE_LINK_SECONDS = 15 * 60
 _ALNUM = string.ascii_letters + string.digits
 # Every self-sign-up family lives in one consumer tenant; schools get their own.
 CONSUMER_TENANT = "ten_consumer00"
+CONSENT_VERSION = "2026-12-28"  # the parent wording in components/account/AddChildForm.tsx; change both together
+MAX_MANAGED_CHILDREN = 10
+
+
+def under_13(birth_month: str) -> bool:
+    """From "YYYY-MM". The day is not asked, so someone counts as 13 once that whole month has passed."""
+    year, month = map(int, birth_month.split("-"))
+    today = datetime.now(timezone.utc)
+    return (today.year - year) * 12 + today.month - month <= 13 * 12
+
+
 _CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"  # no look-alikes
 
 
@@ -265,7 +277,9 @@ def deps_from_env() -> Deps:
         from .classroom import GoogleClassroom
 
         classroom = GoogleClassroom(env("GOOGLE_OAUTH_CLIENT_ID"), env("GOOGLE_OAUTH_CLIENT_SECRET"),
-                                    env("BIRDBRAINS_PUBLIC_URL").rstrip("/") + "/classroom/callback")
+                                    # On the site, not the API: Google only verifies domains we own.
+                                    # app/(app)/classroom/callback passes it on to the API.
+                                    (env("BIRDBRAINS_SITE_URL") or Deps.site_url).rstrip("/") + "/classroom/callback")
 
     lms_providers: dict[str, LmsProvider] = {}
     pub = env("BIRDBRAINS_PUBLIC_URL")
@@ -380,7 +394,8 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
             for sid in user.get("childStudentIds", []):
                 found = d.store.query("users", "studentId", sid)
                 if found:
-                    children.append({"studentId": sid, "name": found[0]["name"], "course": found[0].get("course")})
+                    children.append({"studentId": sid, "name": found[0]["name"], "course": found[0].get("course"),
+                                     "managed": found[0].get("managedBy") == user["uid"]})
             out["children"] = children
         return out
 
@@ -441,6 +456,12 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
         existing = d.store.get("users", uid)
         if existing:
             return existing  # role is fixed once chosen
+        if body.role == "student":
+            if not body.birthMonth:
+                raise HTTPException(422, "Please refresh the page, then enter the month and year you were born.")
+            if under_13(body.birthMonth):
+                d.auth.delete_user(uid)  # keep nothing about a child who came without a parent
+                raise HTTPException(403, "PARENT_REQUIRED")
         profile = {"uid": uid, "role": body.role, "name": body.name.strip(), "childStudentIds": [],
                    "tenantId": CONSUMER_TENANT, "classIds": [], "plan": "free", "createdAt": now_iso()}
         if body.role == "student":
@@ -504,7 +525,7 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
     def attribution_summary(days: Annotated[int, Query(ge=1, le=365)] = 30):
         """Where visitors and sign-ups came from. Read by the Planck growth dashboard."""
         since = attr.since_iso(days)
-        users = d.store.query_since("users", "createdAt", since)
+        users = [u for u in d.store.query_since("users", "createdAt", since) if not u.get("managedBy")]
         visits = d.store.query_since("visits", "at", since)
         clicks = d.store.query_since("clicks", "at", since)
         recent = sorted(users, key=lambda u: u.get("createdAt", ""), reverse=True)[:80]
@@ -547,6 +568,40 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
         if link["studentId"] not in user["childStudentIds"]:
             user["childStudentIds"].append(link["studentId"])
             d.store.put("users", user["uid"], user)
+        return profile_view(user)
+
+    def managed_child(user: dict, student_id: str) -> dict:
+        found = d.store.query("users", "studentId", student_id)
+        if user["role"] != "parent" or not found or found[0].get("managedBy") != user["uid"]:
+            raise HTTPException(404, "Not found")
+        return found[0]
+
+    @app.post("/me/children/new", response_model=UserProfile)
+    def add_child(body: AddChildRequest, user: User):
+        """A parent sets up a child under their own account and gives consent for them.
+        The child gets a student record but no email, password or sign-in."""
+        if user["role"] != "parent":
+            raise HTTPException(403, "Only parent accounts can add a child")
+        if len(d.store.query("users", "managedBy", user["uid"])) >= MAX_MANAGED_CHILDREN:
+            raise HTTPException(409, f"You can add up to {MAX_MANAGED_CHILDREN} children")
+        sid = new_id("stu")
+        uid = f"managed_{sid}"
+        d.store.put("users", uid, {
+            "uid": uid, "role": "student", "name": body.name.strip(), "studentId": sid, "course": body.course.value,
+            "childStudentIds": [], "tenantId": tenant_of(user), "classIds": [], "plan": "free", "createdAt": now_iso(),
+            "managedBy": user["uid"], "consent": {"by": user["uid"], "at": now_iso(), "version": CONSENT_VERSION}})
+        user["childStudentIds"].append(sid)
+        d.store.put("users", user["uid"], user)
+        return profile_view(user)
+
+    @app.patch("/me/children/{student_id}", response_model=UserProfile)
+    def update_child(student_id: str, body: UpdateProfileRequest, user: User):
+        """Name and grade of a child this parent added."""
+        child = managed_child(user, student_id)
+        child["name"] = body.name.strip()
+        if body.course:
+            child["course"] = body.course.value
+        d.store.put("users", child["uid"], child)
         return profile_view(user)
 
     def student_profile(student_id: str) -> dict:
@@ -879,6 +934,8 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
                 d.store.delete("classroombeta", user["uid"])  # holds their Google email
                 for pid in LMS_PROVIDERS:
                     disconnect_lms(user, pid)
+            for child in d.store.query("users", "managedBy", user["uid"]):
+                purge_student(child["studentId"])  # nobody else can open or delete it
             cancel_billing(user)
             purge_bug_reports(user["uid"])
             d.store.delete("users", user["uid"])
@@ -3039,7 +3096,8 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
         seconds.sort()
         return {
             "days": days, "since": since,
-            "newAccounts": dict(Counter(u["role"] for u in d.store.query_since("users", "createdAt", since))),
+            "newAccounts": dict(Counter(u["role"] for u in d.store.query_since("users", "createdAt", since)
+                                        if not u.get("managedBy"))),
             "uploads": len(subs),
             "testerUploads": tester_uploads,
             "uploadsByStatus": dict(Counter(s["status"] for s in subs)),

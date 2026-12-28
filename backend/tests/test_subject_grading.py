@@ -212,7 +212,7 @@ def test_tallies_show_only_the_kinds_of_work_sent(client, family):
 
 
 def test_a_parents_upload_uses_the_childs_grade(client):
-    kid = client.post("/me", json={"role": "student", "name": "Ali", "course": "on.g4.math"}, headers=auth("kid")).json()
+    kid = client.post("/me", json={"role": "student", "birthMonth": "2008-05", "name": "Ali", "course": "on.g4.math"}, headers=auth("kid")).json()
     client.post("/me", json={"role": "parent", "name": "Pat"}, headers=auth("pat"))
     client.post("/me/children", json={"linkCode": kid["linkCode"]}, headers=auth("pat"))
     for extra, course in (({}, "on.g4.math"), ({"subject": "english"}, "on.g4.english")):

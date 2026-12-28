@@ -65,8 +65,9 @@ One-time console steps (cannot be done from the repo; DNS and custom domains wai
    "Browser key (auto created by Firebase)": if it has Website restrictions, add `https://quark.study/*`
    (keep `https://boson-quark.web.app/*`).
 4. Google Auth Platform (birdbrain-514606) > Branding: set the home page to `https://quark.study`
-   and add `quark.study` under Authorized domains. The Classroom redirect URI is the API's
-   `/classroom/callback` and does not change. Canvas and Brightspace redirect URIs are on the API too
+   and add `quark.study` under Authorized domains. The Classroom redirect URI is
+   `https://quark.study/classroom/callback`, on the site because Google only accepts domains we own; that page passes
+   Google's answer on to the API. Canvas and Brightspace redirect URIs are on the API
    (`/lms/canvas/callback`, `/lms/brightspace/callback`); see docs/LMS.md.
 5. After the API and site are deployed with quark.study: Stripe > Settings > Billing > Customer portal:
    rerun `python backend/tools/stripe_setup.py --price 10` (its default site URL is now

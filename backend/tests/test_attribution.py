@@ -38,7 +38,7 @@ def test_signup_keeps_touches_and_referrer(client, growth):
     code = inviter["referralCode"]
     assert code and client.get("/me", headers=auth("pat")).json()["referralCode"] == code
 
-    body = {"role": "student", "name": "Sam", "course": "ccss.g8.math", "attribution": {
+    body = {"role": "student", "birthMonth": "2008-05", "name": "Sam", "course": "ccss.g8.math", "attribution": {
         "first": {"source": "instagram", "medium": "social", "campaign": "back-to-school",
                   "landingPath": "/", "at": "2026-11-01T10:00:00Z"},
         "last": {"ref": code, "landingPath": "/plans"}}}
@@ -84,7 +84,7 @@ def test_dashboard_summary(client, growth):
     client.post("/attribution/visit", json={"visitorId": "v_" + "d" * 16, "touch": {}})
     client.post("/me", json={"role": "parent", "name": "Ann", "attribution": {
         "first": {"source": "google", "medium": "cpc", "campaign": "launch"}}}, headers=auth("ann"))
-    client.post("/me", json={"role": "student", "name": "Old", "course": "MPM2D"}, headers=auth("old"))
+    client.post("/me", json={"role": "student", "birthMonth": "2008-05", "name": "Old", "course": "MPM2D"}, headers=auth("old"))
     s = client.get("/internal/attribution?days=7", headers=KEY).json()
     assert s["totals"]["visits"] == 2 and s["totals"]["signups"] == 2 and s["totals"]["conversion"] == 1.0
     ch = {c["channel"]: c for c in s["channels"]}
@@ -159,7 +159,7 @@ def test_test_accounts_and_unbilled_plans_are_not_customers():
 
 def test_signups_show_people_and_test_accounts_can_be_marked_and_deleted(client, growth):
     client.post("/me", json={"role": "parent", "name": "Real Parent"}, headers=auth("realp"))
-    stu = client.post("/me", json={"role": "student", "name": "Test Kid", "course": "MPM2D"}, headers=auth("kid")).json()
+    stu = client.post("/me", json={"role": "student", "birthMonth": "2008-05", "name": "Test Kid", "course": "MPM2D"}, headers=auth("kid")).json()
     s = client.get("/internal/attribution", headers=KEY).json()
     people = {u["uid"]: u for u in s["recentSignups"]}
     assert people["realp"]["name"] == "Real Parent" and people["realp"]["email"] == "realp@dev.local"
