@@ -57,7 +57,7 @@ export const UPLOAD_ERRORS: Record<number, UploadErrorInfo> = {
   108: {
     title: "Already uploaded",
     message: "This exact photo was uploaded before.",
-    action: "Open your earlier diagnostic, or upload a different page.",
+    action: "Open your earlier result, or upload a different page.",
     retake: false,
     ours: false,
   },
@@ -141,14 +141,14 @@ export const UPLOAD_ERRORS: Record<number, UploadErrorInfo> = {
   303: {
     title: "Photo expired",
     message: "This photo is no longer stored.",
-    action: "The diagnostic is still there. Upload the page again if you need the photo.",
+    action: "The result is still there. Upload the page again if you need the photo.",
     retake: false,
     ours: false,
   },
   304: {
     title: "Upload link expired",
     message: "The upload link only works once, for 15 minutes.",
-    action: "Start the upload again from the extension, or make a new QR code.",
+    action: "Start the upload again, or make a new QR code.",
     retake: false,
     ours: false,
   },

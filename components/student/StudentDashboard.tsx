@@ -5,7 +5,6 @@ import { useSearchParams } from 'next/navigation';
 import { UploadCloud } from 'lucide-react';
 import { showStudentTab, useRole } from '@/lib/roleContext';
 import UploadDoor from '@/components/account/UploadDoor';
-import AffectCard from '@/components/student/AffectCard';
 import BatchResult, { demoBatch } from '@/components/student/BatchResult';
 import ChangeSubject from '@/components/student/ChangeSubject';
 import ClassroomPanel from '@/components/student/ClassroomPanel';
@@ -14,10 +13,8 @@ import FixUpload from '@/components/student/FixUpload';
 import BinderView, { Shelf, type RingMove } from '@/components/student/Binders';
 import { Filed } from '@/components/student/Rings';
 import HomeBoard from '@/components/student/HomeBoard';
-import PillarCards from '@/components/student/PillarCards';
-import StepDiagnostics from '@/components/student/StepDiagnostics';
 import WorksheetViewer from '@/components/student/WorksheetViewer';
-import { PillarQuirks, QuirkTracker } from '@/components/student/Quirks';
+import { QuirkTracker } from '@/components/student/Quirks';
 import SavedPage from '@/components/student/SavedPage';
 import SaveWork from '@/components/student/SaveWork';
 import QuirkCollection from '@/components/student/QuirkCollection';
@@ -28,7 +25,7 @@ import demoBinders from '@/lib/demoBinders.json';
 import { firstTimeQuirks, tallyFromGradings } from '@/lib/quirks';
 import MakeWorksheetButton, { MAKEABLE } from '@/components/student/MakeWorksheetButton';
 import { LoadError, Loading, useDashboardGate } from '@/components/DashboardStates';
-import { DEMO_PRO_USAGE, UploadsLeftMeter } from '@/components/PlanUsageBanner';
+import { DEMO_PRO_USAGE } from '@/components/PlanUsageBanner';
 import type { SubjectId } from '@/lib/curricula';
 import { api, ApiError, GRADINGS_PAGE } from '@/lib/api';
 import { demoPersonas, gradingOutput, worksheet as demoWorksheet } from '@/lib/mockData';
@@ -545,33 +542,5 @@ function BatchDetail({ batch }: { batch: ApiBatch }) {
       {batch.status === 'READY' ? <BatchResult batch={batch} />
         : <p className="card p-5">{failed ? `${failed.message} ${failed.action}` : 'Still being read. Check back in a minute.'}</p>}
     </article>
-  );
-}
-
-/**
- * The sample student (Alex) on the How it works page. Pure mock data, no session or API calls,
- * so it behaves the same on every build. Everything is open; every panel carries its plan.
- */
-export function StudentDemo() {
-  return (
-    <div className="space-y-6">
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p className="eyebrow">Student dashboard</p>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-            Hi {demoPersonas.student.name.split(' ')[0]}, here’s your latest diagnostic
-          </h1>
-        </div>
-        <span className="boson-badge boson-badge--accent">Sample data</span>
-      </header>
-      <UploadsLeftMeter usage={DEMO_PRO_USAGE} compact />
-      <PillarQuirks pillars={gradingOutput.pillarQuirks} heading="Your quirks and antiquirks on this upload" subject={gradingOutput.subject} own />
-      <AffectCard grading={gradingOutput} />
-      <PillarCards pillars={gradingOutput.pillarBreakdowns} subject={gradingOutput.subject} />
-      <StepDiagnostics grading={gradingOutput} />
-      <QuirkTracker rows={tallyFromGradings([gradingOutput])} own />
-      <div id="practice-worksheet" className="scroll-mt-24" />
-      <WorksheetViewer worksheet={demoWorksheet} steps={gradingOutput.stepDiagnostics} />
-    </div>
   );
 }

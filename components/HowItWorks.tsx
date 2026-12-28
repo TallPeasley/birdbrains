@@ -1,13 +1,15 @@
 'use client';
 
-import { useEffect, useRef, useState, type ReactNode, type Ref } from 'react';
+import { Suspense, useEffect, useRef, useState, type MouseEvent, type ReactNode, type Ref } from 'react';
 import { flushSync } from 'react-dom';
 import Link from 'next/link';
-import { StudentDemo } from '@/components/student/StudentDashboard';
+import StudentDashboard from '@/components/student/StudentDashboard';
 import { ParentDemo } from '@/components/parent/ParentDashboard';
 import { Hand, Ring } from '@/components/site/Hand';
 import { demoPersonas } from '@/lib/mockData';
 import { IS_LIVE } from '@/lib/api';
+import { DemoRoleProvider, showStudentTab } from '@/lib/roleContext';
+import { DemoSessionProvider } from '@/lib/session';
 
 const first = (name: string) => name.split(' ')[0];
 const STUDENT = first(demoPersonas.student.name);
@@ -17,13 +19,16 @@ type View = 'student' | 'parent';
 const ROLL = { duration: 550, easing: 'cubic-bezier(.4,0,.15,1)' };
 
 /**
- * How it works, with the product built in: the sample student (Alex) and the sample parent (Jordan) side by
- * side, one on screen at a time. Both are drawn from mock data with no sign-in, session or API calls. Everything
- * is open to see, and each paid item says which plan it is on.
+ * How it works: three steps, then the product itself. The student side is the real student dashboard with sample
+ * data (as on /demo), so it cannot fall behind it; the parent side is the parent dashboard's sample. They sit side
+ * by side, one on screen at a time. Nothing signs in, calls the API or saves.
  */
 export default function HowItWorks() {
   const [view, setView] = useState<View>('student');
   const [rolling, setRolling] = useState(false);
+  /** The parent sample is dated from today, so it is drawn in the browser, not at build time. */
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
   const area = useRef<HTMLDivElement>(null);
   const student = useRef<HTMLElement>(null);
   const parent = useRef<HTMLElement>(null);
@@ -75,17 +80,48 @@ export default function HowItWorks() {
     );
   }
 
+  /** Links between dashboards stay in the sample instead of going to pages that need an account. */
+  function keepHere(e: MouseEvent) {
+    const page = (e.target as Element).closest('a')?.getAttribute('href')?.match(/^\/(student|parent|upload)\/?$/)?.[1];
+    if (!page) return;
+    e.preventDefault();
+    if (page === 'parent') return roll('parent', true);
+    showStudentTab(page === 'upload' ? 'upload' : 'home');
+    roll('student', true);
+  }
+
   return (
     <>
       <header className="qs-pad border-b-2 border-[color:var(--ink)] py-10 sm:py-14">
         <div className="qs-wrap grid items-end gap-x-16 gap-y-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,30rem)]">
           <h1 className="qs-h1">How Quark works</h1>
           <p className="qs-lede">
-            {demoPersonas.student.name} uploaded a photo of a quadratics quiz. Here is what {STUDENT} sees. Switch views to see what
-            {' '}{PARENT}, a parent, sees. It’s sample data, so click anything. Nothing is saved.
+            Send a photo of your homework. Quark solves it, finds the mistake and files the page. Here are the steps, then the real
+            dashboard to click through.
           </p>
         </div>
       </header>
+
+      <section className="qs-section" aria-labelledby="steps-heading">
+        <div className="qs-wrap">
+          <h2 id="steps-heading" className="qs-h2 max-w-[14em]">From your bag to your binder</h2>
+          <ol className="mt-10 grid gap-y-10 lg:grid-cols-3 lg:gap-y-0 lg:divide-x lg:divide-[color:var(--edge)]">
+            <Step n={1} title="Send a page" work={<Hand>y = 2(x + 3)^2 − 9 + 5</Hand>}>
+              Take a photo of homework you’ve tried and Quark checks it. Notes, tests and handouts can be saved without a check, as many as you like.
+            </Step>
+            <Step n={2} title="See where it went wrong" work={<Ring><Hand>y = 2(x + 3)^2 − 9 + 5</Hand></Ring>}>
+              Quark solves each question, shows its steps next to yours and marks the line that broke. This one is a procedure slip.
+            </Step>
+            <Step
+              n={3}
+              title="Find it filed, and practise"
+              work={<><Hand>y = 3(x + 2)^2 −</Hand> <span className="inline-block h-[1em] w-[2em] rounded border-2 border-[color:var(--ink)] align-[-.15em]"><span className="sr-only">blank</span></span> + 1</>}
+            >
+              Quark works out the subject and puts the page in that binder. You can change it. Math pages with a mistake get a worksheet overnight.
+            </Step>
+          </ol>
+        </div>
+      </section>
 
       {/* The bar sticks only while the sample screens are on the page. */}
       <div ref={area}>
@@ -98,17 +134,19 @@ export default function HowItWorks() {
           </div>
         </div>
 
-        <div className="qs-roll" data-rolling={rolling || undefined}>
+        <DemoSessionProvider>
+        <DemoRoleProvider role={view} onRole={(next) => roll(next)} onCapture={() => showStudentTab('upload')} onClose={() => showStudentTab('home')}>
+        <div className="qs-roll qs-tint" data-rolling={rolling || undefined} onClickCapture={keepHere}>
           <DemoSection
             id="student-demo"
             ref={student}
             on={view === 'student'}
             title={`What ${STUDENT} sees`}
-            sub="Every step of the quiz is checked. Each mistake is sorted by kind, explained in plain words and turned into practice."
+            sub={`This is the real dashboard with sample work in it. Open ${STUDENT}’s latest result to see a mistake explained, or open a binder. Click anything; nothing is saved.`}
             next={`See what ${PARENT} sees`}
             onNext={() => roll('parent', true)}
           >
-            <StudentDemo />
+            <Suspense fallback={<div className="min-h-[34rem]" />}><StudentDashboard /></Suspense>
           </DemoSection>
 
           <DemoSection
@@ -120,32 +158,12 @@ export default function HowItWorks() {
             next={`Back to what ${STUDENT} sees`}
             onNext={() => roll('student', true)}
           >
-            <ParentDemo />
+            {ready && <ParentDemo />}
           </DemoSection>
         </div>
+        </DemoRoleProvider>
+        </DemoSessionProvider>
       </div>
-
-      <section className="qs-section qs-tint" aria-labelledby="steps-heading">
-        <div className="qs-wrap">
-          <h2 id="steps-heading" className="qs-h2 max-w-[14em]">From your bag to your binder</h2>
-          <p className="qs-lede mt-5">Saving is all a binder needs. Checking is there when you want it.</p>
-          <ol className="qs-sheet mt-10 grid gap-y-10 lg:grid-cols-3 lg:gap-y-0 lg:divide-x lg:divide-[color:var(--edge)]">
-            <Step n={1} title="Save your work" work={<Hand>y = 2(x + 3)^2 − 9 + 5</Hand>}>
-              Notes, tests, worksheets and handouts go in that subject’s binder. Save as much as you like.
-            </Step>
-            <Step n={2} title="Have a page checked" work={<Ring><Hand>y = 2(x + 3)^2 − 9 + 5</Hand></Ring>}>
-              Quark finds the line that went wrong and what kind of mistake it was. This one is procedure.
-            </Step>
-            <Step
-              n={3}
-              title="Practise what went wrong"
-              work={<><Hand>y = 3(x + 2)^2 −</Hand> <span className="inline-block h-[1em] w-[2em] rounded border-2 border-[color:var(--ink)] align-[-.15em]"><span className="sr-only">blank</span></span> + 1</>}
-            >
-              Math pages get a worksheet aimed at that mistake, and it’s filed in the binder too.
-            </Step>
-          </ol>
-        </div>
-      </section>
 
       {/* NextStep would point back to this page, so this ending has its own buttons. */}
       <section className="qs-pad border-t-2 border-[color:var(--ink)]" aria-labelledby="next-step">
@@ -175,20 +193,20 @@ function Step({ n, title, work, children }: { n: number; title: string; work: Re
   );
 }
 
-/** Puts back the signed-in app's own type (app/globals.css) inside the public page's .qs styles. */
-const APP_TYPE =
-  '[font-family:var(--boson-font-body)] text-base font-normal text-slate-900 ' +
-  '[&_:is(h1,h2,h3)]:[text-wrap:wrap] [&_:is(h1,h2,h3).font-medium]:!font-medium [&_:is(h1,h2,h3).font-semibold]:!font-semibold ' +
-  '[&_:is(h1,h2,h3).font-bold]:!font-bold [&_:is(h1,h2,h3).font-extrabold]:!font-extrabold';
-
 function DemoSection({ id, ref, on, title, sub, next, onNext, children }: {
   id: string; ref: Ref<HTMLElement>; on: boolean; title: string; sub: string; next: string; onNext: () => void; children: ReactNode;
 }) {
   const frame = useRef<HTMLDivElement>(null);
   // The app screens carry their own h1. Here they sit under this section's h2, so say so to screen readers.
   useEffect(() => {
-    frame.current?.querySelectorAll('h1').forEach((h) => h.setAttribute('aria-level', '3'));
-  });
+    const box = frame.current;
+    if (!box) return;
+    const level = () => box.querySelectorAll('h1').forEach((h) => h.setAttribute('aria-level', '3'));
+    level();
+    const watch = new MutationObserver(level); // the dashboard draws in later, and changes with its tabs
+    watch.observe(box, { childList: true, subtree: true });
+    return () => watch.disconnect();
+  }, []);
 
   return (
     <section id={id} ref={ref} inert={!on} data-on={on} aria-labelledby={`${id}-title`} className="scroll-mt-16 py-10 sm:py-14">
@@ -198,7 +216,7 @@ function DemoSection({ id, ref, on, title, sub, next, onNext, children }: {
       </div>
       {/* The app itself, framed as a screen. Edge to edge on phones so it gets a phone's full width. */}
       <div className="mt-6 sm:mx-auto sm:max-w-[84rem] sm:px-[clamp(1.25rem,5vw,4.5rem)]">
-        <div ref={frame} className={`qs-demo border-y-2 border-[color:var(--ink)] overflow-x-auto bg-slate-50 px-4 py-5 sm:rounded-lg sm:border-2 sm:p-6 ${APP_TYPE}`}>
+        <div ref={frame} className="qs-demo qs-app border-y-2 border-[color:var(--ink)] px-4 py-5 sm:rounded-lg sm:border-2 sm:p-6">
           {children}
         </div>
       </div>

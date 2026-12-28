@@ -4,12 +4,12 @@ Merging to `main` makes the change live. No one shares a key with Claude; the Cl
 
 > **Since 2026-12-09** the API (Cloud Run `quark-api`, https://quark-api-egtdaut36a-nn.a.run.app), Firestore, Storage, sign-in, nightly jobs and the site all live in `boson-quark`. `birdbrain-514606` is a fallback copy and holds the Google OAuth client, so don't delete it.
 >
-> **Not set up yet:** the `quark-main` trigger. It needs the GitHub repo connected to Cloud Build in `boson-quark` (step 1 below). Until then a merge reaches only the fallback, through its old trigger `birdbrains-main`. To update the live site after a merge, deploy by hand:
+> The `quark-main` trigger is connected and publishes every merge to `main` that touches the API or the site. To deploy by hand instead, from a clean checkout of `origin/main` after Maalik's "go":
 > ```
 > cd backend && gcloud run deploy quark-api --project boson-quark --region northamerica-northeast1 --source .
 > cd .. && ./deploy-web.sh
 > ```
-> Run both from a clean checkout of `origin/main`. Sections below that name `birdbrain-514606` describe the setup before the move.
+> Sections below that name `birdbrain-514606` describe the setup before the move.
 
 ## What runs on every merge (`deploy/cloudbuild.yaml`)
 1. `test-backend`: backend pytest. A failure stops the build; nothing ships.
@@ -35,16 +35,14 @@ The trigger only fires when files that matter change (`--included-files` in `dep
 `gcloud builds triggers update github quark-main --disabled --project=boson-quark` (or delete the trigger). Manual deploys (`backend/deploy.sh`, `deploy-web.sh`) still work.
 
 ## Status
-Written and syntax-checked, but NOT yet run against real GCP/Firebase. Expect to fix a permission or flag on the first run.
+Working. The last checked run was the merge of pull request 117 on 2026-12-26: every step passed.
 
 ## Site address (quark.study, since 2026-11-27)
 
 The main address is **https://quark.study**, a custom domain on Firebase Hosting project `boson-quark`.
 https://www.quark.study and https://quark.boson.systems are Firebase Hosting redirects to
-https://quark.study. https://boson-quark.web.app and https://birdbrain-514606.web.app keep serving the
-same build. The API, Firestore, Storage and Firebase Auth stay in `birdbrain-514606`, so the site is
-still built with that project's Firebase web config. `deploy-web.sh` (and Cloud Build) publish the
-same build to both `boson-quark` and `birdbrain-514606`; canonical links, the sitemap and robots.txt
+https://quark.study. https://boson-quark.web.app serves the same build. The API, Firestore, Storage and
+Firebase Auth are in `boson-quark` too, and `deploy-web.sh` and Cloud Build publish there; canonical links, the sitemap and robots.txt
 point search engines at https://quark.study. The API's `BIRDBRAINS_SITE_URL` (Stripe and Classroom
 return pages) is https://quark.study, and CORS allows quark.study, www.quark.study and every
 web.app / firebaseapp.com address.
@@ -106,7 +104,7 @@ so a second account can be picked on a phone already signed in to Google.
 
 ## Search engines (SEO)
 
-- Public, indexable pages: `/`, `/how-it-works`, `/plans` (listed in `public/sitemap.xml`; bump `lastmod` when they change).
+- Public, indexable pages: the nine in `public/sitemap.xml` (bump `lastmod` when they change).
   Every signed-in screen uses `appPage()` from `lib/seo.ts`, which marks it `noindex, follow`.
 - The home page carries schema.org JSON-LD (organization, site, app with plan prices, FAQ) built from `homeJsonLd()`.
 - `app/opengraph-image.tsx` renders the link-preview card into `out/opengraph-image` at build; `firebase.json` serves it as `image/png`.

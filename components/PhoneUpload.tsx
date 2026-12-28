@@ -159,7 +159,7 @@ export default function PhoneUpload() {
       setView('ready');
       setMessage(
         err instanceof ApiError && err.detail === 'FREE_LIMIT_REACHED'
-          ? 'All Free uploads for this month are used.'
+          ? 'All Free AI checks for this month are used.'
           : known
             ? `${known.message} ${known.action} (Code ${code})`
             : err instanceof Error

@@ -457,7 +457,7 @@ export default function AccountSettings() {
           <div className="flex items-center gap-2">
             <Sparkles className="h-5 w-5 text-indigo-600" aria-hidden />
             <h2 id="plan-heading" className="text-lg font-semibold text-slate-900">
-              Plan &amp; monthly uploads
+              Plan &amp; monthly checks
             </h2>
           </div>
           <TierTag tier={effectivePlan} />
@@ -486,7 +486,7 @@ export default function AccountSettings() {
                   aria-valuenow={displayedUsage.usedThisMonth}
                   aria-valuemin={0}
                   aria-valuemax={displayedUsage.monthlyLimit}
-                  aria-label="Uploads used this month"
+                  aria-label="AI checks used this month"
                 >
                   <div
                     className={`h-full rounded-full ${
@@ -510,7 +510,7 @@ export default function AccountSettings() {
                   Unlimited AI checks on {PLAN_NAMES[effectivePlan]}
                 </p>
                 <span className="text-xs tabular-nums text-slate-500">
-                  {displayedUsage.usedThisMonth} uploaded this month
+                  {displayedUsage.usedThisMonth} used this month
                 </span>
               </div>
             )}
@@ -817,8 +817,8 @@ export default function AccountSettings() {
         </div>
         <p className="mt-1 text-sm text-slate-600">
           {isStudent
-            ? 'Permanently deletes your account, uploaded work photos, diagnostics, and practice worksheets.'
-            : 'Permanently delete your parent account, or delete all stored photos, diagnostics, worksheets, and account data for a linked child.'}
+            ? 'Permanently deletes your account, uploaded work photos, results, and practice worksheets.'
+            : 'Permanently delete your parent account, or delete all stored photos, results, worksheets, and account data for a linked child.'}
         </p>
 
         {deleteDemoNotice && (

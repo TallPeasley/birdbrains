@@ -1,6 +1,6 @@
 # Upload failure codes
 
-Why an upload did not become a diagnostic. These are different from the four-pillar error codes (CON-01, PRC-03...), which describe a student's maths mistakes.
+Why an upload did not become a result. These are different from the six-pillar error codes (CON-01, PRC-03...), which describe a student's maths mistakes.
 
 Source of truth: `backend/birdbrains/upload_errors.py`. `lib/uploadErrors.ts` mirrors it and a backend test checks the code lists match. Every failed upload response carries `code`, `title`, `action`, `retake` and `ours` next to the old `detail`.
 
@@ -17,7 +17,7 @@ Source of truth: `backend/birdbrains/upload_errors.py`. `lib/uploadErrors.ts` mi
 | 105 | Wrong file type | Photos must be JPEG, PNG or WebP. | Use the camera photo, not a PDF or screenshot of another format. | yes |  |
 | 106 | File too large | Each photo must be 12 MB or smaller. | Lower the camera quality a little and try again. | yes |  |
 | 107 | Wrong number of photos | Attach between 1 and 6 photos. | Add at least one photo, or split a long set into two uploads. |  |  |
-| 108 | Already uploaded | This exact photo was uploaded before. | Open your earlier diagnostic, or upload a different page. |  |  |
+| 108 | Already uploaded | This exact photo was uploaded before. | Open your earlier result, or upload a different page. |  |  |
 
 ## 2xx Reading the page (after upload)
 
@@ -37,8 +37,8 @@ Source of truth: `backend/birdbrains/upload_errors.py`. `lib/uploadErrors.ts` mi
 |---|---|---|---|---|---|
 | 301 | Name check skipped | The name check could not run, so the top of the page was blurred instead. | Nothing to do. The upload went ahead. |  | yes |
 | 302 | Photo not saved | We could not save the photo. | Please try again in a minute. |  | yes |
-| 303 | Photo expired | This photo is no longer stored. | The diagnostic is still there. Upload the page again if you need the photo. |  |  |
-| 304 | Upload link expired | The upload link only works once, for 15 minutes. | Start the upload again from the extension, or make a new QR code. |  |  |
+| 303 | Photo expired | This photo is no longer stored. | The result is still there. Upload the page again if you need the photo. |  |  |
+| 304 | Upload link expired | The upload link only works once, for 15 minutes. | Start the upload again, or make a new QR code. |  |  |
 | 305 | Phone link already used | Photos were already sent with this QR code. | Make a new QR code on your computer to send more. |  |  |
 
 ## 4xx Account and plan

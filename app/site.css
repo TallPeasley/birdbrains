@@ -516,3 +516,6 @@
 
 /* A page sliding on or off the rings may pass the edge of a phone; it must not make the screen scroll sideways. */
 .qs-app { overflow-x: clip; }
+/* The real dashboard inside How it works, under its sticky Student / Parent bar. */
+.qs-demo.qs-app { min-height: 0; }
+.qs-demo .qs-tabs { scroll-margin-top: 4.5rem; } .qs-demo .qs-results > nav { top: 4.5rem; }

@@ -316,7 +316,7 @@ White, ink text, 0.375rem corners, at least 3rem tall. The worksheet blank has a
 - **Demo dashboard:** `/demo` shows the real dashboards with sample data to anyone. Links between dashboards stay on the page.
 - **Below 64rem:** Links move into a panel under the header, opened by a Menu button that reads Close when open. Escape closes it.
 - **Footer:** Ink background with white text.
-- **Jump bar:** Questions and How it works have a white bar that stays at the top. On Questions it sticks from 640px. On How it works it holds the Student view / Parent view switch, full width on phones. There is no plan switch: the sample shows everything, and each panel carries its plan tag (see Plan tags).
+- **Jump bar:** Questions and How it works have a white bar that stays at the top. On Questions it sticks from 640px. On How it works it holds the Student view / Parent view switch, full width on phones. There is no plan switch: the sample shows everything. The student side is the real dashboard component from `/demo`, so it changes with the product; never build a separate copy of it.
 
 ### Cookie question
 A white bar along the bottom with a 2px ink line on top, and two buttons of equal size. On the home page on phones it waits for the first scroll, so it does not cover "Try the sample".
