@@ -25,11 +25,11 @@ def test_demo_classroom_end_to_end(client, deps):
             body = {"course": "MTH1W" if cid == "demo-c3" else "MPM2D", "unitTopic": "Test"}
             res = client.post(f"/classroom/courses/{cid}/coursework/{wid}/import", json=body, headers=auth("rivera")).json()
             reasons = {s["reason"] for s in res["skipped"]}
-            assert reasons == {"Not handed in yet", "No photo attached (JPEG, PNG or WebP)"}, reasons
+            assert reasons == {"Not handed in yet", "No photo or PDF attached"}, reasons
             imported += len(res["imported"])
-    assert imported == 6 * 6  # six work items, six photos each
+    assert imported == 6 * 6  # six work items, six hand-ins each (one of them a PDF)
 
     first = client.get("/classroom/courses/demo-c1/coursework", headers=auth("rivera")).json()[0]
     assert "BB-W11" in first["title"]
     roster = client.get("/teacher/students", headers=auth("rivera")).json()
-    assert len(roster) == 18  # six students per class have a readable photo
+    assert len(roster) == 18  # six students per class have a readable photo or PDF

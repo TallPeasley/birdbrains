@@ -12,7 +12,7 @@ Three ways to test the Classroom import, from no account needed to the real thin
 | MPM2D-03 (Period 4) | Quadratics check-in, Analytic geometry quiz | |
 | MTH1W-02 (Period 1) | Linear relations practice | Grade 9 |
 
-Each assignment has eight students: five handed in with a photo, one returned work, one missing (not handed in) and one PDF the importer must skip. So an import reads six photos and skips two. The rest of the photos are generated pages, different every time so the duplicate check passes. Names are made up.
+Each assignment has eight students: five handed in with a photo, one of them a PDF scan, one returned work, one missing (not handed in) and one Google Doc the importer must skip. So an import reads six hand-ins and skips two. The rest of the photos are generated pages, different every time so the duplicate check passes. Names are made up.
 
 Run it locally (Pro teacher account, dev sign-in):
 

@@ -22,6 +22,7 @@ import { hasFeature } from '@/lib/plans';
 import { TierTag } from '@/components/billing/PlanGate';
 import { Loading, SignInNotice } from '@/components/DashboardStates';
 import MyStudents from '@/components/teacher/MyStudents';
+import ClassroomGradebook from '@/components/teacher/ClassroomGradebook';
 import ClassroomBetaSignup from '@/components/ClassroomBetaSignup';
 import CurriculumPicker from '@/components/CurriculumPicker';
 import type {
@@ -359,7 +360,7 @@ export default function TeacherDashboard() {
     if (!live) {
       setImportResult({
         imported: [{ studentId: 'stu_demo_1', studentName: 'Ana Silva', submissionId: 'sub_demo_1' }],
-        skipped: [{ studentName: 'Ben Okoro', reason: 'No photo attached (JPEG, PNG or WebP)' }],
+        skipped: [{ studentName: 'Ben Okoro', reason: 'No photo or PDF attached' }],
       });
       return;
     }
@@ -372,7 +373,9 @@ export default function TeacherDashboard() {
           ? await api.classroomImport(token, selectedCourse, selectedWork, body)
           : await api.lmsImport(token, selectedProvider, selectedCourse, selectedWork, body);
       setImportResult(res);
-      await refresh();
+      // Only the class list: a full refresh reloads the courses, which clears this result
+      // and its Grade button.
+      setRoster(await api.teacherStudents(token));
     } catch (err) {
       setWorkflowError(errText(err));
     } finally {
@@ -622,7 +625,7 @@ export default function TeacherDashboard() {
           <div>
             <h2 className="text-lg font-semibold text-slate-900">Import hand-ins</h2>
             <TierTag feature="lms_integration" locked={!isPro} className="my-2" />
-            <p className="text-xs text-slate-500">Import the photos students handed in and check them with Quark. Google Classroom doesn’t accept scores from Quark, so copy those across.</p>
+            <p className="text-xs text-slate-500">Import the photos and PDF scans students handed in (PDFs from Google Classroom only) and check them with Quark. Google Classroom doesn’t accept scores from Quark, so copy those across.</p>
           </div>
           {connectedProviders.length > 0 && (
             <button
@@ -748,6 +751,15 @@ export default function TeacherDashboard() {
               Imported {importResult.imported.length} · Skipped {importResult.skipped.length}
               {gradedIds.length > 0 && ` · Graded ${gradedIds.length}`}
             </p>
+            {(importResult.partial ?? []).length > 0 && (
+              <ul className="mt-2 list-disc pl-5 text-xs text-amber-800">
+                {(importResult.partial ?? []).map((s, idx) => (
+                  <li key={idx}>
+                    {s.studentName}: imported, but {s.reason}
+                  </li>
+                ))}
+              </ul>
+            )}
             {importResult.skipped.length > 0 && (
               <ul className="mt-2 list-disc pl-5 text-xs text-slate-600">
                 {importResult.skipped.map((s, idx) => (
@@ -772,6 +784,15 @@ export default function TeacherDashboard() {
         )}
       </section>
 
+      {canUse('google_classroom') && (
+        <ClassroomGradebook
+          key={connectedProviders.some((p) => p.id === 'google_classroom') ? 'on' : 'off'}
+          selected={selectedProvider === 'google_classroom' ? (courses.find((c) => c.id === selectedCourse) ?? null) : null}
+          course={gradeCourse}
+          errText={errText}
+          onImported={async () => setRoster(await api.teacherStudents(await getToken()))}
+        />
+      )}
     </div>
   );
 }

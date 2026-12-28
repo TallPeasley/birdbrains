@@ -189,6 +189,11 @@ class FakeClassroom:
             {"userId": "g_di", "state": "TURNED_IN", "files": [{"id": "f_pdf", "title": "x.pdf"}]},
         ]
 
+    def class_grades(self, course_id):
+        return [{"userId": s["userId"], "workId": "w1", "state": s["state"], "late": False,
+                 "assignedGrade": 17 if s["state"] == "RETURNED" else None}
+                for s in self.submissions(course_id, "w1")]
+
     def my_courses(self):
         return [{"id": "c1", "name": "MPM2D-01", "section": "Period 2"}]
 
@@ -237,7 +242,7 @@ def test_classroom_connect_and_import(client, family, deps):
     res = client.post(imp_url, json=body, headers=auth("rivera")).json()
     assert [i["studentName"] for i in res["imported"]] == ["Ana Silva", "Ben Okoro"]
     assert {s["studentName"]: s["reason"] for s in res["skipped"]} == {
-        "Cy Tran": "Not handed in yet", "Di Wu": "No photo attached (JPEG, PNG or WebP)"}
+        "Cy Tran": "Not handed in yet", "Di Wu": "No photo or PDF attached"}
     again = client.post(imp_url, json=body, headers=auth("rivera")).json()   # importing twice adds nothing
     assert again["imported"] == [] and {s["reason"] for s in again["skipped"]} >= {"Already imported"}
 

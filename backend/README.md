@@ -73,7 +73,7 @@ To exercise real Gemini from your machine, keep `BIRDBRAINS_BACKEND=local`, set
 | `GET /students/{id}/usage` | owner | Plan and AI checks left this month (Free: 402 `FREE_LIMIT_REACHED` when 0) |
 | `GET /billing/price` | public | Premium and Max prices for the Plans page (`configured: false` when Stripe is off) |
 | `POST /billing/checkout`, `/billing/portal`, `/billing/webhook` | signed-in; Stripe | Stripe Checkout (`{"plan": "premium"|"max"}`; a paying account is switched in place) and portal links; the signed webhook sets the plan (`billing.py`) |
-| `/classroom/*`, `GET /teacher/students` | Max teacher | Google Classroom connect, courses, assignments, import handed-in photos (`classroom.py`) |
+| `/classroom/*`, `GET /teacher/students` | Max teacher | Google Classroom connect, courses, assignments, import a whole class (students, assignments, grades) and handed-in photos and PDFs (`classroom.py`) |
 | `GET /students/{id}/progress` | owner | Results over time: mastery per strand, timeline, recurring error codes (`reports.py`) |
 | `GET /teacher/report` | Max teacher | Class overview across imported students |
 | `GET /internal/stats?days=1` | `X-Batch-Token` | Counts for the daily pilot summary (no names or ids) |
@@ -261,6 +261,10 @@ Connect only works once approved. Testing accounts skip the list.
 assignment gets an upload; the teacher's instructions and rubric (never the grade) go into
 grading (`SubmissionContext.teacher_expectations`). Rubrics are read when Google allows it. The cap is
 `BIRDBRAINS_CLASSROOM_BETA_LIMIT` (default 100, Google's Test user limit).
+
+**Whole-class import** (`POST /classroom/courses/{id}/import`) copies students, assignments, hand-in
+status and returned grades into `classroomclasses` and `classroomgrades`. It needs no scopes beyond
+`SCOPES`. The copy is deleted when the teacher disconnects or deletes their account.
 
 Grades are not sent back to Classroom: Google lets an app set grades only on assignments
 that app created, and teachers make assignments in Classroom. Teachers copy scores across.

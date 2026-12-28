@@ -130,7 +130,7 @@ export const FEATURES: FeatureInfo[] = [
   { id: 'textbook_assist', plan: 'max', category: 'Uploads & Ingestion', name: 'Textbook pages and PDF booklets',
     description: 'Upload textbook pages for step-by-step hints that don’t give the answer away.' },
   { id: 'google_classroom', plan: 'max', category: 'Parent & School', name: 'Google Classroom import (beta)',
-    description: 'Connect classes, import the photos students hand in and see class results. Places are limited while Google reviews Quark, and scores can’t be sent back to Classroom.' },
+    description: 'Bring in students, assignments and grades, import the photos and PDF scans students hand in and see class results. Places are limited while Google reviews Quark, and scores can’t be sent back to Classroom.' },
   { id: 'teacher_reports', plan: 'max', category: 'Parent & School', name: 'Teacher class overview and cohort reports',
     description: 'Class-wide trends over time, with class join codes.' },
 ];

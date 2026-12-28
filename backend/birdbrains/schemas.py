@@ -1030,6 +1030,43 @@ class ApiSkippedWork(Api):
 class ApiClassroomImport(Api):
     imported: List[ApiImportedWork]
     skipped: List[ApiSkippedWork]
+    partial: List[ApiSkippedWork] = []  # imported, but with some files or pages left out
+
+
+class ClassroomClassImportRequest(Api):
+    course: CourseEnum  # the curriculum course the class is taking
+
+
+class ApiClassroomGrade(Api):
+    workId: str
+    state: Optional[str] = None            # CREATED, TURNED_IN, RETURNED, ...
+    assignedGrade: Optional[float] = None  # the grade the teacher returned, out of maxPoints
+    late: bool = False
+
+
+class ApiClassroomWork(Api):
+    id: str
+    title: str
+    maxPoints: Optional[float] = None
+    dueDate: Optional[str] = None
+
+
+class ApiClassroomClassStudent(Api):
+    studentId: str
+    name: str
+    grades: List[ApiClassroomGrade] = []
+
+
+class ApiClassroomClass(Api):
+    """A whole class copied from Google Classroom: students, assignments and grades."""
+
+    courseId: str
+    name: str
+    section: Optional[str] = None
+    course: CourseEnum
+    importedAt: str
+    work: List[ApiClassroomWork] = []
+    students: List[ApiClassroomClassStudent] = []
 
 
 LmsProviderId = Literal["google_classroom", "brightspace", "canvas", "microsoft_edu"]

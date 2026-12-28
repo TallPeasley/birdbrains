@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import io
 import logging
+import threading
 from typing import Optional
 
 log = logging.getLogger("birdbrains.photo_prep")
@@ -126,3 +127,38 @@ def even_lighting(rgb):
     l, a, b = cv2.split(lab)
     l = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8)).apply(l)
     return cv2.cvtColor(cv2.merge((l, a, b)), cv2.COLOR_LAB2RGB)
+
+
+# A page is drawn at this short edge (above the 1080 px a photo needs), and a very long
+# page is held to PDF_LONG_EDGE so an odd page size cannot use up the memory.
+PDF_SHORT_EDGE = 1600
+PDF_LONG_EDGE = 4500
+_pdfium_lock = threading.Lock()  # PDFium is not thread-safe and imports run in threads
+
+
+def pdf_pages(data: bytes, limit: int) -> tuple[list[bytes], int]:
+    """The first ``limit`` pages of a PDF scan as JPEGs, and how many pages it has.
+    Raises ValueError if it cannot be opened (damaged or password-protected)."""
+    import pypdfium2 as pdfium
+
+    with _pdfium_lock:
+        try:
+            pdf = pdfium.PdfDocument(data)
+        except pdfium.PdfiumError as e:
+            raise ValueError("not a readable PDF") from e
+        try:
+            out, total = [], len(pdf)
+            for i in range(min(limit, total)):
+                page = pdf[i]
+                w, h = page.get_size()
+                if min(w, h) <= 0:
+                    raise ValueError("not a readable PDF")
+                img = page.render(scale=min(PDF_SHORT_EDGE / min(w, h), PDF_LONG_EDGE / max(w, h))).to_pil()
+                buf = io.BytesIO()
+                img.convert("RGB").save(buf, "JPEG", quality=90)
+                out.append(buf.getvalue())
+            return out, total
+        except pdfium.PdfiumError as e:
+            raise ValueError("not a readable PDF") from e
+        finally:
+            pdf.close()

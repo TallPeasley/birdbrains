@@ -471,6 +471,29 @@ export interface ClassroomCourse {
 export interface ClassroomCoursework {
   id: string;
   title: string;
+  /** Google Classroom only. */
+  maxPoints?: number | null;
+  dueDate?: string | null;
+}
+
+export interface ClassroomGrade {
+  workId: string;
+  /** CREATED, TURNED_IN, RETURNED, ... */
+  state: string | null;
+  /** The grade the teacher returned, out of the assignment's maxPoints. */
+  assignedGrade: number | null;
+  late: boolean;
+}
+
+/** A whole class copied from Google Classroom, as it was at importedAt. */
+export interface ClassroomClass {
+  courseId: string;
+  name: string;
+  section?: string | null;
+  course: GradeCourse;
+  importedAt: string;
+  work: ClassroomCoursework[];
+  students: { studentId: string; name: string; grades: ClassroomGrade[] }[];
 }
 
 /** One assignment in a student's own Google Classroom class (beta). */
@@ -506,6 +529,8 @@ export interface RosterStudent {
 export interface ClassroomImportResult {
   imported: { studentId: string; studentName: string; submissionId: string }[];
   skipped: { studentName: string; reason: string }[];
+  /** Imported, but with some files or pages left out. */
+  partial?: { studentName: string; reason: string }[];
 }
 
 export type LmsProviderId = 'google_classroom' | 'brightspace' | 'canvas' | 'microsoft_edu';

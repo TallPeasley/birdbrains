@@ -14,10 +14,10 @@ const INTEGRATIONS: { name: string; status: 'Beta' | 'Coming soon' | 'Planned'; 
     name: 'Google Classroom',
     status: 'Beta',
     plan: 'Max',
-    body: 'Connect your classes, pick an assignment and import the photos students handed in. Quark checks each one.',
+    body: 'Connect your classes, bring in your students, assignments and grades, and import the photos and PDF scans students handed in. Quark checks each one.',
     points: [
       'Students see their Classroom assignments in Quark.',
-      'Grades stay in Classroom. Google doesn’t let Quark send scores back.',
+      'Quark can read the grades you returned in Classroom. Google doesn’t let Quark send scores back.',
       'Places are limited while Google reviews Quark, so teachers sign up to test.',
     ],
   },
