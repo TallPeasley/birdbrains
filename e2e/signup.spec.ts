@@ -14,6 +14,7 @@ test('a child under 13 is sent to a parent, who adds them', async ({ page }) => 
   await page.getByLabel('Email').fill(`kid-${randomUUID()}@example.test`);
   await page.getByLabel('Password').fill('secret12');
   await shot(page, 'student');
+  await page.getByRole('checkbox', { name: /Terms of Use/ }).check();
   await page.getByRole('button', { name: 'Sign up', exact: true }).click();
   await expect(page.getByText('You need a parent or guardian to set up Quark with you.')).toBeVisible();
   await expect(page.getByLabel('Birth year')).toHaveCount(0);
@@ -26,6 +27,7 @@ test('a child under 13 is sent to a parent, who adds them', async ({ page }) => 
   await page.getByLabel('Your name').fill('Pat Lee');
   await page.getByLabel('Email').fill(`pat-${randomUUID()}@example.test`);
   await page.getByLabel('Password').fill('secret12');
+  await page.getByRole('checkbox', { name: /Terms of Use/ }).check();
   await page.getByRole('button', { name: 'Sign up', exact: true }).click();
   await page.goto('/parent');
   await page.getByLabel('Child’s first name or nickname').fill('Mia');
@@ -52,6 +54,7 @@ test('a student of 13 or older signs up', async ({ page }) => {
   await page.getByLabel('Birth year').selectOption(String(new Date().getFullYear() - 16));
   await page.getByLabel('Email').fill(`teo-${randomUUID()}@example.test`);
   await page.getByLabel('Password').fill('secret12');
+  await page.getByRole('checkbox', { name: /Terms of Use/ }).check();
   await page.getByRole('button', { name: 'Sign up', exact: true }).click();
   await expect.poll(() => page.evaluate(() => localStorage.getItem('birdbrains.devUid'))).not.toBeNull();
   await expect(page.getByLabel('Birth year')).toHaveCount(0);
@@ -63,4 +66,24 @@ test('the full privacy policy is on the privacy page', async ({ page }) => {
   await expect(page.locator('#policy')).toContainText('including the Limited Use requirements');
   await expect(page.locator('#policy')).not.toContainText('**');
   await shot(page, 'policy');
+});
+
+test('nobody signs up without agreeing to the terms', async ({ page }) => {
+  await page.goto('/signup');
+  await page.getByRole('radio', { name: 'Parent' }).click();
+  await page.getByLabel('Your name').fill('Pat Lee');
+  await page.getByLabel('Email').fill(`pat-${randomUUID()}@example.test`);
+  await page.getByLabel('Password').fill('secret12');
+  await page.getByRole('button', { name: 'Sign up', exact: true }).click();
+  await expect(page.getByRole('checkbox', { name: /I am 18 or older/ })).toBeFocused();
+  expect(await page.evaluate(() => localStorage.getItem('birdbrains.devUid'))).toBeNull(); // no account was made
+});
+
+test('the terms open from the footer and fit the screen', async ({ page }) => {
+  await page.goto('/privacy');
+  await page.getByRole('contentinfo').getByRole('link', { name: 'Terms of Use' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Terms of Use' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Children under 13' })).toBeVisible();
+  await expect(page.locator('main')).not.toContainText(/\*\*|\]\(|to add\]/);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
 });

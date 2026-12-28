@@ -8,7 +8,7 @@ test('a teacher imports a whole Google Classroom class, then its hand-ins', asyn
   const headers = { Authorization: `Bearer dev:${uid}` };
   const admin = { 'X-Batch-Token': 'e2e' };
   const ok = async (r: Promise<import('@playwright/test').APIResponse>) => expect((await r).ok()).toBeTruthy();
-  await ok(page.request.post(`${API}/me`, { headers, data: { role: 'teacher', name: 'Ms. Rivera' } }));
+  await ok(page.request.post(`${API}/me`, { headers, data: { role: 'teacher', agreed: true, name: 'Ms. Rivera' } }));
   await ok(page.request.post(`${API}/internal/users/${uid}/plan`, { headers: admin, data: { plan: 'max' } }));
   await ok(page.request.post(`${API}/classroom/beta`, { headers, data: { googleEmail: `${uid}@school.test` } }));
   await ok(page.request.post(`${API}/internal/classroom-beta`, { headers: admin, data: { uid, status: 'approved' } }));

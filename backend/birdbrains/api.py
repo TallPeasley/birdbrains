@@ -147,7 +147,8 @@ PHONE_LINK_SECONDS = 15 * 60
 _ALNUM = string.ascii_letters + string.digits
 # Every self-sign-up family lives in one consumer tenant; schools get their own.
 CONSUMER_TENANT = "ten_consumer00"
-CONSENT_VERSION = "2026-12-28"  # the parent wording in components/account/AddChildForm.tsx; change both together
+TERMS_VERSION = "2026-12-28"  # the date on /terms; change it with lib/terms.ts
+CONSENT_VERSION = "2026-12-28.2"  # the parent wording in components/account/AddChildForm.tsx; change both together
 MAX_MANAGED_CHILDREN = 10
 
 
@@ -462,8 +463,11 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
             if under_13(body.birthMonth):
                 d.auth.delete_user(uid)  # keep nothing about a child who came without a parent
                 raise HTTPException(403, "PARENT_REQUIRED")
+        if not body.agreed:
+            raise HTTPException(422, "Please agree to the Terms of Use to sign up. If you can’t see that box, refresh the page.")
         profile = {"uid": uid, "role": body.role, "name": body.name.strip(), "childStudentIds": [],
-                   "tenantId": CONSUMER_TENANT, "classIds": [], "plan": "free", "createdAt": now_iso()}
+                   "tenantId": CONSUMER_TENANT, "classIds": [], "plan": "free", "createdAt": now_iso(),
+                   "termsAgreed": {"version": TERMS_VERSION, "at": now_iso()}}
         if body.role == "student":
             code = "".join(secrets.choice(_CODE_CHARS) for _ in range(8))
             profile |= {"studentId": new_id("stu"), "linkCode": code,

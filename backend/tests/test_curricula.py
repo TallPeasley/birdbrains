@@ -156,15 +156,15 @@ def test_site_subject_rule_matches_backend():
 
 # ------------------------------------------------------------------ API
 def test_student_can_register_with_any_curriculum(client):
-    r = client.post("/me", json={"role": "student", "birthMonth": "2008-05", "name": "Sam Lee", "course": "ccss.g7.math"}, headers=auth("sam"))
+    r = client.post("/me", json={"role": "student", "agreed": True, "birthMonth": "2008-05", "name": "Sam Lee", "course": "ccss.g7.math"}, headers=auth("sam"))
     assert r.status_code in (200, 201), r.text
-    bad = client.post("/me", json={"role": "student", "birthMonth": "2008-05", "name": "X", "course": "nope"}, headers=auth("nope"))
+    bad = client.post("/me", json={"role": "student", "agreed": True, "birthMonth": "2008-05", "name": "X", "course": "nope"}, headers=auth("nope"))
     assert bad.status_code == 422
 
 
 def test_student_can_sign_up_without_a_course_and_give_it_later(client):
     """Grade and area are asked before the first upload, not at sign-up."""
-    r = client.post("/me", json={"role": "student", "birthMonth": "2008-05", "name": "Sam Lee"}, headers=auth("sam"))
+    r = client.post("/me", json={"role": "student", "agreed": True, "birthMonth": "2008-05", "name": "Sam Lee"}, headers=auth("sam"))
     assert r.status_code in (200, 201), r.text
     student = r.json()
     assert student["studentId"] and student["linkCode"] and not student.get("course")
@@ -182,7 +182,7 @@ def test_student_can_sign_up_without_a_course_and_give_it_later(client):
 
 
 def test_upload_for_a_math_course_outside_ontario_is_graded(client):
-    student = client.post("/me", json={"role": "student", "birthMonth": "2008-05", "name": "Sam Lee", "course": "eng.y10.math"},
+    student = client.post("/me", json={"role": "student", "agreed": True, "birthMonth": "2008-05", "name": "Sam Lee", "course": "eng.y10.math"},
                           headers=auth("sam")).json()
     r = upload(client, student["studentId"], uid="sam", data={"course": "eng.y10.math"})
     assert r.status_code == 201, r.text

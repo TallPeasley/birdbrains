@@ -21,7 +21,7 @@ def make_pdf(pages=1):
 def google(client, deps):
     deps.classroom = FakeClassroom()
     for uid in ("rivera", "lee"):
-        client.post("/me", json={"role": "teacher", "name": uid}, headers=auth(uid))
+        client.post("/me", json={"role": "teacher", "agreed": True, "name": uid}, headers=auth(uid))
         client.post(f"/internal/users/{uid}/plan", json={"plan": "max"}, headers=TOKEN)
         client.post("/classroom/beta", json={"googleEmail": f"{uid}@school.test"}, headers=auth(uid))
         client.post("/internal/classroom-beta", json={"uid": uid, "status": "approved"}, headers=TOKEN)

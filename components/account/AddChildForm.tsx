@@ -53,7 +53,9 @@ export default function AddChildForm() {
       <label className="flex items-start gap-2">
         <input type="checkbox" required checked={agreed} onChange={(e) => setAgreed(e.target.checked)} className="mt-1 h-4 w-4 shrink-0" />
         <span>
-          I am this child’s parent or guardian. I agree to the <Link href="/privacy#policy" className="font-semibold text-indigo-700 underline">privacy policy</Link>{' '}
+          I am this child’s parent or guardian. I agree to the{' '}
+          <Link href="/terms" target="_blank" className="font-semibold text-indigo-700 underline">Terms of Use</Link> and the{' '}
+          <Link href="/privacy#policy" target="_blank" className="font-semibold text-indigo-700 underline">privacy policy</Link>{' '}
           for them, and to Quark storing and checking photos of their schoolwork.
         </span>
       </label>

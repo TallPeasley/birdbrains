@@ -72,7 +72,7 @@ class Account:
         self.profile: dict = {}
 
     def register(self, role: str, **extra) -> dict:
-        r = self.http.post("/me", json={"role": role, "name": f"Smoke {self.label.title()}", **extra})
+        r = self.http.post("/me", json={"role": role, "agreed": True, "name": f"Smoke {self.label.title()}", **extra})
         r.raise_for_status()
         self.profile = r.json()
         return self.profile
@@ -95,7 +95,7 @@ def run(args) -> None:
     student, parent, stranger = (Account(args, x) for x in ("student", "parent", "stranger"))
     accounts = [student, parent, stranger]
     try:
-        sid = student.register("student", course="MPM2D")["studentId"]
+        sid = student.register("student", birthMonth="2008-05", course="MPM2D")["studentId"]
         parent.register("parent")
         stranger.register("parent")
         linked = parent.http.post("/me/children", json={"linkCode": student.profile["linkCode"]})

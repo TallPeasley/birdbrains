@@ -27,6 +27,7 @@ export const POLICY: PolicyPart[] = [
         '**Schoolwork:** the photos and files you upload. Location and device details are removed from photos. Names, emails and phone numbers on the page are blurred before the photo is saved or read, unless you turn that off for a photo you only want to save. PDF, Word and PowerPoint files are saved as you send them. No automatic check is perfect, so please keep personal details off the page.',
         '**What we make from it:** a typed copy of the work, which steps were right or wrong, scores, feedback, progress over time and practice worksheets.',
         '**Mood and effort signals:** on Premium and Max, an estimate of how a page felt, from signs such as cross-outs. It is not a diagnosis. On Free it is not kept.',
+        '**Agreement:** when you agreed to the [Terms of Use](/terms), and which version.',
         '**Usage records:** how many checks an account used each month, its plan, and technical logs such as the time, type of request and errors.',
         '**Payments:** Stripe handles card payments. We receive the plan, the payment status and a customer reference, never the card number.',
         '**Bug reports:** your message, the page you name, and screenshots you attach. Names in screenshots are not blurred, so please cover anything private.',
