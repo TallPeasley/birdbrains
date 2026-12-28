@@ -24,14 +24,14 @@ from . import mastery_affect_ledger as ledger_engine
 from .billing import Billing, BillingError, plan_change
 from .mailer import DEFAULT_FEEDBACK_URL, Mailer, MailError, thank_you_email
 from .plans import PAID_PLANS, best_plan, has_feature, normalize_plan, plan_rank, required_plan
-from .classroom import SCOPES, STUDENT_SCOPES, Classroom, ClassroomError, expectations_text
+from .classroom import PDF_TYPE, SCOPES, STUDENT_SCOPES, Classroom, ClassroomError, expectations_text
 from .lms import (LMS_PROVIDERS, SCHOOL_PROVIDERS, LmsError, LmsFactory, LmsProvider, Sealer, expired,
                   normalize_instance_url, school_key, school_provider, sso_uid)
 from .upload_errors import UPLOAD_ERRORS, UploadFailure, classify_pipeline_error, failure_body, reading_failure_code
 from .auth import Authenticator
 from .batch_engine import BatchEngine, FlaggedGrading, is_flagged
 from .privacy import PhotoScrubber, make_detector
-from .photo_prep import straighten
+from .photo_prep import pdf_pages, straighten
 from .pipeline import ImageRef, Meter, PipelineEngine, SubmissionContext, configure_tracing
 from .known_worksheets import apply_known_worksheet
 from .questions import segment_questions, split_by_question
@@ -43,6 +43,7 @@ from .schemas import (
     ApiGrading,
     ApiPillarTally,
     ApiClass,
+    ApiClassroomClass,
     ApiClassroomImport,
     ApiClassroomStudentWork,
     ApiCohortReport,
@@ -51,6 +52,7 @@ from .schemas import (
     ApiProgressReport,
     ApiRosterStudent,
     ClassroomBetaRequest,
+    ClassroomClassImportRequest,
     ClassroomImportRequest,
     LmsConnectRequest,
     LmsProviderId,
@@ -837,6 +839,8 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
         for c in d.store.query("usagecounters", "studentId", student_id):
             d.store.delete("usagecounters", f"{student_id}_{c['month']}")
         d.store.delete("rosters", student_id)
+        for g in d.store.query("classroomgrades", "studentId", student_id):
+            d.store.delete("classroomgrades", g["id"])
         for parent in d.store.query_contains("users", "childStudentIds", student_id):
             parent["childStudentIds"].remove(student_id)
             d.store.put("users", parent["uid"], parent)
@@ -2091,6 +2095,10 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
             if d.classroom:
                 d.classroom.revoke(tokens["refreshToken"])
             d.store.delete("googletokens", user["uid"])
+        # The copied assignments and grades go too. Students and their uploads stay.
+        for collection in ("classroomclasses", "classroomgrades"):
+            for rec in d.store.query(collection, "teacherUid", user["uid"]):
+                d.store.delete(collection, rec["id"])
 
     def google(call):
         try:
@@ -2199,35 +2207,115 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
         sess = classroom_session(user)
         return google(lambda: sess.coursework(course_id))
 
+    def classroom_roster(user: dict, known: dict, google_id: str, name: str, course_id: str, course: str) -> dict:
+        """The teacher's record for one Classroom student, made the first time they are seen.
+        ``known`` maps googleKey to the teacher's existing records."""
+        key = f"{user['uid']}:{google_id}"
+        roster = known.get(key) or {
+            "studentId": new_id("stu"), "teacherUid": user["uid"], "googleKey": key,
+            "googleCourseId": course_id, "tenantId": tenant_of(user), "createdAt": now_iso()}
+        if roster.get("name") != name or roster.get("course") != course:
+            roster.update(name=name, course=course)
+            d.store.put("rosters", roster["studentId"], roster)
+        known[key] = roster
+        return roster
+
+    def known_rosters(user: dict) -> dict:
+        return {r["googleKey"]: r for r in d.store.query("rosters", "teacherUid", user["uid"]) if r.get("googleKey")}
+
+    def imported_classes(user: dict) -> list[ApiClassroomClass]:
+        names = {r["studentId"]: r["name"] for r in d.store.query("rosters", "teacherUid", user["uid"])}
+        students: dict[str, list] = {}
+        for g in d.store.query("classroomgrades", "teacherUid", user["uid"]):
+            if g["studentId"] in names:
+                students.setdefault(g["courseId"], []).append(
+                    {"studentId": g["studentId"], "name": names[g["studentId"]], "grades": g["grades"]})
+        return [ApiClassroomClass(**{k: c.get(k) for k in ("courseId", "name", "section", "course", "importedAt", "work")},
+                                  students=sorted(students.get(c["courseId"], []), key=lambda s: s["name"]))
+                for c in sorted(d.store.query("classroomclasses", "teacherUid", user["uid"]), key=lambda c: c["name"])]
+
+    @app.get("/classroom/classes", response_model=list[ApiClassroomClass])
+    def classroom_classes(user: User):
+        """Classes copied from Google Classroom, as they were at ``importedAt``. Read from
+        Quark, so it works while the Google connection has lapsed."""
+        if user["role"] != "teacher":
+            raise HTTPException(403, "Only teacher accounts can do this")
+        plan_gate(account_plan(user), "google_classroom")
+        return imported_classes(user)
+
+    @app.post("/classroom/courses/{course_id}/import", response_model=ApiClassroomClass)
+    def classroom_import_class(course_id: str, body: ClassroomClassImportRequest, user: User):
+        """Copy a whole class: every student, every assignment, and each student's status
+        and returned grade. Running it again brings the copy up to date. No files are
+        read here; photos and PDFs come in per assignment with the import below."""
+        sess = classroom_session(user)
+        info = next((c for c in google(sess.courses) if c["id"] == course_id), None)
+        if not info:
+            raise HTTPException(404, "That class was not found")
+        names = google(lambda: sess.student_names(course_id))
+        work = google(lambda: sess.coursework(course_id))
+        by_student: dict[str, list] = {}
+        for g in google(lambda: sess.class_grades(course_id)):
+            by_student.setdefault(g["userId"], []).append(
+                {k: g.get(k) for k in ("workId", "state", "assignedGrade", "late")})
+
+        known, current = known_rosters(user), set()
+        for google_id, name in names.items():
+            sid = classroom_roster(user, known, google_id, name, course_id, body.course.value)["studentId"]
+            current.add(sid)
+            rec_id = f"{user['uid']}_{course_id}_{sid}"
+            d.store.put("classroomgrades", rec_id, {
+                "id": rec_id, "teacherUid": user["uid"], "courseId": course_id, "studentId": sid,
+                "grades": by_student.get(google_id, [])})
+        class_id = f"{user['uid']}_{course_id}"
+        d.store.put("classroomclasses", class_id, {
+            "id": class_id, "teacherUid": user["uid"], "courseId": course_id, "name": info["name"],
+            "section": info.get("section"), "course": body.course.value, "importedAt": now_iso(), "work": work})
+
+        # Students who left the class: their grades go, and so does their place on the
+        # list unless they have work in Quark or are in another imported class.
+        for g in d.store.query("classroomgrades", "teacherUid", user["uid"]):
+            if g["courseId"] != course_id or g["studentId"] in current:
+                continue
+            d.store.delete("classroomgrades", g["id"])
+            if not (d.store.query("submissions", "studentId", g["studentId"])
+                    or d.store.query("classroomgrades", "studentId", g["studentId"])):
+                d.store.delete("rosters", g["studentId"])
+        return next(c for c in imported_classes(user) if c.courseId == course_id)
+
     @app.post("/classroom/courses/{course_id}/coursework/{work_id}/import", response_model=ApiClassroomImport)
     def classroom_import(course_id: str, work_id: str, body: ClassroomImportRequest, user: User):
-        """Pull the photos students handed in for one assignment into BirdBrains.
+        """Pull the photos and PDF scans students handed in for one assignment into Quark.
         Each becomes a submission (not yet graded): call /submissions/{id}/process for each."""
         sess = classroom_session(user)
         names = google(lambda: sess.student_names(course_id))
         handed_in = google(lambda: sess.submissions(course_id, work_id))
-        imported, skipped = [], []
+        known = known_rosters(user)
+        imported, skipped, partial = [], [], []
         for sub in handed_in:
             name = names.get(sub["userId"], "Student")
             if sub.get("state") not in ("TURNED_IN", "RETURNED"):
                 skipped.append({"studentName": name, "reason": "Not handed in yet"})
                 continue
-            blobs = []
-            for f in sub["files"][:MAX_FILES]:
+            blobs, unread, too_many = [], 0, False
+            for f in sub["files"]:
+                if len(blobs) >= MAX_FILES:
+                    too_many = True
+                    break
                 try:
-                    blobs.append(sess.download(f["id"])[0])
-                except ClassroomError:
-                    pass  # not a photo, too large, or not shared with the teacher
+                    data, mime = sess.download(f["id"])
+                    if mime == PDF_TYPE:
+                        pages, total = pdf_pages(data, MAX_FILES - len(blobs))
+                        blobs += pages
+                        too_many = too_many or total > len(pages)
+                    else:
+                        blobs.append(data)
+                except (ClassroomError, ValueError):
+                    unread += 1  # not a photo or PDF, too large, damaged, or not shared with the teacher
             if not blobs:
-                skipped.append({"studentName": name, "reason": "No photo attached (JPEG, PNG or WebP)"})
+                skipped.append({"studentName": name, "reason": "No photo or PDF attached"})
                 continue
-            key = f"{user['uid']}:{sub['userId']}"
-            roster = next(iter(d.store.query("rosters", "googleKey", key)), None)
-            if not roster:
-                roster = {"studentId": new_id("stu"), "teacherUid": user["uid"], "googleKey": key,
-                          "googleCourseId": course_id, "tenantId": tenant_of(user), "createdAt": now_iso()}
-            roster.update(name=name, course=body.course.value)
-            d.store.put("rosters", roster["studentId"], roster)
+            roster = classroom_roster(user, known, sub["userId"], name, course_id, body.course.value)
             try:
                 payload = ingest(user["uid"], tenant_of(user), roster["studentId"], body.course,
                                  body.unitTopic, None, blobs, "classroom")
@@ -2237,6 +2325,10 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
                 continue
             imported.append({"studentId": roster["studentId"], "studentName": name,
                              "submissionId": payload.submissionId})
+            left_out = ([f"only the first {MAX_FILES} pages were read"] if too_many else []) + (
+                [f"{unread} file{'s' if unread > 1 else ''} could not be read"] if unread else [])
+            if left_out:
+                partial.append({"studentName": name, "reason": " and ".join(left_out)})
             d.store.put("lmsimports", payload.submissionId, {
                 "submissionId": payload.submissionId,
                 "teacherUid": user["uid"],
@@ -2248,7 +2340,7 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
                 "lmsUserId": sub["userId"],
                 "lmsSubmissionId": sub.get("id"),
             })
-        return {"imported": imported, "skipped": skipped}
+        return {"imported": imported, "skipped": skipped, "partial": partial}
 
     @app.post("/classroom/courses/{course_id}/coursework/{work_id}/sync")
     def classroom_sync(course_id: str, work_id: str, user: User):

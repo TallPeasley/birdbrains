@@ -2,8 +2,8 @@
 
 ``BIRDBRAINS_CLASSROOM=demo`` swaps it in for ``GoogleClassroom``. It serves three
 classes of invented students, assignments tied to the test worksheets, and
-submissions in every state a real class has: handed in, returned, missing, and a
-PDF the importer must skip. Everything is deterministic, so a test run can be
+submissions in every state a real class has: handed in, returned, missing, a scanned
+PDF, and a Google Doc the importer must skip. Everything is deterministic, so a test run can be
 repeated. It is refused on Cloud Run (see ``deps_from_env``).
 
 Names are made up. Photos are generated pages, except the first student on the
@@ -17,7 +17,7 @@ import random
 
 from PIL import Image, ImageDraw, ImageFont
 
-from .classroom import SCOPES, ClassroomError
+from .classroom import PDF_TYPE, SCOPES, ClassroomError
 
 _DIR = pathlib.Path(__file__).parent / "demo"
 
@@ -96,7 +96,8 @@ class DemoClassroom:
     def coursework(self, course_id: str) -> list[dict]:
         for cid, _, _, work in CLASSES:
             if cid == course_id:
-                return [{"id": wid, "title": title} for wid, title, _ in work]
+                return [{"id": wid, "title": title, "maxPoints": 20, "dueDate": f"2026-11-{10 + i:02d}"}
+                        for i, (wid, title, _) in enumerate(work)]
         raise ClassroomError("unknown course")
 
     def student_names(self, course_id: str) -> dict[str, str]:
@@ -109,14 +110,25 @@ class DemoClassroom:
         for j, uid in enumerate(_students(course_id)):
             state = _STATES[j]
             files = [] if state == "CREATED" else [{"id": f"{work_id}:{uid}", "title": "work.jpg"}]
-            if j == 7:  # one student per assignment hands in a PDF, which cannot be read
+            if j == 6:  # one student per assignment hands in a Google Doc, which cannot be read
+                files = [{"id": f"{work_id}:{uid}:doc", "title": "My work"}]
+            if j == 7:  # and one a PDF scan
                 files = [{"id": f"{work_id}:{uid}:pdf", "title": "work.pdf"}]
             out.append({"userId": uid, "state": state, "files": files})
         return out
 
+    def class_grades(self, course_id: str) -> list[dict]:
+        return [{"userId": s["userId"], "workId": w["id"], "state": s["state"],
+                 "assignedGrade": 15 if s["state"] == "RETURNED" else None, "late": False}
+                for w in self.coursework(course_id) for s in self.submissions(course_id, w["id"])]
+
     def download(self, file_id: str) -> tuple[bytes, str]:
+        if file_id.endswith(":doc"):
+            raise ClassroomError("not a photo (JPEG, PNG or WebP) or PDF")
         if file_id.endswith(":pdf"):
-            raise ClassroomError("not a photo (JPEG, PNG or WebP)")
+            buf = io.BytesIO()
+            Image.open(io.BytesIO(_page(file_id))).save(buf, "PDF", resolution=150)
+            return buf.getvalue(), PDF_TYPE
         work_id, _, uid = file_id.partition(":")
         key = next((k for cid, _, _, work in CLASSES for wid, _, k in work if wid == work_id and k), None)
         if key and uid.endswith("0") and (_DIR / f"{key}.jpg").exists():  # the first student's real photo

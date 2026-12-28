@@ -3,6 +3,7 @@ import type { TouchPoint } from '@/lib/attribution';
 import type {
   ApiClass,
   ClassroomBetaStatus,
+  ClassroomClass,
   ClassroomCourse,
   ClassroomStudentWork,
   ClassroomCoursework,
@@ -236,7 +237,12 @@ export const api = {
   classroomCourses: (t: string) => request<ClassroomCourse[]>('/classroom/courses', t),
   classroomCoursework: (t: string, courseId: string) =>
     request<ClassroomCoursework[]>(`/classroom/courses/${courseId}/coursework`, t),
-  /** Imports handed-in photos as submissions (ungraded). Then call processSubmission for each. */
+  /** Classes already copied from Classroom: students, assignments and grades. */
+  classroomClasses: (t: string) => request<ClassroomClass[]>('/classroom/classes', t),
+  /** Copies (or brings up to date) a whole class. No files are read. */
+  classroomImportClass: (t: string, courseId: string, course: string) =>
+    request<ClassroomClass>(`/classroom/courses/${courseId}/import`, t, json({ course })),
+  /** Imports handed-in photos and PDF scans as submissions (ungraded). Then call processSubmission for each. */
   classroomImport: (t: string, courseId: string, workId: string, body: { course: string; unitTopic: string }) =>
     request<ClassroomImportResult>(`/classroom/courses/${courseId}/coursework/${workId}/import`, t, json(body)),
   classroomSync: (t: string, courseId: string, workId: string, submissionIds?: string[]) =>

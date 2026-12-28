@@ -192,7 +192,8 @@ Privacy contact: [name], [email address], [mailing address].
    (Gemini's Dec 8 consent task).
 6. Now built and not yet reflected above: Stripe payments (remove the brackets around the Stripe
    sentence, add Stripe to the provider table) and Google Classroom import by teachers (Quark
-   then stores each imported student's name and their handed-in photos under the teacher's
+   then stores each imported student's name, their handed-in photos and PDF scans, and, when a teacher
+   imports a whole class, each student's hand-in status and returned grades, under the teacher's
    account, without that student having an account; say so, and say who consents).
    The same now applies to Canvas and Brightspace import, and to signing in with Canvas or
    Brightspace (Quark keeps the LMS user id and name, not the LMS token).

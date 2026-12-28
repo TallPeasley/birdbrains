@@ -29,6 +29,7 @@ STUDENT_SCOPES = (
     "https://www.googleapis.com/auth/classroom.coursework.me.readonly",
 )
 IMAGE_TYPES = {"image/jpeg", "image/png", "image/webp"}
+PDF_TYPE = "application/pdf"  # what the Classroom phone app makes when a student scans pages
 MAX_DOWNLOAD_BYTES = 12 * 1024 * 1024
 
 
@@ -41,7 +42,7 @@ class ClassroomSession(Protocol):
         """[{id, name, section}] for courses the teacher teaches (active only)."""
 
     def coursework(self, course_id: str) -> list[dict]:
-        """[{id, title}]"""
+        """[{id, title, maxPoints, dueDate}] for published assignments."""
 
     def student_names(self, course_id: str) -> dict[str, str]:
         """{google user id: full name}"""
@@ -49,8 +50,12 @@ class ClassroomSession(Protocol):
     def submissions(self, course_id: str, work_id: str) -> list[dict]:
         """[{userId, state, files: [{id, title}]}] (Drive attachments only)"""
 
+    def class_grades(self, course_id: str) -> list[dict]:
+        """Every student's status and returned grade for every assignment in a course:
+        [{userId, workId, state, assignedGrade, late}]"""
+
     def download(self, file_id: str) -> tuple[bytes, str]:
-        """(bytes, mime type). Raises ClassroomError if it is not a supported image."""
+        """(bytes, mime type). Raises ClassroomError if it is not a supported image or PDF."""
 
     # Student side (STUDENT_SCOPES)
     def my_courses(self) -> list[dict]:
@@ -117,6 +122,11 @@ class GoogleClassroom:
             pass  # already revoked or expired: nothing left to undo
 
 
+def _due(work: dict) -> Optional[str]:
+    due = work.get("dueDate")
+    return f"{due['year']:04d}-{due['month']:02d}-{due['day']:02d}" if due else None
+
+
 class GoogleSession:
     API = "https://classroom.googleapis.com/v1"
 
@@ -139,7 +149,8 @@ class GoogleSession:
 
     def coursework(self, course_id: str) -> list[dict]:
         rows = self._pages(f"{self.API}/courses/{urllib.parse.quote(course_id)}/courseWork", "courseWork")
-        return [{"id": w["id"], "title": w.get("title", "")} for w in rows]
+        return [{"id": w["id"], "title": w.get("title", ""), "maxPoints": w.get("maxPoints"), "dueDate": _due(w)}
+                for w in rows]
 
     def student_names(self, course_id: str) -> dict[str, str]:
         rows = self._pages(f"{self.API}/courses/{urllib.parse.quote(course_id)}/students", "students")
@@ -155,6 +166,12 @@ class GoogleSession:
             out.append({"id": s["id"], "userId": s["userId"], "state": s.get("state"), "files": files})
         return out
 
+    def class_grades(self, course_id: str) -> list[dict]:
+        url = f"{self.API}/courses/{urllib.parse.quote(course_id)}/courseWork/-/studentSubmissions"
+        return [{"userId": s["userId"], "workId": s["courseWorkId"], "state": s.get("state"),
+                 "assignedGrade": s.get("assignedGrade"), "late": bool(s.get("late"))}
+                for s in self._pages(url, "studentSubmissions")]
+
     def my_courses(self) -> list[dict]:
         rows = self._pages(f"{self.API}/courses", "courses", {"studentId": "me", "courseStates": "ACTIVE"})
         return [{"id": c["id"], "name": c.get("name", ""), "section": c.get("section")} for c in rows]
@@ -167,11 +184,10 @@ class GoogleSession:
         out = []
         for w in work:
             sub = mine.get(w["id"], {})
-            due = w.get("dueDate")
             out.append({
                 "id": w["id"], "title": w.get("title", ""), "description": w.get("description", ""),
                 "maxPoints": w.get("maxPoints"),
-                "dueDate": f"{due['year']:04d}-{due['month']:02d}-{due['day']:02d}" if due else None,
+                "dueDate": _due(w),
                 "link": w.get("alternateLink"), "state": sub.get("state"),
                 "assignedGrade": sub.get("assignedGrade"), "rubric": self._rubric(base, w["id"]),
             })
@@ -191,8 +207,8 @@ class GoogleSession:
     def download(self, file_id: str) -> tuple[bytes, str]:
         base = f"https://www.googleapis.com/drive/v3/files/{urllib.parse.quote(file_id)}"
         meta = json.loads(_call(urllib.request.Request(f"{base}?fields=mimeType,size", headers=self._auth)))
-        if meta.get("mimeType") not in IMAGE_TYPES:
-            raise ClassroomError("not a photo (JPEG, PNG or WebP)")
+        if meta.get("mimeType") not in IMAGE_TYPES | {PDF_TYPE}:
+            raise ClassroomError("not a photo (JPEG, PNG or WebP) or PDF")
         return _call(urllib.request.Request(f"{base}?alt=media", headers=self._auth), MAX_DOWNLOAD_BYTES), meta["mimeType"]
 
 

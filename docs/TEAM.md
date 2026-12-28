@@ -189,11 +189,14 @@ Teachers need Pro; everyone they import is treated as Pro.
    `[{id, title}]`. 409 `CLASSROOM_NOT_CONNECTED` → show "Connect" again.
 4. `POST /classroom/courses/{id}/coursework/{workId}/import` `{course, unitTopic}` →
    `{imported: [{studentId, studentName, submissionId}], skipped: [{studentName, reason}]}`.
-   Only photos (JPEG, PNG, WebP) that were handed in are imported; PDFs and Docs are skipped.
+   Photos (JPEG, PNG, WebP) and PDFs that were handed in are imported (first 6 pages); Docs are skipped.
+   `partial` lists students whose hand-in was only partly read.
    Then call `POST /submissions/{id}/process` for each imported one (one at a time, show progress).
 5. `GET /teacher/students` → `[{studentId, name, course, googleCourseId}]`. A teacher can use every
    `/students/{id}/...`, `/submissions/{id}` and `/gradings/{id}` route for these students.
-6. `DELETE /classroom` disconnects. Deleting the teacher account deletes the imported class data.
+   `POST /classroom/courses/{id}/import` `{course}` → `ClassroomClass`: copies every student, assignment,
+   hand-in status and returned grade. Run again to update. `GET /classroom/classes` lists the copies.
+6. `DELETE /classroom` disconnects and deletes the copied grades (students and uploads stay). Deleting the teacher account deletes the imported class data.
 
 There is no teacher dashboard yet: `/teacher` is a new page to build.
 
