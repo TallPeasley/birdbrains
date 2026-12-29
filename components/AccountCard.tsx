@@ -43,6 +43,7 @@ export default function AccountCard({ signUp = false }: { signUp?: boolean }) {
   const [name, setName] = useState('');
   const [role, setLocalRole] = useState<'student' | 'parent' | 'teacher'>('student');
   const [birthMonth, setBirthMonth] = useState('');
+  const [agreed, setAgreed] = useState(false);
   // Someone under 13 tried to sign up here: they get the parent message, even if they change the date.
   const [parentNeeded, setParentNeeded] = useState(false);
   const [lmsMenu, setLmsMenu] = useState<'brightspace' | 'canvas' | null>(null);
@@ -134,10 +135,11 @@ export default function AccountCard({ signUp = false }: { signUp?: boolean }) {
     e.preventDefault();
     if (parentNotice) {
       setLocalRole('parent');
+      setAgreed(false);
       setError('');
       return;
     }
-    const details = { role, name: name.trim(), ...(role === 'student' ? { birthMonth } : {}) };
+    const details = { role, name: name.trim(), agreed, ...(role === 'student' ? { birthMonth } : {}) };
     void run(async () => {
       if (showProfileFields && role === 'student' && under13(birthMonth)) {
         rememberParentNeeded();
@@ -308,7 +310,7 @@ export default function AccountCard({ signUp = false }: { signUp?: boolean }) {
           <>
             <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="I am a">
               {(['student', 'parent', 'teacher'] as const).map((r) => (
-                <button key={r} type="button" role="radio" aria-checked={role === r} onClick={() => setLocalRole(r)}
+                <button key={r} type="button" role="radio" aria-checked={role === r} onClick={() => { setLocalRole(r); setAgreed(false); }}
                   className={`rounded-xl border py-2 text-xs font-semibold sm:text-sm ${
                     role === r ? 'border-indigo-500 bg-indigo-50 text-indigo-700' : 'border-slate-300 text-slate-600'
                   }`}>
@@ -346,17 +348,24 @@ export default function AccountCard({ signUp = false }: { signUp?: boolean }) {
             </div>
           </>
         )}
+        {showProfileFields && !parentNotice && (
+          <label className="flex items-start gap-2 text-sm text-slate-700">
+            <input type="checkbox" required checked={agreed} onChange={(e) => setAgreed(e.target.checked)} className="mt-1 h-4 w-4 shrink-0" />
+            {/* New tabs, so a half-filled form is not lost. */}
+            <span>
+              {role !== 'student' && 'I am 18 or older. '}I agree to the{' '}
+              <Link href="/terms" target="_blank" className="qs-link">Terms of Use</Link> and have read the{' '}
+              <Link href="/privacy#policy" target="_blank" className="qs-link">privacy policy</Link>.
+              {role === 'student' && ' If I am under 18, my parent or guardian agrees too.'}
+            </span>
+          </label>
+        )}
         {problem}
         <button disabled={busy} data-submit
           className="w-full btn btn-primary">
           {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
           {parentNotice ? 'I’m a parent or guardian' : needsProfile ? 'Finish' : signingUp ? 'Sign up' : 'Log in'}
         </button>
-        {showProfileFields && !parentNotice && (
-          <p className="text-sm text-slate-500">
-            Read our <Link href="/privacy#policy" className="qs-link">privacy policy</Link> to see what we collect and how to delete it.
-          </p>
-        )}
       </form>
       {!needsProfile && !parentNotice && (
         <div className="mt-4 space-y-2 border-t border-slate-200 pt-4">

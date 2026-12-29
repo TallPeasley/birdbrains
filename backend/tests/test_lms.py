@@ -86,7 +86,7 @@ def lmslog(deps):
 
 
 def pro_teacher(client, deps, uid="teach1"):
-    client.post("/me", headers=auth(uid), json={"role": "teacher", "name": "Ms. Teacher"})
+    client.post("/me", headers=auth(uid), json={"role": "teacher", "agreed": True, "name": "Ms. Teacher"})
     deps.store.put("users", uid, {**deps.store.get("users", uid), "plan": "pro"})
 
 
@@ -200,7 +200,7 @@ def test_refresh_refused_disconnects(client, deps, lmslog):
 
 
 def test_only_pro_teachers_and_state_is_single_use(client, deps, lmslog):
-    client.post("/me", headers=auth("free"), json={"role": "teacher", "name": "Free"})
+    client.post("/me", headers=auth("free"), json={"role": "teacher", "agreed": True, "name": "Free"})
     assert connect(client, uid="free").status_code == 402
     pro_teacher(client, deps)
     admin(client, provider="brightspace", instanceUrl=SCHOOL, clientId="cid", clientSecret="s")

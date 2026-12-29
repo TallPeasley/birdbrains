@@ -838,6 +838,7 @@ class RegisterRequest(Api):
     course: Optional[CourseEnum] = None
     # Students only, "YYYY-MM". Used once to send under-13s to a parent, and never stored.
     birthMonth: Optional[str] = Field(None, pattern=r"^(19|20)\d\d-(0[1-9]|1[0-2])$")
+    agreed: bool = False  # ticked the Terms of Use box; required
     # Where the account came from (only sent when the visitor allowed cookies, or from
     # the link they arrived on in this visit). See attribution.py.
     attribution: Optional[AttributionPayload] = None

@@ -32,6 +32,8 @@ export interface NewProfile {
   course?: GradeCourse;
   /** Students: "YYYY-MM". Checked once at sign-up and not kept. */
   birthMonth?: string;
+  /** Ticked the Terms of Use box. */
+  agreed: boolean;
 }
 
 interface SessionValue {

@@ -124,7 +124,7 @@ export const api = {
   me: (t: string) => request<UserProfile>('/me', t),
   register: (
     t: string,
-    body: { role: 'student' | 'parent' | 'teacher'; name: string; course?: string; birthMonth?: string; attribution?: Attribution },
+    body: { role: 'student' | 'parent' | 'teacher'; name: string; course?: string; birthMonth?: string; agreed: boolean; attribution?: Attribution },
   ) => request<UserProfile>('/me', t, json(body)),
   /** One anonymous visit a day, only after the visitor allowed cookies (lib/attribution.ts). */
   recordVisit: (body: { visitorId: string; touch: TouchPoint }) => send<void>('/attribution/visit', {}, json(body)),

@@ -1,13 +1,14 @@
 # Consent and notice copy (for the UI)
 
-**Sign-up checkbox (required), age 13 and over**
-> I have read and agree to the [Terms of Use](/terms) and [Privacy Policy](/privacy).
+**Sign-up checkbox (live, required)**
+> Student: I agree to the Terms of Use and have read the privacy policy. If I am under 18, my parent or guardian agrees too.
+> Parent or teacher: I am 18 or older. I agree to the Terms of Use and have read the privacy policy.
 
 **Sign-up, student under 13** (live: sign-up asks for birth month and year)
 > You need a parent or guardian to set up Quark with you. Ask them to create a parent account and add you.
 
 **Parent adding a child under 13 (live, required checkbox; change `CONSENT_VERSION` in `api.py` with it)**
-> I am this child's parent or guardian. I agree to the privacy policy for them, and to Quark storing and checking photos of their schoolwork.
+> I am this child's parent or guardian. I agree to the Terms of Use and the privacy policy for them, and to Quark storing and checking photos of their schoolwork.
 
 **Upload screen, small print under the button**
 > Names and dates on the page are blurred before we save it. It stays in your binder until you delete it, or until a date you pick.

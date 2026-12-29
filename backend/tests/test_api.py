@@ -16,7 +16,7 @@ def test_register_and_link(client, family):
     parent = client.get("/me", headers=auth("jordan")).json()
     assert parent["childStudentIds"] == [family["studentId"]]
     # Registering again cannot change role.
-    again = client.post("/me", json={"role": "parent", "name": "x"}, headers=auth("alex")).json()
+    again = client.post("/me", json={"role": "parent", "agreed": True, "name": "x"}, headers=auth("alex")).json()
     assert again["role"] == "student"
     assert client.post("/me/children", json={"linkCode": "WRONGCODE"}, headers=auth("jordan")).status_code == 404
     assert client.post("/me/children", json={"linkCode": family["linkCode"]}, headers=auth("alex")).status_code == 403

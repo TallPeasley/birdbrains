@@ -226,7 +226,7 @@ def test_student_progress_report(client, family):
 
 
 def test_teacher_class_report(client, family, deps):
-    client.post("/me", json={"role": "teacher", "name": "Ms. Rivera"}, headers=auth("rivera"))
+    client.post("/me", json={"role": "teacher", "agreed": True, "name": "Ms. Rivera"}, headers=auth("rivera"))
     assert client.get("/teacher/report", headers=auth("jordan")).status_code == 403
     assert client.get("/teacher/report", headers=auth("rivera")).json()["detail"] == "MAX_ONLY"
     client.post("/internal/users/rivera/plan", json={"plan": "max"}, headers=TOKEN)

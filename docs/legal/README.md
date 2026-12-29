@@ -1,10 +1,9 @@
 # Legal text
 
-**No lawyer has reviewed any of this.** The privacy policy is live; the terms are still a draft
-with `[...]` to fill in.
+**No lawyer has reviewed any of this.** The privacy policy and the terms each have one copy, in `lib/`.
 
 - `lib/privacyPolicy.ts`: the policy at `/privacy#policy`. `privacy-policy.md` here holds its open points
-- `terms-of-use.md`: draft for a page at `/terms`, which does not exist yet
+- `lib/terms.ts`: the terms at `/terms`. `terms-of-use.md` here holds their open points
 - `consent-copy.md`: the short texts for sign-up and upload
 
 If the product changes (new data, new provider, billing), update these in the same PR.

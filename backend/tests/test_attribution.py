@@ -34,11 +34,11 @@ def test_channel(touch, expected):
 
 
 def test_signup_keeps_touches_and_referrer(client, growth):
-    inviter = client.post("/me", json={"role": "parent", "name": "Pat"}, headers=auth("pat")).json()
+    inviter = client.post("/me", json={"role": "parent", "agreed": True, "name": "Pat"}, headers=auth("pat")).json()
     code = inviter["referralCode"]
     assert code and client.get("/me", headers=auth("pat")).json()["referralCode"] == code
 
-    body = {"role": "student", "birthMonth": "2008-05", "name": "Sam", "course": "ccss.g8.math", "attribution": {
+    body = {"role": "student", "agreed": True, "birthMonth": "2008-05", "name": "Sam", "course": "ccss.g8.math", "attribution": {
         "first": {"source": "instagram", "medium": "social", "campaign": "back-to-school",
                   "landingPath": "/", "at": "2026-11-01T10:00:00Z"},
         "last": {"ref": code, "landingPath": "/plans"}}}
@@ -51,7 +51,7 @@ def test_signup_keeps_touches_and_referrer(client, growth):
 
 
 def test_bad_touch_values_are_refused(client):
-    body = {"role": "parent", "name": "X", "attribution": {"first": {"ref": "<script>"}}}
+    body = {"role": "parent", "agreed": True, "name": "X", "attribution": {"first": {"ref": "<script>"}}}
     assert client.post("/me", json=body, headers=auth("x")).status_code == 422
 
 
@@ -82,9 +82,9 @@ def test_dashboard_summary(client, growth):
     client.post("/attribution/visit", json={"visitorId": "v_" + "c" * 16,
                                             "touch": {"source": "google", "medium": "cpc", "campaign": "launch"}})
     client.post("/attribution/visit", json={"visitorId": "v_" + "d" * 16, "touch": {}})
-    client.post("/me", json={"role": "parent", "name": "Ann", "attribution": {
+    client.post("/me", json={"role": "parent", "agreed": True, "name": "Ann", "attribution": {
         "first": {"source": "google", "medium": "cpc", "campaign": "launch"}}}, headers=auth("ann"))
-    client.post("/me", json={"role": "student", "birthMonth": "2008-05", "name": "Old", "course": "MPM2D"}, headers=auth("old"))
+    client.post("/me", json={"role": "student", "agreed": True, "birthMonth": "2008-05", "name": "Old", "course": "MPM2D"}, headers=auth("old"))
     s = client.get("/internal/attribution?days=7", headers=KEY).json()
     assert s["totals"]["visits"] == 2 and s["totals"]["signups"] == 2 and s["totals"]["conversion"] == 1.0
     ch = {c["channel"]: c for c in s["channels"]}
@@ -130,7 +130,7 @@ def test_link_summary_for_a_partner(client, growth):
     for consented in (False, True):
         client.post("/attribution/click", json={"touch": komo, "consented": consented})
     client.post("/attribution/visit", json={"visitorId": "v_" + "k" * 16, "touch": komo})
-    client.post("/me", json={"role": "parent", "name": "Kim", "attribution": {"first": komo}}, headers=auth("kim"))
+    client.post("/me", json={"role": "parent", "agreed": True, "name": "Kim", "attribution": {"first": komo}}, headers=auth("kim"))
     s = client.get("/internal/attribution?days=7", headers=KEY).json()
     row = next(r for r in s["links"] if r["link"] == "komo")
     assert row["clicks"] == 2 and row["cookieClicks"] == 1 and row["visits"] == 1 and row["signups"] == 1
@@ -158,8 +158,8 @@ def test_test_accounts_and_unbilled_plans_are_not_customers():
 
 
 def test_signups_show_people_and_test_accounts_can_be_marked_and_deleted(client, growth):
-    client.post("/me", json={"role": "parent", "name": "Real Parent"}, headers=auth("realp"))
-    stu = client.post("/me", json={"role": "student", "birthMonth": "2008-05", "name": "Test Kid", "course": "MPM2D"}, headers=auth("kid")).json()
+    client.post("/me", json={"role": "parent", "agreed": True, "name": "Real Parent"}, headers=auth("realp"))
+    stu = client.post("/me", json={"role": "student", "agreed": True, "birthMonth": "2008-05", "name": "Test Kid", "course": "MPM2D"}, headers=auth("kid")).json()
     s = client.get("/internal/attribution", headers=KEY).json()
     people = {u["uid"]: u for u in s["recentSignups"]}
     assert people["realp"]["name"] == "Real Parent" and people["realp"]["email"] == "realp@dev.local"
