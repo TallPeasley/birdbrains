@@ -55,5 +55,24 @@ plain.describe('inside Instagram', () => {
   plain('says that Google sign-in is blocked there', async ({ page }) => {
     await page.goto('/free-month?code=IGFREE');
     await expect(page.getByText(/You are in Instagram’s own browser/)).toBeVisible();
+    await page.goto('/signup');
+    await expect(page.getByText(/You are in Instagram’s own browser/)).toBeVisible();
   });
+});
+
+plain('the profile page leads to a free month while the code works, and always to a free account', async ({ page }) => {
+  await page.goto('/links?code=IGFREE');
+  await expect(page.getByRole('link', { name: 'Make a free account' })).toHaveAttribute('href', '/signup');
+  await fits(page);
+  await page.getByRole('link', { name: 'Get Premium free for a month' }).click();
+  await expect(page.getByText('Your code works.')).toBeVisible();
+  for (const address of ['/links?code=GONE', '/links']) {
+    await page.goto(address);
+    await expect(page.getByRole('link', { name: 'Get Premium free for a month' })).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Make a free account' })).toBeVisible();
+  }
+  for (const link of await page.getByRole('navigation', { name: 'More about Quark' }).getByRole('link').all())
+    expect((await page.request.get((await link.getAttribute('href'))!)).ok()).toBeTruthy();
+  await page.getByRole('link', { name: 'Make a free account' }).click();
+  await expect(page.getByRole('heading', { name: 'Create your account' })).toBeVisible();
 });

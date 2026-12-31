@@ -12,6 +12,19 @@ Rules: `backend/birdbrains/offers.py`. Page: `/free-month`. Codes: `backend/tool
 The addresses are redirects in `firebase.json`. Each one tags the visit, so clicks and sign-ups show per app in
 Planck's growth dashboard. `free_month.py list` shows used, still running and now paying, per code.
 
+## The link for your profile
+
+Put these in the bio. Each opens `/links`, a page of buttons: a free month while that app's code works, a free account
+always, then the sample binders, how it works, parents, teachers, plans and questions.
+
+| Profile | Link |
+|---|---|
+| Instagram | https://quark.study/links/ig |
+| TikTok | https://quark.study/links/tt |
+| YouTube | https://quark.study/links/yt |
+
+The buttons are in `components/site/BioLinks.tsx`. When a code runs out, the free-month button goes away by itself.
+
 ## Keep the offer open to everyone
 
 Never make the free month depend on a comment, like, follow or share. Meta's spam rules ban offering something of value
@@ -24,7 +37,7 @@ and /3399767.)
 
 > Free month of Quark Premium: quark.study/ig. No card, it ends by itself. First 100 people. Can't find it? Ask in the comments and we'll send it.
 
-Change the ending of the address for each app. On Instagram put it in the bio too, because links in captions can't be tapped.
+Change the ending of the address for each app. On Instagram say "link in bio", because links in captions can't be tapped.
 
 ## Reply to a comment
 

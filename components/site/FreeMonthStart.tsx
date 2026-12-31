@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import AccountCard from '@/components/AccountCard';
 import { ApiError, api } from '@/lib/api';
-import { FREE_MONTH_ERRORS, insideApp, longDate } from '@/lib/freeMonth';
+import { FREE_MONTH_ERRORS, longDate } from '@/lib/freeMonth';
 import { useSession } from '@/lib/session';
 
 /**
@@ -17,7 +17,6 @@ export default function FreeMonthStart() {
   const [code, setCode] = useState('');
   const [typed, setTyped] = useState('');
   const [offer, setOffer] = useState<'checking' | 'open' | 'ended' | 'unknown' | 'none' | 'offline'>('checking');
-  const [app, setApp] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [started, setStarted] = useState(false);
@@ -38,7 +37,6 @@ export default function FreeMonthStart() {
   }, [live]);
 
   useEffect(() => {
-    setApp(insideApp(navigator.userAgent));
     void check(new URLSearchParams(window.location.search).get('code')?.trim().slice(0, 40) ?? '');
   }, [check]);
 
@@ -103,9 +101,6 @@ export default function FreeMonthStart() {
       ) : (
         <>
           <p className="mb-5 border-b border-[color:var(--edge)] pb-4"><strong>Your code works.</strong> {signedIn ? 'Finish setting up and your month starts.' : 'Sign up or log in here and your month starts.'}</p>
-          {app && !signedIn && (
-            <p className="mb-5">You are in {app}’s own browser, where Google sign-in is blocked. Use your email here, or open this page in Safari or Chrome.</p>
-          )}
           <AccountCard start="signup" />
         </>
       )}
