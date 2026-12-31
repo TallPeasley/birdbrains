@@ -53,6 +53,9 @@
       }
     ],
     "redirects": [
+      { "source": "/links/ig", "destination": "/links?code=IGFREE&utm_source=instagram&utm_medium=social&utm_campaign=bio", "type": 302 },
+      { "source": "/links/tt", "destination": "/links?code=TTFREE&utm_source=tiktok&utm_medium=social&utm_campaign=bio", "type": 302 },
+      { "source": "/links/yt", "destination": "/links?code=YTFREE&utm_source=youtube&utm_medium=social&utm_campaign=bio", "type": 302 },
       { "source": "/ig", "destination": "/free-month?code=IGFREE&utm_source=instagram&utm_medium=social&utm_campaign=free-month", "type": 302 },
       { "source": "/tt", "destination": "/free-month?code=TTFREE&utm_source=tiktok&utm_medium=social&utm_campaign=free-month", "type": 302 },
       { "source": "/yt", "destination": "/free-month?code=YTFREE&utm_source=youtube&utm_medium=social&utm_campaign=free-month", "type": 302 },

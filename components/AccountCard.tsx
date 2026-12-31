@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import { ArrowRight, Loader2, School } from 'lucide-react';
 import { ApiError, api } from '@/lib/api';
 import { hadAccount } from '@/lib/attribution';
+import { insideApp } from '@/lib/freeMonth';
 import { useSession } from '@/lib/session';
 import { useRole } from '@/lib/roleContext';
 import { BirthMonthFields, askedForParent, rememberParentNeeded, under13 } from '@/components/account/BirthMonth';
@@ -50,12 +51,14 @@ export default function AccountCard({ signUp = false, start = null }: { signUp?:
   const [lmsUrl, setLmsUrl] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [app, setApp] = useState<string | null>(null);
 
   // A browser that has had an account gets Log in as the filled button, any other gets Sign up.
   // /dashboard#log-in opens straight on the form.
   useEffect(() => {
     if (window.location.hash === '#log-in') setOpen('login');
     setParentNeeded(askedForParent());
+    setApp(insideApp(navigator.userAgent));
   }, []);
 
   // Coming back from a school LMS sign-in that did not finish (/?ssoError=canvas).
@@ -370,6 +373,7 @@ export default function AccountCard({ signUp = false, start = null }: { signUp?:
       {!needsProfile && !parentNotice && (
         <div className="mt-4 space-y-2 border-t border-slate-200 pt-4">
           <p className="text-xs font-medium text-slate-500">Or {signingUp ? 'sign up' : 'log in'} with another account</p>
+          {app && <p className="text-sm text-slate-700">You are in {app}’s own browser, where Google sign-in is blocked. Use your email above, or open this page in Safari or Chrome.</p>}
           <div className="grid grid-cols-2 gap-2">
             <button
               type="button"
