@@ -53,6 +53,9 @@
       }
     ],
     "redirects": [
+      { "source": "/ig", "destination": "/free-month?code=IGFREE&utm_source=instagram&utm_medium=social&utm_campaign=free-month", "type": 302 },
+      { "source": "/tt", "destination": "/free-month?code=TTFREE&utm_source=tiktok&utm_medium=social&utm_campaign=free-month", "type": 302 },
+      { "source": "/yt", "destination": "/free-month?code=YTFREE&utm_source=youtube&utm_medium=social&utm_campaign=free-month", "type": 302 },
       {
         "source": "/go/:name",
         "destination": "/?utm_source=:name&utm_medium=partner&utm_campaign=:name",

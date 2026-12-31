@@ -62,8 +62,11 @@ class ScriptedPipeline(FakePipeline):
 
 if __name__ == "__main__":
     port, site = int(sys.argv[1]), sys.argv[2]
+    store = MemoryStore()
+    for code, uses in (("IGFREE", 500), ("GONE", 0)):  # free-month codes: one that works, one used up
+        store.put("offers", code, {"code": code, "source": "instagram", "maxUses": uses, "active": True, "createdAt": "2026-12-30"})
     app = create_app(Deps(
-        store=MemoryStore(), storage=LocalStorage(tempfile.mkdtemp(prefix="quark-e2e-")), pipeline=ScriptedPipeline(),
+        store=store, storage=LocalStorage(tempfile.mkdtemp(prefix="quark-e2e-")), pipeline=ScriptedPipeline(),
         batch=FakeBatchEngine(), auth=DevAuthenticator(), batch_token="e2e", inline_images=True, cors_origins=[site],
         site_url=site, classroom=DemoClassroom(site)))
     uvicorn.run(app, host="127.0.0.1", port=port, log_level="warning")

@@ -764,6 +764,32 @@ class ApiLinkedStudent(Api):
     managed: bool = False  # added by this parent; the child has no sign-in of their own
 
 
+class ApiFreeMonth(Api):
+    endsAt: str
+    active: bool  # the free month is what gives the account its plan right now
+    paid: bool  # the account pays for the plan (or a higher one)
+
+
+class FreeMonthRequest(Api):
+    code: str = Field(..., min_length=1, max_length=40)
+
+
+class CreateOffersRequest(Api):
+    """Admin: ``code`` for one shared code, or ``count`` random ones."""
+
+    model_config = ConfigDict(extra="forbid")
+    source: str = Field(..., pattern=r"^[a-z0-9-]{1,40}$")  # instagram, tiktok, youtube, ...
+    code: Optional[str] = Field(None, pattern=r"^[A-Z0-9]{4,20}$")
+    count: int = Field(1, ge=1, le=200)
+    maxUses: int = Field(1, ge=1, le=5000)
+
+
+class UpdateOfferRequest(Api):
+    model_config = ConfigDict(extra="forbid")
+    active: Optional[bool] = None
+    maxUses: Optional[int] = Field(None, ge=1, le=5000)
+
+
 class UserProfile(Api):
     uid: str
     role: Literal["student", "parent", "teacher"]
@@ -778,6 +804,7 @@ class UserProfile(Api):
     classIds: List[str] = Field(default_factory=list)  # students: classes joined with a code
     tester: bool = False  # testing account: no upload cap, repeat photos allowed (admin-set only)
     hasBilling: bool = False  # has a Stripe customer: show "Manage billing"
+    freeMonth: Optional[ApiFreeMonth] = None  # started with a code (offers.py)
     children: List[ApiLinkedStudent] = Field(default_factory=list)  # parents: linked students by name
 
 

@@ -3,7 +3,7 @@
  * open points. Every line must match what is deployed. Google reviews the Classroom section against its Limited Use
  * rules, so keep that section true to backend/birdbrains/classroom.py. Change UPDATED with any change of meaning.
  */
-export const POLICY_UPDATED = 'December 28, 2026';
+export const POLICY_UPDATED = 'December 30, 2026';
 export const PRIVACY_EMAIL = 'feedback@quark.study';
 
 /** A string is a paragraph, a list is bullets. `[text](address)` makes a link. */
@@ -29,6 +29,7 @@ export const POLICY: PolicyPart[] = [
         '**Mood and effort signals:** on Premium and Max, an estimate of how a page felt, from signs such as cross-outs. It is not a diagnosis. On Free it is not kept.',
         '**Agreement:** when you agreed to the [Terms of Use](/terms), and which version.',
         '**Usage records:** how many checks an account used each month, its plan, and technical logs such as the time, type of request and errors.',
+        '**Free months:** the code you used, and when your free month started and ends.',
         '**Payments:** Stripe handles card payments. We receive the plan, the payment status and a customer reference, never the card number.',
         '**Bug reports:** your message, the page you name, and screenshots you attach. Names in screenshots are not blurred, so please cover anything private.',
         '**How you found us:** the link that brought you here. The [FAQ](/faq#privacy) explains our cookies and lets you change your choice.',

@@ -2,6 +2,7 @@
 
 import { usePathname } from 'next/navigation';
 import AppBar from '@/components/AppBar';
+import FreeMonthNote from '@/components/FreeMonthNote';
 import TesterBar from '@/components/TesterBar';
 import { SiteFooter, SiteHeader } from '@/components/site/SiteShell';
 
@@ -15,7 +16,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       <SiteHeader />
       <TesterBar />
       <AppBar />
-      <main id="main" className="qs-wrap pb-20 pt-8 sm:pt-10">{children}</main>
+      <main id="main" className="qs-wrap pb-20 pt-8 sm:pt-10"><FreeMonthNote />{children}</main>
       <SiteFooter />
     </div>
   );

@@ -34,6 +34,7 @@ import InviteLink from '@/components/account/InviteLink';
 import { courseGradeLabel } from '@/lib/curricula';
 import { ManageBillingButton, UpgradeReturnNotice } from '@/components/billing/Billing';
 import { TierTag } from '@/components/billing/PlanGate';
+import { longDate } from '@/lib/freeMonth';
 import { PLAN_NAMES, normalizePlan } from '@/lib/plans';
 import { FEEDBACK_URL } from '@/lib/feedback';
 import type { ApiClass, ApiUsage, UserProfile } from '@/types/birdBrains';
@@ -525,13 +526,21 @@ export default function AccountSettings() {
           </p>
         )}
 
+        {live && activeProfile.freeMonth && !activeProfile.freeMonth.paid && (
+          <p className="mt-4 text-sm text-slate-700">
+            {activeProfile.freeMonth.active
+              ? `Your free month of Premium runs until ${longDate(activeProfile.freeMonth.endsAt)}. Then you go back to Free, and nothing is charged.`
+              : `Your free month of Premium ended on ${longDate(activeProfile.freeMonth.endsAt)}. Nothing was charged.`}
+          </p>
+        )}
+
         {live && (
           <div className="mt-4 flex flex-wrap items-center gap-3">
             {activeProfile?.hasBilling && <ManageBillingButton />}
             {effectivePlan !== 'max' && (
               <Link href="/plans" className={activeProfile?.hasBilling ? 'btn btn-secondary' : 'btn btn-primary'}>
                 <Sparkles className="h-4 w-4" aria-hidden />
-                {effectivePlan === 'free' ? 'See Premium and Max' : 'See Max'}
+                {activeProfile.freeMonth?.active ? 'Keep Premium' : effectivePlan === 'free' ? 'See Premium and Max' : 'See Max'}
               </Link>
             )}
           </div>

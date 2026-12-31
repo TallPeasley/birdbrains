@@ -51,7 +51,9 @@ export function UpgradeButton({ plan = 'premium', label }: { plan?: PaidPlan; la
   const { getToken, profile } = useSession();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const current = normalizePlan(profile?.plan);
+  // On a free month nothing is being paid yet, so this is a first subscription.
+  const freeMonth = Boolean(profile?.freeMonth?.active);
+  const current = freeMonth ? 'free' : normalizePlan(profile?.plan);
   const downgrade = planRank(plan) < planRank(current);
   const text = label ?? `${downgrade ? 'Switch' : 'Upgrade'} to ${PLAN_NAMES[plan]}`;
   return (
@@ -84,7 +86,7 @@ export function UpgradeButton({ plan = 'premium', label }: { plan?: PaidPlan; la
       )}
       <p className="text-xs text-slate-500">
         {current === 'free'
-          ? 'Payment is handled by Stripe. Cancel any time from your account page.'
+          ? `${freeMonth ? 'Paying starts today; free days you have left are not added on. ' : ''}Payment is handled by Stripe. Cancel any time from your account page.`
           : 'Your subscription changes now; Stripe adjusts the charge for the rest of the month.'}
       </p>
     </div>
