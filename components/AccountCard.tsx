@@ -19,14 +19,14 @@ const EASE = 'cubic-bezier(.3,.85,.25,1)';
 /**
  * The way into an account, on the dashboard door, the sign-up page and the home page when a backend is configured.
  * It starts as two buttons. The one you press slides down to become the button of its form, and the fields fade in
- * above it. `signUp` (the /signup page) starts on the sign-up form. Grade and area are not asked here: the upload page asks before a student's first upload.
+ * above it. `signUp` (the /signup page) starts on the sign-up form and stays on it; `start` opens on a form but lets people swap. Grade and area are not asked here: the upload page asks before a student's first upload.
  */
-export default function AccountCard({ signUp = false }: { signUp?: boolean }) {
+export default function AccountCard({ signUp = false, start = null }: { signUp?: boolean; start?: 'login' | 'signup' | null }) {
   const { ready, signedIn, profile, signIn, resetPassword, signInWithGoogle, signInWithMicrosoft, signUp: createAccount, createProfile, signOut } = useSession();
   const { setRole } = useRole();
   const uid = useId();
   const router = useRouter();
-  const [open, setOpen] = useState<'login' | 'signup' | null>(null);
+  const [open, setOpen] = useState<'login' | 'signup' | null>(start);
   const signingUp = signUp || open === 'signup';
   // Forgot password, inside the log-in form: asking for the email, then saying it was sent.
   const [reset, setReset] = useState<'off' | 'ask' | 'sent'>('off');
@@ -350,7 +350,7 @@ export default function AccountCard({ signUp = false }: { signUp?: boolean }) {
         )}
         {showProfileFields && !parentNotice && (
           <label className="flex items-start gap-2 text-sm text-slate-700">
-            <input type="checkbox" required checked={agreed} onChange={(e) => setAgreed(e.target.checked)} className="mt-1 h-4 w-4 shrink-0" />
+            <input type="checkbox" required checked={agreed} onChange={(e) => setAgreed(e.target.checked)} className="mt-1 h-4 !min-h-0 w-4 shrink-0" />
             {/* New tabs, so a half-filled form is not lost. */}
             <span>
               {role !== 'student' && 'I am 18 or older. '}I agree to the{' '}

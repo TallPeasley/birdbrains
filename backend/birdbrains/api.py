@@ -22,6 +22,8 @@ from PIL import Image
 
 from . import mastery_affect_ledger as ledger_engine
 from .billing import Billing, BillingError, plan_change
+from .offers import (FREE_MONTH_DAYS, FREE_MONTH_PLAN, clean_code, free_month_view, offer_status, running,
+                     start_free_month)
 from .mailer import DEFAULT_FEEDBACK_URL, Mailer, MailError, thank_you_email
 from .plans import PAID_PLANS, best_plan, has_feature, normalize_plan, plan_rank, required_plan
 from .classroom import PDF_TYPE, SCOPES, STUDENT_SCOPES, Classroom, ClassroomError, expectations_text
@@ -71,7 +73,10 @@ from .schemas import (
     CreateSchoolRequest,
     JoinClassRequest,
     CheckoutRequest,
+    CreateOffersRequest,
+    FreeMonthRequest,
     SetPlanRequest,
+    UpdateOfferRequest,
     SetClassroomBetaRequest,
     SetLmsSchoolRequest,
     MarkTestRequest,
@@ -147,7 +152,7 @@ PHONE_LINK_SECONDS = 15 * 60
 _ALNUM = string.ascii_letters + string.digits
 # Every self-sign-up family lives in one consumer tenant; schools get their own.
 CONSUMER_TENANT = "ten_consumer00"
-TERMS_VERSION = "2026-12-28"  # the date on /terms; change it with lib/terms.ts
+TERMS_VERSION = "2026-12-30"  # the date on /terms; change it with lib/terms.ts
 CONSENT_VERSION = "2026-12-28.2"  # the parent wording in components/account/AddChildForm.tsx; change both together
 MAX_MANAGED_CHILDREN = 10
 
@@ -390,6 +395,7 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
         out = dict(user)
         out["plan"] = account_plan(user)
         out["hasBilling"] = bool(user.get("stripeCustomerId"))  # the id itself stays server-side
+        out["freeMonth"] = free_month_view(user)
         if user["role"] == "parent" or user.get("tester"):
             children = []
             for sid in user.get("childStudentIds", []):
@@ -648,7 +654,8 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
         until they pick."""
         if account.get("tester") is True:
             return normalize_plan(account.get("testerPlan") or "max")
-        return normalize_plan(account.get("plan"))
+        month = running(account)
+        return best_plan([account.get("plan"), month["plan"] if month else None])
 
     def effective_plan(student_id: str) -> str:
         """The best plan among the student, a parent linked to them, and the teacher
@@ -1990,6 +1997,37 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
             raise HTTPException(404, "NO_GRADED_WORK")
         return summary
 
+    # -------------------------------------------------- free months (offers.py)
+    def offer_uses(code: str) -> int:
+        return (d.store.get("offeruses", code) or {}).get("count", 0)
+
+    @app.get("/offers/{code}")
+    def check_offer(code: str):
+        """Can this code still be used? Public, for the page at /free-month. Says nothing else about the code."""
+        code = clean_code(code)
+        return {"status": offer_status(d.store.get("offers", code) if code else None, offer_uses(code) if code else 0),
+                "plan": FREE_MONTH_PLAN, "days": FREE_MONTH_DAYS}
+
+    @app.post("/me/free-month", response_model=UserProfile)
+    def start_month(body: FreeMonthRequest, user: User):
+        """Turn on the free month. One per account, and only where it adds something."""
+        if user.get("freeMonth"):
+            raise HTTPException(409, "FREE_MONTH_USED")
+        covered = effective_plan(user["studentId"]) if user.get("studentId") else account_plan(user)
+        if plan_rank(covered) >= plan_rank(FREE_MONTH_PLAN):
+            raise HTTPException(409, "ALREADY_COVERED")
+        code = clean_code(body.code)
+        offer = d.store.get("offers", code) if code else None
+        status = offer_status(offer, offer_uses(code) if code else 0)
+        if status == "unknown":
+            raise HTTPException(404, "CODE_UNKNOWN")
+        if status == "ended" or not d.store.add_to_counter("offeruses", code, 1, limit=offer["maxUses"]):
+            raise HTTPException(410, "CODE_ENDED")
+        user["freeMonth"] = start_free_month(code)
+        user["freeMonthCode"] = code  # top level, so the offer list can look accounts up by it
+        d.store.put("users", user["uid"], user)
+        return profile_view(user)
+
     # ------------------------------------------------------- billing (Stripe)
     @app.post("/billing/checkout")
     def billing_checkout(user: User, body: Optional[CheckoutRequest] = None):
@@ -2003,8 +2041,9 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
         own = normalize_plan(user.get("plan"))
         if own == target:
             raise HTTPException(409, "ALREADY_ON_PLAN")
+        # A free month is not a reason to refuse a subscription: only plans that go on count.
         if user.get("studentId") and not user.get("tester") and \
-                plan_rank(effective_plan(user["studentId"])) >= plan_rank(target):
+                plan_rank(best_plan(a.get("plan") for a in linked_accounts(user["studentId"]))) >= plan_rank(target):
             raise HTTPException(409, "COVERED_BY_PARENT")  # a linked parent's plan already covers them
         try:
             if own in PAID_PLANS and user.get("stripeCustomerId"):
@@ -2989,6 +3028,43 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
             profile.pop("tester", None)
         d.store.put("users", uid, profile)
         return profile
+
+    def offer_view(offer: dict) -> dict:
+        """One code and what came of it. Counts only: no names or ids."""
+        people = [u for u in d.store.query("users", "freeMonthCode", offer["code"]) if not attr.is_test_account(u)]
+        uses = offer_uses(offer["code"])
+        return offer | {"uses": uses, "status": offer_status(offer, uses),
+                        "running": sum(1 for u in people if running(u)), "paid": sum(attr.is_paid(u) for u in people)}
+
+    @app.post("/internal/offers", status_code=201, dependencies=[Depends(require_batch_token)])
+    def create_offers(body: CreateOffersRequest):
+        """Make one named code, or ``count`` random personal ones."""
+        made = []
+        if body.code:
+            if d.store.get("offers", body.code):
+                raise HTTPException(409, "That code already exists")
+            names = [body.code]
+        else:
+            names = ["".join(secrets.choice(_CODE_CHARS) for _ in range(10)) for _ in range(body.count)]
+        for name in names:
+            offer = {"code": name, "source": body.source, "maxUses": body.maxUses, "active": True, "createdAt": now_iso()}
+            d.store.put("offers", name, offer)
+            made.append(offer_view(offer))
+        return made
+
+    @app.get("/internal/offers", dependencies=[Depends(require_batch_token)])
+    def list_offers():
+        return [offer_view(o) for o in d.store.query_since("offers", "createdAt", "")]
+
+    @app.patch("/internal/offers/{code}", dependencies=[Depends(require_batch_token)])
+    def update_offer(code: str, body: UpdateOfferRequest):
+        """Stop a code, start it again, or change its limit. Months already started run to their end."""
+        offer = d.store.get("offers", clean_code(code))
+        if not offer:
+            raise HTTPException(404, "Unknown code")
+        offer |= body.model_dump(exclude_none=True)
+        d.store.put("offers", offer["code"], offer)
+        return offer_view(offer)
 
     CLASSROOM_BETA_LIMIT = int(os.environ.get("BIRDBRAINS_CLASSROOM_BETA_LIMIT", "100"))
 

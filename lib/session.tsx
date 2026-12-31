@@ -59,6 +59,8 @@ interface SessionValue {
   signUp: (email: string, password: string, profile: NewProfile) => Promise<void>;
   createProfile: (profile: NewProfile) => Promise<void>;
   linkChild: (code: string) => Promise<void>;
+  /** Turn on a free month of Premium with a code. */
+  startFreeMonth: (code: string) => Promise<void>;
   /** Parents: set up a child with no sign-in of their own, and show them on the dashboard. */
   addChild: (name: string, course: string) => Promise<void>;
   /** Testing accounts: switch view and plan without signing out. */
@@ -294,6 +296,10 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
       createProfile,
       linkChild: async (code) => {
         setProfile(await api.linkChild(await getToken(), code));
+      },
+      startFreeMonth: async (code) => {
+        setProfile(await api.startFreeMonth(await getToken(), code));
+        setDataVersion((v) => v + 1); // the plan changed: dashboards refetch
       },
       addChild: async (name, course) => {
         const next = await api.addChild(await getToken(), name, course);

@@ -32,6 +32,7 @@ const PAPER: Record<string, string> = {
   '/privacy': 'english',
   '/terms': 'english',
   '/faq': 'history',
+  '/free-month': 'physics',
 };
 
 /** The tutoring business was renamed; the shared brand list still has the old name. */

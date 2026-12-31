@@ -21,6 +21,7 @@ import {
 } from '@/lib/plans';
 import { formatPrice, ManageBillingButton, UpgradeButton, UpgradeReturnNotice, useBillingPrice } from '@/components/billing/Billing';
 import { NextStep, PageHead } from '@/components/site/Page';
+import { longDate } from '@/lib/freeMonth';
 import PlanSwitch from '@/components/site/PlanSwitch';
 
 /** Feature groups in table order, with the plain name shown for each. */
@@ -120,6 +121,14 @@ export default function PlansPage() {
         </Link>
       ) : (
         <PlanNote>Included on every account</PlanNote>
+      );
+    }
+    if (plan === currentPlan && live && profile?.freeMonth?.active && ownPlan === plan) {
+      return (
+        <div className="space-y-3">
+          <PlanNote>Free until {longDate(profile.freeMonth.endsAt)}</PlanNote>
+          {canBuy && <UpgradeButton plan="premium" label="Keep Premium" />}
+        </div>
       );
     }
     if (plan === currentPlan) {

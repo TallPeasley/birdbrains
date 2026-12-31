@@ -4,7 +4,7 @@ import { PRIVACY_EMAIL, type PolicyPart } from '@/lib/privacyPolicy';
  * The Terms of Use shown at /terms. This is the only copy. Every line must match what Quark does today.
  * When the meaning changes, change TERMS_VERSION here and in backend/birdbrains/api.py (a test checks they match).
  */
-export const TERMS_VERSION = '2026-12-28';
+export const TERMS_VERSION = '2026-12-30';
 
 export const TERMS: PolicyPart[] = [
   { id: 'terms-agreement', title: 'Who this is between', body: [
@@ -62,6 +62,7 @@ export const TERMS: PolicyPart[] = [
       'We don’t refund part of a month, unless we made a billing mistake or the law says we must.',
       'Deleting your account ends a paid plan right away.',
     ],
+    'Sometimes we give out codes for a free month of Premium. It lasts 30 days, one per account, and we ask for no card. Nothing is charged when it ends: the account goes back to Free. Each code works for a limited number of people and we can stop a code at any time, but a month that has started runs to its end.',
     'Someone under 18 needs a parent or guardian’s permission to buy a plan. We will tell you before a price goes up or a paid plan loses something.',
   ] },
   { id: 'terms-privacy', title: 'Privacy', body: [

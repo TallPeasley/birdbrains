@@ -365,6 +365,8 @@ export interface UserProfile {
   tester?: boolean; // testing account: no upload cap, repeat photos allowed (set by an admin only)
   /** Has a Stripe customer, so "Manage billing" can open Stripe's portal. */
   hasBilling?: boolean;
+  /** A free month started with a code. `active`: it is what gives the account its plan right now. */
+  freeMonth?: { endsAt: string; active: boolean; paid: boolean } | null;
   /** Parents (and testers): linked students by name, for the child picker. */
   children?: LinkedStudent[];
 }

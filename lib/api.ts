@@ -129,6 +129,9 @@ export const api = {
   /** One anonymous visit a day, only after the visitor allowed cookies (lib/attribution.ts). */
   recordVisit: (body: { visitorId: string; touch: TouchPoint }) => send<void>('/attribution/visit', {}, json(body)),
   recordClick: (body: { touch: TouchPoint; consented: boolean }) => send<void>('/attribution/click', {}, json(body)),
+  /** Can a free-month code still be used? */
+  offer: (code: string) => send<{ status: 'open' | 'ended' | 'unknown' }>(`/offers/${encodeURIComponent(code)}`, {}),
+  startFreeMonth: (t: string, code: string) => request<UserProfile>('/me/free-month', t, json({ code })),
   linkChild: (t: string, linkCode: string) => request<UserProfile>('/me/children', t, json({ linkCode })),
   /** A parent sets up a child with no sign-in of their own, and agrees for them. */
   addChild: (t: string, name: string, course: string) =>
