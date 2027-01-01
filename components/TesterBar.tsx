@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { FlaskConical, GraduationCap, Loader2, School, Users } from 'lucide-react';
 import { useSession } from '@/lib/session';
@@ -91,6 +92,9 @@ export default function TesterBar() {
             </button>
           ))}
         </div>
+        <Link href="/diagnosis" aria-current={pathname === '/diagnosis' ? 'page' : undefined} className="text-xs font-semibold text-amber-900 underline underline-offset-2">
+          Diagnosis mode
+        </Link>
         <span className="hidden text-xs text-amber-900/70 lg:inline">Every view shows your own uploads. Only testing accounts see this bar.</span>
         {error && (
           <span role="alert" className="text-xs font-semibold text-rose-700">

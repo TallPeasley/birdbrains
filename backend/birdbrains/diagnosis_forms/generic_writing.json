@@ -1,0 +1,136 @@
+{
+  "id": "generic-writing",
+  "version": 1,
+  "name": "Generic writing check",
+  "about": "A plain first look at a page of handwriting, written for Quark from general classroom ideas. It is not a published or tested assessment.",
+  "areas": [
+    {"id": "letters", "name": "Letters", "next_step": "Practise forming and sizing the letters that were hard to read, a few at a time, on lined paper."},
+    {"id": "layout", "name": "Spacing and layout", "next_step": "Practise copying one sentence at a time, leaving a finger space between words and sitting each word on the line."},
+    {"id": "spelling", "name": "Spelling", "next_step": "Sort the misspelled words by pattern, then teach one pattern at a time with words the student already uses."},
+    {"id": "sentences", "name": "Sentences", "next_step": "Have the student read each sentence aloud, then mark where it starts and stops."},
+    {"id": "ideas", "name": "Ideas and order", "next_step": "Talk the idea through first, jot three points in order, then write one sentence for each."}
+  ],
+  "items": [
+    {
+      "id": "letter_shape", "area": "letters", "name": "Letter shapes", "method": "rate", "evidence": "look",
+      "look_for": "How easily each letter can be recognised by its shape alone. Ignore spelling and neatness of style.",
+      "levels": [
+        {"score": 0, "label": "Most letters need guessing"},
+        {"score": 1, "label": "Several letters in most lines need guessing"},
+        {"score": 2, "label": "A few letters need guessing"},
+        {"score": 3, "label": "Every letter is easy to recognise"}
+      ]
+    },
+    {
+      "id": "letter_reversals", "area": "letters", "name": "Reversed letters or numbers", "method": "count", "per": "words", "evidence": "look",
+      "look_for": "Letters or numbers written backwards or swapped with their mirror image (b/d, p/q, s, z, 3, 7). List each one.",
+      "levels": [
+        {"score": 0, "max_percent": 100, "label": "More than 10 for every 100 words"},
+        {"score": 1, "max_percent": 10, "label": "Up to 10 for every 100 words"},
+        {"score": 2, "max_percent": 3, "label": "Up to 3 for every 100 words"},
+        {"score": 3, "max_percent": 0, "label": "None"}
+      ]
+    },
+    {
+      "id": "letter_case", "area": "letters", "name": "Capital and small letters", "method": "rate", "evidence": "look",
+      "look_for": "Capitals used inside words, or small and capital letters mixed at random. Do not count a missing capital at the start of a sentence here.",
+      "levels": [
+        {"score": 0, "label": "Mixed in most words"},
+        {"score": 1, "label": "Mixed in many words"},
+        {"score": 2, "label": "Mixed in one or two words"},
+        {"score": 3, "label": "Not mixed"}
+      ]
+    },
+    {
+      "id": "word_spacing", "area": "layout", "name": "Spaces between words", "method": "rate", "evidence": "look",
+      "look_for": "Whether you can tell where each word ends and the next begins from the gaps alone.",
+      "levels": [
+        {"score": 0, "label": "Words mostly run together or break apart"},
+        {"score": 1, "label": "Gaps are unclear in most lines"},
+        {"score": 2, "label": "Gaps are unclear once or twice"},
+        {"score": 3, "label": "Gaps are clear throughout"}
+      ]
+    },
+    {
+      "id": "on_the_line", "area": "layout", "name": "Staying on the line", "method": "rate", "evidence": "look",
+      "look_for": "Whether letters sit on the line, or keep a steady level on unlined paper, and keep a steady size.",
+      "levels": [
+        {"score": 0, "label": "Lines drift or sizes change throughout"},
+        {"score": 1, "label": "Lines drift or sizes change often"},
+        {"score": 2, "label": "Small drifts only"},
+        {"score": 3, "label": "Steady throughout"}
+      ]
+    },
+    {
+      "id": "spelling_accuracy", "area": "spelling", "name": "Words spelled correctly", "method": "count", "per": "words", "evidence": "quote",
+      "look_for": "Misspelled words. List each misspelled word every time it appears. Accept both Canadian and American spellings. A letter that is only badly formed or reversed (bog for dog), a missing space and a wrong capital are not spelling mistakes.",
+      "levels": [
+        {"score": 0, "max_percent": 100, "label": "More than 25 misspelled in every 100 words"},
+        {"score": 1, "max_percent": 25, "label": "Up to 25 misspelled in every 100 words"},
+        {"score": 2, "max_percent": 10, "label": "Up to 10 misspelled in every 100 words"},
+        {"score": 3, "max_percent": 3, "label": "Up to 3 misspelled in every 100 words"}
+      ]
+    },
+    {
+      "id": "spelling_sounds", "area": "spelling", "name": "Spelling matches the sounds", "method": "rate", "evidence": "quote",
+      "look_for": "Look only at the misspelled words. Judge whether each one could still be read aloud as the intended word (sed for said) or leaves sounds out or in the wrong order (sid for said). If nothing is misspelled, this item can't be judged.",
+      "levels": [
+        {"score": 0, "label": "Most misspellings don't match the sounds"},
+        {"score": 1, "label": "About half match the sounds"},
+        {"score": 2, "label": "Most match the sounds"},
+        {"score": 3, "label": "All match the sounds"}
+      ]
+    },
+    {
+      "id": "sentence_marks", "area": "sentences", "name": "Sentence starts and stops", "method": "count", "evidence": "quote",
+      "look_for": "Sentences missing a capital at the start or an end mark. List each such sentence once. out_of is the number of sentences the writer meant to write, judged by meaning.",
+      "levels": [
+        {"score": 0, "max_percent": 100, "label": "Missing in more than half of the sentences"},
+        {"score": 1, "max_percent": 50, "label": "Missing in up to half of the sentences"},
+        {"score": 2, "max_percent": 20, "label": "Missing in up to 1 in 5 sentences"},
+        {"score": 3, "max_percent": 0, "label": "Never missing"}
+      ]
+    },
+    {
+      "id": "sentence_sense", "area": "sentences", "name": "Complete sentences", "method": "rate", "evidence": "quote",
+      "look_for": "Whether sentences are complete and make sense when read aloud: missing words, fragments and run-ons. Ignore spelling and punctuation marks. Dialect and second-language phrasing that makes sense is not a fault.",
+      "levels": [
+        {"score": 0, "label": "Few sentences are complete"},
+        {"score": 1, "label": "About half are complete"},
+        {"score": 2, "label": "Most are complete"},
+        {"score": 3, "label": "All are complete"}
+      ]
+    },
+    {
+      "id": "ideas_clear", "area": "ideas", "name": "Ideas come across", "method": "rate", "evidence": "quote",
+      "look_for": "Whether a reader can tell what the writer wants to say. Ignore spelling, handwriting and punctuation completely.",
+      "levels": [
+        {"score": 0, "label": "The message can't be worked out"},
+        {"score": 1, "label": "Parts of the message come across"},
+        {"score": 2, "label": "The message is clear with little detail"},
+        {"score": 3, "label": "The message is clear with detail"}
+      ]
+    },
+    {
+      "id": "ideas_order", "area": "ideas", "name": "Ideas in order", "method": "rate", "evidence": "quote",
+      "look_for": "Whether the ideas follow an order a reader can follow. If there is only one sentence, this item can't be judged.",
+      "levels": [
+        {"score": 0, "label": "No order a reader can follow"},
+        {"score": 1, "label": "The order is hard to follow in places"},
+        {"score": 2, "label": "The order is mostly easy to follow"},
+        {"score": 3, "label": "The order is easy to follow throughout"}
+      ]
+    }
+  ],
+  "bands": [
+    {"id": "low", "name": "Needs work", "min_percent": 0},
+    {"id": "some", "name": "Coming along", "min_percent": 50},
+    {"id": "high", "name": "Secure on this page", "min_percent": 80}
+  ],
+  "patterns": [
+    {"when": {"spelling": "low", "ideas": "high"}, "says": "The ideas are ahead of the spelling. On this page, spelling is what holds the writing back, not having something to say."},
+    {"when": {"letters": "low", "spelling": "high"}, "says": "The words are spelled well but hard to read. The trouble on this page is in forming letters, not in knowing words."},
+    {"when": {"letters": "high", "layout": "high", "ideas": "low"}, "says": "The page is neat, but the message is hard to follow. Start with planning and talking, not handwriting."},
+    {"when": {"letters": "low", "spelling": "low"}, "says": "Letters and spelling are both hard here. Have the student say or type the same piece, to see which one is causing the trouble."}
+  ]
+}

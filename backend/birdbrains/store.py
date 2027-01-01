@@ -2,7 +2,7 @@
 
 A deliberately small document interface. Collections used: users, linkcodes,
 submissions, imagehashes, transcriptions, gradings, worksheets, ledgers,
-batchjobs, savedwork, tenants, schools, classes, joincodes, usagecounters.
+batchjobs, savedwork, tenants, schools, classes, joincodes, usagecounters, diagnosischecks.
 """
 from __future__ import annotations
 

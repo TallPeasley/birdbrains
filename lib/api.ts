@@ -28,6 +28,9 @@ import type {
   SubmissionIngestionPayload,
   ApiBatch,
   ApiSavedWork,
+  DiagnosisCheck,
+  DiagnosisFormInfo,
+  DiagnosisList,
   UserProfile,
   WS_3STAGE_V1,
 } from '@/types/birdBrains';
@@ -327,6 +330,13 @@ export const api = {
   myClasses: (t: string) => request<ApiClass[]>('/me/classes', t),
   joinClass: (t: string, joinCode: string) => request<ApiClass[]>('/me/classes', t, json({ joinCode })),
   leaveClass: (t: string, classId: string) => request<ApiClass[]>(`/me/classes/${classId}`, t, { method: 'DELETE' }),
+  /** Diagnosis mode (testing accounts only): score a page of writing on a form. Form fields: studentId, formId, label, files. */
+  diagnosisForms: (t: string) => request<DiagnosisFormInfo[]>('/diagnosis/forms', t),
+  diagnose: (t: string, form: FormData) => request<DiagnosisCheck>('/diagnosis', t, { method: 'POST', body: form }),
+  diagnosisChecks: (t: string, studentId: string) => request<DiagnosisList>(`/students/${studentId}/diagnosis`, t),
+  setHandScores: (t: string, checkId: string, scores: Record<string, number>) =>
+    request<DiagnosisCheck>(`/diagnosis/${checkId}/hand-scores`, t, { ...json({ scores }), method: 'PUT' }),
+  deleteDiagnosis: (t: string, checkId: string) => request<void>(`/diagnosis/${checkId}`, t, { method: 'DELETE' }),
   /** Deletes the account; for a student, all of their data too. Confirm first, then sign out. */
   deleteMe: (t: string) => request<void>('/me', t, { method: 'DELETE' }),
   /** A student or a linked parent deletes everything stored for that student. */
