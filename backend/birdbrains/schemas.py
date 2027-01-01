@@ -1343,6 +1343,11 @@ class ChangeSubjectRequest(Api):
     subject: str = Field(min_length=1, max_length=32)
 
 
+class HandScoresRequest(Strict):
+    """A person's scores for a diagnosis mode check: item id -> score, null for not scored."""
+    scores: dict[str, Optional[int]] = Field(..., max_length=200)
+
+
 class KeepRequest(Api):
     keepDays: KeepDays
 

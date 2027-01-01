@@ -19,3 +19,6 @@ firebase-debug.log
 e2e/.site
 test-results
 playwright-report
+
+# private diagnosis forms (docs/DIAGNOSIS.md)
+diagnosis-forms-private

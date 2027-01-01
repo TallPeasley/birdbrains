@@ -29,8 +29,9 @@ from .plans import PAID_PLANS, best_plan, has_feature, normalize_plan, plan_rank
 from .classroom import PDF_TYPE, SCOPES, STUDENT_SCOPES, Classroom, ClassroomError, expectations_text
 from .lms import (LMS_PROVIDERS, SCHOOL_PROVIDERS, LmsError, LmsFactory, LmsProvider, Sealer, expired,
                   normalize_instance_url, school_key, school_provider, sso_uid)
-from .upload_errors import UPLOAD_ERRORS, UploadFailure, classify_pipeline_error, failure_body, reading_failure_code
+from .upload_errors import READING_REASON_CODES, UPLOAD_ERRORS, UploadFailure, classify_pipeline_error, failure_body, reading_failure_code
 from .auth import Authenticator
+from .diagnosis import DiagnosisReader
 from .batch_engine import BatchEngine, FlaggedGrading, is_flagged
 from .privacy import PhotoScrubber, make_detector
 from .photo_prep import pdf_pages, straighten
@@ -93,6 +94,7 @@ from .schemas import (
     ApiSavedWork,
     ChangeSubjectRequest,
     UpdateSavedWorkRequest,
+    HandScoresRequest,
     KeepRequest,
     ApiPracticeProblem,
     ApiSlidesPractice,
@@ -112,7 +114,7 @@ from .store import Store
 from . import attribution as attr
 from .documents import DocPart, DocumentEngine, FakeDocumentEngine, pptx_parts, sniff, sniff_saved
 from .taxonomy import CURRICULUM, strand_for
-from . import curricula, subject_grading, subjects
+from . import curricula, diagnosis, subject_grading, subjects
 
 log = logging.getLogger(__name__)
 
@@ -185,6 +187,7 @@ class Deps:
     batch_token: Optional[str] = None
     growth_key: Optional[str] = None  # QUARK_GROWTH_KEY: read key for /internal/attribution
     documents: Optional[DocumentEngine] = None  # slides and textbook pages; None = the fake engine
+    diagnosis: Optional[DiagnosisReader] = None  # diagnosis mode; None = the fake reader
     cors_origins: tuple[str, ...] = (
         "https://quark.study",  # main address (custom domain on boson-quark)
         "https://www.quark.study",  # redirects to quark.study
@@ -239,11 +242,13 @@ def deps_from_env() -> Deps:
 
         pipeline, batch = GeminiPipeline(project), GeminiBatchEngine(storage, project)
         documents: Optional[DocumentEngine] = GeminiDocumentEngine(project)
+        diagnosis_reader: DiagnosisReader = diagnosis.GeminiDiagnosisReader(project)
     else:
         from .fake import FakeBatchEngine, FakePipeline
 
         pipeline, batch = FakePipeline(), FakeBatchEngine()
         documents = FakeDocumentEngine()
+        diagnosis_reader = diagnosis.FakeDiagnosisReader()
 
     if auth_mode == "firebase":
         from .auth import FirebaseAuthenticator
@@ -316,6 +321,7 @@ def deps_from_env() -> Deps:
         batch_token=os.environ.get("BIRDBRAINS_BATCH_TOKEN") or None,
         growth_key=os.environ.get("QUARK_GROWTH_KEY") or None,
         documents=documents,
+        diagnosis=diagnosis_reader,
         cors_origins=tuple(o.strip() for o in origins.split(",")) if origins else Deps.cors_origins,
         inline_images=backend != "gcp",
         scrubber=scrubber,
@@ -896,6 +902,8 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
             d.store.delete("batches", b["batchId"])
         for w in d.store.query("savedwork", "studentId", student_id):
             d.store.delete("savedwork", w["savedId"])
+        for c in d.store.query("diagnosischecks", "studentId", student_id):
+            d.store.delete("diagnosischecks", c["checkId"])
         d.storage.delete_prefix(f"submissions/{student_id}/")  # photos and batch files
         d.storage.delete_prefix(f"binders/{student_id}/")  # work kept in the binders
         for g in d.store.query("gradings", "studentId", student_id):
@@ -2875,6 +2883,109 @@ def create_app(deps: Optional[Deps] = None) -> FastAPI:
         return teacher_students(user)
 
     # ------------------------------------------------------------------ reports
+    # ----------------------------------------------------------- diagnosis mode
+    # Testing accounts only, until a form has been checked against a person's own scoring.
+    def diagnosis_user(user: User) -> dict:
+        if user.get("tester") is not True:
+            raise HTTPException(404, "Not found")
+        return user
+
+    DiagnosisUser = Annotated[dict, Depends(diagnosis_user)]
+
+    def check_view(check: dict) -> dict:
+        return {k: check[k] for k in ("checkId", "studentId", "formId", "formVersion", "formName", "label", "checkedAt",
+                                      "text", "items", "areas", "start", "patterns", "handScores")}
+
+    def owned_check(check_id: str, user: dict) -> tuple[dict, diagnosis.DiagnosisForm]:
+        check = owned("diagnosischecks", check_id, user)
+        form = diagnosis.forms_for(user["uid"], d.storage).get(check["formId"])
+        if not form:  # a private form this account can no longer see
+            raise HTTPException(404, "Not found")
+        return check, form
+
+    @app.get("/diagnosis/forms")
+    def diagnosis_forms(user: DiagnosisUser):
+        return [{"id": f.id, "version": f.version, "name": f.name, "about": f.about}
+                for f in diagnosis.forms_for(user["uid"], d.storage).values()]
+
+    @app.post("/diagnosis", status_code=201)
+    def create_diagnosis(
+        user: DiagnosisUser,
+        studentId: Annotated[str, Form(pattern=STUDENT_ID_PATTERN)],
+        formId: Annotated[str, Form(max_length=64)],
+        files: Annotated[list[UploadFile], File()],
+        label: Annotated[str, Form(max_length=80)] = "",
+    ):
+        """Read a page and score it on one form. Nothing is kept if the reading fails."""
+        require_student_access(user, studentId)
+        form = diagnosis.forms_for(user["uid"], d.storage).get(formId)
+        if not form:
+            raise HTTPException(404, "Not found")
+        if not 1 <= len(files) <= MAX_FILES:
+            raise UploadFailure(422, 107, f"Attach between 1 and {MAX_FILES} photos")
+        stored, _ = check_photos([f.file.read(MAX_FILE_BYTES + 1) for f in files])
+        check_id = new_id("dgn")
+        folder = f"submissions/{studentId}/{check_id}/"  # the bucket deletes submissions/ after 90 days
+        meter = Meter()
+        try:
+            images = [ImageRef(f["uri"], f["mimeType"], d.storage.read_bytes(f["path"]) if d.inline_images else None)
+                      for f in store_photos(folder, stored)]
+            reading = (d.diagnosis or diagnosis.FakeDiagnosisReader()).read(form, images, meter=meter)
+            if not reading.readable or not reading.text.strip():
+                raise UploadFailure(422, READING_REASON_CODES.get(reading.unreadable_reason or "", 201))
+            check = {
+                "checkId": check_id, "studentId": studentId, "tenantId": tenant_of(user), "formId": form.id,
+                "formVersion": form.version, "formName": form.name, "label": label.strip(), "checkedAt": now_iso(),
+                "text": reading.text, **diagnosis.score_reading(form, reading), "handScores": {},
+                "cost": meter.summary(),  # internal: never returned by the API
+            }
+            d.store.put("diagnosischecks", check_id, check)
+        except Exception as e:
+            d.storage.delete_prefix(folder)
+            if isinstance(e, HTTPException):
+                raise
+            # The error's text can quote the page or a private form, so only its type is logged.
+            print(json.dumps({"severity": "ERROR", "event": "diagnosis_failed", "checkId": check_id,
+                              "error": type(e).__name__}), flush=True)
+            raise UploadFailure(502, classify_pipeline_error(e))
+        print(json.dumps({"severity": "INFO", "event": "diagnosis_done", "checkId": check_id,
+                          "usd": check["cost"]["usd"], "seconds": check["cost"]["seconds"]}), flush=True)
+        return check_view(check)
+
+    @app.get("/students/{student_id}/diagnosis")
+    def list_diagnosis(student_id: str, user: DiagnosisUser):
+        """Every check, newest first, and how close Quark is to the hand scores on each form."""
+        require_student_access(user, student_id)
+        forms = diagnosis.forms_for(user["uid"], d.storage)
+        checks = sorted((c for c in d.store.query("diagnosischecks", "studentId", student_id) if c["formId"] in forms),
+                        key=lambda c: c["checkedAt"], reverse=True)
+        groups: dict[tuple, list[dict]] = {}
+        for c in checks:
+            groups.setdefault((c["formId"], c["formVersion"], c["formName"]), []).append(c)
+        return {"checks": [check_view(c) for c in checks],
+                "agreement": [{"formId": fid, "formVersion": version, "formName": name, **result}
+                              for (fid, version, name), group in groups.items()
+                              if (result := diagnosis.agreement(group))]}
+
+    @app.put("/diagnosis/{check_id}/hand-scores")
+    def set_hand_scores(check_id: str, body: HandScoresRequest, user: DiagnosisUser):
+        """A person's own scores for the same page, to compare with Quark's. They never change Quark's."""
+        check, _ = owned_check(check_id, user)
+        tops = {i["id"]: i["maxScore"] for i in check["items"]}
+        scores = {k: v for k, v in body.scores.items() if v is not None}
+        if any(k not in tops or not 0 <= v <= tops[k] for k, v in scores.items()):
+            raise HTTPException(422, "One of the scores is not on this form's scale.")
+        check["handScores"] = scores
+        d.store.put("diagnosischecks", check_id, check)
+        return check_view(check)
+
+    @app.delete("/diagnosis/{check_id}", status_code=204)
+    def delete_diagnosis(check_id: str, user: DiagnosisUser):
+        check, _ = owned_check(check_id, user)
+        d.storage.delete_prefix(f"submissions/{check['studentId']}/{check_id}/")
+        d.store.delete("diagnosischecks", check_id)
+        return Response(status_code=204)
+
     def build_progress(student_id: str):
         from .reports import progress_report
 

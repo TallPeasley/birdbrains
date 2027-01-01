@@ -631,3 +631,76 @@ export interface CohortReport {
   errorCodes: ErrorCodeCount[];
   pillarErrorDistribution: { pillar: PillarCategory; percentageOfTotalErrors: number }[];
 }
+
+/** Diagnosis mode: a scoring form this account may use (backend/birdbrains/diagnosis.py). */
+export interface DiagnosisFormInfo {
+  id: string;
+  version: number;
+  name: string;
+  about: string;
+}
+
+export interface DiagnosisItem {
+  id: string;
+  areaId: string;
+  name: string;
+  /** null: the page doesn't show enough, or the reading could not be trusted (see `check`). */
+  score: number | null;
+  maxScore: number;
+  label: string;
+  /** Items that count mistakes: how many, out of how many. */
+  count: number | null;
+  outOf: number | null;
+  evidence: string[];
+  note: string;
+  /** A person should look at this one. */
+  check: boolean;
+}
+
+export interface DiagnosisArea {
+  id: string;
+  name: string;
+  score: number | null;
+  maxScore: number;
+  scored: number;
+  items: number;
+  bandId: string | null;
+  bandName: string;
+}
+
+export interface DiagnosisCheck {
+  checkId: string;
+  studentId: string;
+  formId: string;
+  formVersion: number;
+  formName: string;
+  label: string;
+  checkedAt: string;
+  text: string;
+  items: DiagnosisItem[];
+  areas: DiagnosisArea[];
+  start: { areaId: string; name: string; nextStep: string } | null;
+  patterns: string[];
+  /** A person's own scores for the same page, by item id. */
+  handScores: Record<string, number>;
+}
+
+interface DiagnosisTally {
+  compared: number;
+  same: number;
+  withinOne: number;
+  higher: number;
+  lower: number;
+}
+
+export interface DiagnosisList {
+  checks: DiagnosisCheck[];
+  /** How close Quark is to the hand scores, per form version. */
+  agreement: (DiagnosisTally & {
+    formId: string;
+    formVersion: number;
+    formName: string;
+    pages: number;
+    items: (DiagnosisTally & { id: string; name: string })[];
+  })[];
+}
