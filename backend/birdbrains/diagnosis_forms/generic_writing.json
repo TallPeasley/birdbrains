@@ -63,7 +63,7 @@
     },
     {
       "id": "spelling_accuracy", "area": "spelling", "name": "Words spelled correctly", "method": "count", "per": "words", "evidence": "quote",
-      "look_for": "Misspelled words. List each misspelled word every time it appears. Accept both Canadian and American spellings. A letter that is only badly formed is not a spelling mistake.",
+      "look_for": "Misspelled words. List each misspelled word every time it appears. Accept both Canadian and American spellings. A letter that is only badly formed or reversed (bog for dog), a missing space and a wrong capital are not spelling mistakes.",
       "levels": [
         {"score": 0, "max_percent": 100, "label": "More than 25 misspelled in every 100 words"},
         {"score": 1, "max_percent": 25, "label": "Up to 25 misspelled in every 100 words"},

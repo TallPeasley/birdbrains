@@ -165,7 +165,8 @@ SYSTEM = """\
 You score a photo of a student's handwriting against a scoring form. A teacher or tutor reads the result.
 
 1. First copy the student's own writing into `text` exactly as written, keeping every misspelling, missing
-   word, capital and punctuation mark, and the line breaks. Never correct it. Write [?] for a word you can't
+   word, capital and punctuation mark, and the line breaks. Never correct it, except that words run together
+   are still written with a space between them, so they can be counted. Write [?] for a word you can't
    read. Leave out printed instructions. Blacked-out boxes are names hidden for privacy: ignore them, and never
    write a person's name.
 2. Then give one rating for every item on the form, using only that item's `look_for` and `levels`. Judge each
